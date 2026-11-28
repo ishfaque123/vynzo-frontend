@@ -94,7 +94,10 @@ export async function getOfflineUser<T = any>(): Promise<T | null> {
 }
 
 export async function saveOfflineFeed(userId: string, posts: any[], hasMore: boolean) {
-  if (!userId || !Array.isArray(posts)) return;
+  // RELOAD/EMPTY-FEED FIX (2026-11-29): refuse empty arrays, like
+  // saveFeedSnapshot does — an empty successful page must not overwrite
+  // the last good IndexedDB page with { posts: [] }.
+  if (!userId || !Array.isArray(posts) || posts.length === 0) return;
   await putValue(`feed:${userId}`, { posts, hasMore });
 }
 

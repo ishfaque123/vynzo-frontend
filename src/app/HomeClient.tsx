@@ -157,6 +157,15 @@ export default function HomePage({
   // its edit.
   const locallyChangedPostIdsRef = useRef<Set<string>>(new Set());
   const loadInFlightRef = useRef(false);
+  // RELOAD/EMPTY-FEED FIX (2026-11-29): a manual refresh that lands
+  // while a load is already in flight. loadFeed() early-returns on
+  // the in-flight check, and the in-flight load's finally block clears
+  // forceSwapRef unused (it may have already passed its swap check, or
+  // be a keepList load, which never swaps) — so the user's
+  // pull-to-refresh was silently swallowed. Set here when a manual
+  // refresh is dropped on an in-flight load; loadFeed's finally block
+  // re-runs the load with forceSwapRef set.
+  const refreshQueuedRef = useRef(false);
   const didInitRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -227,8 +236,16 @@ export default function HomePage({
     // them, which the code already tolerates.
     // Never stack a second full load on top of one already running:
     // overlapping triggers (mount, online event, auto-retry) collapse
-    // into the single in-flight load.
-    if (loadInFlightRef.current) return;
+    // into the single in-flight load. EXCEPTION (2026-11-29): a manual
+    // refresh is an explicit "show me fresh" — if one lands while a load
+    // is in flight, remember it (refreshQueuedRef) instead of dropping
+    // it: the in-flight load may have already passed its swap check, or
+    // be a keepList load that never swaps, so forceSwapRef would
+    // otherwise be cleared unused in its finally block.
+    if (loadInFlightRef.current) {
+      if (forceSwapRef.current) refreshQueuedRef.current = true;
+      return;
+    }
     loadInFlightRef.current = true;
     if (!isAutoRetry) {
       autoRetryCountRef.current = 0;
@@ -247,12 +264,21 @@ export default function HomePage({
     // IndexedDB copy over it would only swap one cached list for another
     // before the network answer arrives. The IndexedDB copy is still
     // read for the offline early-return below.
+    // RELOAD FIX (2026-11-29): skip this paint too when the server
+    // already rendered the first page (initialPosts) — the same guard
+    // the render-phase snapshot block uses. The SSR page is always
+    // fresher than the up-to-30-minute-old cache, and painting the
+    // cache over it is exactly how a scrolled reload kept showing the
+    // same posts: the fresh SSR page was on screen, the old cache
+    // overwrote it, and the swap rule then refused to put the fresh
+    // page back. When SSR has no page (fetch failed), the cache still
+    // paints exactly as before.
     let cachedPosts: any[] | null = null;
     try {
       const cached = await getOfflineFeed(viewerId);
       if (cached?.posts?.length) {
         cachedPosts = cached.posts;
-        if (!paintedSnapshotRef.current) {
+        if (!paintedSnapshotRef.current && !(initialPosts && initialPosts.length > 0)) {
           setPosts(cached.posts);
           setHasMore(!!cached.hasMore);
           setOffset(cached.posts.length);
@@ -313,6 +339,9 @@ export default function HomePage({
           setHasMore(!!result.data.hasMore);
           setOffset(result.data.posts.length);
           forceSwapRef.current = false;
+          // The manual refresh was honoured by this swap, so no queued
+          // re-run is needed (see the finally block below).
+          refreshQueuedRef.current = false;
         }
         // STALE-FEED FIX (2026-11-28) — MERGE-OUT: even when the full
         // swap is blocked, drop on-screen posts that the fresh first
@@ -324,12 +353,24 @@ export default function HomePage({
         // swap above ran, the list already IS the fresh page and this
         // is a no-op. Offset is left untouched: it counts posts the
         // server has already returned, not posts on screen.
-        const freshPostIds = new Set((result.data.posts || []).map((p: any) => p.id));
+        // EMPTY-FEED FIX (2026-11-29): the merge-out must NEVER be able
+        // to leave the screen empty while the server returned posts.
+        // The fresh page holds only unseen posts (SEEN RULE 2), so after
+        // a scrolled load the on-screen list can share no ids with it
+        // at all — the old code filtered everything out and the screen
+        // showed "No posts yet" with no error. If the filtered list
+        // would be empty while the fresh page is non-empty, fall through
+        // to the fresh page instead. The stale-post removal above is
+        // untouched in every non-empty case.
+        const freshPosts = result.data.posts || [];
+        const freshPostIds = new Set(freshPosts.map((p: any) => p.id));
         setPosts((prev: any[]) => {
           const kept = prev.filter(
             (p: any) => freshPostIds.has(p.id) || locallyChangedPostIdsRef.current.has(p.id),
           );
-          return kept.length === prev.length ? prev : kept;
+          if (kept.length === prev.length) return prev;
+          if (kept.length === 0 && freshPosts.length > 0) return freshPosts;
+          return kept;
         });
         setFeedOffline(false);
         await saveOfflineFeed(viewerId, result.data.posts, !!result.data.hasMore);
@@ -400,6 +441,17 @@ export default function HomePage({
       // native spinner must hide once this load is over either way.
       forceSwapRef.current = false;
       notifyRefreshDone();
+      // RELOAD/EMPTY-FEED FIX (2026-11-29): a manual refresh that landed
+      // while this load was in flight was queued (see the in-flight
+      // early-return above) instead of being dropped. Re-run the load
+      // with the swap flag set, so the refresh the user asked for
+      // actually happens. The re-run sets loadInFlightRef synchronously
+      // before its first await, so it cannot stack on itself.
+      if (refreshQueuedRef.current) {
+        refreshQueuedRef.current = false;
+        forceSwapRef.current = true;
+        void loadFeed();
+      }
     }
   }
 
