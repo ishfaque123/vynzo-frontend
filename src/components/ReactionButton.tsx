@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { setReaction } from '@/lib/api/postApi';
-import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { useLoginGate } from '@/components/LoginGateOverlay';
 import { playReactionSound } from '@/lib/sounds';
 import ReactionIcon from './ReactionIcon';
 
@@ -27,7 +27,7 @@ function ThumbIcon({ filled = false }: { filled?: boolean }) {
 }
 
 export default function ReactionButton({ postId, myReaction, likeCount, onChange, currentUser }: { postId: string; myReaction: string | null; likeCount: number; onChange: (reaction: string | null, count: number) => void; currentUser?: any; }) {
-  const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
   const [showPicker, setShowPicker] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [justReacted, setJustReacted] = useState(false);
@@ -57,15 +57,19 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
   }, [justReacted]);
 
   function openPicker() {
+    // Guest gate: a guest long-pressing for reactions sees the Login
+    // Required card first (owner correction 2026-11-29) — the picker
+    // itself never opens for a guest.
+    if (!currentUser) { showLoginGate('like'); return; }
     window.dispatchEvent(new CustomEvent('reaction-picker-open', { detail: postId }));
     setShowPicker(true);
   }
 
   async function apply(type: string) {
-    // Guest gate: redirect to /login?next=<this page> BEFORE the
-    // optimistic UI update, so a guest never sees a like flash on
-    // and then silently revert.
-    if (!requireLogin(currentUser)) return;
+    // Guest gate: show the Login Required card BEFORE the optimistic
+    // UI update, so a guest never sees a like flash on and then
+    // silently revert. No redirect happens here.
+    if (!currentUser) { setShowPicker(false); showLoginGate('like'); return; }
     // Debounce: ignore rapid clicks while a request is in flight
     // UI already updated optimistically, so user sees instant feedback
     if (requestInFlight.current) return;
@@ -243,6 +247,7 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
           <ThumbIcon />
         )}
       </button>
+      {loginGate}
     </div>
   );
 }

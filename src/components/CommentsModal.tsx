@@ -5,7 +5,7 @@ import CommentItem from './CommentItem';
 import Avatar from './Avatar';
 import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
 import { addComment } from '@/lib/api/commentApi';
-import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { useLoginGate } from '@/components/LoginGateOverlay';
 import { playCommentSound } from '@/lib/sounds';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -30,7 +30,7 @@ const CLOSE_THRESHOLD_PX = 100;
 const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
 export default function CommentsModal({ post, currentUser, comments, commentText, setCommentText, replyTo, setReplyTo, onAddComment, onCommentsChanged, onClose }: any) {
-  const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [dragY, setDragY] = useState(0);
   const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null);
@@ -112,10 +112,11 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   }
 
   async function handleSend() {
-    // Comment writing needs an account; reading stays open. Redirect
-    // before anything is submitted (the parent handler is gated too;
+    // Comment writing needs an account; reading stays open. The
+    // Login Required card appears first (owner correction 2026-11-29)
+    // — before anything is submitted (the parent handler is gated too;
     // this is the second line of defence).
-    if (!requireLogin(currentUser)) return;
+    if (!currentUser) { showLoginGate('comment'); return; }
     if (postingRef.current || !commentText.trim()) return;
     postingRef.current = true;
     setPosting(true);
@@ -140,8 +141,9 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   // The typed draft is left untouched: only the reply context is consumed.
   async function sendQuickEmoji(emoji: string) {
     // Quick-emoji comments call the API directly (not via the parent
-    // handler), so they need their own guest gate.
-    if (!requireLogin(currentUser)) return;
+    // handler), so they need their own guest gate: the Login Required
+    // card first, before anything is posted.
+    if (!currentUser) { showLoginGate('comment'); return; }
     if (postingRef.current) return;
     postingRef.current = true;
     setPosting(true);
@@ -266,6 +268,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   const modalHeight = viewport ? Math.round(viewport.height * 0.9) : undefined;
 
   return (
+    <>
     <div className="z-50 flex items-end justify-center bg-black/40" style={wrapperStyle} onClick={onClose}>
       <div
         className="flex w-full max-w-xl flex-col rounded-t-2xl bg-white"
@@ -459,6 +462,8 @@ export default function CommentsModal({ post, currentUser, comments, commentText
         </div>
       </div>
     </div>
+    {loginGate}
+    </>
   );
 
   function toggleExpand(id: string) {

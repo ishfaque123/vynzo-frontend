@@ -10,6 +10,7 @@ import FollowButton from './FollowButton';
 import PostContent from './PostContent';
 import { hidePost, recordPostView } from '@/lib/api/postApi';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { useLoginGate } from '@/components/LoginGateOverlay';
 import VerifiedBadge from './VerifiedBadge';
 import Avatar from './Avatar';
 import PhotoViewer from './PhotoViewer';
@@ -278,6 +279,7 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
 
 export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false }: any) {
   const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
   const isOwner = currentUser?.username === post?.author?.username;
   const [hiding, setHiding] = useState(false);
   const [countDelta, setCountDelta] = useState(0);
@@ -335,6 +337,15 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
     observer.observe(el);
     return () => observer.disconnect();
   }, [post.id, offline, currentUser?.id]);
+
+  function handleShareClick() {
+    // Share is login-gated for guests (owner correction 2026-11-29):
+    // the Login Required card appears first, before the share sheet
+    // opens. After login the guest returns here and can share. The
+    // share event itself is still recorded by ShareModal once opened.
+    if (!currentUser) { showLoginGate('share'); return; }
+    onShare(post.id);
+  }
 
   async function handleHideClick() {
     // Guest gate: hiding is a personalisation action — redirect to
@@ -468,10 +479,11 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         <button onClick={() => onToggleComments(post.id)} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
           <CommentIcon />
         </button>
-        <button onClick={() => onShare(post.id)} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
+        <button onClick={handleShareClick} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
           <ShareIcon />
         </button>
       </div>
+      {loginGate}
     </div>
   );
 }

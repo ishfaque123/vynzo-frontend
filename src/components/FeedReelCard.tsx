@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ShareModal from './ShareModal';
 import { toggleReelLike, recordReelView } from '@/lib/api/reelApi';
-import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { useLoginGate } from '@/components/LoginGateOverlay';
 import Avatar from './Avatar';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { isBoostCountryPk } from '@/lib/api/boostApi';
@@ -149,7 +149,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   const [likeCount, setLikeCount] = useState(Number(reel.likeCount || 0));
   const [liking, setLiking] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -199,9 +199,10 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   async function handleLike(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    // Guest gate before the optimistic like, so it never flashes on
-    // and reverts: redirect to /login?next=<this page> instead.
-    if (!requireLogin(currentUser)) return;
+    // Guest gate: show the Login Required card before the optimistic
+    // like, so it never flashes on and reverts (owner correction
+    // 2026-11-29). No redirect happens here.
+    if (!currentUser) { showLoginGate('like'); return; }
     if (liking) return;
     const nextLiked = !liked;
     setLiked(nextLiked);
@@ -227,6 +228,10 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   function openShare(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    // Share is login-gated for guests (owner correction 2026-11-29):
+    // the Login Required card appears first, before any share sheet
+    // opens. After login the guest returns here and can share.
+    if (!currentUser) { showLoginGate('share'); return; }
     setShareOpen(true);
   }
 
@@ -296,6 +301,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
       </div>
     </div>
     {shareOpen && <ShareModal onClose={() => setShareOpen(false)} reelId={reel.id} initialShareCode={reel.shareCode ?? null} />}
+    {loginGate}
     </>
   );
 }
