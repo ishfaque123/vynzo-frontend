@@ -1,0 +1,78 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+// Security headers for frianzo.online (OpenNext / Cloudflare Workers).
+// ---------------------------------------------------------------------
+// Page responses are served by the Next.js worker, so these headers are
+// set here in middleware — it is guaranteed to run on document routes.
+// Static assets (public/, /_next/static/*) never reach middleware; they
+// are covered by public/_headers instead. Do NOT duplicate these headers
+// in next.config.js headers(): next.config.js headers() can be silently
+// dropped by the OpenNext/Cloudflare adapter, and duplicating them
+// produces merged, doubled header values in production.
+//
+// The Content-Security-Policy uses a per-request nonce (see below). A
+// strict script-src without a nonce would break Next.js itself, whose
+// hydration scripts are inline <script> blocks.
+
+const R2_HOST = 'https://pub-72f9ea3dc70249cdb12b7e61642d0bb7.r2.dev';
+const API_URL = 'https://api.frianzo.online';
+
+function buildCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://pagead2.googlesyndication.com`,
+    // 99 inline style={{...}} usages in src/ — React inline styles need
+    // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
+    // this is the standard, accepted trade-off.
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' blob: ${R2_HOST}`,
+    `media-src 'self' blob: ${R2_HOST}`,
+    "font-src 'self'",
+    `connect-src 'self' ${API_URL}`,
+    // Adsterra ad iframes (bicea.org) + AdSense ad iframes
+    // (googleads.g.doubleclick.net — created by the pagead2 loader).
+    "frame-src 'self' https://bicea.org https://googleads.g.doubleclick.net",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    // PayFast hosted checkout: the Blue Tick form POSTs to the PayFast
+    // gateway (host from the backend env PAYFAST_BASE_URL, default
+    // ipguat.apps.net.pk, production ipg1.apps.net.pk).
+    "form-action 'self' https://*.apps.net.pk",
+    "frame-ancestors 'self'",
+  ].join('; ');
+}
+
+export function middleware(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+
+  const requestHeaders = new Headers(request.headers);
+  // Next.js reads this header and adds the nonce to its own inline
+  // hydration scripts. src/app/layout.tsx reads the same value and puts
+  // it on the two inline scripts there (theme init + boot watchdog).
+  requestHeaders.set('x-nonce', nonce);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set('Content-Security-Policy', buildCsp(nonce));
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  response.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // camera/microphone stay (self) so the /reels/camera page keeps working;
+  // cross-origin ad iframes get nothing. No browser geolocation is used.
+  response.headers.set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  return response;
+}
+
+export const config = {
+  matcher: [
+    {
+      source:
+        '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$).*)',
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
+};

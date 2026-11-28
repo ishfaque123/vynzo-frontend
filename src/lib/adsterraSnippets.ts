@@ -33,40 +33,44 @@ export const ADSTERRA_SNIPPETS = {
   socialBar: ``,
 
   /** Banner 728x90 — placement 31872375. */
-  banner728x90: `<script>
-  atOptions = {
-    'key' : 'd15ff7f4f39d0e5fcc7c764763540f4d',
-    'format' : 'iframe',
-    'height' : 90,
-    'width' : 728,
-    'params' : {}
-  };
-</script>
-<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,
+  banner728x90: `<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,
 
   /** Banner 300x250 — placement 31872376. */
-  banner300x250: `<script>
-  atOptions = {
-    'key' : '0f8a8ecafd2aea2a640608284746f1df',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
-</script>
-<script src="https://bicea.org/22/0f8a8ecafd2aea2a640608284746f1df"></script>`,
+  banner300x250: `<script src="https://bicea.org/22/0f8a8ecafd2aea2a640608284746f1df"></script>`,
 
   /** Banner 320x50 — placement 31872377. */
-  banner320x50: `<script>
-  atOptions = {
-    'key' : '102a0e7a9a62c8ec91979d4b1c6d88e9',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
-</script>
-<script src="https://bicea.org/22/102a0e7a9a62c8ec91979d4b1c6d88e9"></script>`,
+  banner320x50: `<script src="https://bicea.org/22/102a0e7a9a62c8ec91979d4b1c6d88e9"></script>`,
+} as const;
+
+/**
+ * atOptions for the three banner units. The snippet constants used to carry
+ * these as inline <script> blocks, but inline scripts are blocked by the
+ * site's Content-Security-Policy, so AdsterraSlot now sets window.atOptions
+ * from this map (in component JS) just before injecting the external script.
+ * Same values, same order, same behaviour as the old inline blocks.
+ */
+export const ADSTERRA_AT_OPTIONS = {
+  '31872375': {
+    key: 'd15ff7f4f39d0e5fcc7c764763540f4d',
+    format: 'iframe',
+    height: 90,
+    width: 728,
+    params: {},
+  },
+  '31872376': {
+    key: '0f8a8ecafd2aea2a640608284746f1df',
+    format: 'iframe',
+    height: 250,
+    width: 300,
+    params: {},
+  },
+  '31872377': {
+    key: '102a0e7a9a62c8ec91979d4b1c6d88e9',
+    format: 'iframe',
+    height: 50,
+    width: 320,
+    params: {},
+  },
 } as const;
 
 export type AdsterraSnippetKey = keyof typeof ADSTERRA_SNIPPETS;

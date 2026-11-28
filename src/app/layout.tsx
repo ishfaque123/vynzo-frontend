@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import Shell from '@/components/Shell';
 import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
@@ -106,11 +107,18 @@ const structuredData = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // CSP nonce (set by src/middleware.ts as the x-nonce request header).
+  // The two inline scripts below carry it so they still run under the
+  // strict Content-Security-Policy; Next.js also applies it to its own
+  // hydration scripts.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   return (
     <html lang="en">
       <head>
         <script
+          nonce={nonce}
           // Render-blocking theme init: applies the `dark` class before first
           // paint so cold starts never flash a white page. Mirrors
           // ThemeProvider's logic (localStorage `vynzo_theme`, else the OS
@@ -122,6 +130,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <script
+          nonce={nonce}
           // Boot watchdog (2026-11-18 blank-screen fix): if the app bundle
           // fails to boot — e.g. a phone WebView still holds a stale cached
           // shell whose script chunks no longer exist after a deploy — the

@@ -25,16 +25,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
+import { ADSTERRA_AT_OPTIONS, ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 
 function AdsterraSlot({
   snippet,
   placementId,
   className,
+  atOptions,
 }: {
   snippet: string;
   placementId: string;
   className?: string;
+  atOptions?: { key: string; format: string; height: number; width: number; params: Record<string, unknown> };
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const hasCode = snippet.trim().length > 0;
@@ -42,10 +44,19 @@ function AdsterraSlot({
   useEffect(() => {
     if (!hasCode || !ref.current) return;
     const el = ref.current;
+    // The banner units used to carry their `atOptions` in an inline
+    // <script> block inside the snippet. Inline scripts are blocked by the
+    // site's Content-Security-Policy, so the options are set here from
+    // component JS (same values, same order) just before the external
+    // Adsterra script is injected — it reads window.atOptions on load.
+    if (atOptions) (window as any).atOptions = atOptions;
     el.innerHTML = snippet;
     // Scripts inserted via innerHTML are inert — replace each with a fresh
     // element (same attributes and body) so the browser executes it.
+    // Scripts without a src (inline blocks) are skipped: the CSP blocks
+    // them, and the snippet constants no longer contain any.
     el.querySelectorAll('script').forEach((old) => {
+      if (!old.getAttribute('src')) return;
       const fresh = document.createElement('script');
       Array.from(old.attributes).forEach((attr) =>
         fresh.setAttribute(attr.name, attr.value),
@@ -53,7 +64,7 @@ function AdsterraSlot({
       fresh.textContent = old.textContent;
       old.replaceWith(fresh);
     });
-  }, [snippet, hasCode]);
+  }, [snippet, hasCode, atOptions]);
 
   if (!hasCode) return null;
 
@@ -67,9 +78,9 @@ function AdsterraSlot({
 }
 
 const BANNERS = {
-  '728x90': { snippet: ADSTERRA_SNIPPETS.banner728x90, placementId: '31872375' },
-  '300x250': { snippet: ADSTERRA_SNIPPETS.banner300x250, placementId: '31872376' },
-  '320x50': { snippet: ADSTERRA_SNIPPETS.banner320x50, placementId: '31872377' },
+  '728x90': { snippet: ADSTERRA_SNIPPETS.banner728x90, placementId: '31872375', atOptions: ADSTERRA_AT_OPTIONS['31872375'] },
+  '300x250': { snippet: ADSTERRA_SNIPPETS.banner300x250, placementId: '31872376', atOptions: ADSTERRA_AT_OPTIONS['31872376'] },
+  '320x50': { snippet: ADSTERRA_SNIPPETS.banner320x50, placementId: '31872377', atOptions: ADSTERRA_AT_OPTIONS['31872377'] },
 } as const;
 
 /** Reusable banner slot for the three approved banner sizes. */
@@ -85,6 +96,7 @@ export function AdsterraBanner({
     <AdsterraSlot
       snippet={banner.snippet}
       placementId={banner.placementId}
+      atOptions={banner.atOptions}
       className={className}
     />
   );
