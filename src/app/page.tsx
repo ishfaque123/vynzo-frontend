@@ -8,15 +8,19 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata = {
-  title: 'Frianzo - Connect. Share. Discover. | Free Social App',
+  // Worldwide positioning: the homepage title and copy must never frame
+  // Frianzo as Pakistan-only. Title and description below are the global
+  // wording suggested for the homepage (see workspace notes, 2026-11-23);
+  // the previous text called it "Pakistan's free social app".
+  title: { absolute: 'Frianzo – Posts, Reels & Chat Social App' },
   description:
-    'Frianzo is Pakistan\u2019s free social app for sharing posts, photos, stories and reels, chatting with friends on built-in Messenger, and discovering people. Download free on Google Play.',
+    'Share posts, watch short reels, and chat with friends on Frianzo. Explore creator guides on frianzo.online and download the free social app for Android.',
   keywords:
-    'Frianzo, Frianzo app, social app Pakistan, free social media app, share reels, share photos, chat app, download Frianzo, Pakistani social network',
+    'Frianzo, Frianzo app, free social media app, share reels, share photos, chat app, download Frianzo, social network',
   openGraph: {
-    title: 'Frianzo - Connect. Share. Discover.',
+    title: 'Frianzo – Posts, Reels & Chat Social App',
     description:
-      'Pakistan\u2019s free social app: posts, reels, stories, Messenger and more. Download free on Google Play.',
+      'Free social app: posts, reels, stories, Messenger and more. Download free on Google Play.',
     type: 'website',
     url: 'https://www.frianzo.online/',
     siteName: 'Frianzo',
@@ -24,9 +28,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Frianzo - Connect. Share. Discover.',
+    title: 'Frianzo – Posts, Reels & Chat Social App',
     description:
-      'Pakistan\u2019s free social app: posts, reels, stories, Messenger and more. Download free on Google Play.',
+      'Free social app: posts, reels, stories, Messenger and more. Download free on Google Play.',
     images: ['/logo.png'],
   },
 };
