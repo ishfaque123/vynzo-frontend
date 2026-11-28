@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { setReaction } from '@/lib/api/postApi';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { playReactionSound } from '@/lib/sounds';
 import ReactionIcon from './ReactionIcon';
 
@@ -25,7 +26,8 @@ function ThumbIcon({ filled = false }: { filled?: boolean }) {
   );
 }
 
-export default function ReactionButton({ postId, myReaction, likeCount, onChange }: { postId: string; myReaction: string | null; likeCount: number; onChange: (reaction: string | null, count: number) => void; }) {
+export default function ReactionButton({ postId, myReaction, likeCount, onChange, currentUser }: { postId: string; myReaction: string | null; likeCount: number; onChange: (reaction: string | null, count: number) => void; currentUser?: any; }) {
+  const requireLogin = useRequireLogin();
   const [showPicker, setShowPicker] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [justReacted, setJustReacted] = useState(false);
@@ -60,6 +62,10 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
   }
 
   async function apply(type: string) {
+    // Guest gate: redirect to /login?next=<this page> BEFORE the
+    // optimistic UI update, so a guest never sees a like flash on
+    // and then silently revert.
+    if (!requireLogin(currentUser)) return;
     // Debounce: ignore rapid clicks while a request is in flight
     // UI already updated optimistically, so user sees instant feedback
     if (requestInFlight.current) return;

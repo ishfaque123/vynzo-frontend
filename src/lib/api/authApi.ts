@@ -1,4 +1,5 @@
 import { clearOfflineCache } from '@/lib/offline/feedCache';
+import { clearAllFeedSnapshots } from '@/lib/offline/feedSnapshot';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -144,9 +145,56 @@ export async function logoutRequest() {
   const result = await readJson(res);
   if (result.success) {
     await clearOfflineCache();
+    // Logout must clear the feed snapshots itself — including the guest
+    // key (frianzo:feed-snapshot:guest) — not only via the 401 path in
+    // useAuth. A clean logout never produces a 401, so without this the
+    // snapshots survived logout and could paint the old account's (or
+    // the guest's) first page under the next login on this device.
+    // clearAllFeedSnapshots removes every frianzo:feed-snapshot:* key,
+    // whichever account it belongs to.
+    clearAllFeedSnapshots();
+    // Unregister the service worker and clear its caches, with the same
+    // technique as the boot-heal script in layout.tsx: a logged-out user
+    // must never be served cached logged-in shell/data. Best-effort and
+    // never blocking: logout succeeds even if the SW APIs are missing.
+    await clearServiceWorkerAndCaches();
     notifyLoggedOut();
   }
   return result;
+}
+
+// Best-effort service-worker + cache clear on logout (same technique as
+// the boot-heal script in layout.tsx). Runs only in the browser; safe to
+// call during server rendering (no-ops when navigator/caches are absent).
+async function clearServiceWorkerAndCaches(): Promise<void> {
+  try {
+    if (typeof window === 'undefined') return;
+    const tasks: Promise<unknown>[] = [];
+    if ('serviceWorker' in navigator) {
+      tasks.push(
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+          .catch(() => {}),
+      );
+    }
+    if (typeof caches !== 'undefined' && caches.keys) {
+      tasks.push(
+        caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+          .catch(() => {}),
+      );
+    }
+    if (tasks.length) {
+      await Promise.race([
+        Promise.all(tasks),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    }
+  } catch {
+    // Logout must never fail because cleanup failed.
+  }
 }
 
 export async function deleteAccountRequest() {
@@ -208,5 +256,16 @@ export async function verifyEmailCode(email: string, code: string) {
     method: 'POST', credentials: 'include', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, code }),
   });
-  return readJson(res);
+  const result = await readJson(res);
+  if (result.success) {
+    // Profile gating (2026-11-29): an email-OTP sign-in must hydrate auth
+    // everywhere BEFORE the ?next= return navigation lands. Without this
+    // broadcast, mounted useAuth instances (Shell, the feed) kept their
+    // stale logged-out state after login, so the destination page rendered
+    // under guest chrome — and a cached guest payload could flash Login
+    // Required. Every mounted instance now reloads /api/auth/me at once,
+    // exactly as an account switch does.
+    notifyAccountSwitched();
+  }
+  return result;
 }

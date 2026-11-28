@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import ShareModal from './ShareModal';
 import { toggleReelLike, recordReelView } from '@/lib/api/reelApi';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import Avatar from './Avatar';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { isBoostCountryPk } from '@/lib/api/boostApi';
@@ -148,6 +149,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   const [likeCount, setLikeCount] = useState(Number(reel.likeCount || 0));
   const [liking, setLiking] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const requireLogin = useRequireLogin();
 
   useEffect(() => {
     const el = containerRef.current;
@@ -181,7 +183,9 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   // logic cannot exclude it. Best-effort only: recordReelView never
   // throws and never surfaces an error; playback is untouched.
   useEffect(() => {
-    if (!inView) return;
+    // Guest views are NOT counted in phase 1: skip the view calls
+    // for guests (the endpoint is auth-only).
+    if (!inView || !currentUser) return;
     const startTime = Date.now();
     void recordReelView(reel.id, 0);
     return () => {
@@ -195,6 +199,9 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   async function handleLike(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
+    // Guest gate before the optimistic like, so it never flashes on
+    // and reverts: redirect to /login?next=<this page> instead.
+    if (!requireLogin(currentUser)) return;
     if (liking) return;
     const nextLiked = !liked;
     setLiked(nextLiked);

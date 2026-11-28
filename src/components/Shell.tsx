@@ -9,6 +9,7 @@ import { fetchUnreadCount } from '@/lib/api/notificationApi';
 import { fetchConversations } from '@/lib/api/messageApi';
 import { logoutRequest } from '@/lib/api/authApi';
 import { fetchDashboard, fetchFollowCounts } from '@/lib/api/userApi';
+import { buildLoginUrl } from '@/lib/auth/requireLogin';
 import UsageTracker from '@/components/UsageTracker';
 import PushRegistrar from '@/components/PushRegistrar';
 import ReviewPrompter from '@/components/ReviewPrompter';
@@ -279,9 +280,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       // Persist the cleared session in the Android WebView immediately,
       // then hard-navigate for a clean slate (permanent fix for the
       // broken-session issue after rapid account switching + logout).
+      // Destination is the guest FEED (2026-11-29, owner spec) — never
+      // /login: after logout the user lands on the open feed and can
+      // browse as a guest, tapping Log in only when they choose to.
       (window as any).FrianzoNative?.flushCookies?.();
       setDrawerOpen(false);
-      window.location.href = '/login';
+      window.location.href = '/';
     }
   }
 
@@ -296,8 +300,46 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const isMessagesList = currentPath === '/messages' || currentPath === '/messages/new';
   const hideHeader = hideChrome || isReels || isMessagesList;
 
+  // Guest chrome (2026-11-29, phase 1): logged-out visitors used to get
+  // no header, no bottom nav and NO login button at all. Guests now get
+  // a header with a visible Log in / Sign up button and a bottom nav
+  // (Home / Reels / Search / Profile, which goes to login). Messages
+  // and Notifications badges are not rendered for guests — they have
+  // no messages or notifications. Chrome-free routes (login, compose,
+  // share links, chat threads, follow lists) stay bare.
   if (!isAuthenticated) {
-    return <>{isAuthenticated && <UsageTracker />}{children}</>;
+    if (hideChrome) {
+      return <>{children}</>;
+    }
+    const guestLoginHref = buildLoginUrl(currentPath || '/');
+    return (
+      <div className="flex min-h-screen flex-col bg-slate-50">
+        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
+          <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
+            <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
+            <Link href={guestLoginHref} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
+              Log in / Sign up
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 pb-16">{children}</main>
+
+        <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-white" aria-label="Guest navigation">
+          <div className="mx-auto flex max-w-xl md:max-w-5xl items-center justify-around py-2">
+            <Link href="/" onClick={handleHomeTap} aria-label="Home" className="p-2"><HomeIcon active={currentPath === '/'} /></Link>
+            <Link href="/reels" aria-label="Reels" className="p-2"><ReelsIcon active={currentPath === '/reels'} /></Link>
+            <Link href="/search" aria-label="Search" className="p-2"><SearchIcon active={currentPath === '/search'} /></Link>
+            {/* Profile gating (2026-11-29): the tab stays visible and
+                navigates to /profile, which renders the Login Required
+                screen — NOT an instant redirect to /login. The header
+                "Log in / Sign up" button above still goes straight to
+                /login?next=<current page>. */}
+            <Link href="/profile" aria-label="Profile" className="p-2"><ProfileIcon active={currentPath === '/profile'} /></Link>
+          </div>
+        </nav>
+      </div>
+    );
   }
 
   const profileHref = user?.username ? `/u/${user.username}` : '/settings';

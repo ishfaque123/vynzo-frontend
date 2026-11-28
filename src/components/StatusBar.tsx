@@ -38,6 +38,13 @@ function TextIcon() {
 }
 
 export default function StatusBar({ user, offline = false }: { user: any; offline?: boolean }) {
+  // Guest feed (2026-11-29, phase 1): the stories row is hidden for
+  // guests — stories are following-scoped and close-friends-gated, so
+  // there is nothing public to show. Returning null here (before any
+  // fetch or user.id dereference) also makes the component null-safe:
+  // it used to dereference user.id unconditionally, which crashed the
+  // moment HomeClient rendered with user = null.
+  if (!user) return null;
   const [groups, setGroups] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewerOpenIndex, setViewerOpenIndex] = useState<number | null>(null);
@@ -69,13 +76,13 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
     load();
   }, [offline]);
 
-  const myGroup = groups.find((g) => g.userId === user.id);
-  const otherGroups = groups.filter((g) => g.userId !== user.id);
+  const myGroup = groups.find((g) => g.userId === user?.id);
+  const otherGroups = groups.filter((g) => g.userId !== user?.id);
 
   function handleAvatarClick() {
     if (offline) return;
     if (myGroup && myGroup.items.length > 0) {
-      const idx = groups.findIndex((g) => g.userId === user.id);
+      const idx = groups.findIndex((g) => g.userId === user?.id);
       setViewerOpenIndex(idx);
     } else {
       setPickerOpen(true);
@@ -344,7 +351,7 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
         <StatusViewer
           groups={groups}
           startGroupIndex={viewerOpenIndex}
-          currentUserId={user.id}
+          currentUserId={user?.id}
           onClose={() => {
             setViewerOpenIndex(null);
             load();

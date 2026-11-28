@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useRef } from 'react';
@@ -19,6 +20,7 @@ import FeedReelCard from '@/components/FeedReelCard';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import LoginRequiredCard from '@/components/LoginRequiredCard';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { isBoostCountryPk } from '@/lib/api/boostApi';
@@ -220,18 +222,44 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 } = {}) {
   const params = useParams();
   const router = useRouter();
+  const requireLogin = useRequireLogin();
   const username = params.username as string;
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, verified: authVerified } = useAuth();
+  // Profile gating, client side (2026-11-29): the server page already
+  // keeps guests off this component, but a stale session cookie (or a
+  // client-side navigation that reused a logged-in payload) can still
+  // mount it while logged out. `verified` is only true after /api/auth/me
+  // has answered in this session, so isGuest is never true for a
+  // just-logged-in user whose auth check is still running — they see the
+  // spinner below, never a flash of "Login Required". While auth is
+  // unresolved and there is no cached user, authResolved is false and the
+  // load effect below waits instead of fetching profile data as a guest.
+  const isGuest = authVerified && !currentUser;
+  const authResolved = !!currentUser || authVerified;
   // Boost (app-only): profile Boost button + My Boosts entry show only
   // inside the frianzo-app WebView, on the user's OWN profile, when
   // their country is PK.
   const inApp = useInFrianzoApp();
   const showBoostEntry = inApp && isBoostCountryPk(currentUser?.country);
   const cachedEntry = profileCache.get(username);
-  const firstProfile = cachedEntry?.profile ?? initialProfile ?? null;
+  // G26 (cached-profile paint): the cached profile/counts/posts/reels
+  // below paint ONLY once auth has resolved (a cached user exists, or
+  // /api/auth/me has answered). Before that, a guest — or a stale
+  // session that has not settled yet — must never see a profile cached
+  // from an earlier logged-in session paint, even for one frame. The
+  // server-side page gate is the primary defence; this is the second:
+  // with auth unresolved the component mounts empty (spinner) and the
+  // load effect paints from the cache only after auth confirms a user.
+  // A logged-in user with a cached user paints exactly as before.
+  const canPaintCache = authResolved;
+  const firstProfile = canPaintCache ? (cachedEntry?.profile ?? initialProfile ?? null) : null;
   const [profile, setProfile] = useState<any>(firstProfile);
-  const [counts, setCounts] = useState(cachedEntry?.counts ?? initialCounts ?? { followers: 0, following: 0 });
-  const [friendStatus, setFriendStatus] = useState<string>(cachedEntry?.friendStatus || firstProfile?.friendStatus || 'none');
+  const [counts, setCounts] = useState(
+    canPaintCache ? (cachedEntry?.counts ?? initialCounts ?? { followers: 0, following: 0 }) : { followers: 0, following: 0 },
+  );
+  const [friendStatus, setFriendStatus] = useState<string>(
+    canPaintCache ? (cachedEntry?.friendStatus || firstProfile?.friendStatus || 'none') : 'none',
+  );
   // True only after the viewer's own posts/reels data has loaded. The
   // first paint carries no viewer state (no "my reaction", no real
   // follow status), so it must never be written back into the cache.
@@ -254,10 +282,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [profileError, setProfileError] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
-  const [posts, setPosts] = useState<any[]>(cachedEntry?.posts ?? initialPosts ?? []);
-  const [postsLoading, setPostsLoading] = useState(!cachedEntry && !initialPosts);
-  const [reels, setReels] = useState<any[]>(cachedEntry?.reels ?? initialReels ?? []);
-  const [reelsLoading, setReelsLoading] = useState(!cachedEntry && !initialReels);
+  const [posts, setPosts] = useState<any[]>(canPaintCache ? (cachedEntry?.posts ?? initialPosts ?? []) : []);
+  // G26 companion: when the cache paint is held back (auth unresolved)
+  // the lists start in their loading state too, so the tabs can never
+  // flash an empty "No posts yet" before the fetch lands.
+  const [postsLoading, setPostsLoading] = useState(!canPaintCache || (!cachedEntry && !initialPosts));
+  const [reels, setReels] = useState<any[]>(canPaintCache ? (cachedEntry?.reels ?? initialReels ?? []) : []);
+  const [reelsLoading, setReelsLoading] = useState(!canPaintCache || (!cachedEntry && !initialReels));
   const [activeTab, setActiveTab] = useState<'all' | 'reels' | 'photos'>('all');
   const [openComments, setOpenComments] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, any[]>>({});
@@ -333,6 +364,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   useEffect(() => {
+    // Guests never fetch profile data: no profile, posts, reels or
+    // highlights request, and no cached/offline copy is painted. While
+    // auth is still resolving (no cached user yet) wait for it instead of
+    // guessing — the render below shows the spinner in that window.
+    if (!authResolved || isGuest) return;
     const cached = profileCache.get(username);
     if (retryKey === 0 && cached && Date.now() - cached.savedAt < PROFILE_CACHE_FRESH_MS) {
       // Fresh enough: the initializers already painted the cached
@@ -461,7 +497,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     }).catch(() => {});
 
     return () => { cancelled = true; };
-  }, [username, retryKey]);
+  }, [username, retryKey, authResolved, isGuest]);
 
   // Write the on-screen state back to the navigation cache, so the
   // next visit paints exactly this (follow state and counts included).
@@ -488,6 +524,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }, [username, profile, counts, friendStatus, posts, reels]);
 
   async function handleFollow() {
+    if (!requireLogin(currentUser)) return;
     if (!profile || followBusy) return;
     setFollowBusy(true);
     try {
@@ -576,6 +613,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   async function handleMessage() {
+    if (!requireLogin(currentUser)) return;
     if (!profile || messaging) return;
     setMessaging(true);
     try {
@@ -593,6 +631,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   async function handleBlockToggle() {
+    if (!requireLogin(currentUser)) return;
     if (!profile || blockBusy) return;
     setBlockBusy(true);
     setMoreOpen(false);
@@ -647,6 +686,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     if (!comments[postId]) await loadComments(postId);
   }
   async function handleAddComment(postId: string) {
+    if (!requireLogin(currentUser)) return;
     if (!commentText.trim()) return;
     const result = await addComment(postId, commentText, replyTo?.postId === postId ? replyTo.commentId : undefined);
     if (result.success) {
@@ -658,6 +698,16 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     } else {
       return result;
     }
+  }
+
+  // Profile gating: a confirmed guest (server-verified logged out) sees
+  // Login Required, never the profile — this branch runs before the
+  // spinner, because a guest's load effect never ran and `loading` may
+  // still be true. A just-logged-in user can never land here: isGuest
+  // stays false until /api/auth/me has answered, and while it is still
+  // answering the spinner below is shown instead.
+  if (isGuest) {
+    return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}`} />;
   }
 
   // No full-page skeleton: profiles with a saved copy paint instantly
@@ -674,13 +724,33 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     return (
       <div className="flex flex-col items-center gap-3 p-8 text-center">
         <p className="text-slate-500">Could not load this profile. Please try again.</p>
-        <button onClick={() => setRetryKey((k) => k + 1)} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
-          Try again
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setRetryKey((k) => k + 1)} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+            Try again
+          </button>
+          {/* G27: a deleted user fails the same way as a network error,
+              so "Try again" alone loops forever on a missing profile.
+              The way back is always offered next to it. */}
+          <Link href="/" className="rounded-lg border px-4 py-2 text-sm font-medium text-slate-700">
+            Back to Feed
+          </Link>
+        </div>
       </div>
     );
   }
-  if (!profile) return <p className="p-8 text-center text-slate-500">User not found.</p>;
+  // Deleted-user 404: a guest who opened /u/deleted_user, logged in and
+  // landed here gets a clear way back instead of a dead end. The button
+  // goes to the feed, not back to /login.
+  if (!profile) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-slate-500">User not found.</p>
+        <Link href="/" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+          Back to Feed
+        </Link>
+      </div>
+    );
+  }
 
   const isMe = profile ? currentUser?.username === profile.username : false;
 

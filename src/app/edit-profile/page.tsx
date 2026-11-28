@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
+import GuestGate from '@/components/GuestGate';
 import { fetchUserProfile, updateProfile } from '@/lib/api/userApi';
 import Toast from '@/components/Toast';
 
@@ -32,7 +33,7 @@ function PrivacyToggle({ isPublic, onChange }: { isPublic: boolean; onChange: (v
 
 export default function EditProfilePage() {
   const router = useRouter();
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -51,7 +52,13 @@ export default function EditProfilePage() {
   const [privacy, setPrivacy] = useState<Record<string, boolean>>(INTRO_PRIVACY_DEFAULTS);
 
   useEffect(() => {
-    if (!currentUser?.username) return;
+    if (authLoading) return;
+    if (!currentUser?.username) {
+      // Logged out: nothing to load — release the skeleton so the
+      // login gate below can render instead of spinning forever.
+      setLoading(false);
+      return;
+    }
     fetchUserProfile(currentUser.username).then((result) => {
       if (result.success) {
         const u = result.data.user;
@@ -72,7 +79,7 @@ export default function EditProfilePage() {
       }
       setLoading(false);
     }).catch(() => setLoading(false));
-  }, [currentUser?.username]);
+  }, [currentUser?.username, authLoading]);
 
   function set(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -119,7 +126,7 @@ export default function EditProfilePage() {
     }
   }
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="mx-auto max-w-xl p-4">
         <div className="h-6 w-32 animate-pulse rounded bg-slate-200" />
@@ -131,6 +138,8 @@ export default function EditProfilePage() {
       </div>
     );
   }
+
+  if (!currentUser) return <GuestGate title="Edit profile needs an account" message="Sign in to edit your profile." />;
 
   const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-900';
   const labelCls = 'mb-1 block text-sm font-medium text-slate-700';

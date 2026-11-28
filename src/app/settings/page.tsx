@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@/lib/auth/useAuth';
+import GuestGate from '@/components/GuestGate';
 import { updateProfile } from '@/lib/api/userApi';
 import { compressImageFile } from '@/lib/compressImage';
 import { useRouter } from 'next/navigation';
@@ -167,7 +168,7 @@ export default function SettingsPage() {
   }
 
   if (loading) return <div className="flex justify-center py-10" role="status" aria-label="Loading settings"><div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" /></div>;
-  if (!user) return null;
+  if (!user) return <GuestGate title="Settings need an account" message="Sign in to change your settings." />;
 
   return (
     <div className="mx-auto max-w-md px-4 pb-8">

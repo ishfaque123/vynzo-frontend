@@ -9,6 +9,7 @@ import PostMenu from './PostMenu';
 import FollowButton from './FollowButton';
 import PostContent from './PostContent';
 import { hidePost, recordPostView } from '@/lib/api/postApi';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import VerifiedBadge from './VerifiedBadge';
 import Avatar from './Avatar';
 import PhotoViewer from './PhotoViewer';
@@ -276,6 +277,7 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
 }
 
 export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false }: any) {
+  const requireLogin = useRequireLogin();
   const isOwner = currentUser?.username === post?.author?.username;
   const [hiding, setHiding] = useState(false);
   const [countDelta, setCountDelta] = useState(0);
@@ -306,7 +308,10 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
   const viewedRef = useRef(false);
 
   useEffect(() => {
-    if (offline || !cardRef.current) return;
+    // Guest views are NOT counted in phase 1 (no guest identity, and
+    // the view endpoint is auth-only): skip the view call entirely
+    // for guests instead of firing a 401 on every post scrolled past.
+    if (offline || !currentUser?.id || !cardRef.current) return;
     // VIEW FIX (2026-11-10, Maria-stuck root cause): re-arm the one-shot
     // view flag whenever this effect runs — in particular when the signed-in
     // viewer changes (currentUser?.id in the deps below). Account switching
@@ -332,6 +337,11 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
   }, [post.id, offline, currentUser?.id]);
 
   async function handleHideClick() {
+    // Guest gate: hiding is a personalisation action — redirect to
+    // /login?next=<this page> BEFORE the API call, so a guest never taps
+    // Hide and watches nothing happen (the old silent 401). The menu's
+    // Hide item already gates the same way (PostMenu handleHide).
+    if (!requireLogin(currentUser)) return;
     if (hiding) return;
     setHiding(true);
     const result = await hidePost(post.id);
@@ -385,7 +395,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         )}
         {!offline && (
           <div className="flex shrink-0 items-center gap-0.5">
-            <PostMenu postId={post.id} authorId={post.author.id} isOwner={isOwner} content={post.content} commentAudience={post.commentAudience} friendStatus={post.friendStatus} isPinned={post.isPinned}
+            <PostMenu postId={post.id} authorId={post.author.id} isOwner={isOwner} content={post.content} commentAudience={post.commentAudience} friendStatus={post.friendStatus} isPinned={post.isPinned} currentUser={currentUser}
               onUpdated={(content: string, commentAudience: string) => onUpdated(post.id, content, commentAudience)}
               onDeleted={() => onDeleted(post.id)}
               onPinToggle={(pinned: boolean) => onUpdated(post.id, post.content, post.commentAudience, pinned)} />
@@ -454,7 +464,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
       <ReactionSummary post={post} countDelta={countDelta} />
 
       <div className={`flex items-center border-t border-slate-100 px-2 py-1 ${offline ? 'pointer-events-none opacity-50' : ''}`}>
-        <ReactionButton postId={post.id} myReaction={post.myReaction} likeCount={post.likeCount} onChange={(reaction: string | null, count: number) => onReactionChange(post.id, reaction, count)} />
+        <ReactionButton postId={post.id} myReaction={post.myReaction} likeCount={post.likeCount} currentUser={currentUser} onChange={(reaction: string | null, count: number) => onReactionChange(post.id, reaction, count)} />
         <button onClick={() => onToggleComments(post.id)} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
           <CommentIcon />
         </button>

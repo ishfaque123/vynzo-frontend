@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import NativeRedirect from './NativeRedirect';
 import GooglePlayButton from './GooglePlayButton';
 
 export default function PublicLanding() {
@@ -33,7 +32,6 @@ export default function PublicLanding() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-white text-slate-900">
-      <NativeRedirect />
       <div className="relative isolate">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(circle_at_top_right,_rgba(37,99,235,0.14),_transparent_42%),radial-gradient(circle_at_15%_20%,_rgba(59,130,246,0.10),_transparent_35%)]" />
 

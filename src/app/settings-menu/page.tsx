@@ -405,8 +405,9 @@ export default function SettingsMenuPage() {
       // Hard navigation (not router.push): guarantees a clean slate — no
       // surviving React state, query cache, or in-memory auth from the old
       // session. This is the permanent fix for the broken-session issue
-      // seen after rapid account switching + logout.
-      window.location.href = '/login';
+      // seen after rapid account switching + logout. Destination is the
+      // guest FEED (2026-11-29, owner spec), never /login.
+      window.location.href = '/';
       return;
     }
     setLoggingOut(false);

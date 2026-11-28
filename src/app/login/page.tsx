@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
 import { requestEmailCode, verifyEmailCode } from '@/lib/api/authApi';
+import { isSafeNext } from '@/lib/auth/requireLogin';
+import { clearGuestFeedCache } from '@/lib/guestCache';
 
 function GoogleIcon() {
   return (
@@ -89,6 +91,15 @@ function LoginForm() {
   const { isAuthenticated, loading, verified } = useAuth();
   const isSwitching = searchParams.get('switch') === '1';
   const hasError = searchParams.get('error') === 'google_auth_failed';
+  // Return-to (2026-11-29): a guest redirected here from a gated action
+  // arrives with ?next=<the page they were on>. Only same-site paths
+  // are honoured; anything else (including /login itself) falls back
+  // to the home feed. This covers the email-OTP flow only: Google
+  // sign-in leaves the site for /api/auth/google/start and the backend
+  // does not echo a return URL back after OAuth yet, so a Google
+  // sign-in still lands on the home feed (backend change needed).
+  const nextParam = searchParams.get('next');
+  const returnTo = isSafeNext(nextParam) ? nextParam : '/';
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
   const [email, setEmail] = useState('');
@@ -166,9 +177,16 @@ function LoginForm() {
     // this session (see useAuth), so this redirect fires solely for a
     // server-confirmed login — never for a merely cached user, which
     // is what used to bounce users back to / into the feed <-> login
-    // loop behind the blank-blue-screen bug.
-    if (!loading && verified && isAuthenticated && !isSwitching) router.push('/');
-  }, [loading, verified, isAuthenticated, isSwitching, router]);
+    // loop behind the blank-blue-screen bug. refresh() first clears the
+    // client router cache: a ?next= destination visited as a guest
+    // within the last 5 minutes (next.config staleTimes.dynamic) would
+    // otherwise be served from its cached guest payload — a flash of
+    // Login Required on a profile the user just signed in to see.
+    if (!loading && verified && isAuthenticated && !isSwitching) {
+      router.refresh();
+      router.push(returnTo);
+    }
+  }, [loading, verified, isAuthenticated, isSwitching, router, returnTo]);
 
   async function handleSendCode() {
     const value = email.trim().toLowerCase();
@@ -207,7 +225,19 @@ function LoginForm() {
     try {
       const result = await verifyEmailCode(value, enteredCode);
       if (result.success) {
-        router.push(result.data?.isNewUser ? '/profile-setup' : '/');
+        // The guest's stored feed must not survive into the signed-in
+        // session: evict it before navigating back (HomeClient's
+        // identity-change reset is the second line of defence).
+        await clearGuestFeedCache();
+        // refresh() clears the client router cache BEFORE the push, so a
+        // ?next= destination visited as a guest (e.g. /u/alex, cached
+        // as its Login Required payload) is re-fetched from the server
+        // with the fresh session cookie instead of flashing the card.
+        // verifyEmailCode already broadcast 'frianzo-account-switched',
+        // so Shell and every other mounted useAuth instance are
+        // reloading the confirmed user in parallel.
+        router.refresh();
+        router.push(result.data?.isNewUser ? '/profile-setup' : returnTo);
         return;
       }
       setEmailMessage(result.error?.message || 'Invalid verification code.');

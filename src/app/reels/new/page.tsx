@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { takePendingReelVideo } from '@/lib/pendingReelVideo';
 import { createReelWithProgress } from '@/lib/api/reelApi';
 import Toast from '@/components/Toast';
+import { useAuth } from '@/lib/auth/useAuth';
+import GuestGate from '@/components/GuestGate';
 
 function CloseIcon() {
   return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
@@ -56,6 +58,7 @@ function formatTrimTime(sec: number) {
 
 export default function NewReelPage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [duration, setDuration] = useState(0);
@@ -807,6 +810,12 @@ export default function NewReelPage() {
     setDuration(Math.round(videoDuration));
     setTrimApplied(false);
     if (videoRef.current) videoRef.current.currentTime = 0;
+  }
+
+  // Reel upload needs an account. Without this gate a guest with no
+  // pending video sat on the loading spinner below forever.
+  if (!authLoading && !user) {
+    return <GuestGate title="Log in to post a reel" message="Sign in to upload and share reels." />;
   }
 
   if (!file || !previewUrl) {

@@ -64,6 +64,21 @@ async function getStoredEntry(key: string): Promise<StoredValue | null> {
   }
 }
 
+async function deleteValue(key: string) {
+  try {
+    const db = await openOfflineDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Offline cache delete failed'));
+    });
+    db.close();
+  } catch {
+    // Cache eviction is best-effort and must never break the app.
+  }
+}
+
 async function getValue<T>(key: string): Promise<T | null> {
   const entry = await getStoredEntry(key);
   return entry?.value ?? null;
@@ -81,6 +96,14 @@ export async function getOfflineUser<T = any>(): Promise<T | null> {
 export async function saveOfflineFeed(userId: string, posts: any[], hasMore: boolean) {
   if (!userId || !Array.isArray(posts)) return;
   await putValue(`feed:${userId}`, { posts, hasMore });
+}
+
+// Evict one identity's stored feed page (used for the 'guest'
+// identity when a guest signs in: the guest page must not survive
+// to paint under the new account).
+export async function clearOfflineFeed(userId: string) {
+  if (!userId) return;
+  await deleteValue(`feed:${userId}`);
 }
 
 export async function getOfflineFeed<T = any>(userId: string): Promise<{ posts: T[]; hasMore: boolean } | null> {

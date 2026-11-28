@@ -2,9 +2,13 @@
 
 import { useState } from 'react';
 import { toggleFollow } from '@/lib/api/userApi';
+import { useAuth } from '@/lib/auth/useAuth';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { useFollowStatus } from '@/contexts/FollowContext';
 
 export default function FollowButton({ userId, status: initialStatus, compact = false }: { userId: string; status: string; compact?: boolean }) {
+  const { user } = useAuth();
+  const requireLogin = useRequireLogin();
   const { status, setStatus } = useFollowStatus(userId, initialStatus);
   const [loading, setLoading] = useState(false);
 
@@ -12,6 +16,9 @@ export default function FollowButton({ userId, status: initialStatus, compact = 
   if (status === 'friends') return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full font-semibold ${compact ? 'bg-[#e4e6eb] px-3 py-1 text-xs text-[#1e2530]' : 'bg-[#e4e6eb] px-4 py-1.5 text-[13px] text-[#1e2530]'}`}>Friend</span>;
 
   async function handleClick() {
+    // Guest gate: redirect before any state change, so Follow never
+    // looks tapped and then does nothing.
+    if (!requireLogin(user)) return;
     setLoading(true);
     const result = await toggleFollow(userId);
     setLoading(false);

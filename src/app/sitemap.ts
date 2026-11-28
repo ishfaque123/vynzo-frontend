@@ -3,34 +3,35 @@ import { articles } from '@/lib/blog';
 
 const SITE_URL = 'https://www.frianzo.online';
 
-async function topCreatorUsernames(): Promise<string[]> {
-  // Public creator profiles give Google real user-content URLs to crawl.
-  // Fail-soft: any error means only the official profile is listed.
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(
-      'https://api.frianzo.online/api/users/leaderboard?category=followers&limit=5',
-      { signal: controller.signal },
-    );
-    clearTimeout(timer);
-    if (!res.ok) return ['frienzo'];
-    const data = await res.json();
-    const names = (data?.data?.leaderboard ?? [])
-      .map((u: any) => u?.username)
-      .filter((u: any): u is string => typeof u === 'string' && u.length > 0);
-    return names.length > 0 ? names : ['frienzo'];
-  } catch {
-    return ['frienzo'];
-  }
-}
-
 async function topPublicPostIds(): Promise<string[]> {
   // Crawlable per-post permalinks (/post/[id]) for Google: the top
-  // creators' recent public posts. Fail-soft: any error means no post
-  // URLs are listed (profiles above still are).
+  // creators' recent public posts. Post pages stay public and indexable
+  // to guests (owner standing default). Profile URLs (/u/[username])
+  // are NOT listed: profiles are login-gated since 2026-11-29 (owner
+  // rule) and the topCreatorUsernames() block that emitted them was
+  // deleted outright (G23) — the leaderboard is fetched inline here
+  // ONLY to source post IDs, never to emit profile URLs. Fail-soft:
+  // any error means no post URLs are listed.
   try {
-    const creators = await topCreatorUsernames();
+    let creators: string[] = ['frienzo'];
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(
+        'https://api.frianzo.online/api/users/leaderboard?category=followers&limit=5',
+        { signal: controller.signal },
+      );
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        const names = (data?.data?.leaderboard ?? [])
+          .map((u: any) => u?.username)
+          .filter((u: any): u is string => typeof u === 'string' && u.length > 0);
+        if (names.length > 0) creators = names;
+      }
+    } catch {
+      // Keep the ['frienzo'] fallback as the post source.
+    }
     const settled = await Promise.allSettled(
       creators.slice(0, 5).map(async (username) => {
         const controller = new AbortController();
@@ -71,7 +72,6 @@ async function topPublicPostIds(): Promise<string[]> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const creators = await topCreatorUsernames();
   const postIds = await topPublicPostIds();
 
   return [
@@ -141,12 +141,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
-    ...creators.map((username) => ({
-      url: `${SITE_URL}/u/${encodeURIComponent(username)}`,
-      lastModified: now,
-      changeFrequency: 'weekly' as const,
-      priority: 0.5,
-    })),
+    // NOTE (2026-11-29): /u/[username] profile URLs were listed here and
+    // have been REMOVED — profiles are login-gated now, and the guest
+    // profile view is noindex, nofollow. The matching GSC sitemap build
+    // (~/workspace/gsc-fixes-2026-11-28/) needs the same removal at
+    // rebase. /post/[id] URLs below stay: post pages are public.
     ...postIds.map((id) => ({
       url: `${SITE_URL}/post/${encodeURIComponent(id)}`,
       lastModified: now,

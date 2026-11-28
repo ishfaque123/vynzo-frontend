@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
+import { buildLoginUrl } from '@/lib/auth/requireLogin';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import { fetchMyBoosts, boostPurposeLabel, type Boost } from '@/lib/api/boostApi';
 
@@ -116,7 +117,9 @@ export default function MyBoostsPage() {
   }, [appChecked, inApp, router]);
 
   useEffect(() => {
-    if (inApp && !authLoading && !user) router.replace('/login');
+    // Logged-out inside the app goes to login, returning here after
+    // sign-in. The app gate above (browsers go home) is unchanged.
+    if (inApp && !authLoading && !user) router.replace(buildLoginUrl('/boost/my'));
   }, [inApp, authLoading, user, router]);
 
   async function load() {

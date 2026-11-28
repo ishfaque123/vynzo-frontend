@@ -1,8 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import HomeClient from './HomeClient';
-import PublicLanding from '@/components/PublicLanding';
-import CommunityPosts from '@/components/CommunityPosts';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -90,25 +88,52 @@ export default async function Page() {
   const loggedIn = !!(store.get('vynzo_auth_token') || store.get('vynzo_token'));
   if (loggedIn) return <HomeClient />;
   // Logged-out loads inside the Android app's WebView must go to /login,
-  // never the marketing page: the marketing page has no login button, so
-  // an app user landing on it is stuck with no way to sign in. The native
-  // side only forces /login at app start; any later cookieless load of /
-  // used to get the marketing page (the marketing/login indecision).
+  // never the guest feed: the app shell is not ready for guests yet (it
+  // still starts at /login and gates biometrics/notifications on a
+  // session). This redirect is deliberately left untouched in this
+  // phase; only regular browsers get the guest feed below.
   // Android WebViews carry the "; wv" UA marker; regular browsers don't.
   const ua = (await headers()).get('user-agent') || '';
   if (ua.includes('; wv')) redirect('/login');
+  // Guest feed, phase 1 (posts only, 2026-11-29): a logged-out browser
+  // sees the real feed instead of the marketing landing page. The first
+  // page is fetched server-side from the public GET /api/posts endpoint
+  // (optionalAuth, no login needed) and passed to HomeClient, so the
+  // real posts are in the FIRST HTML a logged-out visitor, a crawler or
+  // the AdSense reviewer receives — the same reason CommunityPosts used
+  // to be awaited directly here. If that fetch fails, HomeClient loads
+  // the feed client-side instead; the page never breaks on it.
+  const guestFeed = await getGuestFeedPage();
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appStructuredData) }}
       />
-      <PublicLanding />
-      {/* CommunityPosts is awaited directly (not inside <Suspense>): the
-      real posts must be in the FIRST HTML a logged-out visitor or a
-      crawler receives. Inside Suspense it streams in afterwards, and the
-      text fetch Google's reviewer sees showed marketing copy only. */}
-      <CommunityPosts />
+      <HomeClient initialPosts={guestFeed?.posts} initialHasMore={guestFeed?.hasMore} />
     </>
   );
+}
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
+
+async function getGuestFeedPage(): Promise<{ posts: any[]; hasMore: boolean } | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(`${API_URL}/api/posts?offset=0`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (!json?.success) return null;
+      return { posts: json.data?.posts || [], hasMore: !!json.data?.hasMore };
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return null;
+  }
 }

@@ -6,6 +6,7 @@ import { toggleFollow } from '@/lib/api/userApi';
 import { createShareLink } from '@/lib/api/shareApi';
 import Toast from './Toast';
 import ReportModal from './ReportModal';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 
 function DotsIcon() {
   return (
@@ -84,6 +85,7 @@ export default function PostMenu({
   onUpdated,
   onDeleted,
   onPinToggle,
+  currentUser,
 }: {
   postId: string;
   authorId: string;
@@ -95,7 +97,9 @@ export default function PostMenu({
   onUpdated: (content: string, commentAudience: string) => void;
   onDeleted: () => void;
   onPinToggle?: (pinned: boolean) => void;
+  currentUser?: any;
 }) {
+  const requireLogin = useRequireLogin();
   const [open, setOpen] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -170,6 +174,7 @@ export default function PostMenu({
   }
 
   async function handleUnfollow() {
+    if (!requireLogin(currentUser)) return;
     if (busy) return;
     setBusy(true);
     try {
@@ -188,6 +193,7 @@ export default function PostMenu({
   }
 
   async function submitReport(reason: string, details?: string) {
+    if (!requireLogin(currentUser)) return;
     if (busy) return;
     setBusy(true);
     try {
@@ -206,6 +212,7 @@ export default function PostMenu({
   }
 
   async function handleHide() {
+    if (!requireLogin(currentUser)) return;
     if (busy) return;
     setBusy(true);
     try {
@@ -310,7 +317,7 @@ export default function PostMenu({
                 <button onClick={copyLink} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50">
                   <LinkIcon /> Copy link
                 </button>
-                <button disabled={busy} onClick={() => { closeMenu(); setShowReport(true); }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
+                <button disabled={busy} onClick={() => { if (!requireLogin(currentUser)) return; closeMenu(); setShowReport(true); }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
                   <FlagIcon /> Report post
                 </button>
                 {isFollowingAuthor && (

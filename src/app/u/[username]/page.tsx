@@ -1,10 +1,21 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { cookies } from 'next/headers';
 import ProfileClient from './ProfileClient';
 import ProfileSeoSummary from './ProfileSeoSummary';
+import LoginRequiredCard from '@/components/LoginRequiredCard';
 
 const SITE_URL = 'https://www.frianzo.online';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
+
+// Session check shared by generateMetadata and the page below: the same
+// cookie names the home feed uses (src/app/page.tsx). Reading cookies()
+// also opts this route into dynamic rendering, so a guest never receives
+// a cached logged-in page (or the reverse) from the router cache.
+async function isLoggedIn(): Promise<boolean> {
+  const store = await cookies();
+  return !!(store.get('vynzo_auth_token') || store.get('vynzo_token'));
+}
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -15,9 +26,20 @@ async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Reco
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // Backend-flag fix (2026-11-29): the profile endpoints are now
+    // strict-auth, so a server fetch without cookies 401s even for a
+    // logged-in visitor and metadata fell back to generic "Profile |
+    // Frianzo" (noindex). Forward the request's cookies so logged-in
+    // SSR sees the same profile the browser would. Guests have no auth
+    // cookie, so their fetch would still 401 — but generateMetadata
+    // never calls this for guests (the gate above returns first).
+    const cookieHeader = (await cookies())
+      .getAll()
+      .map((c) => `${c.name}=${c.value}`)
+      .join('; ');
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: extra?.headers,
+      headers: { ...(cookieHeader ? { cookie: cookieHeader } : {}), ...extra?.headers },
       ...(extra?.noStore ? { cache: 'no-store' } : { next: { revalidate: 300 } }),
     });
     if (!res.ok) return null;
@@ -53,6 +75,38 @@ async function getPublicUserPosts(username: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
+
+  // Profile gating (2026-11-29, owner rule): guests get NO profile
+  // metadata at all — no name, bio, photo or counts in the HTML, and no
+  // profile fetch of any kind. The Open Graph card is the generic Frianzo
+  // card ("View profile on Frianzo — Log in to connect") with the Frianzo
+  // logo, and the page is noindex, nofollow so Google de-indexes profile
+  // URLs instead of indexing a login wall under the user's name.
+  if (!(await isLoggedIn())) {
+    const canonical = `/u/${encodeURIComponent(username)}`;
+    const description = 'View profile on Frianzo — Log in to connect.';
+    return {
+      title: 'Profile | Frianzo',
+      description,
+      alternates: { canonical },
+      robots: { index: false, follow: false },
+      openGraph: {
+        type: 'website',
+        url: `${SITE_URL}${canonical}`,
+        title: 'Frianzo',
+        description,
+        siteName: 'Frianzo',
+        images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
+      },
+      twitter: {
+        card: 'summary',
+        title: 'Frianzo',
+        description,
+        images: ['/logo.png'],
+      },
+    };
+  }
+
   const profile = await getPublicProfile(username);
 
   if (!profile) {
@@ -119,13 +173,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // like Facebook. Only the metadata above still fetches server-side, so
 // shared profile links keep their proper title, description and photo.
 //
-// The only addition is ProfileSeoSummary inside a Suspense boundary: it
-// streams in after the shell with a screen-reader and crawler readable
-// summary of the public profile (name, bio, counts, recent public post
-// captions) plus structured data. It cannot delay the shell or the first
-// paint, and when its requests fail it renders nothing.
+// Profile gating (2026-11-29, owner rule): the session is checked BEFORE
+// any profile data is fetched or rendered. A guest gets only the Login
+// Required card — no ProfileClient (which would fetch the profile, its
+// posts, reels and highlights), no ProfileSeoSummary (which would stream
+// the name, bio, counts and recent captions into the HTML for crawlers).
+// A WebView deep link to /u/[username] loads this page directly, never a
+// redirect: the card fires the ready signal on mount (see
+// LoginRequiredCard) so the native splash clears in under a second.
+// Username and avatar taps in the feed navigate here normally with plain
+// links — no JS interception anywhere — so taps, deep links, long-press
+// "open in new tab" and shared links all behave identically.
 export default async function ProfilePage({ params }: Props) {
   const { username } = await params;
+  if (!(await isLoggedIn())) {
+    return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}`} />;
+  }
   return (
     <>
       <ProfileClient />

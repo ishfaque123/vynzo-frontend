@@ -7,6 +7,7 @@ import { fetchComments, addComment } from '@/lib/api/commentApi';
 import ShareModal from '@/components/ShareModal';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -28,6 +29,7 @@ function playSubmitSound() {
 export default function PostDetailClient({ initialPost }: { initialPost?: any } = {}) {
   const params = useParams();
   const { user: currentUser } = useAuth();
+  const requireLogin = useRequireLogin();
   const [post, setPost] = useState<any>(initialPost ?? null);
   const [loading, setLoading] = useState(!initialPost);
   const [openComments, setOpenComments] = useState(false);
@@ -76,6 +78,9 @@ export default function PostDetailClient({ initialPost }: { initialPost?: any } 
     if (comments.length === 0) await loadComments();
   }
   async function handleAddComment() {
+    // Comment writing needs an account; reading stays open. Redirect
+    // before the comment is submitted, never after it fails.
+    if (!requireLogin(currentUser)) return;
     if (!commentText.trim()) return;
     const parentCommentId = replyTo && replyTo.postId === post.id ? replyTo.commentId : undefined;
     const result = await addComment(post.id, commentText, parentCommentId);

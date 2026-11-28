@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers';
+
 const SITE_URL = 'https://www.frianzo.online';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
@@ -18,8 +20,18 @@ async function fetchJson(url: string, timeoutMs = 3000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    // Same cookie-forwarding as page.tsx: the profile endpoints are
+    // strict-auth, so without the request's cookies this 401s for a
+    // logged-in visitor and the summary renders nothing. Guests never
+    // reach this component (the page gate returns the Login Required
+    // card first), so no guest data can leak through it.
+    const cookieHeader = (await cookies())
+      .getAll()
+      .map((c) => `${c.name}=${c.value}`)
+      .join('; ');
     const res = await fetch(url, {
       signal: controller.signal,
+      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
       next: { revalidate: 300 },
     });
     if (!res.ok) return null;

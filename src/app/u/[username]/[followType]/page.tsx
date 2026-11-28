@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth/useAuth';
 import { fetchUserProfile, fetchFollowUsers, toggleFollow } from '@/lib/api/userApi';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Skeleton from '@/components/Skeleton';
+import LoginRequiredCard from '@/components/LoginRequiredCard';
 
 type FriendStatus = 'none' | 'following' | 'follow_back' | 'friends' | 'self';
 
@@ -51,7 +52,14 @@ export default function FollowListPage() {
   const username = params.username as string;
   const rawType = params.followType as string;
   const type = rawType === 'following' ? 'following' : 'followers';
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, verified: authVerified } = useAuth();
+  // Profile gating (2026-11-29): follower/following lists are profile
+  // sub-pages, so guests see Login Required, never the list or the
+  // profile name in the header. Same rule as ProfileClient: isGuest is
+  // only true after /api/auth/me has answered, so a just-logged-in user
+  // never flashes the card while auth is resolving.
+  const isGuest = authVerified && !currentUser;
+  const authResolved = !!currentUser || authVerified;
   const [profile, setProfile] = useState<any>(null);
   const [users, setUsers] = useState<FollowUser[]>([]);
   const [page, setPage] = useState(1);
@@ -65,6 +73,9 @@ export default function FollowListPage() {
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
+    // Guests never fetch the profile or its follower/following lists.
+    // While auth is still resolving, wait instead of guessing.
+    if (!authResolved || isGuest) return;
     let cancelled = false;
 
     async function load() {
@@ -99,7 +110,7 @@ export default function FollowListPage() {
 
     load();
     return () => { cancelled = true; };
-  }, [username, type, page]);
+  }, [username, type, page, authResolved, isGuest]);
 
   async function handleFollow(userId: string) {
     if (busyId) return;
@@ -138,6 +149,14 @@ export default function FollowListPage() {
       alert(result.error?.message || 'Could not update follow.');
     }
     setBusyId(null);
+  }
+
+  // Profile gating: a confirmed guest sees Login Required before the
+  // loading skeleton — the load effect never ran for a guest, so
+  // `loading` is still true and must not win. While auth is unresolved
+  // the skeleton below is shown instead, never the card.
+  if (isGuest) {
+    return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}/${type}`} />;
   }
 
   if (loading) {

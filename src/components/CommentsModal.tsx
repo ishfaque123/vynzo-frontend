@@ -5,6 +5,7 @@ import CommentItem from './CommentItem';
 import Avatar from './Avatar';
 import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
 import { addComment } from '@/lib/api/commentApi';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { playCommentSound } from '@/lib/sounds';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -29,6 +30,7 @@ const CLOSE_THRESHOLD_PX = 100;
 const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
 export default function CommentsModal({ post, currentUser, comments, commentText, setCommentText, replyTo, setReplyTo, onAddComment, onCommentsChanged, onClose }: any) {
+  const requireLogin = useRequireLogin();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [dragY, setDragY] = useState(0);
   const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null);
@@ -110,6 +112,10 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   }
 
   async function handleSend() {
+    // Comment writing needs an account; reading stays open. Redirect
+    // before anything is submitted (the parent handler is gated too;
+    // this is the second line of defence).
+    if (!requireLogin(currentUser)) return;
     if (postingRef.current || !commentText.trim()) return;
     postingRef.current = true;
     setPosting(true);
@@ -133,6 +139,9 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   // because that state update is async and would post stale/empty text.
   // The typed draft is left untouched: only the reply context is consumed.
   async function sendQuickEmoji(emoji: string) {
+    // Quick-emoji comments call the API directly (not via the parent
+    // handler), so they need their own guest gate.
+    if (!requireLogin(currentUser)) return;
     if (postingRef.current) return;
     postingRef.current = true;
     setPosting(true);

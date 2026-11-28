@@ -1,7 +1,10 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@/lib/auth/useAuth';
+import { buildLoginUrl } from '@/lib/auth/requireLogin';
 import PendingBoostsBadge from './PendingBoostsBadge';
 
 const items = [
@@ -23,6 +26,31 @@ const items = [
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, loading, verified } = useAuth();
+  // Admin client gate (2026-11-29): /admin/* had NO client gate at all —
+  // a guest saw the full admin chrome (sidebar, all sections) and only
+  // failed on the data load. Guests are redirected to
+  // /login?next=<admin page> once the server-confirmed auth check
+  // settles. The admin check itself stays server-side (API 401s for
+  // non-admins); this gate only keeps guests from ever seeing admin
+  // chrome. While auth is unresolved, NOTHING renders — no sidebar, no
+  // header — so a guest never flashes the admin shell either.
+  useEffect(() => {
+    if (!loading && verified && !user) {
+      router.replace(buildLoginUrl(pathname ?? '/admin'));
+    }
+  }, [loading, verified, user, router, pathname]);
+
+  if (!verified || loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100" role="status" aria-label="Loading">
+        <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-300 border-t-slate-900" />
+      </div>
+    );
+  }
+  if (!user) return null;
+
   const current = items.find(([, href]) => href === '/admin' ? pathname === '/admin' : pathname.startsWith(href));
   return <div className="min-h-screen bg-slate-100 dark:bg-slate-900">
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r bg-slate-950 text-white lg:flex lg:flex-col">

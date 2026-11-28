@@ -20,8 +20,9 @@ import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import StatusBar from '@/components/StatusBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
 import FeedReelCard from '@/components/FeedReelCard';
-import PublicLanding from '@/components/PublicLanding';
 import Avatar from '@/components/Avatar';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { clearGuestFeedCache } from '@/lib/guestCache';
 
 // NAVIGATION MEMORY (2026-11-19): the home feed keeps its loaded state
 // in module scope, so leaving for a profile and coming back restores
@@ -84,10 +85,23 @@ function reelAuthorOf(r: any): string {
   return r?.userId ?? r?.author?.id ?? r?.id ?? '';
 }
 
-export default function HomePage() {
+export default function HomePage({
+  initialPosts,
+  initialHasMore,
+}: {
+  initialPosts?: any[];
+  initialHasMore?: boolean;
+} = {}) {
   const { user, loading, isAuthenticated, offline } = useAuth();
   const router = useRouter();
-  const [posts, setPosts] = useState<any[]>([]);
+  const requireLogin = useRequireLogin();
+  // Guest feed (2026-11-29, phase 1): when there is no signed-in user,
+  // the feed still loads, under the dedicated 'guest' cache identity.
+  // A guest snapshot/cache must NEVER paint into a later logged-in
+  // session (or vice versa) — every cache, snapshot and memory key
+  // below uses viewerId, never a bare user id.
+  const viewerId = user?.id ?? 'guest';
+  const [posts, setPosts] = useState<any[]>(initialPosts ?? []);
   const [reels, setReels] = useState<any[]>([]);
   // Adaptive feed mix: how often reels are injected among posts, based on the
   // user's actual consumption (reelRatio 0..1 from /api/posts/content-mix).
@@ -97,10 +111,10 @@ export default function HomePage() {
   // from each pagination fetch; false stops further reel requests.
   const [reelsHasMore, setReelsHasMore] = useState(true);
   const loadingReelsRef = useRef(false);
-  const [feedLoading, setFeedLoading] = useState(true);
+  const [feedLoading, setFeedLoading] = useState(!(initialPosts && initialPosts.length > 0));
   const [feedError, setFeedError] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
+  const [offset, setOffset] = useState(initialPosts?.length ?? 0);
+  const [hasMore, setHasMore] = useState(initialHasMore ?? true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [feedOffline, setFeedOffline] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(false);
@@ -207,7 +221,10 @@ export default function HomePage() {
 
   async function loadFeed(isAutoRetry = false, keepList = false) {
     prependPendingPost();
-    if (!user?.id) return;
+    // Guest feed: no user is required to load. Guests get the
+    // unpersonalised public feed (GET /api/posts is optionalAuth); the
+    // reels/content-mix calls below simply come back empty/failed for
+    // them, which the code already tolerates.
     // Never stack a second full load on top of one already running:
     // overlapping triggers (mount, online event, auto-retry) collapse
     // into the single in-flight load.
@@ -232,7 +249,7 @@ export default function HomePage() {
     // read for the offline early-return below.
     let cachedPosts: any[] | null = null;
     try {
-      const cached = await getOfflineFeed(user.id);
+      const cached = await getOfflineFeed(viewerId);
       if (cached?.posts?.length) {
         cachedPosts = cached.posts;
         if (!paintedSnapshotRef.current) {
@@ -315,8 +332,8 @@ export default function HomePage() {
           return kept.length === prev.length ? prev : kept;
         });
         setFeedOffline(false);
-        await saveOfflineFeed(user.id, result.data.posts, !!result.data.hasMore);
-        saveFeedSnapshot(user.id, result.data.posts, !!result.data.hasMore);
+        await saveOfflineFeed(viewerId, result.data.posts, !!result.data.hasMore);
+        saveFeedSnapshot(viewerId, result.data.posts, !!result.data.hasMore);
       } else if (!keepList) {
         setFeedError(true);
         scheduleAutoRetry();
@@ -364,7 +381,7 @@ export default function HomePage() {
         // Only a genuinely offline device falls back to the cached feed.
         // A request error while online is a normal load error (the existing
         // error/Retry state), never the end of the feed.
-        const cached = !navigator.onLine ? await getOfflineFeed(user.id) : null;
+        const cached = !navigator.onLine ? await getOfflineFeed(viewerId) : null;
         if (cached?.posts?.length) {
           setPosts(cached.posts);
           setHasMore(false);
@@ -386,11 +403,63 @@ export default function HomePage() {
     }
   }
 
+  // IDENTITY CHANGE (2026-11-29, guest feed): when the viewer identity
+  // changes — guest signs in, a user logs out, or the account switches —
+  // drop the previous identity's in-memory feed (list + scroll position)
+  // so no stale list can paint under the new identity, and evict the
+  // guest caches when leaving the guest identity. The per-identity
+  // snapshot/memory checks below are the second line of defence; this
+  // reset is the first. A separate 'guest' cache key alone is not
+  // enough without it.
+  const prevViewerIdRef = useRef(viewerId);
   useEffect(() => {
-    if (!isAuthenticated || !user?.id || didInitRef.current) return;
+    if (prevViewerIdRef.current === viewerId) return;
+    const wasGuest = prevViewerIdRef.current === 'guest';
+    prevViewerIdRef.current = viewerId;
+    feedMemory = null;
+    paintedSnapshotRef.current = false;
+    // L2 (2026-11-29): didInitRef / userScrolledRef NEVER reset on auth
+    // change — without this, a guest who scrolled and then signed in
+    // without a reload kept didInitRef set, so the init effect below
+    // returned early and the logged-in feed never ran its full swap:
+    // the guest list stayed on screen under the new identity. Resetting
+    // both here lets the init effect re-run loadFeed() for the new
+    // viewer (with the swap allowed, since nothing has been scrolled
+    // yet under this identity). The reset is safe on every identity
+    // change (login, logout, account switch): each identity gets a
+    // fresh first load, exactly as a hard navigation would give it.
+    didInitRef.current = false;
+    userScrolledRef.current = false;
+    if (wasGuest) void clearGuestFeedCache();
+  }, [viewerId]);
+
+  // READY SIGNAL (2026-11-29, guest feed): re-assert the app shell's
+  // ready signal once the session check has settled and the feed is in
+  // a final state for this load — posts on screen, the empty state, or
+  // a retryable error. The layout-level AppReadySignal already fires
+  // on mount; this covers the guest feed explicitly, so a slow or
+  // failed client fetch can never trap the app under its splash.
+  // It never blocks first paint: the SSR first page (or the skeleton)
+  // is already visible by the time this runs.
+  useEffect(() => {
+    if (loading) return;
+    try {
+      document.documentElement.setAttribute('data-frianzo-ready', '1');
+      (window as unknown as { __FRIANZO_READY__?: boolean }).__FRIANZO_READY__ = true;
+    } catch {
+      // Readiness signalling must never break the feed.
+    }
+  }, [loading, feedLoading, feedError]);
+
+  useEffect(() => {
+    // Guest feed: initialise once the session check has settled
+    // (loading false), whether or not there is a user. Waiting for
+    // `loading` matters: a merely cached user must not start the feed
+    // under the wrong identity before fetchMe confirms who is signed in.
+    if (loading || didInitRef.current) return;
     didInitRef.current = true;
     const mem = feedMemory;
-    if (mem && mem.userId === user.id && mem.posts.length) {
+    if (mem && mem.userId === viewerId && mem.posts.length) {
       // Returning to Home: the render-phase block below already painted
       // the remembered list. Put the scroll position back once the
       // content has height, and refetch only when the memory is stale
@@ -408,13 +477,12 @@ export default function HomePage() {
       return;
     }
     void loadFeed();
-  }, [isAuthenticated, user?.id]);
+  }, [loading, viewerId]);
 
   useEffect(() => {
     let onlineTimer: ReturnType<typeof setTimeout> | null = null;
     const handleOnline = () => {
       setFeedOffline(false);
-      if (!isAuthenticated) return;
       // A flaky connection can flap offline/online several times in a
       // few seconds; collapse that storm into ONE reload 1.5s after
       // the last 'online' event (loadFeed also refuses to stack on a
@@ -451,19 +519,19 @@ export default function HomePage() {
   // Keep the navigation memory in sync with what is on screen, so a
   // return visit restores exactly this list (likes/edits included).
   useEffect(() => {
-    if (!user?.id || posts.length === 0) return;
+    if (posts.length === 0) return;
     feedMemory = {
-      userId: user.id,
+      userId: viewerId,
       posts,
       reels,
       reelEvery,
       reelsHasMore,
       offset,
       hasMore,
-      scrollY: feedMemory?.userId === user.id ? (feedMemory?.scrollY ?? 0) : 0,
+      scrollY: feedMemory?.userId === viewerId ? (feedMemory?.scrollY ?? 0) : 0,
       savedAt: Date.now(),
     };
-  }, [posts, reels, reelEvery, reelsHasMore, offset, hasMore, user?.id]);
+  }, [posts, reels, reelEvery, reelsHasMore, offset, hasMore, viewerId]);
 
   async function handleManualRefresh() {
     if (refreshing || feedOffline) return;
@@ -524,8 +592,8 @@ export default function HomePage() {
           const existingIds = new Set(prev.map((p) => p.id));
           const fresh = result.data.posts.filter((p: any) => !existingIds.has(p.id));
           const nextPosts = [...prev, ...fresh];
-          void saveOfflineFeed(user.id, nextPosts, !!result.data.hasMore);
-          saveFeedSnapshot(user.id, nextPosts, !!result.data.hasMore);
+          void saveOfflineFeed(viewerId, nextPosts, !!result.data.hasMore);
+          saveFeedSnapshot(viewerId, nextPosts, !!result.data.hasMore);
           return nextPosts;
         });
         setHasMore(!!result.data.hasMore);
@@ -626,9 +694,9 @@ export default function HomePage() {
       // came back into view. Persist the reacted list so reload shows it.
       // The localStorage snapshot is the paint source now, so it gets
       // the same reacted list (its first page) for the same reason.
-      if (user?.id) {
-        void saveOfflineFeed(user.id, nextPosts, hasMore);
-        saveFeedSnapshot(user.id, nextPosts, hasMore);
+      if (user) {
+        void saveOfflineFeed(viewerId, nextPosts, hasMore);
+        saveFeedSnapshot(viewerId, nextPosts, hasMore);
       }
       return nextPosts;
     });
@@ -660,6 +728,10 @@ export default function HomePage() {
   }
 
   async function handleAddComment(postId: string) {
+    // Comment writing needs an account; reading comments stays open.
+    // Redirect BEFORE any typing is submitted, so a guest never types
+    // a comment that then fails. Returns to this page after sign-in.
+    if (!requireLogin(user)) return;
     if (!commentText.trim()) return;
     const parentCommentId = replyTo?.postId === postId ? replyTo.commentId : undefined;
     const result = await addComment(postId, commentText, parentCommentId);
@@ -701,17 +773,19 @@ export default function HomePage() {
   // instead of the skeleton, and loadFeed()'s background fetch then
   // applies the swap rule. This is React's render-phase state
   // adjustment pattern: the setState calls re-render this component
-  // before anything is painted. Guarded per user id: if the verified
-  // user turns out to be a different account than the optimistic
-  // cached one and that account has no snapshot, the previous
-  // account's painted posts are dropped back to the loading state
-  // rather than shown to the wrong user. Any snapshot problem reads
+  // before anything is painted. Guarded per viewer id ('guest' when
+  // logged out): if the verified user turns out to be a different
+  // account than the optimistic cached one and that account has no
+  // snapshot, the previous account's painted posts are dropped back to
+  // the loading state rather than shown to the wrong user. Skipped when
+  // the server already rendered the first page (initialPosts): that
+  // page is fresher than any stored snapshot. Any snapshot problem reads
   // as "no snapshot" (readFeedSnapshot never throws) and startup
   // continues with the normal network load, exactly as before.
-  if (user?.id && snapshotUserId !== user.id) {
-    setSnapshotUserId(user.id);
-    const mem = feedMemory && feedMemory.userId === user.id && feedMemory.posts.length ? feedMemory : null;
-    const snap = mem ? null : readFeedSnapshot(user.id);
+  if (snapshotUserId !== viewerId && !(initialPosts && initialPosts.length > 0)) {
+    setSnapshotUserId(viewerId);
+    const mem = feedMemory && feedMemory.userId === viewerId && feedMemory.posts.length ? feedMemory : null;
+    const snap = mem ? null : readFeedSnapshot(viewerId);
     if (mem) {
       // Navigation memory is newer than the stored snapshot (it holds
       // the exact list, pagination and scroll the user left): paint it.
@@ -748,19 +822,23 @@ export default function HomePage() {
   // left the WebView's blank dark background on screen — the blank
   // blue screen bug. The transition screen above covers that stage in
   // the app instead. On the web nothing changes: the auth check still
-  // renders nothing while loading, and a logged-out visitor still gets
-  // the public landing page. Auth/feed logic is unchanged.
+  // renders nothing while loading. A logged-out browser visitor now
+  // gets the guest feed below (phase 1, posts only) instead of the
+  // public landing page.
   if (!user && isNativeApp) return <SessionTransitionScreen expired={!loading} />;
   if (loading) return null;
-  if (!user) return <PublicLanding />;
 
   const openPost = posts.find((p) => p.id === openComments);
 
   return (
     <div className="mx-auto w-full max-w-xl py-6 md:max-w-5xl app-fade-in">
       <div className="mb-3 flex w-full items-center gap-2 px-4">
-        <Link href={`/u/${user.username}`}><Avatar url={user.profilePictureUrl} name={user.displayName} px={32} /></Link>
-        <button onClick={() => { if (!feedOffline) router.push('/compose'); }} disabled={feedOffline} className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-left text-slate-400 shadow-sm">
+        {user ? (
+          <Link href={`/u/${user.username}`}><Avatar url={user.profilePictureUrl} name={user.displayName} px={32} /></Link>
+        ) : (
+          <button onClick={() => { requireLogin(user); }} aria-label="Log in"><Avatar url={undefined} name="?" px={32} /></button>
+        )}
+        <button onClick={() => { if (feedOffline) return; if (!requireLogin(user, '/compose')) return; router.push('/compose'); }} disabled={feedOffline} className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-left text-slate-400 shadow-sm">
           What's on your mind?
         </button>
         <input ref={galleryInputRef} type="file" accept="image/*,video/*" className="hidden" onChange={async (e) => {
@@ -769,6 +847,7 @@ export default function HomePage() {
           if (!file) return;
 
           if (file.type.startsWith('image/')) {
+            if (!requireLogin(user, '/compose')) return;
             setPendingComposeImage(file);
             router.push('/compose');
             return;
@@ -803,6 +882,7 @@ export default function HomePage() {
             }
 
             setPendingReelVideo(file, duration);
+            if (!requireLogin(user, '/reels/new')) return;
             router.push('/reels/new');
           };
           probe.onerror = () => {

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { sharePost } from '@/lib/api/postApi';
 import { createShareLink, recordShare } from '@/lib/api/shareApi';
+import { useAuth } from '@/lib/auth/useAuth';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 
 function LinkIcon() {
   return (
@@ -107,6 +109,8 @@ interface ShareModalProps {
 const CLOSE_THRESHOLD_PX = 100;
 
 export default function ShareModal({ postId, reelId, profileUsername, profileId, initialShareCode, onClose }: ShareModalProps) {
+  const { user } = useAuth();
+  const requireLogin = useRequireLogin();
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState('');
@@ -220,12 +224,16 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
     openAndClose(`sms:?body=${encodeURIComponent(url)}`);
   }
   function shareInternally() {
+    // Share to chat needs an account; the destination page is gated
+    // too, but redirect here so the tap never looks dead first.
+    if (!requireLogin(user)) return;
     record('dm');
     onClose();
     window.location.href = `/messages/new?share=${encodeURIComponent(url)}`;
   }
 
   async function handleRepost() {
+    if (!requireLogin(user)) return;
     if (!postId) return;
     setSharing(true);
     const result = await sharePost(postId, '');

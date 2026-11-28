@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
+import { buildLoginUrl, currentPageAsNext } from '@/lib/auth/requireLogin';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import {
   fetchBoostConfig,
@@ -293,9 +294,12 @@ function BoostPage() {
     if (appChecked && !inApp) router.replace('/');
   }, [appChecked, inApp, router]);
 
-  // Logged-out inside the app goes to login, like the rest of the app.
+  // Logged-out inside the app goes to login, returning to this page
+  // after sign-in (?next= carries the full current URL, so a chosen
+  // post/reel in the query string survives login). The app gate above
+  // (browsers go home) is unchanged.
   useEffect(() => {
-    if (inApp && !authLoading && !user) router.replace('/login');
+    if (inApp && !authLoading && !user) router.replace(buildLoginUrl(currentPageAsNext()));
   }, [inApp, authLoading, user, router]);
 
   async function loadConfig() {

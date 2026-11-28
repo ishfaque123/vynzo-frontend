@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import Toast from '@/components/Toast';
+import { useAuth } from '@/lib/auth/useAuth';
+import GuestGate from '@/components/GuestGate';
 
 function CloseIcon() {
   return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
@@ -80,6 +82,7 @@ function formatTime(s: number) {
 
 export default function ReelCameraPage() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -128,13 +131,16 @@ export default function ReelCameraPage() {
   };
 
   useEffect(() => {
+    // Never start the camera (or ask for camera permission) for a
+    // guest: the login gate below renders instead.
+    if (authLoading || !user) return;
     startCamera(facingMode);
     return () => {
       if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
       if (timerRef.current) clearInterval(timerRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authLoading, user]);
 
   const toggleCamera = () => {
     const next = facingMode === 'user' ? 'environment' : 'user';
@@ -270,6 +276,11 @@ export default function ReelCameraPage() {
       setToast({ message: 'Photo capture failed.', type: 'error' });
     }
   };
+
+  // Reel recording needs an account.
+  if (!authLoading && !user) {
+    return <GuestGate title="Log in to record a reel" message="Sign in to record and share reels." />;
+  }
 
   // Apply speed to live preview
   useEffect(() => {
