@@ -1,5 +1,4 @@
-import { cookies, headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import HomeClient from './HomeClient';
 
 export const dynamic = 'force-dynamic';
@@ -87,14 +86,11 @@ export default async function Page() {
   const store = await cookies();
   const loggedIn = !!(store.get('vynzo_auth_token') || store.get('vynzo_token'));
   if (loggedIn) return <HomeClient />;
-  // Logged-out loads inside the Android app's WebView must go to /login,
-  // never the guest feed: the app shell is not ready for guests yet (it
-  // still starts at /login and gates biometrics/notifications on a
-  // session). This redirect is deliberately left untouched in this
-  // phase; only regular browsers get the guest feed below.
-  // Android WebViews carry the "; wv" UA marker; regular browsers don't.
-  const ua = (await headers()).get('user-agent') || '';
-  if (ua.includes('; wv')) redirect('/login');
+  // Guest feed, v24 (2026-11-29): the Android app's WebView gets the guest
+  // feed like any browser now. The old "; wv" redirect to /login was
+  // removed — the v24 shell (frianzo-app) is guest-ready (it starts at the
+  // feed and gates prompts on a session), so the app no longer needs the
+  // website to send it to /login on cold start.
   // Guest feed, phase 1 (posts only, 2026-11-29): a logged-out browser
   // sees the real feed instead of the marketing landing page. The first
   // page is fetched server-side from the public GET /api/posts endpoint
