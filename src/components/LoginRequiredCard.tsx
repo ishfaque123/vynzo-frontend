@@ -19,6 +19,8 @@ import { buildLoginUrl } from '@/lib/auth/requireLogin';
 // new tab" is a full load) the layout does NOT remount, so this instance
 // re-asserts data-frianzo-ready="1" when the card itself mounts and the
 // native splash clears in under a second either way.
+// (2026-11-29, owner order: no logo image and no "browse the feed
+// without an account" link on this card — it starts with the title.)
 export default function LoginRequiredCard({
   next,
   title = 'Login Required',
@@ -33,8 +35,6 @@ export default function LoginRequiredCard({
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center gap-3 px-6 py-16 text-center">
       <AppReadySignal />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="Frianzo" className="h-16 w-16 object-contain" />
       <h1 className="text-xl font-bold text-slate-900">{title}</h1>
       <p className="max-w-sm text-sm text-slate-500">{message}</p>
       <Link
@@ -42,9 +42,6 @@ export default function LoginRequiredCard({
         className="mt-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
       >
         Log in / Sign up
-      </Link>
-      <Link href="/" className="text-sm font-medium text-blue-600 hover:underline">
-        Browse the feed without an account
       </Link>
     </div>
   );
