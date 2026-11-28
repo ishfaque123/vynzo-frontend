@@ -749,22 +749,13 @@ export default function HomePage({
   }
 
   // Inside the Android app's WebView, window.FrianzoNative is always
-  // present (it's injected by the native side). A logged-out visitor there
-  // is an existing app user, not a web SEO visitor, so send them straight
-  // to the login form instead of the public marketing landing page.
+  // present (it's injected by the native side). A logged-out visitor
+  // there is a guest now, exactly like a logged-out browser visitor:
+  // the guest feed below renders for them. There used to be an effect
+  // here that sent every logged-out app user straight to /login; it
+  // was removed for the guest feed (2026-11-29) — login happens only
+  // via requireLogin() on a gated action (Like, Comment, Follow, ...).
   const isNativeApp = typeof window !== 'undefined' && !!(window as any).FrianzoNative;
-
-  const loginRedirectedRef = useRef(false);
-  useEffect(() => {
-    if (loading || user || !isNativeApp) return;
-    // Fire the logged-out redirect exactly once. This effect re-runs on
-    // every auth state change while the transition screen is up, and
-    // repeated replace() calls fought the /login page's own navigation
-    // in the feed <-> login bounce behind the blank-screen bug.
-    if (loginRedirectedRef.current) return;
-    loginRedirectedRef.current = true;
-    router.replace('/login');
-  }, [loading, user, isNativeApp, router]);
 
   // INSTANT-OPEN SNAPSHOT PAINT (2026-11-19): the first render that
   // knows the user applies the saved first page from localStorage
@@ -817,15 +808,17 @@ export default function HomePage({
 
   // In the app, the no-user stage never renders nothing anymore: the
   // native 6-dots overlay covers only the first page load and latches
-  // away at the first onPageFinished, so a later auth transition (the
-  // session check, or the redirect to /login after the session ended)
-  // left the WebView's blank dark background on screen — the blank
-  // blue screen bug. The transition screen above covers that stage in
-  // the app instead. On the web nothing changes: the auth check still
-  // renders nothing while loading. A logged-out browser visitor now
-  // gets the guest feed below (phase 1, posts only) instead of the
-  // public landing page.
-  if (!user && isNativeApp) return <SessionTransitionScreen expired={!loading} />;
+  // away at the first onPageFinished, so the session check left the
+  // WebView's blank dark background on screen — the blank blue screen
+  // bug. The transition screen above covers that stage in the app
+  // instead, but ONLY while the session check is still running: once
+  // it settles with no user, the guest feed below renders (phase 1,
+  // posts only), exactly like in the browser. The 'expired' variant
+  // never renders for a never-signed-in guest — a genuinely expired
+  // session goes through the same guest-feed path and signs in via a
+  // gated action. On the web nothing changes: the auth check still
+  // renders nothing while loading.
+  if (!user && isNativeApp && loading) return <SessionTransitionScreen expired={false} />;
   if (loading) return null;
 
   const openPost = posts.find((p) => p.id === openComments);
