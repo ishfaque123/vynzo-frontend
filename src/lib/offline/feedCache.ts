@@ -1,6 +1,11 @@
 const DB_NAME = 'frianzo-offline';
 const DB_VERSION = 2;
 const STORE = 'data';
+// STALE-FEED FIX (2026-11-28): same 30-minute max age as the
+// localStorage snapshot (feedSnapshot.ts). The stored feed is a
+// first-page snapshot, not a durable archive: older than this it reads
+// as "no cache", so a cold start can never paint a hours-old list.
+const FEED_CACHE_MAX_AGE_MS = 30 * 60 * 1000;
 
 type StoredValue = {
   key: string;
@@ -43,20 +48,25 @@ async function putValue(key: string, value: any) {
   }
 }
 
-async function getValue<T>(key: string): Promise<T | null> {
+async function getStoredEntry(key: string): Promise<StoredValue | null> {
   try {
     const db = await openOfflineDb();
-    const value = await new Promise<T | null>((resolve, reject) => {
+    const entry = await new Promise<StoredValue | null>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readonly');
       const request = tx.objectStore(STORE).get(key);
-      request.onsuccess = () => resolve((request.result as StoredValue | undefined)?.value ?? null);
+      request.onsuccess = () => resolve((request.result as StoredValue | undefined) ?? null);
       request.onerror = () => reject(request.error || new Error('Offline cache read failed'));
     });
     db.close();
-    return value;
+    return entry;
   } catch {
     return null;
   }
+}
+
+async function getValue<T>(key: string): Promise<T | null> {
+  const entry = await getStoredEntry(key);
+  return entry?.value ?? null;
 }
 
 export async function saveOfflineUser(user: any) {
@@ -75,7 +85,14 @@ export async function saveOfflineFeed(userId: string, posts: any[], hasMore: boo
 
 export async function getOfflineFeed<T = any>(userId: string): Promise<{ posts: T[]; hasMore: boolean } | null> {
   if (!userId) return null;
-  return getValue<{ posts: T[]; hasMore: boolean }>(`feed:${userId}`);
+  const entry = await getStoredEntry(`feed:${userId}`);
+  if (!entry) return null;
+  // STALE-FEED FIX (2026-11-28): the stored updatedAt was written on
+  // every save but never read, so a feed cached hours ago painted as
+  // if it were fresh. Older than the max age it reads as "no cache"
+  // and the caller falls back to the network load.
+  if (Date.now() - entry.updatedAt > FEED_CACHE_MAX_AGE_MS) return null;
+  return (entry.value as { posts: T[]; hasMore: boolean } | null) ?? null;
 }
 
 export async function saveOfflineNotifications(userId: string, notifications: any[]) {

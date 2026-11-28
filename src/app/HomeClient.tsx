@@ -125,9 +125,23 @@ export default function HomePage() {
   // first page replaces the painted list only while the user is still
   // at the top; once they are reading, the list is never yanked away —
   // the fresh page is saved to the caches for the next open instead.
+  // A manual refresh (forceSwapRef) is the one exception: it always
+  // swaps, because the user explicitly asked for fresh.
   const paintedSnapshotRef = useRef(false);
   const userScrolledRef = useRef(false);
   const ignoreScrollUntilRef = useRef(0);
+  // STALE-FEED FIX (2026-11-28): a manual refresh is an explicit
+  // "show me fresh" — it must win over the don't-yank swap rule even
+  // if the user scrolled while the load was in flight. Set by
+  // handleManualRefresh, consumed (and cleared) by loadFeed's swap
+  // branch and finally block.
+  const forceSwapRef = useRef(false);
+  // STALE-FEED FIX (2026-11-28): ids of posts the user created or
+  // edited in this session. The merge-out in loadFeed() never drops
+  // these: a just-published post may not be on the server's fresh
+  // first page yet, and a just-edited post must stay visible after
+  // its edit.
+  const locallyChangedPostIdsRef = useRef<Set<string>>(new Set());
   const loadInFlightRef = useRef(false);
   const didInitRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -163,10 +177,32 @@ export default function HomePage() {
   function prependPendingPost() {
     const pendingPost = takePendingNewPost();
     if (!pendingPost) return;
+    // The post was just published in this session: protect it from the
+    // merge-out in loadFeed() — the server's fresh first page may not
+    // contain it yet (upload still in flight), and dropping it would
+    // make a just-published post vanish from the feed.
+    if (pendingPost.id) locallyChangedPostIdsRef.current.add(pendingPost.id);
     setPosts((prev: any[]) => {
       if (prev.some((p: any) => p.id === pendingPost.id)) return prev;
       return [pendingPost, ...prev];
     });
+  }
+
+  // STALE-FEED FIX (2026-11-28): tell the native app that a feed load
+  // has finished (success or failure), so the pull-to-refresh spinner
+  // hides only once fresh data is actually in. The native side listens
+  // for this event via the FrianzoNative bridge (forwarder installed in
+  // MainActivity.onPageFinished) and keeps a 60-second backstop, so a
+  // missed event can never leave the spinner up forever. Harmless on
+  // the web: nothing listens for it there.
+  function notifyRefreshDone() {
+    try {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('frianzo:refresh-done'));
+      }
+    } catch {
+      // Dispatching must never break the feed load.
+    }
   }
 
   async function loadFeed(isAutoRetry = false, keepList = false) {
@@ -222,6 +258,11 @@ export default function HomePage() {
       }
       setFeedLoading(false);
       loadInFlightRef.current = false;
+      // The load "completed" (offline, showing cache): clear the manual
+      // refresh flag so it cannot leak into a later background load, and
+      // tell the native spinner the load is done.
+      forceSwapRef.current = false;
+      notifyRefreshDone();
       return;
     }
 
@@ -245,11 +286,34 @@ export default function HomePage() {
         // they are reading. The fresh page is saved to both caches
         // either way, so the next open (or a manual refresh, which
         // resets the scroll flag) shows it.
-        if (!keepList && !userScrolledRef.current) {
+        // STALE-FEED FIX (2026-11-28): a manual refresh is an explicit
+        // "show me fresh" — forceSwapRef makes the swap win even if the
+        // user scrolled while the load was in flight. The flag is
+        // cleared here and again in the finally block, so it can never
+        // leak into a later background load.
+        if (!keepList && (!userScrolledRef.current || forceSwapRef.current)) {
           setPosts(result.data.posts);
           setHasMore(!!result.data.hasMore);
           setOffset(result.data.posts.length);
+          forceSwapRef.current = false;
         }
+        // STALE-FEED FIX (2026-11-28) — MERGE-OUT: even when the full
+        // swap is blocked, drop on-screen posts that the fresh first
+        // page no longer contains. The server stops serving a post once
+        // it has been seen or its boost has expired, so a post missing
+        // here is stale by definition — keeping it is exactly how the
+        // ended Ludo ad stayed on screen for hours. Posts the user
+        // created or edited in this session are never dropped. When the
+        // swap above ran, the list already IS the fresh page and this
+        // is a no-op. Offset is left untouched: it counts posts the
+        // server has already returned, not posts on screen.
+        const freshPostIds = new Set((result.data.posts || []).map((p: any) => p.id));
+        setPosts((prev: any[]) => {
+          const kept = prev.filter(
+            (p: any) => freshPostIds.has(p.id) || locallyChangedPostIdsRef.current.has(p.id),
+          );
+          return kept.length === prev.length ? prev : kept;
+        });
         setFeedOffline(false);
         await saveOfflineFeed(user.id, result.data.posts, !!result.data.hasMore);
         saveFeedSnapshot(user.id, result.data.posts, !!result.data.hasMore);
@@ -314,6 +378,11 @@ export default function HomePage() {
     } finally {
       setFeedLoading(false);
       loadInFlightRef.current = false;
+      // STALE-FEED FIX (2026-11-28): a failed load must not leave the
+      // manual-refresh flag set for a later background load, and the
+      // native spinner must hide once this load is over either way.
+      forceSwapRef.current = false;
+      notifyRefreshDone();
     }
   }
 
@@ -400,8 +469,11 @@ export default function HomePage() {
     if (refreshing || feedOffline) return;
     // A manual refresh is an explicit "show me fresh": allow the swap
     // again and ignore the scroll-to-top animation's scroll events.
+    // forceSwapRef makes the swap win even if the user scrolls while
+    // the load is in flight (see the swap rule in loadFeed()).
     userScrolledRef.current = false;
     ignoreScrollUntilRef.current = Date.now() + 1000;
+    forceSwapRef.current = true;
     setRefreshing(true);
     try { await loadFeed(); } finally { setRefreshing(false); }
   }
@@ -562,9 +634,13 @@ export default function HomePage() {
     });
   }
   function handlePostUpdated(postId: string, content: string, commentAudience: string) {
+    // Edited in this session: protect the post from the merge-out in
+    // loadFeed(), so a just-edited post never vanishes from the feed.
+    locallyChangedPostIdsRef.current.add(postId);
     setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, content, commentAudience } : p)));
   }
   function handlePostDeleted(postId: string) {
+    locallyChangedPostIdsRef.current.delete(postId);
     setPosts((prev) => prev.filter((p) => p.id !== postId));
   }
 
