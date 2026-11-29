@@ -12,6 +12,7 @@ import ReactionIcon from './ReactionIcon';
 import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
 import ReportModal from './ReportModal';
 import { useLoginGate } from '@/components/LoginGateOverlay';
+import { useRequireLogin } from '@/lib/auth/requireLogin';
 
 const REACTIONS: Record<string, string> = { like: '👍', love: '❤️', haha: '😆', wow: '😮', sad: '😢', angry: '😠' };
 const CLOSE_THRESHOLD = 100;
@@ -28,7 +29,7 @@ function timeAgo(date: string) { const seconds = Math.max(0, Math.floor((Date.no
 function DotsIcon() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>; }
 function renderWithMentions(text: string) { const parts = text.split(/(@[a-zA-Z0-9_.]+)/g); return parts.map((part, i) => part.startsWith('@') && part.length > 1 ? <Link key={i} href={`/u/${part.slice(1)}`} className="font-semibold text-blue-600">{part}</Link> : <span key={i}>{part}</span>); }
 
-function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, depth = 0 }: { comment: CommentNode; currentUserId?: string; reelOwner: boolean; onReply: (comment: CommentNode) => void; onChanged: (delta: number) => void; depth?: number }) {
+function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, showLoginGate, requireLogin, depth = 0 }: { comment: CommentNode; currentUserId?: string; reelOwner: boolean; onReply: (comment: CommentNode) => void; onChanged: (delta: number) => void; showLoginGate: ReturnType<typeof useLoginGate>['showLoginGate']; requireLogin: ReturnType<typeof useRequireLogin>; depth?: number }) {
   const [picker, setPicker] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -84,6 +85,9 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, dep
   }
 
   async function react(type: string) {
+    // A guest tapping Like on a comment gets the Login Required card
+    // first (owner correction 2026-11-29) — never a silent 401.
+    if (!currentUserId) { showLoginGate('like'); return; }
     if (busy) return;
     setPicker(false);
     const previous = reaction;
@@ -134,6 +138,9 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, dep
   }
 
   function report() {
+    // Reporting needs an account (phase-1 rule): guests go straight to
+    // /login and return here after signing in.
+    if (!requireLogin(currentUserId)) return;
     setMenuOpen(false);
     setShowReport(true);
   }
@@ -228,7 +235,7 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, dep
         {showReplies && depth === 0 && (
           <div className="ml-5 mt-1 border-l-2 border-slate-200/60 pl-3">
             {replies.map((reply) => (
-              <CommentRow key={reply.id} comment={reply} currentUserId={currentUserId} reelOwner={reelOwner} onReply={onReply} onChanged={onChanged} depth={1} />
+              <CommentRow key={reply.id} comment={reply} currentUserId={currentUserId} reelOwner={reelOwner} onReply={onReply} onChanged={onChanged} showLoginGate={showLoginGate} requireLogin={requireLogin} depth={1} />
             ))}
           </div>
         )}
@@ -286,6 +293,7 @@ function CommentSkeleton({ count = 4 }: { count?: number }) {
 export default function ReelCommentsModal({ reelId, reelOwner, currentUserId, currentUserAvatar, currentUserName, comments, loading, hasMore, loadingMore, onLoadMore, onClose, onCountChange, totalCount }: { reelId: string; reelOwner: boolean; currentUserId?: string; currentUserAvatar?: string | null; currentUserName?: string | null; comments: CommentNode[]; loading: boolean; hasMore: boolean; loadingMore: boolean; onLoadMore: () => void; onClose: () => void; onCountChange: (delta: number) => void; totalCount?: number }) {
   const [items, setItems] = useState<CommentNode[]>(comments || []); const [text, setText] = useState(''); const [replyTo, setReplyTo] = useState<CommentNode | null>(null); const [dragY, setDragY] = useState(0); const [dragging, setDragging] = useState(false); const [pullClosing, setPullClosing] = useState(false); const startY = useRef(0); const commentsRef = useRef<HTMLDivElement>(null); const pullStartY = useRef(0); const pullStartX = useRef(0); const inputRef = useRef<HTMLInputElement>(null); const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null);
   const { showLoginGate, loginGate } = useLoginGate();
+  const requireLogin = useRequireLogin();
   useEffect(() => setItems(comments || []), [comments]);
   useEffect(() => { const old = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = old; }; }, []);
   const [mounted, setMounted] = useState(false);
@@ -395,7 +403,7 @@ export default function ReelCommentsModal({ reelId, reelOwner, currentUserId, cu
         <div className="flex flex-col items-center py-2" style={{ touchAction: 'none' }} onTouchStart={(e) => beginDrag(e.touches[0].clientY)} onTouchMove={(e) => moveDrag(e.touches[0].clientY)} onTouchEnd={endDrag}><span className="h-1 w-10 rounded-full bg-slate-300" /></div>
         <div className="relative border-b border-slate-200 px-4 py-3 text-center"><div className="text-sm font-semibold text-slate-900">Comments</div><div className="mt-0.5 text-[11px] text-slate-400">{headerCount ? `${headerCount} ${headerCount === 1 ? 'comment' : 'comments'}` : 'Join the conversation'}</div><button onClick={onClose} aria-label="Close comments" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
         <div ref={commentsRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3" onScroll={(e) => { if (loading || loadingMore || !hasMore) return; const el = e.currentTarget; if (el.scrollHeight - el.scrollTop - el.clientHeight < 180) void onLoadMore(); }} style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehaviorY: 'contain' }} onTouchStart={(e) => { e.stopPropagation(); beginPullClose(e); }} onTouchMove={(e) => { e.stopPropagation(); movePullClose(e); }} onTouchEnd={(e) => { e.stopPropagation(); endPullClose(); }} onTouchCancel={(e) => { e.stopPropagation(); pullStartY.current = 0; pullStartX.current = 0; setPullClosing(false); setDragY(0); }} onPointerDown={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
-          {loading ? <CommentSkeleton /> : items.length === 0 ? <div className="flex min-h-full flex-col items-center justify-center px-6 text-center"><div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.5-4.5A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" /></svg></div><p className="text-sm font-semibold text-slate-800">No comments yet</p><p className="mt-1 text-xs text-slate-400">Be the first to start the conversation.</p></div> : <>{items.map((comment) => <CommentRow key={comment.id} comment={comment} currentUserId={currentUserId} reelOwner={reelOwner} onReply={startReply} onChanged={changed} />)}{loadingMore && <div className="pt-3"><CommentSkeleton count={2} /></div>}</>}
+          {loading ? <CommentSkeleton /> : items.length === 0 ? <div className="flex min-h-full flex-col items-center justify-center px-6 text-center"><div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.5-4.5A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" /></svg></div><p className="text-sm font-semibold text-slate-800">No comments yet</p><p className="mt-1 text-xs text-slate-400">Be the first to start the conversation.</p></div> : <>{items.map((comment) => <CommentRow key={comment.id} comment={comment} currentUserId={currentUserId} reelOwner={reelOwner} onReply={startReply} onChanged={changed} showLoginGate={showLoginGate} requireLogin={requireLogin} />)}{loadingMore && <div className="pt-3"><CommentSkeleton count={2} /></div>}</>}
         </div>
         <div className="border-t border-slate-200 bg-white px-3 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>{replyTo && <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><span>Replying to <span className="font-semibold text-slate-700">@{replyTo.author.username || replyTo.author.displayName || 'user'}</span></span><button type="button" onClick={() => { setReplyTo(null); setText(''); }} className="font-semibold text-slate-500 hover:text-slate-900">Cancel</button></div>}<div className="mb-2 flex w-full items-center justify-between" role="group" aria-label="Quick emoji comments">{QUICK_EMOJIS.map((emoji) => (<button key={emoji} type="button" onClick={() => sendQuickEmoji(emoji)} disabled={sending} aria-label={`Comment ${emoji}`} className="text-2xl leading-none transition-transform hover:scale-125 disabled:opacity-40">{emoji}</button>))}</div><div className="flex items-end gap-2"><Avatar url={currentUserAvatar} name={currentUserName} px={32} /><div className="relative flex-1"><input ref={inputRef} value={text} maxLength={COMMENT_MAX_LENGTH} onChange={(e) => setText(e.target.value)} onFocus={(e) => { setEmojiOpen(false); window.setTimeout(() => e.currentTarget.scrollIntoView({ block: 'center', inline: 'nearest' }), 0); }} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={replyTo ? 'Write a reply...' : 'Write a comment...'} className="w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-4 pr-12 text-sm outline-none transition focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100" /><div className="absolute bottom-0.5 right-1"><EmojiToggleButton open={emojiOpen} onToggle={toggleEmojiPanel} /></div>{text.length > COMMENT_MAX_LENGTH - 60 && <p className="mt-1 px-2 text-right text-[11px] text-slate-400">{text.length}/{COMMENT_MAX_LENGTH}</p>}</div><button onClick={send} disabled={sending || !text.trim()} aria-label="Send comment" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition disabled:cursor-not-allowed disabled:opacity-40">{sending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" /></svg>}</button></div>{emojiOpen && <CommentEmojiPanel onInsert={insertEmoji} onKeyboard={() => { setEmojiOpen(false); inputRef.current?.focus(); }} />}</div>
       </div>

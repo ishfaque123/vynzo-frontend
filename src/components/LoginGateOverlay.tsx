@@ -6,7 +6,7 @@ import { currentPageAsNext } from '@/lib/auth/requireLogin';
 
 // Card-first guest gate (2026-11-29, owner correction): for Like,
 // Comment-write and Share, a guest sees the EXISTING LoginRequiredCard
-// first instead of an instant redirect to /login. The card's Log in
+// first instead of an instant redirect to /login. The card's Login
 // button carries ?next=<current page> (sanitised by buildLoginUrl /
 // isSafeNext, the same helpers the redirect path uses), so an email-OTP
 // sign-in still returns the guest to the same place. Follow, Post,
@@ -14,6 +14,9 @@ import { currentPageAsNext } from '@/lib/auth/requireLogin';
 // redirect — only Like / Comment-write / Share use this overlay.
 // The overlay is dismissible (backdrop, close button, Escape): closing
 // it leaves the guest exactly where they were, with no action applied.
+// Card spec (owner, 2026-11-29 14:39): no icon in the card, one "Login"
+// button at the bottom. The X here is the dismissal control (kept by
+// the same spec), not a card icon.
 
 const DEFAULT_TITLE = 'Login Required';
 const DEFAULT_MESSAGE = 'Log in to continue on Frianzo.';
@@ -55,19 +58,19 @@ export function LoginGateOverlay({
       aria-label="Login Required"
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-xl"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-xl dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <LoginRequiredCard next={currentPageAsNext()} title={DEFAULT_TITLE} message={message ?? DEFAULT_MESSAGE} />
+        <LoginRequiredCard next={currentPageAsNext()} title={DEFAULT_TITLE} message={message ?? DEFAULT_MESSAGE} variant="dialog" />
       </div>
     </div>
   );
