@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchFeed, fetchContentMix } from '@/lib/api/postApi';
 import { fetchReelsConfig, fetchReelFeed } from '@/lib/api/reelApi';
@@ -630,11 +630,25 @@ export default function HomePage({
     return () => window.removeEventListener('frianzo:post-published', handlePostPublished);
   }, []);
 
-  async function loadMore(fromRetry = false) {
+  // FEED LOAD FIX (2026-11-29): synchronous in-flight guard for loadMore.
+  // loadingMore is state, so two loadMore() calls in the same render
+  // cycle both see it as false and both fetch the same offset. This ref
+  // flips synchronously, so the second call is dropped immediately.
+  const loadMoreInFlightRef = useRef(false);
+
+  // FEED LOAD FIX (2026-11-29): loadMore is a useCallback so its
+  // identity is stable across renders that do not change its inputs.
+  // The observer effect below lists loadMore in its deps (Gemini's
+  // approved fix); a plain function declaration would change identity
+  // on every render and make the effect disconnect/recreate the
+  // observer on every render.
+  const loadMore = useCallback(async (fromRetry = false) => {
+    if (loadMoreInFlightRef.current) return;
     if (loadingMore || !hasMore || offline || feedOffline) return;
     // After a failed page fetch, only the sentinel's Retry button may
     // re-attempt — the observer must not spin on a dead request.
     if (loadMoreError && !fromRetry) return;
+    loadMoreInFlightRef.current = true;
     setLoadingMore(true);
     setLoadMoreError(false);
     try {
@@ -658,22 +672,29 @@ export default function HomePage({
     } catch {
       setLoadMoreError(true);
     } finally {
+      loadMoreInFlightRef.current = false;
       setLoadingMore(false);
     }
-  }
+  }, [loadingMore, hasMore, offline, feedOffline, loadMoreError, offset, viewerId]);
 
+  // FEED LOAD FIX (2026-11-29, Gemini-approved): the observer effect
+  // used to run once while loading was true (HomeClient returns null
+  // while loading, so no sentinel existed), found no sentinel, and
+  // never re-ran because `loading` was not a dep — the guest feed
+  // stopped at 6 posts forever. Now the effect re-runs when loading
+  // flips false (sentinel mounted by then) and disconnects the old
+  // observer on every re-run, so no duplicate observers can pile up.
   useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
+    if (loading || !hasMore || loadingMore) return;
+    const target = sentinelRef.current;
+    if (!target) return;
     const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) loadMore();
-      },
-      { rootMargin: '400px' }
+      (entries) => { if (entries[0]?.isIntersecting) { loadMore(); } },
+      { rootMargin: '200px', threshold: 0 }
     );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [offset, hasMore, loadingMore]);
+    observer.observe(target);
+    return () => { observer.disconnect(); };
+  }, [loading, offset, hasMore, loadingMore, loadMore]);
 
   // REEL REPEAT FIX (2026-11-10): the home feed used to fetch reels once
   // (page 1, <=10) and cycle them by modulo forever, so the same reels
