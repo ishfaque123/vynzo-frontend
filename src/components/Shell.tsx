@@ -318,7 +318,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
             <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
             <Link href={guestLoginHref} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
-              Log in / Sign up
+              Login
             </Link>
           </div>
         </header>
