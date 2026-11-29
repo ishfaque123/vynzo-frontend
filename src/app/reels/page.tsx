@@ -624,6 +624,12 @@ function ReelsPage() {
   const activeTabRef = useRef<'foryou' | 'following'>('foryou');
   // Per-tab feed cache: switching back to a visited tab is instant, no reload
   const feedCacheRef = useRef<Record<'foryou' | 'following', { reels: Reel[]; hasMore: boolean; activeIndex: number; offset: number } | null>>({ foryou: null, following: null });
+  // Tabs that have completed at least one feed load. A refresh
+  // (pull-to-refresh) clears the cache and refetches, but must not
+  // flash the skeleton over reels already on screen — so the loading
+  // flag is only raised for a tab that never loaded. handleRefresh
+  // never clears this; only a full remount resets it.
+  const loadedTabsRef = useRef<Record<'foryou' | 'following', boolean>>({ foryou: false, following: false });
   // Raw server offset of the visible feed: advances by how many reels each
   // fetch RETURNS (before client-side dedupe), never by the deduped list
   // length — the server re-sorts per request, so pages overlap and a
@@ -758,7 +764,11 @@ function ReelsPage() {
     // never fetch the reel feed — the guest empty state below renders
     // instead, not the old "Check your connection" error.
     if (!user?.id) {
-      setLoading(false);
+      // While auth is still resolving, keep the skeleton: the feed has
+      // not been attempted yet, so the empty state would be a lie.
+      // Guests are handled by the GuestGate (it renders once
+      // authLoading is false), never by this loading flag.
+      if (!authLoading) setLoading(false);
       setRefreshing(false);
       setPullY(0);
       return;
@@ -766,6 +776,13 @@ function ReelsPage() {
     const tab = activeTabRef.current;
     // Cached tab → switchTab already restored it, nothing to fetch
     if (feedCacheRef.current[tab]) return;
+
+    // First load of this tab: raise the loading flag so the skeleton
+    // shows while the feed is in flight. The auth-gated early return
+    // above already set loading=false, so without this the empty state
+    // renders during the fetch and looks like an empty feed. A refresh
+    // skips this — reels already on screen stay visible.
+    if (!loadedTabsRef.current[tab]) setLoading(true);
 
     let cancelled = false;
     // First-ever load uses the full-screen loader; tab switches use a subtle spinner
@@ -785,6 +802,7 @@ function ReelsPage() {
           setOfflineMode(true);
           setFeedError(false);
           setHasMore(false);
+          loadedTabsRef.current[tab] = true;
           setLoading(false);
           // 3-DOTS FIX: never leave refreshing stuck on an early return.
           setRefreshing(false);
@@ -793,11 +811,19 @@ function ReelsPage() {
         }
       }
 
-      const [targetResult, feed, status, config] = await Promise.all([
+      // Feed first, companions second: the reels are the critical path
+      // and status/config only feed the upload button. All four are
+      // fired together, but only the feed (and the deep-link reel) is
+      // awaited here — awaiting all four together meant a single slow
+      // companion stalled the whole render, so the feed could already
+      // be back with 10 reels while the page still showed
+      // "No reels yet". The companions are awaited after the reels
+      // render, so they can never delay or block the feed again.
+      const statusPromise = fetchMyReelStatus();
+      const configPromise = fetchReelsConfig();
+      const [targetResult, feed] = await Promise.all([
         targetId ? fetchReelById(targetId) : Promise.resolve(null),
         fetchReelFeed(0, tab),
-        fetchMyReelStatus(),
-        fetchReelsConfig(),
       ]);
       if (cancelled) { setRefreshing(false); setPullY(0); return; }
 
@@ -846,17 +872,28 @@ function ReelsPage() {
       feedOffsetRef.current = feed.success ? (feed.data.reels || []).length : 0;
       setReels(finalReels);
       setHasMore(finalHasMore);
-      if (!cancelled) feedCacheRef.current[tab] = { reels: finalReels, hasMore: finalHasMore, activeIndex: 0, offset: feedOffsetRef.current };
+      // Never cache an empty page-1 result: one transient empty
+      // response would otherwise lock the tab on "No reels yet" for
+      // the rest of the session (switchTab restores the cache without
+      // refetching, and the effect early-returns on a cached entry).
+      if (!cancelled && finalReels.length > 0) feedCacheRef.current[tab] = { reels: finalReels, hasMore: finalHasMore, activeIndex: 0, offset: feedOffsetRef.current };
+      if (!cancelled) loadedTabsRef.current[tab] = true;
+      setLoading(false);
+      setTabSwitching(false);
+      setRefreshing(false);
+      setPullY(0);
 
+      // Upload state second: non-critical, settles on its own (both
+      // calls time out now, so this cannot dangle forever). A failure
+      // here only leaves the upload button in its default state; it
+      // never touches the reels already on screen.
+      const [status, config] = await Promise.all([statusPromise, configPromise]);
+      if (cancelled) return;
       const enabled = !!(config.success && config.data?.enabled);
       const remaining = status.success ? Number(status.data?.remaining) : 0;
       setReelsEnabled(enabled);
       setUploadMaxDuration(Number(config.data?.maxDurationSec) > 0 ? Number(config.data.maxDurationSec) : 60);
       setUploadReady(enabled && status.success && Number.isFinite(remaining) && remaining > 0);
-      setLoading(false);
-      setTabSwitching(false);
-      setRefreshing(false);
-      setPullY(0);
     })();
 
     return () => { cancelled = true; };

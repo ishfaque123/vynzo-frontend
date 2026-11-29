@@ -28,11 +28,18 @@ function serializeReelAction<T>(key: string, action: () => Promise<T>): Promise<
   return current;
 }
 
-export async function fetchReelsConfig() {
+export async function fetchReelsConfig(timeoutMs = 30000) {
+  // Same 30s timeout as fetchReelFeed: without it, a stalled config
+  // request blocks the reels page's feed render forever (it used to
+  // share one Promise.all with the feed) and the page shows the empty
+  // state even though the feed itself already arrived.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(apiUrl('/api/reels/config'), { credentials: 'include' });
+    const res = await fetch(apiUrl('/api/reels/config'), { credentials: 'include', signal: controller.signal });
     return await readResponse(res);
   } catch { return { success: false, error: { message: 'Unable to connect to the server.' } }; }
+  finally { clearTimeout(timer); }
 }
 
 export async function fetchReelFeed(offset = 0, feed: 'foryou' | 'following' = 'foryou', timeoutMs = 30000, excludeIds: string[] = []) {
@@ -48,11 +55,18 @@ export async function fetchReelFeed(offset = 0, feed: 'foryou' | 'following' = '
   finally { clearTimeout(timer); }
 }
 
-export async function fetchMyReelStatus() {
+export async function fetchMyReelStatus(timeoutMs = 30000) {
+  // Same 30s timeout as fetchReelFeed: without it, a stalled status
+  // request blocks the reels page's feed render forever (it used to
+  // share one Promise.all with the feed) and the page shows the empty
+  // state even though the feed itself already arrived.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(apiUrl('/api/reels/me/status'), { credentials: 'include' });
+    const res = await fetch(apiUrl('/api/reels/me/status'), { credentials: 'include', signal: controller.signal });
     return await readResponse(res);
   } catch { return { success: false, error: { message: 'Unable to check reel limit.' } }; }
+  finally { clearTimeout(timer); }
 }
 
 export async function fetchFavoriteReels() {
