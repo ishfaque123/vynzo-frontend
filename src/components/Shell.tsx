@@ -165,7 +165,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const currentPath = pathname ?? '';
   const router = useRouter();
-  const { user, isAuthenticated, offline } = useAuth();
+  const { user, loading, isAuthenticated, offline } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -307,7 +307,35 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // and Notifications badges are not rendered for guests — they have
   // no messages or notifications. Chrome-free routes (login, compose,
   // share links, chat threads, follow lists) stay bare.
-  if (!isAuthenticated) {
+  // Auth-loading chrome (2026-12-01): while the session is still being
+  // restored, `user` is null so `isAuthenticated` is false — showing
+  // the guest header here would flash the Login button at a logged-in
+  // user for a few seconds (worse on slow internet). Until auth
+  // settles, show a neutral header with only the Frianzo logo — no
+  // Login button, no bottom nav. Same header height/padding as the
+  // guest header, so nothing shifts when it swaps. `loading` always
+  // resolves (fetchMe .finally() sets it false), so this can never
+  // stick. The guest header renders only once loading is done.
+  if (loading) {
+    if (hideChrome) {
+      return <>{children}</>;
+    }
+    return (
+      <div className="flex min-h-screen flex-col bg-slate-50">
+        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
+          <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
+            <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
+          </div>
+        </header>
+
+        <main className="flex-1 pb-16">{children}</main>
+      </div>
+    );
+  }
+
+  // The `!loading` guard is belt-and-braces: the loading branch above
+  // already returns early, so this only runs for a CONFIRMED guest.
+  if (!loading && !isAuthenticated) {
     if (hideChrome) {
       return <>{children}</>;
     }
