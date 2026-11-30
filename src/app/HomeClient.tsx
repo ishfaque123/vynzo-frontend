@@ -54,30 +54,6 @@ function PlusIcon() {
   );
 }
 
-// Visible state for the in-app auth transition: the session check is
-// still running, or the session has ended and the redirect to /login
-// is in flight. This stage used to render nothing at all — the native
-// loading overlay has already latched away by then, so the user was
-// left staring at the WebView's blank dark background (the blank
-// blue screen bug). It mirrors the login page's static shell — logo
-// centred on the same background — so the handoff to /login looks
-// continuous.
-function SessionTransitionScreen({ expired }: { expired: boolean }) {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="Frianzo" className="h-20 w-20 object-contain" />
-      {expired ? (
-        <>
-          <p className="mt-6 text-base font-semibold text-slate-900">Your session has expired</p>
-          <p className="mt-1 text-sm text-slate-500">Please sign in again.</p>
-        </>
-      ) : null}
-      <div className="mt-8 h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
-    </div>
-  );
-}
-
 // REEL AUTHOR DIVERSITY (2026-11-11): author id of a home-feed reel object.
 // The backend returns userId at the top level and author.id inside author;
 // fall back to the reel id itself (unique, so it never blocks the greedy).
@@ -883,16 +859,17 @@ export default function HomePage({
   // native 6-dots overlay covers only the first page load and latches
   // away at the first onPageFinished, so the session check left the
   // WebView's blank dark background on screen — the blank blue screen
-  // bug. The transition screen above covers that stage in the app
-  // instead, but ONLY while the session check is still running: once
-  // it settles with no user, the guest feed below renders (phase 1,
-  // posts only), exactly like in the browser. The 'expired' variant
-  // never renders for a never-signed-in guest — a genuinely expired
-  // session goes through the same guest-feed path and signs in via a
-  // gated action. On the web nothing changes: the auth check still
-  // renders nothing while loading.
-  if (!user && isNativeApp && loading) return <SessionTransitionScreen expired={false} />;
-  if (loading) return null;
+  // bug. The feed skeleton below covers that stage in the app instead
+  // (no F logo, no circular spinner — the 6 dots already covered the
+  // first paint), but ONLY while the session check is still running and
+  // no posts are on screen yet: once it settles with no user, the guest
+  // feed below renders (phase 1, posts only), exactly like in the
+  // browser. The posts.length === 0 guard keeps the skeleton from
+  // showing forever if loading ever sticks true after posts painted.
+  // On the web the auth check still renders nothing while loading,
+  // unless posts are already painted — then the feed renders.
+  if (!user && isNativeApp && loading && posts.length === 0) return (<div className="w-full flex flex-col gap-4 p-4"><SkeletonPostCard /><SkeletonPostCard /><SkeletonPostCard /></div>);
+  if (loading && posts.length === 0) return null;
 
   const openPost = posts.find((p) => p.id === openComments);
 
