@@ -875,12 +875,15 @@ export default function HomePage({
 
   return (
     <div className="mx-auto w-full max-w-xl py-6 md:max-w-5xl app-fade-in">
+      {/* GUEST COMPOSER HIDE (2026-12-01): the composer row (avatar,
+          "What's on your mind?", + gallery) renders only for a confirmed
+          logged-in user. While auth is still loading, the early returns
+          above render nothing / the skeleton, so a loading-null is never
+          mistaken for a guest; once loading settles, user is definitive.
+          Stories (StatusBar below) stay visible for guests. */}
+      {user && (
       <div className="mb-3 flex w-full items-center gap-2 px-4">
-        {user ? (
-          <Link href={`/u/${user.username}`}><Avatar url={user.profilePictureUrl} name={user.displayName} px={32} /></Link>
-        ) : (
-          <button onClick={() => { requireLogin(user); }} aria-label="Log in"><Avatar url={undefined} name="?" px={32} /></button>
-        )}
+        <Link href={`/u/${user.username}`}><Avatar url={user.profilePictureUrl} name={user.displayName} px={32} /></Link>
         <button onClick={() => { if (feedOffline) return; if (!requireLogin(user, '/compose')) return; router.push('/compose'); }} disabled={feedOffline} className="flex-1 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-left text-slate-400 shadow-sm">
           What's on your mind?
         </button>
@@ -940,6 +943,7 @@ export default function HomePage({
           <PlusIcon />
         </button>
       </div>
+      )}
 
       <div className="px-4"><StatusBar user={user} offline={feedOffline} /></div>
 
