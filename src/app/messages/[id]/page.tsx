@@ -10,6 +10,7 @@ import { blockUser, unblockUser, fetchBlockStatus, reportUser } from '@/lib/api/
 import { getSocket } from '@/lib/socket';
 import { takePendingMessageText } from '@/lib/pendingMessageText';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import Avatar from '@/components/Avatar';
 
 function BackIcon() {
   return (
@@ -1533,13 +1534,7 @@ export default function ChatPage() {
           <button onClick={() => router.push('/messages')} aria-label="Back">
             <BackIcon />
           </button>
-          {otherUser?.profilePictureUrl ? (
-            <img src={otherUser.profilePictureUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
-          ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-sm font-semibold text-slate-600">
-              {displayName.charAt(0).toUpperCase()}
-            </div>
-          )}
+          <Avatar url={otherUser?.profilePictureUrl} name={displayName} px={36} />
           <div>
             <p className="flex items-center gap-1 font-semibold leading-tight">{displayName}{otherUser?.isVerified && <VerifiedBadge size="sm" />}</p>
             <p className={`text-xs leading-tight ${otherUser?.isOnline ? 'text-green-600' : 'text-slate-400'}`}>
@@ -2132,7 +2127,7 @@ export default function ChatPage() {
                     disabled={forwarding}
                     className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-slate-50 disabled:opacity-50 ${checked ? 'bg-blue-50' : ''}`}
                   >
-                    {c.otherUser?.profilePictureUrl ? <img src={c.otherUser.profilePictureUrl} alt="" className="h-10 w-10 rounded-full object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-600">{(c.otherUser?.displayName || c.otherUser?.username || '?').charAt(0).toUpperCase()}</div>}
+                    <Avatar url={c.otherUser?.profilePictureUrl} name={c.otherUser?.displayName || c.otherUser?.username} px={40} />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.otherUser?.displayName || c.otherUser?.username}</span>
                     <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${checked ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 text-transparent'}`}>✓</span>
                   </button>

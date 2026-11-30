@@ -8,6 +8,7 @@ import {
 } from '@/lib/api/payoutApi';
 import Toast from '@/components/Toast';
 import Skeleton from '@/components/Skeleton';
+import Avatar from '@/components/Avatar';
 
 function MonetizationIcon() {
   return (
@@ -384,13 +385,7 @@ export default function MonetizationPage() {
           <div className="mt-3 space-y-3">
             {referralsData.referrals.map((r) => (
               <a key={r.username} href={`/u/${r.username}`} className="flex items-center gap-3">
-                {r.avatar ? (
-                  <img src={r.avatar} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-full bg-slate-200 object-cover" />
-                ) : (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-600">
-                    {(r.displayName || r.username).charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <Avatar url={r.avatar} name={r.displayName || r.username} px={40} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-slate-900">{r.displayName || r.username}</span>
                   <span className="block text-xs text-slate-500">{lastActiveLabel(r.lastActiveAt, r.joinedAt)}</span>

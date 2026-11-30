@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { logoutRequest, fetchMe, getSavedAccounts, switchAccountRequest } from '@/lib/api/authApi';
 import { updateProfile } from '@/lib/api/userApi';
 import { clearOfflineCache } from '@/lib/offline/feedCache';
+import Avatar from '@/components/Avatar';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -573,12 +574,7 @@ export default function SettingsMenuPage() {
                   return (
                     <button key={acc.id} onClick={() => !isActive && handleSelectAccount(acc.id)} disabled={isActive || switchingId !== null} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60">
                       <span className="relative h-9 w-9 flex-shrink-0">
-                        <span className="block h-full w-full overflow-hidden rounded-full bg-slate-200">
-                          {acc.profilePictureUrl && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={acc.profilePictureUrl} alt="" className="h-full w-full object-cover" />
-                          )}
-                        </span>
+                        <Avatar url={acc.profilePictureUrl} name={acc.displayName || acc.username} px={36} />
                         {acc.unreadNotifications != null && acc.unreadNotifications > 0 && (
                           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f02849] px-1 text-[10px] font-semibold text-white">
                             {acc.unreadNotifications > 99 ? '99+' : acc.unreadNotifications}

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fetchDashboard } from '@/lib/api/userApi';
 import { useAuth } from '@/lib/auth/useAuth';
-import { avatarThumbUrl } from '@/components/Avatar';
+import Avatar from '@/components/Avatar';
 import StrikesSection from '@/components/dashboard/StrikesSection';
 import { fetchMe, getSavedAccounts, switchAccountRequest } from '@/lib/api/authApi';
 
@@ -439,13 +439,7 @@ export default function DashboardPage() {
           </Link>
           {user?.username ? (
             <button type="button" onClick={openSwitchSheet} aria-label="Switch account" className="relative block">
-              {user.profilePictureUrl ? (
-                <img src={avatarThumbUrl(user.profilePictureUrl) || user.profilePictureUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
-              ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
-                  {(user.displayName || user.username).charAt(0).toUpperCase()}
-                </span>
-              )}
+              <Avatar url={user.profilePictureUrl} name={user.displayName || user.username} px={36} />
               <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                   <path d="M6 9l6 6 6-6" />
@@ -844,12 +838,7 @@ export default function DashboardPage() {
                   return (
                     <button key={acc.id} onClick={() => !isActive && handleSelectAccount(acc.id)} disabled={isActive || switchingId !== null} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 disabled:opacity-60">
                       <span className="relative h-9 w-9 flex-shrink-0">
-                        <span className="block h-full w-full overflow-hidden rounded-full bg-slate-200">
-                          {acc.profilePictureUrl && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={acc.profilePictureUrl} alt="" className="h-full w-full object-cover" />
-                          )}
-                        </span>
+                        <Avatar url={acc.profilePictureUrl} name={acc.displayName || acc.username} px={36} />
                         {acc.unreadNotifications != null && acc.unreadNotifications > 0 && (
                           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#f02849] px-1 text-[10px] font-semibold text-white">
                             {acc.unreadNotifications > 99 ? '99+' : acc.unreadNotifications}

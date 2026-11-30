@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { fetchUserProfile, fetchFollowUsers, toggleFollow } from '@/lib/api/userApi';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import Avatar from '@/components/Avatar';
 import Skeleton from '@/components/Skeleton';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 
@@ -265,13 +266,7 @@ export default function FollowListPage() {
             return (
             <div key={user.id} className="flex items-center gap-3 bg-white px-4 py-3 text-slate-900 transition-colors hover:bg-slate-50">
               <Link href={user.username ? `/u/${encodeURIComponent(user.username)}` : '#'} className="shrink-0">
-                <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-slate-200 text-sm font-semibold text-slate-600">
-                  {user.profilePictureUrl ? (
-                    <img src={user.profilePictureUrl} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    user.displayName?.[0]?.toUpperCase() || '?'
-                  )}
-                </div>
+                <Avatar url={user.profilePictureUrl} name={user.displayName || user.username} px={44} />
               </Link>
 
               <Link href={user.username ? `/u/${encodeURIComponent(user.username)}` : '#'} className="min-w-0 flex-1 no-underline">

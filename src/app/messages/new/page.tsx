@@ -6,6 +6,7 @@ import { createConversation, fetchConversations } from '@/lib/api/messageApi';
 import { fetchFollowUsers } from '@/lib/api/userApi';
 import { getSocket } from '@/lib/socket';
 import { useAuth } from '@/lib/auth/useAuth';
+import Avatar from '@/components/Avatar';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const MAX_SELECTED = 12;
@@ -207,13 +208,7 @@ export default function NewMessagePage() {
                   className="relative flex min-h-28 flex-col items-center justify-center rounded-xl border p-2 text-center"
                 >
                   <div className="relative">
-                    {u.profilePictureUrl ? (
-                      <img src={u.profilePictureUrl} alt="" className="h-14 w-14 rounded-full object-cover" />
-                    ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-600">
-                        {(u.displayName || u.username || '?')[0].toUpperCase()}
-                      </div>
-                    )}
+                    <Avatar url={u.profilePictureUrl} name={u.displayName || u.username} px={56} />
                     {selected && (
                       <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
                         ✓

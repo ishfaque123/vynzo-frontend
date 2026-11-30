@@ -28,7 +28,11 @@ export function avatarThumbUrl(url?: string | null): string | null {
 export default function Avatar({ url, name, px = 40 }: { url?: string | null; name?: string | null; px?: number }) {
   const [failed, setFailed] = useState(false);
   const [triedFull, setTriedFull] = useState(false);
-  useEffect(() => { setFailed(false); setTriedFull(false); }, [url]);
+  const [loaded, setLoaded] = useState(false);
+  // `src` is derived from `url` + `triedFull` below, so reset `loaded` on
+  // those two (not on `src` itself — it is declared after this effect).
+  useEffect(() => { setFailed(false); setTriedFull(false); setLoaded(false); }, [url]);
+  useEffect(() => { setLoaded(false); }, [triedFull]);
   const label = (name || '?').trim();
   const initial = (label[0] || '?').toUpperCase();
   let hash = 0;
@@ -51,11 +55,12 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
           src={src}
           alt=""
           draggable={false}
+          onLoad={() => setLoaded(true)}
           onError={() => {
             if (thumb && !triedFull && src === thumb) setTriedFull(true);
             else setFailed(true);
           }}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
     </div>

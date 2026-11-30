@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchLeaderboard } from '@/lib/api/userApi';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import Avatar from '@/components/Avatar';
 import Skeleton from '@/components/Skeleton';
 
 type LeaderboardEntry = {
@@ -117,13 +118,7 @@ export default function LeaderboardPage() {
                 ) : (
                   <span className="w-6 shrink-0 text-center text-sm font-bold text-slate-400">{e.rank}</span>
                 )}
-                {e.avatar ? (
-                  <img src={e.avatar} alt={e.displayName || e.username} loading="lazy" className="h-10 w-10 shrink-0 rounded-full bg-slate-200 object-cover" />
-                ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-500">
-                    {(e.displayName || e.username).charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <Avatar url={e.avatar} name={e.displayName || e.username} px={40} />
                 <div className="flex min-w-0 flex-1 items-center gap-1.5">
                   <p className="truncate text-sm font-semibold text-slate-900">{e.displayName || e.username}</p>
                   {e.isVerified && <VerifiedBadge size="sm" />}
