@@ -19,6 +19,7 @@ import ShareModal from '@/components/ShareModal';
 import FeedReelCard from '@/components/FeedReelCard';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
+import { avatarThumbUrl } from '@/components/Avatar';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import Toast from '@/components/Toast';
@@ -306,7 +307,15 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [confirmUnfollow, setConfirmUnfollow] = useState(false);
-  const [photoViewer, setPhotoViewer] = useState<{ url: string; alt: string } | null>(null);
+  const [photoViewer, setPhotoViewer] = useState<{ url: string; alt: string; thumb?: string | null } | null>(null);
+  // BLUR-UP (2026-11-30, Option 2): the full photo stays hidden until its
+  // onLoad fires, so a baseline JPEG never reveals top-to-bottom. A blurred
+  // placeholder shows meanwhile (the avatar thumb for profile photos, the
+  // same photo blurred for cover photos); the sharp photo crossfades in.
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const [photoThumbFailed, setPhotoThumbFailed] = useState(false);
+  useEffect(() => { setPhotoLoaded(false); setPhotoFailed(false); setPhotoThumbFailed(false); }, [photoViewer]);
   const [followBusy, setFollowBusy] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [highlights, setHighlights] = useState<any[]>([]);
@@ -853,7 +862,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         <div className="-mt-10 mb-2 flex items-end justify-between">
           <div className="relative h-20 w-20 flex-shrink-0">
             {profile.profilePictureUrl ? (
-              <button type="button" onClick={() => setPhotoViewer({ url: profile.profilePictureUrl, alt: 'Profile photo' })} aria-label="View profile photo" className="h-20 w-20 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-slate-200 bg-cover bg-center" style={{ backgroundImage: `url(${profile.profilePictureUrl})` }} />
+              <button type="button" onClick={() => setPhotoViewer({ url: profile.profilePictureUrl, alt: 'Profile photo', thumb: avatarThumbUrl(profile.profilePictureUrl) })} aria-label="View profile photo" className="h-20 w-20 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-slate-200 bg-cover bg-center" style={{ backgroundImage: `url(${profile.profilePictureUrl})` }} />
             ) : (
               <div className="h-20 w-20 overflow-hidden rounded-full border-4 border-white bg-slate-200">
                 <span className="flex h-full w-full items-center justify-center text-2xl font-semibold text-slate-600">{profile.displayName?.[0]?.toUpperCase() || '?'}</span>
@@ -1227,7 +1236,23 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           aria-label={photoViewer.alt}
           onClick={() => setPhotoViewer(null)}
         >
-          <img src={photoViewer.url} alt={photoViewer.alt} className="max-h-[100dvh] max-w-[100vw] h-auto w-auto object-contain" onClick={(e) => e.stopPropagation()} />
+          {photoFailed ? (
+            <p className="text-sm text-white/80">Photo could not be loaded.</p>
+          ) : (
+            <div className="relative flex items-center justify-center">
+              {!photoLoaded && (
+                <img
+                  src={photoViewer.thumb && !photoThumbFailed ? photoViewer.thumb : photoViewer.url}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full scale-105 object-contain blur-md"
+                  onError={() => setPhotoThumbFailed(true)}
+                />
+              )}
+              <img src={photoViewer.url} alt={photoViewer.alt} className={`max-h-[100dvh] max-w-[100vw] h-auto w-auto object-contain transition-opacity duration-300 ${photoLoaded ? 'opacity-100' : 'opacity-0'}`} onClick={(e) => e.stopPropagation()} onLoad={() => setPhotoLoaded(true)} onError={() => setPhotoFailed(true)} />
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setPhotoViewer(null)}

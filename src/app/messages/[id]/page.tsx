@@ -501,6 +501,13 @@ export default function ChatPage() {
   const [editingMessage, setEditingMessage] = useState<Message | null>(null);
   const [pinnedBannerIndex, setPinnedBannerIndex] = useState(0);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
+  // BLUR-UP (2026-11-30, Option 2): the full image stays hidden until its
+  // onLoad fires, so a baseline JPEG never reveals top-to-bottom. A blurred
+  // copy of the same image shows meanwhile (chat media has no thumb
+  // variant); the sharp image crossfades in. No spinner.
+  const [viewingImageLoaded, setViewingImageLoaded] = useState(false);
+  const [viewingImageFailed, setViewingImageFailed] = useState(false);
+  useEffect(() => { setViewingImageLoaded(false); setViewingImageFailed(false); }, [viewingImage]);
   const [wallpaper, setWallpaper] = useState<string>('default');
   const [wallpaperOpen, setWallpaperOpen] = useState(false);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -2165,7 +2172,22 @@ export default function ChatPage() {
               <CloseIcon />
             </button>
           </div>
-          <img src={viewingImage} alt="" className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+          {viewingImageFailed ? (
+            <p className="text-sm text-white/80">Photo could not be loaded.</p>
+          ) : (
+            <div className="relative flex items-center justify-center">
+              {!viewingImageLoaded && (
+                <img
+                  src={viewingImage}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="absolute inset-0 h-full w-full scale-105 object-contain blur-md"
+                />
+              )}
+              <img src={viewingImage} alt="" className={`max-h-full max-w-full object-contain transition-opacity duration-300 ${viewingImageLoaded ? 'opacity-100' : 'opacity-0'}`} onClick={(e) => e.stopPropagation()} onLoad={() => setViewingImageLoaded(true)} onError={() => setViewingImageFailed(true)} />
+            </div>
+          )}
         </div>
       )}
 

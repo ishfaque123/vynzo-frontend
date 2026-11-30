@@ -215,7 +215,7 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
       />
       )}
     </div>
-    {viewerOpen && <PhotoViewer src={src} alt={alt} onClose={() => setViewerOpen(false)} />}
+    {viewerOpen && <PhotoViewer src={src} thumbSrc={thumbSrc} alt={alt} onClose={() => setViewerOpen(false)} />}
     </>
   );
 }
