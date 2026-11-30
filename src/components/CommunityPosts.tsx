@@ -35,6 +35,11 @@ type CommunityPost = {
   imageUrl?: string | null;
   imageThumbUrl?: string | null;
   imageMediumUrl?: string | null;
+  // Post-photo dimensions (2026-11-30, Facebook-style dynamic box):
+  // copied from the post DTO so the feed box is sized from first
+  // paint. Null for old posts — SmartImage falls back to the 4:3 box.
+  imageWidth?: number | null;
+  imageHeight?: number | null;
   createdAt?: string;
   authorName: string;
   authorUsername: string;
@@ -90,6 +95,8 @@ async function getCommunityPosts(): Promise<CommunityPost[]> {
         imageUrl: p?.imageUrl ?? null,
         imageThumbUrl: p?.imageThumbUrl ?? null,
         imageMediumUrl: p?.imageMediumUrl ?? null,
+        imageWidth: p?.imageWidth ?? null,
+        imageHeight: p?.imageHeight ?? null,
         createdAt: p?.createdAt,
         authorName:
           p?.author?.displayName || leader?.displayName || leader?.username || 'Frianzo user',
@@ -192,6 +199,8 @@ export default async function CommunityPosts() {
                 src={post.imageUrl}
                 mediumSrc={post.imageMediumUrl}
                 thumbSrc={post.imageThumbUrl}
+                imageWidth={post.imageWidth}
+                imageHeight={post.imageHeight}
                 alt={`Photo shared by ${post.authorName}`}
                 className="mt-3 rounded-2xl"
               />

@@ -20,11 +20,18 @@ import { BoostedBadge, BoostCtaButton, boostHref } from './BoostBits';
 
 /**
  * Facebook-style image with shimmer placeholder and fade-in.
- * FIXED BOX (2026-11-11): the photo box is ALWAYS 4/3, from first paint
- * through full load — it never resizes. The old code switched the box to
- * the photo's real aspect ratio in onLoad, so the box grew after load
- * (the size jump the owner reported). The photo is cropped inside the
- * fixed box (object-cover, FB-style); tapping it opens the real-size
+ * DYNAMIC BOX (2026-11-30): the photo box is sized from the photo's
+ * real aspect ratio (imageWidth/imageHeight from the post DTO, captured
+ * at upload time), clamped to Facebook's feed range — tallest 4:5,
+ * widest 1.91:1 — so a tall portrait photo shows its face instead of
+ * being cropped to a fixed 4:3 box (the "Karchai" photo lost 57.6% of
+ * its height in 4:3; in 4:5 it keeps 70.6% and the face survives).
+ * The box size is known from first paint (it comes from the DTO, not
+ * from onLoad), so it never resizes after load — the size jump the
+ * owner reported in November stays fixed. When the DTO carries no
+ * dimensions (posts uploaded before this change, AI/system posts), the
+ * box falls back to the old fixed 4/3. The photo is cropped inside
+ * the box (object-cover, FB-style); tapping it opens the real-size
  * image in PhotoViewer. Uses IntersectionObserver for smart lazy loading
  * (only loads when visible).
  *
@@ -41,10 +48,26 @@ import { BoostedBadge, BoostCtaButton, boostHref } from './BoostBits';
  * whose backfill has not run yet) falls back to the full original once.
  * PhotoViewer always opens the full original (src), never the medium.
  */
-// The one fixed box size for every feed photo (see doc comment above).
+// Facebook's feed range for a single photo: tallest 4:5 (0.8), widest
+// 1.91:1. A photo outside the range is centre-cropped to the nearest
+// edge of the range, exactly like Facebook.
+const FB_MIN_ASPECT_RATIO = 0.8; // 4:5 portrait
+const FB_MAX_ASPECT_RATIO = 1.91; // 1.91:1 landscape
+// The fallback box size for photos with no dimensions in the DTO
+// (see doc comment above).
 const FIXED_ASPECT_RATIO = '4/3';
 
-export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '' }: { src: string; mediumSrc?: string | null; thumbSrc?: string | null; alt: string; className?: string }) {
+/** Clamp a photo's real aspect ratio (width / height) to Facebook's
+ * feed range. Returns a number the CSS aspect-ratio property accepts.
+ * Invalid or missing dimensions return null (caller falls back to 4:3). */
+export function clampPhotoAspectRatio(imageWidth?: number | null, imageHeight?: number | null): number | null {
+  if (!imageWidth || !imageHeight || imageWidth <= 0 || imageHeight <= 0) return null;
+  const ratio = imageWidth / imageHeight;
+  if (!Number.isFinite(ratio) || ratio <= 0) return null;
+  return Math.min(FB_MAX_ASPECT_RATIO, Math.max(FB_MIN_ASPECT_RATIO, ratio));
+}
+
+export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imageWidth, imageHeight }: { src: string; mediumSrc?: string | null; thumbSrc?: string | null; alt: string; className?: string; imageWidth?: number | null; imageHeight?: number | null }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
@@ -53,6 +76,13 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '' }: { 
   const [viewerOpen, setViewerOpen] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+
+  // DYNAMIC BOX (2026-11-30): the box ratio comes from the DTO's stored
+  // dimensions (known before the image loads), so the box is fixed from
+  // first paint and never resizes. No dimensions → the old 4:3 box.
+  // The ratio is deliberately NOT read from onLoad — switching it in
+  // onLoad was what grew the box after load in November.
+  const boxAspectRatio = clampPhotoAspectRatio(imageWidth, imageHeight) ?? FIXED_ASPECT_RATIO;
 
   function retry() {
     setLoaded(false);
@@ -104,7 +134,7 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '' }: { 
       <div
         onClick={(e) => { e.stopPropagation(); retry(); }}
         className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 bg-slate-800 py-12 text-slate-400 ${className}`}
-        style={{ aspectRatio: FIXED_ASPECT_RATIO }}
+        style={{ aspectRatio: boxAspectRatio }}
         role="button"
         aria-label="Retry loading image"
       >
@@ -128,7 +158,7 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '' }: { 
     <div
       ref={ref}
       className={`relative w-full cursor-pointer overflow-hidden bg-slate-800 ${className}`}
-      style={{ aspectRatio: FIXED_ASPECT_RATIO }}
+      style={{ aspectRatio: boxAspectRatio }}
       onClick={(e) => { e.stopPropagation(); setViewerOpen(true); }}
       role="button"
       aria-label="View full photo"
@@ -169,8 +199,11 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '' }: { 
         onContextMenu={(e) => e.preventDefault()}
         style={{ WebkitTouchCallout: 'none' }}
         onLoad={() => {
-          // FIXED BOX: the real ratio is deliberately NOT applied here —
-          // switching it in onLoad was what grew the box after load.
+          // DYNAMIC BOX: the box ratio already comes from the DTO's
+          // stored dimensions (see boxAspectRatio above) — it is
+          // deliberately NOT re-read from the loaded image here.
+          // Switching it in onLoad was what grew the box after load
+          // in November.
           setLoaded(true);
         }}
         onError={() => {
@@ -434,7 +467,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         ) : (
           <PostContent text={post.content} className="whitespace-pre-wrap px-3 pb-2 text-[15px] leading-snug text-slate-900" />
         ))}
-        {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
+        {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} imageWidth={post.imageWidth} imageHeight={post.imageHeight} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
       </div>
 
       {post.originalPost && (
@@ -463,7 +496,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
             ) : (
               <PostContent text={post.originalPost.content} className="mt-2 whitespace-pre-wrap text-sm text-slate-800" />
             ))}
-            {post.originalPost.imageUrl && <SmartImage src={post.originalPost.imageUrl} mediumSrc={post.originalPost.imageMediumUrl} thumbSrc={post.originalPost.imageThumbUrl} alt={post.originalPost.content ? post.originalPost.content.slice(0, 120) : `Photo by ${post.originalPost.author.displayName}`} className="mt-2 rounded-lg" />}
+            {post.originalPost.imageUrl && <SmartImage src={post.originalPost.imageUrl} mediumSrc={post.originalPost.imageMediumUrl} thumbSrc={post.originalPost.imageThumbUrl} imageWidth={post.originalPost.imageWidth} imageHeight={post.originalPost.imageHeight} alt={post.originalPost.content ? post.originalPost.content.slice(0, 120) : `Photo by ${post.originalPost.author.displayName}`} className="mt-2 rounded-lg" />}
           </div>
         </div>
       )}
