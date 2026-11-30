@@ -47,6 +47,13 @@ import { BoostedBadge, BoostCtaButton, boostHref } from './BoostBits';
  * cutting most of the bytes. A medium that is missing or 404s (posts
  * whose backfill has not run yet) falls back to the full original once.
  * PhotoViewer always opens the full original (src), never the medium.
+ *
+ * Option C (2026-11-30): no wall-clock failure timer. The old 20 s
+ * setTimeout killed slow-but-progressing downloads (at 2.66 KB/s any
+ * image over ~53 KB never finished). A slow image is still loading,
+ * not a failed image — the blurred thumb stays until onLoad, and the
+ * error state is only reached on a genuine onError, with the thumb
+ * kept visible behind the Retry button.
  */
 // Facebook's feed range for a single photo: tallest 4:5 (0.8), widest
 // 1.91:1. A photo outside the range is centre-cropped to the nearest
@@ -118,40 +125,53 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
     return () => observer.disconnect();
   }, []);
 
-  // Slow networks: a stalled connection can hold an image request open
-  // forever without ever firing onError, leaving the spinner running
-  // indefinitely. If the image hasn't loaded within 20s, switch to the
-  // error state (which offers a Retry button) instead of spinning forever.
-  useEffect(() => {
-    if (!visible || loaded || failed) return;
-    const t = setTimeout(() => setFailed(true), 20000);
-    return () => clearTimeout(t);
-  }, [visible, loaded, failed, mediumFailed]);
-
-  if (failed) {
-    // FB-style: tapping ANYWHERE on the box retries (not just the button).
-    return (
-      <div
-        onClick={(e) => { e.stopPropagation(); retry(); }}
-        className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 bg-slate-800 py-12 text-slate-400 ${className}`}
-        style={{ aspectRatio: boxAspectRatio }}
-        role="button"
-        aria-label="Retry loading image"
-      >
-        <span className="text-sm">Image failed to load</span>
-        <span className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white">
-          Retry
-        </span>
-      </div>
-    );
-  }
-
+  // Option C (2026-11-30): NO wall-clock failure timer. The old 20 s
+  // setTimeout killed slow-but-progressing downloads — at 2.66 KB/s any
+  // image over ~53 KB never finished, and the timer showed "Image
+  // failed to load" for a photo that was still loading. A browser
+  // <img> exposes no progress event, so a timer cannot tell "slow"
+  // from "stalled". A slow image is still loading, not a failed image:
+  // the blurred thumb stays as the placeholder until onLoad, and this
+  // error state is only reached on a genuine onError.
   const showThumb = visible && !!thumbSrc && !thumbFailed;
 
   // Feed source: the 720px medium when the DTO provides one and it has
   // not failed; otherwise the full original (see header comment). The
   // PhotoViewer below always uses src (the original), never feedSrc.
   const feedSrc = mediumSrc && !mediumFailed ? mediumSrc : src;
+
+  if (failed) {
+    // FB-style: tapping ANYWHERE on the box retries (not just the button).
+    // The blurred thumb stays visible behind the Retry UI — on a genuine
+    // error the user keeps the image they already have instead of a
+    // blank box. Retry re-downloads the same image with the thumb kept.
+    return (
+      <div
+        onClick={(e) => { e.stopPropagation(); retry(); }}
+        className={`relative w-full cursor-pointer overflow-hidden bg-slate-800 ${className}`}
+        style={{ aspectRatio: boxAspectRatio }}
+        role="button"
+        aria-label="Retry loading image"
+      >
+        {showThumb && (
+          <img
+            src={thumbSrc}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="absolute inset-0 h-full w-full scale-105 object-cover blur-md"
+            onError={() => setThumbFailed(true)}
+          />
+        )}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 py-12 text-slate-200">
+          <span className="text-sm">Image failed to load</span>
+          <span className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-medium text-white">
+            Retry
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
