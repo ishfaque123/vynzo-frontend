@@ -78,7 +78,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const authorName = reel.author?.displayName || reel.author?.username || 'Frianzo user';
   const description =
     cleanDescription(reel.caption) || `Watch this reel by ${authorName} on Frianzo.`;
-  const title = `${authorName} on Frianzo`;
+  // Title from the caption's first line (not the author name): two reels
+  // by the same creator must not share one title, or Google treats them
+  // as duplicates. Fallback is generic when the caption is empty.
+  const title = `${firstCaptionLine(reel.caption).slice(0, 100) || 'Video on Frianzo'} | Frianzo`;
 
   return {
     title,
@@ -140,6 +143,9 @@ function ReelSeoSummary({ reel, id }: { reel: any; id: string }) {
   if (reel.createdAt) jsonLd.uploadDate = String(reel.createdAt);
   if (reel.thumbnailUrl) jsonLd.thumbnailUrl = [String(reel.thumbnailUrl)];
   if (reel.videoUrl) jsonLd.contentUrl = String(reel.videoUrl);
+  if (typeof reel.durationSec === 'number' && Number.isFinite(reel.durationSec) && reel.durationSec > 0) {
+    jsonLd.duration = `PT${Math.floor(reel.durationSec)}S`;
+  }
 
   return (
     <>
