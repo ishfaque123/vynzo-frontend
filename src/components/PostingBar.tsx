@@ -7,6 +7,7 @@ import {
   retryPendingPostUpload,
   subscribePendingPostUpload,
 } from '@/lib/pendingPostUpload';
+import LimitCompleteCard from '@/components/LimitCompleteCard';
 
 function CheckIcon() {
   return (
@@ -63,8 +64,17 @@ export default function PostingBar() {
         )}
         {upload.status === 'failed' && (
           <>
-            <p className="min-w-0 flex-1 text-sm font-medium text-red-600">{upload.error || 'Failed to create post'}</p>
-            <button onClick={retryPendingPostUpload} className="shrink-0 rounded-full bg-slate-900 px-4 py-1.5 text-sm font-medium text-white">Retry</button>
+            {upload.errorCode === 'DAILY_LIMIT_REACHED' ? (
+              // Daily upload limit (owner order 2026-11-30): the "Limit
+              // Complete" card instead of the plain server error text.
+              // The bar itself is the card; no Retry, only Discard.
+              <LimitCompleteCard kind="post" bare />
+            ) : (
+              <p className="min-w-0 flex-1 text-sm font-medium text-red-600">{upload.error || 'Failed to create post'}</p>
+            )}
+            {upload.errorCode !== 'DAILY_LIMIT_REACHED' && (
+              <button onClick={retryPendingPostUpload} className="shrink-0 rounded-full bg-slate-900 px-4 py-1.5 text-sm font-medium text-white">Retry</button>
+            )}
             <button onClick={discardPendingPostUpload} className="shrink-0 rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-700">Discard</button>
           </>
         )}

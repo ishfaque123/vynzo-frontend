@@ -20,6 +20,22 @@ async function readJson(res: Response) {
   }
 }
 
+export async function fetchMyPostStatus(timeoutMs = 30000) {
+  // Same 30s timeout as fetchMyReelStatus: a stalled status request
+  // must never block the composer. Callers fail open (the server
+  // enforces the limit), so a timeout here only skips the pre-check.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/posts/me/status`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    return readJson(res);
+  } catch {
+    return { success: false, error: { message: 'Unable to check post limit.' } };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchContentMix(timeoutMs = 30000) {
   // Same 30s timeout as fetchFeed: without it, a stalled content-mix
   // request blocks HomeClient's Promise.all forever and the feed skeleton

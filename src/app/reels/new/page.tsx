@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { takePendingReelVideo } from '@/lib/pendingReelVideo';
 import { createReelWithProgress } from '@/lib/api/reelApi';
 import Toast from '@/components/Toast';
+import LimitCompleteCard from '@/components/LimitCompleteCard';
 import { useAuth } from '@/lib/auth/useAuth';
 import GuestGate from '@/components/GuestGate';
 
@@ -69,6 +70,10 @@ export default function NewReelPage() {
   const [posting, setPosting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  // Daily upload limit (owner order 2026-11-30): when the server
+  // answers 429 DAILY_LIMIT_REACHED, show the "Limit Complete" card
+  // instead of the plain error toast.
+  const [limitCard, setLimitCard] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const uploadAbortRef = useRef<(() => void) | null>(null);
   const [trimOpen, setTrimOpen] = useState(false);
@@ -478,7 +483,8 @@ export default function NewReelPage() {
     if (result.success) {
       router.replace('/reels');
     } else if (result.error?.code !== 'ABORTED') {
-      setToast({ message: result.error?.message || 'Could not post your reel. Please try again.', type: 'error' });
+      if (result.error?.code === 'DAILY_LIMIT_REACHED') setLimitCard(true);
+      else setToast({ message: result.error?.message || 'Could not post your reel. Please try again.', type: 'error' });
     }
   }
 
@@ -1423,6 +1429,13 @@ export default function NewReelPage() {
       )}
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {limitCard && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-5" onClick={() => setLimitCard(false)}>
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <LimitCompleteCard kind="reel" onClose={() => setLimitCard(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

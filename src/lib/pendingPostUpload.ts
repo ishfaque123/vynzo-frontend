@@ -28,6 +28,10 @@ export interface PendingPostUpload {
   progress: number;
   status: PendingPostStatus;
   error: string | null;
+  // Server error code when the upload failed (e.g. DAILY_LIMIT_REACHED).
+  // The bar hides Retry for limit errors — retrying the same post can
+  // never succeed until the next day.
+  errorCode: string | null;
 }
 
 let current: PendingPostUpload | null = null;
@@ -63,7 +67,7 @@ export function startPendingPostUpload(formData: FormData, imagePreviewUrl: stri
   if (current?.imagePreviewUrl && current.imagePreviewUrl !== imagePreviewUrl) {
     URL.revokeObjectURL(current.imagePreviewUrl);
   }
-  current = { formData, imagePreviewUrl, progress: 0, status: 'posting', error: null };
+  current = { formData, imagePreviewUrl, progress: 0, status: 'posting', error: null, errorCode: null };
   emit();
   sendCurrent();
   return true;
@@ -99,13 +103,13 @@ function sendCurrent() {
         window.dispatchEvent(new CustomEvent('frianzo:post-published'));
       }
     } else {
-      update({ status: 'failed', error: result?.error?.message || 'Failed to create post' });
+      update({ status: 'failed', error: result?.error?.message || 'Failed to create post', errorCode: result?.error?.code ?? null });
     }
   };
 
   req.onerror = () => {
     if (xhr !== req || !current) return;
-    update({ status: 'failed', error: 'Network error. Please try again.' });
+    update({ status: 'failed', error: 'Network error. Please try again.', errorCode: null });
   };
 
   req.send(current.formData);
@@ -115,7 +119,7 @@ function sendCurrent() {
 // and photo are still held in memory, so nothing has to be retyped.
 export function retryPendingPostUpload() {
   if (!current || current.status !== 'failed') return;
-  update({ status: 'posting', progress: 0, error: null });
+  update({ status: 'posting', progress: 0, error: null, errorCode: null });
   sendCurrent();
 }
 

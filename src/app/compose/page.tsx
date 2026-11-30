@@ -7,6 +7,8 @@ import { takePendingComposeImage } from '@/lib/pendingComposeImage';
 import { startPendingPostUpload } from '@/lib/pendingPostUpload';
 import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import { fetchReelsConfig, fetchMyReelStatus } from '@/lib/api/reelApi';
+import { fetchMyPostStatus } from '@/lib/api/postApi';
+import LimitCompleteCard from '@/components/LimitCompleteCard';
 import { compressImageFile } from '@/lib/compressImage';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -144,6 +146,12 @@ function ComposeForm() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Daily upload limit (owner order 2026-11-30): when the user hits the
+  // 1/day limit and tries again, show the "Limit Complete" card — title
+  // plus one line naming the limit — instead of plain error text.
+  // 'post' renders inline where the submit banner was; 'reel' renders
+  // as a centred card, where the video notice was.
+  const [limitCard, setLimitCard] = useState<'post' | 'reel' | null>(null);
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -252,7 +260,7 @@ function ComposeForm() {
     }
     const remaining = status.success ? Number(status.data?.remaining) : 0;
     if (!Number.isFinite(remaining) || remaining <= 0) {
-      setVideoNotice("You've reached your reel limit for the last 24 hours. Please try again later.");
+      setLimitCard('reel');
       return;
     }
     const maxDuration = Number(config.data?.maxDurationSec) > 0 ? Number(config.data.maxDurationSec) : 60;
@@ -380,10 +388,22 @@ function ComposeForm() {
     router.back();
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     if ((!content.trim() && !image) || submitting) return;
 
     setSubmitError(null);
+
+    // Daily post limit (owner order 2026-11-30): check before starting
+    // the background upload, mirroring the reel pre-check in
+    // handleVideoPicked. A failed status fetch lets the post through
+    // (fail open — the server enforces the limit anyway), so a status
+    // blip never locks the user out of posting.
+    const postStatus = await fetchMyPostStatus();
+    const postRemaining = postStatus.success ? Number(postStatus.data?.remaining) : null;
+    if (postRemaining !== null && (!Number.isFinite(postRemaining) || postRemaining <= 0)) {
+      setLimitCard('post');
+      return;
+    }
 
     const formData = new FormData();
     formData.append('content', content.trim());
@@ -426,6 +446,12 @@ function ComposeForm() {
           {submitting ? 'Posting...' : 'Post'}
         </button>
       </div>
+
+      {limitCard === 'post' && (
+        <div className="mx-4 mt-3">
+          <LimitCompleteCard kind="post" onClose={() => setLimitCard(null)} />
+        </div>
+      )}
 
       {submitError && (
         <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
@@ -596,6 +622,14 @@ function ComposeForm() {
       </div>
 
       {videoNotice && <VideoNotice message={videoNotice} onClose={() => setVideoNotice(null)} />}
+
+      {limitCard === 'reel' && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-5" onClick={() => setLimitCard(null)}>
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <LimitCompleteCard kind="reel" onClose={() => setLimitCard(null)} />
+          </div>
+        </div>
+      )}
 
       {backgroundPickerOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setBackgroundPickerOpen(false)}>
