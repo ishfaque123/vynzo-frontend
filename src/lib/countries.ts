@@ -9,6 +9,7 @@ export interface Country {
 // The 2-letter code is the canonical format, matching the backend
 // normalizeCountry() in backend/src/utils/country.ts.
 export const COUNTRIES: Country[] = [
+  { code: 'US', name: 'United States', flag: '🇺🇸' },
   { code: 'AF', name: 'Afghanistan', flag: '🇦🇫' },
   { code: 'AX', name: 'Åland Islands', flag: '🇦🇽' },
   { code: 'AL', name: 'Albania', flag: '🇦🇱' },
@@ -246,7 +247,6 @@ export const COUNTRIES: Country[] = [
   { code: 'UA', name: 'Ukraine', flag: '🇺🇦' },
   { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
   { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
   { code: 'UY', name: 'Uruguay', flag: '🇺🇾' },
   { code: 'UZ', name: 'Uzbekistan', flag: '🇺🇿' },
   { code: 'VU', name: 'Vanuatu', flag: '🇻🇺' },
