@@ -9,9 +9,11 @@ import { currentPageAsNext } from '@/lib/auth/requireLogin';
 // first instead of an instant redirect to /login. The card's Login
 // button carries ?next=<current page> (sanitised by buildLoginUrl /
 // isSafeNext, the same helpers the redirect path uses), so an email-OTP
-// sign-in still returns the guest to the same place. Follow, Post,
-// Save, Message, Report, Boost and the admin gate keep the instant
-// redirect — only Like / Comment-write / Share use this overlay.
+// sign-in still returns the guest to the same place. The overlay has
+// since grown past those three actions: Reels Following (2026-12-01),
+// Profile Follow / Message / Followers / Following lists (2026-12-01,
+// public profile preview) all use it too. Post, Save, Report, Boost
+// and the admin gate still keep the instant redirect via requireLogin.
 // The overlay is dismissible (backdrop, close button, Escape): closing
 // it leaves the guest exactly where they were, with no action applied.
 // Card spec (owner, 2026-11-29 14:39): no icon in the card, one "Login"
@@ -26,6 +28,10 @@ export const LOGIN_GATE_MESSAGES = {
   comment: 'Log in to write a comment on Frianzo.',
   share: 'Log in to share posts and reels on Frianzo.',
   following: 'Log in to see reels from creators you follow.',
+  follow: 'Log in to follow this user on Frianzo.',
+  message: 'Log in to send a message on Frianzo.',
+  followersList: 'Log in to see followers on Frianzo.',
+  followingList: 'Log in to see who this user follows on Frianzo.',
 } as const;
 
 export type LoginGateAction = keyof typeof LOGIN_GATE_MESSAGES;
@@ -78,10 +84,11 @@ export function LoginGateOverlay({
 }
 
 /**
- * Card-first gate hook. Call showLoginGate('like' | 'comment' | 'share')
- * instead of requireLogin() when a guest attempts one of those three
- * actions, and render the returned `loginGate` element in the host
- * component. Returns true/false helpers are intentionally not provided:
+ * Card-first gate hook. Call showLoginGate('like' | 'comment' | 'share' |
+ * 'following' | 'follow' | 'message' | 'followersList' | 'followingList')
+ * instead of requireLogin() when a guest attempts one of those actions,
+ * and render the returned `loginGate` element in the host component.
+ * Returns true/false helpers are intentionally not provided:
  * the caller already knows the user is a guest (currentUser is null)
  * and returns early right after showing the card.
  */

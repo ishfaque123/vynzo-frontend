@@ -21,10 +21,11 @@ async function fetchJson(url: string, timeoutMs = 3000): Promise<any> {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     // Same cookie-forwarding as page.tsx: the profile endpoints are
-    // strict-auth, so without the request's cookies this 401s for a
-    // logged-in visitor and the summary renders nothing. Guests never
-    // reach this component (the page gate returns the Login Required
-    // card first), so no guest data can leak through it.
+    // optional-auth, so a fetch without cookies returns the public
+    // profile for a guest and the same public fields for a logged-in
+    // visitor. A private account's posts never come back from the API,
+    // and the component returns null for private accounts (line ~72),
+    // so no private data can leak through it for guests or crawlers.
     const cookieHeader = (await cookies())
       .getAll()
       .map((c) => `${c.name}=${c.value}`)

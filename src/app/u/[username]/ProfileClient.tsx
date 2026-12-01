@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { useLoginGate } from '@/components/LoginGateOverlay';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useRef } from 'react';
@@ -22,7 +22,6 @@ import PostCard from '@/components/PostCard';
 import Avatar, { avatarThumbUrl } from '@/components/Avatar';
 import Skeleton from '@/components/Skeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
-import LoginRequiredCard from '@/components/LoginRequiredCard';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { isBoostCountryPk } from '@/lib/api/boostApi';
@@ -278,18 +277,16 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 } = {}) {
   const params = useParams();
   const router = useRouter();
-  const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
   const username = params.username as string;
   const { user: currentUser, verified: authVerified } = useAuth();
-  // Profile gating, client side (2026-11-29): the server page already
-  // keeps guests off this component, but a stale session cookie (or a
-  // client-side navigation that reused a logged-in payload) can still
-  // mount it while logged out. `verified` is only true after /api/auth/me
-  // has answered in this session, so isGuest is never true for a
-  // just-logged-in user whose auth check is still running — they see the
-  // spinner below, never a flash of "Login Required". While auth is
-  // unresolved and there is no cached user, authResolved is false and the
-  // load effect below waits instead of fetching profile data as a guest.
+  // Public preview, client side (2026-12-01): guests render this
+  // component and see the public profile. `verified` is only true after
+  // /api/auth/me has answered in this session, so isGuest is never true
+  // for a just-logged-in user whose auth check is still running — they
+  // see the skeleton below, never a flash of a guest view. While auth
+  // is unresolved and there is no cached user, authResolved is false
+  // and the load effect below waits instead of fetching profile data.
   const isGuest = authVerified && !currentUser;
   const authResolved = !!currentUser || authVerified;
   // Boost (app-only): profile Boost button + My Boosts entry show only
@@ -300,14 +297,15 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const cachedEntry = profileCache.get(username);
   // G26 (cached-profile paint): the cached profile/counts/posts/reels
   // below paint ONLY once auth has resolved (a cached user exists, or
-  // /api/auth/me has answered). Before that, a guest — or a stale
-  // session that has not settled yet — must never see a profile cached
-  // from an earlier logged-in session paint, even for one frame. The
-  // server-side page gate is the primary defence; this is the second:
-  // with auth unresolved the component mounts empty (spinner) and the
-  // load effect paints from the cache only after auth confirms a user.
-  // A logged-in user with a cached user paints exactly as before.
-  const canPaintCache = authResolved;
+  // /api/auth/me has answered) AND the viewer is logged in. Before
+  // that, a guest — or a stale session that has not settled yet — must
+  // never see a profile cached from an earlier logged-in session
+  // paint, even for one frame: the navigation cache and the offline
+  // copy can hold a private account's posts from when the viewer was
+  // logged in, so guests never read them and never write guest data
+  // back into them either. A logged-in user with a cached user paints
+  // exactly as before.
+  const canPaintCache = authResolved && !isGuest;
   const firstProfile = canPaintCache ? (cachedEntry?.profile ?? initialProfile ?? null) : null;
   const [profile, setProfile] = useState<any>(firstProfile);
   const [counts, setCounts] = useState(
@@ -343,6 +341,10 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   });
   const [loading, setLoading] = useState(!firstProfile);
   const [profileError, setProfileError] = useState(false);
+  // True when the API answers ACCOUNT_SUSPENDED (403): the account
+  // exists but is suspended, so the profile shows a suspended state,
+  // never the profile and never a login wall.
+  const [profileSuspended, setProfileSuspended] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [posts, setPosts] = useState<any[]>(canPaintCache ? (cachedEntry?.posts ?? initialPosts ?? []) : []);
@@ -440,13 +442,16 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   useEffect(() => {
-    // Guests never fetch profile data: no profile, posts, reels or
-    // highlights request, and no cached/offline copy is painted. While
-    // auth is still resolving (no cached user yet) wait for it instead of
-    // guessing — the render below shows the spinner in that window.
-    if (!authResolved || isGuest) return;
+    // Public preview (2026-12-01): guests fetch profile data too —
+    // the API is optional-auth and returns only public data for them.
+    // While auth is still resolving (no cached user yet) wait for it
+    // instead of guessing — the render below shows the skeleton in
+    // that window. The cache read below is skipped for guests:
+    // canPaintCache is false for them, so `cached` is undefined and
+    // no logged-in copy can paint.
+    if (!authResolved) return;
     setHighlightsLoading(true);
-    const cached = profileCache.get(username);
+    const cached = isGuest ? undefined : profileCache.get(username);
     if (retryKey === 0 && cached && Date.now() - cached.savedAt < PROFILE_CACHE_FRESH_MS) {
       // Fresh enough: skip the profile refetch. Posts and reels still
       // refresh quietly — they carry the viewer's own like/follow
@@ -490,7 +495,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     // Dashboard. Contact fields are stripped from the painted copy;
     // they refill from the live fetch only for a viewer who is
     // allowed to see them.
-    if (!firstProfile) {
+    // Guests never paint from the offline copy: it can hold a private
+    // account's posts saved while the viewer was logged in.
+    if (!firstProfile && !isGuest) {
       getOfflineProfile<any>(username).then((stored) => {
         if (cancelled || !stored) return;
         // New copies store the whole cache entry (profile + counts +
@@ -523,6 +530,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     async function loadProfile() {
       if (!firstProfile) setLoading(true);
       setProfileError(false);
+      setProfileSuspended(false);
       try {
         const result = await fetchUserProfile(username);
         if (cancelled) return;
@@ -545,14 +553,23 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
         } else if (result.error?.code === 'USER_NOT_FOUND') {
           setProfile(null);
+        } else if (result.error?.code === 'ACCOUNT_SUSPENDED') {
+          // Suspended: a real state of its own — the profile is never
+          // painted, and the render below shows "Account suspended."
+          // with a way back, not a login wall and not a 404.
+          setProfileSuspended(true);
+          setProfile(null);
         } else {
           setProfileError(true);
         }
       } catch {
         if (cancelled) return;
         // Offline: show cached profile like Facebook does (contact
-        // fields stripped, same as the cold-start paint above)
-        const stored = await getOfflineProfile<any>(username);
+        // fields stripped, same as the cold-start paint above) — for
+        // logged-in viewers only. A guest with no network gets the
+        // "Could not load this profile. Try again." state instead of
+        // a copy that may hold logged-in data.
+        const stored = isGuest ? null : await getOfflineProfile<any>(username);
         const entry = stored?.profile ? stored : stored ? { profile: stored, counts: null } : null;
         if (entry?.profile) {
           const cached = entry.profile;
@@ -595,6 +612,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   // Write the on-screen state back to the navigation cache, so the
   // next visit paints exactly this (follow state and counts included).
   useEffect(() => {
+    // Guests never write into the navigation cache or the offline
+    // copy: a guest view (public fields only, friendStatus 'none')
+    // must never be painted back to a logged-in user, and the
+    // fresh-cache branch does not refetch the profile.
+    if (isGuest) return;
     if (!profile || profile.username?.toLowerCase() !== username.toLowerCase()) return;
     // Only cache posts/reels once the viewer's own data has loaded;
     // the first-paint lists carry no viewer state and must not be
@@ -617,7 +639,10 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }, [username, profile, counts, friendStatus, posts, reels]);
 
   async function handleFollow() {
-    if (!requireLogin(currentUser)) return;
+    // Public preview (2026-12-01): a guest tapping Follow sees the
+    // in-page Login Required card (same as Reels Like/Share), not a
+    // redirect — closing it leaves them on the same profile.
+    if (!currentUser) { showLoginGate('follow'); return; }
     if (!profile || followBusy) return;
     setFollowBusy(true);
     try {
@@ -706,7 +731,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   async function handleMessage() {
-    if (!requireLogin(currentUser)) return;
+    if (!currentUser) { showLoginGate('message'); return; }
     if (!profile || messaging) return;
     setMessaging(true);
     try {
@@ -724,7 +749,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   }
 
   async function handleBlockToggle() {
-    if (!requireLogin(currentUser)) return;
+    // A guest has no block relationship to change; the Follow gate
+    // message covers it ("Log in to follow this user on Frianzo.").
+    if (!currentUser) { showLoginGate('follow'); return; }
     if (!profile || blockBusy) return;
     setBlockBusy(true);
     setMoreOpen(false);
@@ -779,7 +806,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     if (!comments[postId]) await loadComments(postId);
   }
   async function handleAddComment(postId: string) {
-    if (!requireLogin(currentUser)) return;
+    if (!currentUser) { showLoginGate('comment'); return; }
     if (!commentText.trim()) return;
     const result = await addComment(postId, commentText, replyTo?.postId === postId ? replyTo.commentId : undefined);
     if (result.success) {
@@ -793,15 +820,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     }
   }
 
-  // Profile gating: a confirmed guest (server-verified logged out) sees
-  // Login Required, never the profile — this branch runs before the
-  // spinner, because a guest's load effect never ran and `loading` may
-  // still be true. A just-logged-in user can never land here: isGuest
-  // stays false until /api/auth/me has answered, and while it is still
-  // answering the spinner below is shown instead.
-  if (isGuest) {
-    return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}`} />;
-  }
+  // Public preview (2026-12-01): the guest branch that returned the
+  // Login Required card is gone — guests fall through to the same
+  // skeleton, then the public profile, as a logged-in visitor.
 
   // Layout-matching skeleton (profile-loading fixes, 2026-12-01): a
   // first-ever visit used to show one lone spinner on a blank page, then
@@ -870,6 +891,19 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
             Back to Feed
           </Link>
         </div>
+      </div>
+    );
+  }
+  // Suspended account (2026-12-01): the API answered ACCOUNT_SUSPENDED,
+  // so the account is named as suspended — never a login wall, never a
+  // 404. The button goes to the feed, not back to /login.
+  if (profileSuspended) {
+    return (
+      <div className="flex flex-col items-center gap-3 p-8 text-center">
+        <p className="text-slate-500">Account suspended.</p>
+        <Link href="/" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+          Back to Feed
+        </Link>
       </div>
     );
   }
@@ -1036,7 +1070,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>
                       Copy link
                     </button>
-                    <button disabled={blockBusy} onClick={() => { setMoreOpen(false); if (blockedByMe) handleBlockToggle(); else setConfirmBlock(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-600 hover:bg-slate-50 disabled:opacity-50">
+                    <button disabled={blockBusy} onClick={() => { setMoreOpen(false); if (isGuest) { showLoginGate('follow'); return; } if (blockedByMe) handleBlockToggle(); else setConfirmBlock(true); }} className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-600 hover:bg-slate-50 disabled:opacity-50">
                       <BlockIcon /> {blockedByMe ? 'Unblock' : 'Block'}
                     </button>
                     </div>
@@ -1091,11 +1125,23 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
             {reelsLoading && reels.length === 0 ? <Skeleton className="h-5 w-8" /> : <b>{reels.length}</b>}
             <span className="text-xs text-slate-500">Reels</span>
           </span>
-          <Link href={`/u/${encodeURIComponent(profile.username)}/followers`} className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none">
+          <Link
+            href={`/u/${encodeURIComponent(profile.username)}/followers`}
+            // Public preview (2026-12-01): the count is visible to a
+            // guest, but the list is login-gated — tapping it shows
+            // the in-page card instead of navigating (the list page
+            // itself stays guest-gated as a second defence).
+            onClick={(e) => { if (isGuest) { e.preventDefault(); showLoginGate('followersList'); } }}
+            className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none"
+          >
             {!countsReady ? <Skeleton className="h-5 w-10" /> : <b>{formatCount(counts.followers)}</b>}
             <span className="text-xs text-slate-500">Followers</span>
           </Link>
-          <Link href={`/u/${encodeURIComponent(profile.username)}/following`} className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none">
+          <Link
+            href={`/u/${encodeURIComponent(profile.username)}/following`}
+            onClick={(e) => { if (isGuest) { e.preventDefault(); showLoginGate('followingList'); } }}
+            className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none"
+          >
             {!countsReady ? <Skeleton className="h-5 w-10" /> : <b>{formatCount(counts.following)}</b>}
             <span className="text-xs text-slate-500">Following</span>
           </Link>
@@ -1202,6 +1248,14 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           </span>
           <p className="text-base font-semibold text-slate-900">This account is private</p>
           <p className="text-sm text-slate-500">Follow to see their photos and videos.</p>
+          {isGuest && (
+            <button
+              onClick={() => showLoginGate('follow')}
+              className="mt-2 rounded-lg bg-slate-900 px-6 py-2 text-sm font-semibold text-white"
+            >
+              Login
+            </button>
+          )}
         </div>
       ) : (
       <div className="mt-4 flex border-y">
@@ -1417,6 +1471,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           </button>
         </div>
       )}
+      {loginGate}
     </div>
   );
 }
