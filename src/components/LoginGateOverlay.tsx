@@ -25,6 +25,7 @@ export const LOGIN_GATE_MESSAGES = {
   like: 'Log in to like posts and reels on Frianzo.',
   comment: 'Log in to write a comment on Frianzo.',
   share: 'Log in to share posts and reels on Frianzo.',
+  following: 'Log in to see reels from creators you follow.',
 } as const;
 
 export type LoginGateAction = keyof typeof LOGIN_GATE_MESSAGES;

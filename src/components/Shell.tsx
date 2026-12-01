@@ -328,7 +328,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 pb-16">{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-16'}>{children}</main>
       </div>
     );
   }
@@ -351,7 +351,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 pb-16">{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-16'}>{children}</main>
 
         <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-white" aria-label="Guest navigation">
           <div className="mx-auto flex max-w-xl md:max-w-5xl items-center justify-around py-2">
