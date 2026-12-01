@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
+import SuspendedScreen from '@/components/SuspendedScreen';
 import { requestEmailCode, verifyEmailCode } from '@/lib/api/authApi';
 import { isSafeNext } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
@@ -91,6 +92,11 @@ function LoginForm() {
   const { isAuthenticated, loading, verified } = useAuth();
   const isSwitching = searchParams.get('switch') === '1';
   const hasError = searchParams.get('error') === 'google_auth_failed';
+  // Suspended Google login (2026-12-01): the backend redirects a
+  // suspended Google sign-in here with ?error=account_suspended. That
+  // is a full-screen state, not a red banner — the user sees the
+  // SuspendedScreen instead of "Login failed. Please try again."
+  const isSuspended = searchParams.get('error') === 'account_suspended';
   // Return-to (2026-11-29): a guest redirected here from a gated action
   // arrives with ?next=<the page they were on>. Only same-site paths
   // are honoured; anything else (including /login itself) falls back
@@ -115,6 +121,10 @@ function LoginForm() {
   const [googleBusy, setGoogleBusy] = useState(false);
   const googleBusyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [emailMessage, setEmailMessage] = useState('');
+  // Suspended email-OTP login (2026-12-01): the verify-code call can
+  // also answer ACCOUNT_SUSPENDED for a suspended account. Same
+  // full-screen state as the ?error=account_suspended redirect.
+  const [suspendedLogin, setSuspendedLogin] = useState(false);
   const [country, setCountry] = useState('your country');
 
   useEffect(() => {
@@ -240,6 +250,10 @@ function LoginForm() {
         router.push(result.data?.isNewUser ? '/profile-setup' : returnTo);
         return;
       }
+      if (result.error?.code === 'ACCOUNT_SUSPENDED') {
+        setSuspendedLogin(true);
+        return;
+      }
       setEmailMessage(result.error?.message || 'Invalid verification code.');
     } catch {
       setEmailMessage('Verification failed. Please try again.');
@@ -258,6 +272,12 @@ function LoginForm() {
   // the server check was slow, and forever when the check failed.
   if (verified && isAuthenticated && !isSwitching) {
     return null;
+  }
+  // Suspended sign-in (Google redirect or email-OTP answer): the whole
+  // login form is replaced by the SuspendedScreen. Any other error
+  // keeps the existing "Login failed. Please try again." banner below.
+  if (isSuspended || suspendedLogin) {
+    return <SuspendedScreen />;
   }
 
   return (

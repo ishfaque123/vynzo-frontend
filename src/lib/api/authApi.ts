@@ -107,6 +107,15 @@ export async function fetchMe() {
   return { ...result, status: res.status };
 }
 
+// Suspended-session contract (2026-12-01): a suspended authenticated
+// user gets 403 with error code ACCOUNT_SUSPENDED — NOT a 401. Callers
+// (useAuth) must treat that as "suspended", never as "logged out": the
+// session is not cleared and the user sees the SuspendedScreen, not the
+// guest feed. A 403 with any other code is not a suspension.
+export function isAccountSuspendedResult(result: { status?: number; error?: { code?: string } }): boolean {
+  return result?.status === 403 && result?.error?.code === 'ACCOUNT_SUSPENDED';
+}
+
 export async function getSavedAccounts() {
   const res = await fetch(`${API_URL}/api/auth/accounts`, { credentials: 'include', cache: 'no-store' });
   return readJson(res);

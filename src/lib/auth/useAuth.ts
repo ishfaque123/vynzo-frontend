@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchMe } from '@/lib/api/authApi';
+import { fetchMe, isAccountSuspendedResult } from '@/lib/api/authApi';
 import { clearOfflineCache, getOfflineUser, saveOfflineUser } from '@/lib/offline/feedCache';
 import { clearAllFeedSnapshots } from '@/lib/offline/feedSnapshot';
 
@@ -9,6 +9,13 @@ export function useAuth() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
+  // Suspended account (2026-12-01): fetchMe answered 403
+  // ACCOUNT_SUSPENDED. This is a THIRD state, distinct from both
+  // "logged in" and "logged out": the session is NOT cleared the way a
+  // 401 clears it (no offline-cache or feed-snapshot purge — the user
+  // is suspended, not a guest), and Shell renders the full-screen
+  // SuspendedScreen instead of any feed or navigation.
+  const [suspended, setSuspended] = useState(false);
   // "verified" only becomes true once the server check (fetchMe) has
   // given a definitive answer in this session: a 200 carrying the user,
   // or a 401 saying the session is over. It must NEVER be set from the
@@ -71,6 +78,26 @@ export function useAuth() {
       }
     }
 
+    // Definitive 403 ACCOUNT_SUSPENDED: the signed-in account has been
+    // suspended. Unlike the 401 path, NOTHING local is purged — the
+    // cached user and feed snapshots stay, because the user is
+    // suspended, not logged out — and every other mounted useAuth
+    // instance is settled the same way via 'frianzo-account-suspended'.
+    // `user` is set to null so no logged-in UI renders; Shell renders
+    // the SuspendedScreen from the `suspended` flag instead.
+    async function settleSuspended() {
+      if (cancelled) return;
+      setUser(null);
+      setOffline(false);
+      setSuspended(true);
+      setVerified(true);
+      try {
+        window.dispatchEvent(new Event('frianzo-account-suspended'));
+      } catch {
+        // Settling other instances is best-effort.
+      }
+    }
+
     fetchMe()
       .then(async (result) => {
         if (cancelled) return;
@@ -79,6 +106,10 @@ export function useAuth() {
           setOffline(false);
           setVerified(true);
           saveOfflineUser(result.data.user).catch(() => {});
+          return;
+        }
+        if (isAccountSuspendedResult(result)) {
+          await settleSuspended();
           return;
         }
         if (result.status === 401) {
@@ -127,11 +158,27 @@ export function useAuth() {
     function onLoggedOut() {
       setUser(null);
       setOffline(false);
+      setSuspended(false);
       setVerified(true);
       setLoading(false);
     }
     window.addEventListener('frianzo-logout', onLoggedOut);
     return () => window.removeEventListener('frianzo-logout', onLoggedOut);
+  }, []);
+
+  // A suspended session is settled the same way in every mounted
+  // instance: the user is suspended everywhere at once, never logged
+  // in on one screen and suspended on another.
+  useEffect(() => {
+    function onAccountSuspended() {
+      setUser(null);
+      setOffline(false);
+      setSuspended(true);
+      setVerified(true);
+      setLoading(false);
+    }
+    window.addEventListener('frianzo-account-suspended', onAccountSuspended);
+    return () => window.removeEventListener('frianzo-account-suspended', onAccountSuspended);
   }, []);
 
   // The app broadcasts 'frianzo-account-switched' right after a successful
@@ -148,6 +195,15 @@ export function useAuth() {
             setOffline(false);
             setVerified(true);
             saveOfflineUser(result.data.user).catch(() => {});
+            return;
+          }
+          if (isAccountSuspendedResult(result)) {
+            // Suspended after a switch: same rule as the initial check —
+            // settle as suspended, never as logged out, and purge nothing.
+            setUser(null);
+            setOffline(false);
+            setSuspended(true);
+            setVerified(true);
             return;
           }
           if (result.status === 401) {
@@ -169,5 +225,5 @@ export function useAuth() {
     return () => window.removeEventListener('frianzo-account-switched', onAccountSwitched);
   }, []);
 
-  return { user, loading, isAuthenticated: !!user, offline, verified };
+  return { user, loading, isAuthenticated: !!user, offline, verified, suspended };
 }

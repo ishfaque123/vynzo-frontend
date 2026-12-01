@@ -13,6 +13,7 @@ import { buildLoginUrl } from '@/lib/auth/requireLogin';
 import UsageTracker from '@/components/UsageTracker';
 import PushRegistrar from '@/components/PushRegistrar';
 import ReviewPrompter from '@/components/ReviewPrompter';
+import SuspendedScreen from '@/components/SuspendedScreen';
 import PostingBar from '@/components/PostingBar';
 import Avatar from '@/components/Avatar';
 
@@ -165,7 +166,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const currentPath = pathname ?? '';
   const router = useRouter();
-  const { user, loading, isAuthenticated, offline } = useAuth();
+  const { user, loading, isAuthenticated, offline, suspended } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -334,6 +335,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-16'}>{children}</main>
       </div>
     );
+  }
+
+  // Suspended account (2026-12-01): fetchMe answered 403
+  // ACCOUNT_SUSPENDED for the signed-in session. The whole app — every
+  // route, including chrome-free ones — is replaced by the full-screen
+  // SuspendedScreen: no feed, no header, no bottom nav, no drawer.
+  // This runs before the guest branch below: a suspended user is NOT a
+  // guest, so they must never see the guest header or Login button.
+  if (!loading && suspended) {
+    return <SuspendedScreen />;
   }
 
   // The `!loading` guard is belt-and-braces: the loading branch above
