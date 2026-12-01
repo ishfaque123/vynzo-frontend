@@ -212,6 +212,7 @@ export async function deleteAccountRequest() {
 
 export async function submitProfileSetup(data: {
   username: string; displayName: string; dateOfBirth: string; bio?: string;
+  country?: string;
 }) {
   const res = await fetch(`${API_URL}/api/users/me/profile-setup`, {
     method: 'POST',

@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitProfileSetup, checkUsernameAvailability } from '@/lib/api/authApi';
 import { useAuth } from '@/lib/auth/useAuth';
+import CountryPicker from '@/components/CountryPicker';
 import Toast from '@/components/Toast';
 
 export default function ProfileSetupPage() {
   const { user, loading: authLoading, verified } = useAuth();
-  const [form, setForm] = useState({ username: '', displayName: '', dateOfBirth: '', bio: '', gender: '', customGender: '', phone: '' });
+  const [form, setForm] = useState({ username: '', displayName: '', dateOfBirth: '', country: '', bio: '', gender: '', customGender: '', phone: '' });
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [countryError, setCountryError] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const usernameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
@@ -66,6 +68,13 @@ export default function ProfileSetupPage() {
       setToast({ message: 'You must be at least 13 years old to use Frianzo.', type: 'error' });
       return;
     }
+    // Country is required: auto-detect often fails and leaves country
+    // null, which breaks the country-based Home Feed and Reels ranking.
+    if (!form.country) {
+      setCountryError(true);
+      setToast({ message: 'Please select your country.', type: 'error' });
+      return;
+    }
     setLoading(true);
     const result = await submitProfileSetup(form as any);
     setLoading(false);
@@ -83,13 +92,14 @@ export default function ProfileSetupPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="mb-6 text-2xl font-semibold">Complete your profile</h1>
+      <h1 className="text-2xl font-semibold">Complete your profile</h1>
+      <p className="mb-6 mt-1 text-sm text-slate-500">Add your details to get started on Frianzo.</p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Name</label>
+          <label className="mb-1 block text-sm text-slate-600">Username</label>
           <input
-            placeholder="e.g. johnsmith"
+            placeholder="Choose a username"
             value={form.username}
             onChange={(e) => handleUsernameChange(e.target.value)}
             className={`w-full rounded-lg border px-4 py-2 ${usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'border-red-400' : usernameStatus === 'available' ? 'border-green-400' : ''}`}
@@ -102,9 +112,9 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Full Name</label>
+          <label className="mb-1 block text-sm text-slate-600">Full name</label>
           <input
-            placeholder="e.g. John Smith"
+            placeholder="Enter your full name"
             value={form.displayName}
             onChange={(e) => setForm({ ...form, displayName: e.target.value })}
             className="w-full rounded-lg border px-4 py-2"
@@ -114,7 +124,7 @@ export default function ProfileSetupPage() {
 
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Birthday</label>
+          <label className="mb-1 block text-sm text-slate-600">Date of birth</label>
           <input
             type="date"
             value={form.dateOfBirth}
@@ -127,13 +137,23 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
+          <label className="mb-1 block text-sm text-slate-600">Country</label>
+          <CountryPicker
+            value={form.country}
+            onChange={(code) => { setForm({ ...form, country: code }); setCountryError(false); }}
+            error={countryError}
+          />
+          <p className="mt-1 text-xs text-slate-400">Choose your country to help personalize your Home Feed and Reels.</p>
+        </div>
+
+        <div>
           <label className="mb-1 block text-sm text-slate-600">Gender</label>
           <select
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
             className="w-full rounded-lg border px-4 py-2"
           >
-            <option value="">Select</option>
+            <option value="">Select gender</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
             <option value="custom">Custom</option>
@@ -150,10 +170,10 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Contact number</label>
+          <label className="mb-1 block text-sm text-slate-600">Phone number</label>
           <input
             type="tel"
-            placeholder="e.g. 03xxxxxxxxx"
+            placeholder="Enter your contact number"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })}
             className="w-full rounded-lg border px-4 py-2"
@@ -163,7 +183,7 @@ export default function ProfileSetupPage() {
         <div>
           <label className="mb-1 block text-sm text-slate-600">Bio</label>
           <textarea
-            placeholder="Tell us about yourself"
+            placeholder="Write something about yourself"
             value={form.bio}
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             maxLength={300}
