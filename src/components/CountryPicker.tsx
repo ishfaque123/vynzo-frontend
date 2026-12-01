@@ -75,7 +75,7 @@ export default function CountryPicker({ value, onChange, error }: CountryPickerP
         onClick={() => (open ? setOpen(false) : openPanel())}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex w-full items-center justify-between rounded-lg border bg-white px-4 py-2 text-left ${
+        className={`flex h-12 w-full items-center justify-between rounded-lg border bg-white px-4 py-3 text-left ${
           error ? 'border-red-400' : 'border-slate-300'
         } ${selected ? 'text-slate-900' : 'text-slate-400'}`}
       >

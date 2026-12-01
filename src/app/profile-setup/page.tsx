@@ -93,16 +93,26 @@ export default function ProfileSetupPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="text-2xl font-semibold">Complete your profile</h1>
-      <p className="mb-6 mt-1 text-sm text-slate-500">Add your details to get started on Frianzo.</p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Username</label>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Full name</label>
+          <input
+            placeholder="Enter your full name"
+            value={form.displayName}
+            onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+            className="h-12 w-full rounded-lg border px-4 py-3"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg> Username</label>
           <input
             placeholder="Choose a username"
             value={form.username}
             onChange={(e) => handleUsernameChange(e.target.value)}
-            className={`w-full rounded-lg border px-4 py-2 ${usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'border-red-400' : usernameStatus === 'available' ? 'border-green-400' : ''}`}
+            className={`h-12 w-full rounded-lg border px-4 py-3 ${usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'border-red-400' : usernameStatus === 'available' ? 'border-green-400' : ''}`}
             required
           />
           {usernameStatus === 'checking' && <p className="mt-1 text-xs text-slate-400">Checking availability...</p>}
@@ -111,47 +121,35 @@ export default function ProfileSetupPage() {
           {usernameStatus === 'invalid' && form.username && <p className="mt-1 text-xs text-red-500">3-30 chars: letters, numbers, _ or .</p>}
         </div>
 
-        <div>
-          <label className="mb-1 block text-sm text-slate-600">Full name</label>
-          <input
-            placeholder="Enter your full name"
-            value={form.displayName}
-            onChange={(e) => setForm({ ...form, displayName: e.target.value })}
-            className="w-full rounded-lg border px-4 py-2"
-            required
-          />
-        </div>
-
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Date of birth</label>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Date of birth</label>
           <input
             type="date"
             value={form.dateOfBirth}
             onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
             max={(() => { const d = new Date(); d.setFullYear(d.getFullYear() - 13); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })()}
-            className="w-full rounded-lg border px-4 py-2"
+            className="h-12 w-full rounded-lg border px-4 py-3"
             required
           />
           <p className="mt-1 text-xs text-slate-400">You must be at least 13 years old to use Frianzo.</p>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Country</label>
+          <label className="mb-2 block text-sm text-slate-600">Country</label>
           <CountryPicker
             value={form.country}
             onChange={(code) => { setForm({ ...form, country: code }); setCountryError(false); }}
             error={countryError}
           />
-          <p className="mt-1 text-xs text-slate-400">Choose your country to help personalize your Home Feed and Reels.</p>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Gender</label>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Gender</label>
           <select
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
-            className="w-full rounded-lg border px-4 py-2"
+            className="h-12 w-full rounded-lg border px-4 py-3"
           >
             <option value="">Select gender</option>
             <option value="male">Male</option>
@@ -164,30 +162,31 @@ export default function ProfileSetupPage() {
               value={form.customGender}
               onChange={(e) => setForm({ ...form, customGender: e.target.value })}
               maxLength={30}
-              className="mt-2 w-full rounded-lg border px-4 py-2"
+              className="mt-2 h-12 w-full rounded-lg border px-4 py-3"
             />
           )}
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Phone number</label>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Phone number</label>
           <input
             type="tel"
             placeholder="Enter your contact number"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })}
-            className="w-full rounded-lg border px-4 py-2"
+            className="h-12 w-full rounded-lg border px-4 py-3"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm text-slate-600">Bio</label>
+          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> Bio</label>
           <textarea
             placeholder="Write something about yourself"
             value={form.bio}
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             maxLength={300}
-            className="w-full rounded-lg border px-4 py-2"
+            rows={4}
+            className="h-12 w-full rounded-lg border px-4 py-3"
           />
           <p className="mt-1 text-right text-xs text-slate-400">{form.bio.length}/300</p>
         </div>
@@ -195,7 +194,7 @@ export default function ProfileSetupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-slate-900 py-2 text-white disabled:opacity-50"
+          className="h-12 w-full rounded-lg bg-slate-900 py-3 text-white disabled:opacity-50"
         >
           {loading ? 'Saving...' : 'Complete profile'}
         </button>
