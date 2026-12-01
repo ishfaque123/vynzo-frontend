@@ -2,9 +2,18 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 import { compressImageFile } from '../compressImage';
 
-export async function fetchUserProfile(username: string) {
-  const res = await fetch(`${API_URL}/api/users/${username}`, { credentials: 'include' });
-  return res.json();
+export async function fetchUserProfile(username: string, timeoutMs = 30000) {
+  // 30s timeout (profile-loading fixes, 2026-12-01): a stalled profile
+  // fetch must never leave the first-visit spinner spinning forever —
+  // the caller already handles failure (offline copy or error + Try again).
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/users/${username}`, { credentials: 'include', signal: controller.signal });
+    return res.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function updateProfile(data: {
@@ -26,9 +35,20 @@ export async function updateProfile(data: {
   return res.json();
 }
 
-export async function fetchFollowCounts(userId: string) {
-  const res = await fetch(`${API_URL}/api/follows/${userId}/counts`, { credentials: 'include' });
-  return res.json();
+export async function fetchFollowCounts(userId: string, timeoutMs = 30000) {
+  // 30s timeout (profile-loading fixes, 2026-12-01). The quiet counts
+  // refresh has no .catch at its call site, so it never throws — a stall
+  // just degrades to the numbers already on screen.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/follows/${userId}/counts`, { credentials: 'include', signal: controller.signal });
+    return res.json();
+  } catch {
+    return { success: false };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchFollowUsers(

@@ -15,7 +15,17 @@ import { NextRequest, NextResponse } from 'next/server';
 // hydration scripts are inline <script> blocks.
 
 const R2_HOST = 'https://pub-72f9ea3dc70249cdb12b7e61642d0bb7.r2.dev';
-const API_URL = 'https://api.frianzo.online';
+const PROD_API_URL = 'https://api.frianzo.online';
+// The API origin the app is configured against. In production this is
+// the production host (so the CSP below is byte-identical there); in a
+// local/test build it is the configured test API. The CSP must track it,
+// or the browser blocks every API fetch (connect-src) and every profile
+// image served by the API (img-src) in that build.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || PROD_API_URL;
+// The API serves profile images in local/test builds; in production the
+// images come from R2, so only add the API origin to img-src/media-src
+// when it is not the production host (keeps the production CSP identical).
+const IMG_API = API_URL === PROD_API_URL ? '' : ` ${API_URL}`;
 
 function buildCsp(nonce: string): string {
   return [
@@ -25,8 +35,8 @@ function buildCsp(nonce: string): string {
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: ${R2_HOST}`,
-    `media-src 'self' blob: ${R2_HOST}`,
+    `img-src 'self' blob: ${R2_HOST}${IMG_API}`,
+    `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self'",
     `connect-src 'self' ${API_URL}`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes

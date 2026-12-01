@@ -19,7 +19,8 @@ import ShareModal from '@/components/ShareModal';
 import FeedReelCard from '@/components/FeedReelCard';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
-import { avatarThumbUrl } from '@/components/Avatar';
+import Avatar, { avatarThumbUrl } from '@/components/Avatar';
+import Skeleton from '@/components/Skeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import Toast from '@/components/Toast';
@@ -117,6 +118,49 @@ function BlockIcon() {
   );
 }
 
+// Cover image (profile-loading fixes, 2026-12-01): the cover used to be
+// a CSS backgroundImage — it popped in with no fade and stayed grey
+// forever on failure. A gated <img> fades in over the grey placeholder
+// (same img.complete + 1.5s safety-timer logic as Avatar.tsx, so a
+// cached cover can never stay hidden) and falls back to the default
+// cover on a genuine failure.
+function GatedCoverImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  useEffect(() => { setLoaded(false); setFailed(false); }, [src]);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    if (img.complete) {
+      if (img.naturalWidth > 0) setLoaded(true);
+      else setFailed(true);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const el = imgRef.current;
+      if (!el) return;
+      if (el.complete && el.naturalWidth === 0) setFailed(true);
+      else setLoaded(true);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [src]);
+  if (failed) {
+    return <img src="/images/default-cover.svg" alt="" draggable={false} className="h-32 w-full object-cover" />;
+  }
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      draggable={false}
+      onLoad={() => setLoaded(true)}
+      onError={() => setFailed(true)}
+      className={`h-32 w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+    />
+  );
+}
+
 // NAVIGATION MEMORY (2026-11-19): profiles already visited in this
 // session paint instantly from this cache on return visits — no full
 // skeleton, no refetch from zero. Entries older than 60s still paint
@@ -134,6 +178,17 @@ type ProfileCacheEntry = {
   savedAt: number;
 };
 const profileCache = new Map<string, ProfileCacheEntry>();
+
+// Read-only accessor for the navigation cache, used by the
+// followers/following list page ([followType]/page.tsx) so it can start
+// its list fetch in parallel with the profile fetch on a return visit
+// instead of waiting for the profile round trip first. Only fresh
+// entries count — a stale entry must never stand in for the profile.
+export function getCachedProfile(username: string) {
+  const entry = profileCache.get(username);
+  if (!entry || Date.now() - entry.savedAt >= PROFILE_CACHE_FRESH_MS) return null;
+  return entry;
+}
 
 function formatCount(n: number) {
   if (n < 10000) return n.toLocaleString('en-US');
@@ -258,6 +313,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [counts, setCounts] = useState(
     canPaintCache ? (cachedEntry?.counts ?? initialCounts ?? { followers: 0, following: 0 }) : { followers: 0, following: 0 },
   );
+  // Counts that never flash 0 (profile-loading fixes, 2026-12-01): true
+  // once a real follower/following count has landed — from the cached
+  // copy, the profile payload, or the quiet counts refresh. While false
+  // the counts row shows skeleton blocks instead of "0".
+  const [countsReady, setCountsReady] = useState(
+    !!(canPaintCache && (cachedEntry?.counts ?? initialCounts)),
+  );
   const [friendStatus, setFriendStatus] = useState<string>(
     canPaintCache ? (cachedEntry?.friendStatus || firstProfile?.friendStatus || 'none') : 'none',
   );
@@ -319,6 +381,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [followBusy, setFollowBusy] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [highlights, setHighlights] = useState<any[]>([]);
+  // Highlights loading (profile-loading fixes, 2026-12-01): the row used
+  // to pop in late with no placeholder at all. True while the highlights
+  // fetch is in flight; cleared in both success and failure at the call
+  // sites in the load effect below.
+  const [highlightsLoading, setHighlightsLoading] = useState(true);
   const [introExpanded, setIntroExpanded] = useState(false);
   const [viewHighlight, setViewHighlight] = useState<any | null>(null);
   const [createHlOpen, setCreateHlOpen] = useState(false);
@@ -378,16 +445,32 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     // auth is still resolving (no cached user yet) wait for it instead of
     // guessing — the render below shows the spinner in that window.
     if (!authResolved || isGuest) return;
+    setHighlightsLoading(true);
     const cached = profileCache.get(username);
     if (retryKey === 0 && cached && Date.now() - cached.savedAt < PROFILE_CACHE_FRESH_MS) {
-      // Fresh enough: the initializers already painted the cached
-      // profile, so skip the profile refetch. Posts and reels still
+      // Fresh enough: skip the profile refetch. Posts and reels still
       // refresh quietly — they carry the viewer's own like/follow
       // state, which must never sit stale behind the cached paint.
       // Highlights are not cached; load those quietly too.
+      // Return-visit paint (profile-loading fixes, 2026-12-01): the
+      // state initializers paint the cached profile ONLY when auth had
+      // already resolved at mount. On a soft navigation back, auth
+      // resolves AFTER mount, so the initializers saw no profile and
+      // the page would sit on the skeleton forever — this branch
+      // returns early without ever setting the profile or clearing
+      // loading. Paint the cached entry into state here when the
+      // component does not already have one.
+      if (!profile) {
+        setProfile(cached.profile);
+        if (cached.counts) { setCounts(cached.counts); setCountsReady(true); }
+        setFriendStatus(cached.friendStatus || 'none');
+        if (cached.posts?.length) { setPosts(cached.posts); setPostsLoading(false); }
+        if (cached.reels?.length) { setReels(cached.reels); setReelsLoading(false); }
+        setLoading(false);
+      }
       fetchHighlights(username).then((result) => {
         if (result.success) setHighlights(result.data.highlights || []);
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => setHighlightsLoading(false));
       if ((cached.posts?.length ?? 0) === 0 && (cached.reels?.length ?? 0) === 0) setPostsLoading(true);
       fetchUserPosts(username).then((result) => {
         if (result.success) { postsAuthedRef.current = true; setPosts(result.data.posts); }
@@ -422,7 +505,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         // Paint the saved numbers too, so the stats never flash zeros.
         // Live results that already landed always win.
         if (!liveDataRef.current) {
-          if (entry.counts) setCounts(entry.counts);
+          if (entry.counts) { setCounts(entry.counts); setCountsReady(true); }
           if (entry.friendStatus) setFriendStatus(entry.friendStatus);
         }
         if (entry.posts?.length && !postsAuthedRef.current) {
@@ -452,11 +535,12 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           // separate counts request below only refreshes them quietly.
           if (typeof result.data.user.followersCount === 'number' && typeof result.data.user.followingCount === 'number') {
             setCounts({ followers: result.data.user.followersCount, following: result.data.user.followingCount });
+            setCountsReady(true);
           }
           setOfflineMode(false);
           setBlockedByMe(!!result.data.user.blockedByMe);
           setBlockedByOther(!!result.data.user.blockedByOther);
-          fetchFollowCounts(result.data.user.id).then((c) => { if (c.success && !cancelled) setCounts(c.data); });
+          fetchFollowCounts(result.data.user.id).then((c) => { if (c.success && !cancelled) { setCounts(c.data); setCountsReady(true); } });
           setFriendStatus(result.data.user.friendStatus || 'none');
 
         } else if (result.error?.code === 'USER_NOT_FOUND') {
@@ -503,7 +587,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
     fetchHighlights(username).then((result) => {
       if (result.success && !cancelled) setHighlights(result.data.highlights || []);
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => { if (!cancelled) setHighlightsLoading(false); });
 
     return () => { cancelled = true; };
   }, [username, retryKey, authResolved, isGuest]);
@@ -719,13 +803,55 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}`} />;
   }
 
-  // No full-page skeleton: profiles with a saved copy paint instantly
-  // above, so this state is only a brief first-ever visit. A small
-  // spinner keeps the tap feeling responsive without a grey screen.
+  // Layout-matching skeleton (profile-loading fixes, 2026-12-01): a
+  // first-ever visit used to show one lone spinner on a blank page, then
+  // the whole header popped in at once. The skeleton is shaped like the
+  // final header — cover, avatar, name, bio, counts, button, highlights,
+  // tabs — so the real content replaces it in place with no jump. The
+  // small spinner survives only as the fallback inside tab content.
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-32" role="status" aria-label="Loading profile">
-        <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-slate-300 border-t-blue-600 dark:border-slate-700 dark:border-t-blue-500" />
+      <div className="mx-auto max-w-xl pb-6" role="status" aria-label="Loading profile">
+        <div className="skeleton-shimmer h-32 w-full" />
+        <div className="px-4">
+          <div className="-mt-10 mb-2 flex items-end justify-between">
+            <Skeleton className="h-20 w-20 shrink-0 rounded-full border-4 border-white" />
+            <div className="flex gap-2 pb-1">
+              <Skeleton className="h-9 w-9 rounded-full" />
+              <Skeleton className="h-9 w-9 rounded-full" />
+            </div>
+          </div>
+          <Skeleton className="h-6 w-44 max-w-[60%]" />
+          <Skeleton className="mt-2 h-4 w-full max-w-sm" />
+          <Skeleton className="mt-1.5 h-4 w-2/3 max-w-xs" />
+          <div className="mt-4 flex border-y py-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+                <Skeleton className="h-5 w-8" />
+                <Skeleton className="h-3 w-12" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="mt-4 h-10 w-full rounded-lg" />
+        </div>
+        <div className="mt-4 flex gap-4 px-4 pb-1">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex w-16 shrink-0 flex-col items-center gap-1">
+              <Skeleton className="h-16 w-16 rounded-full" />
+              <Skeleton className="h-3 w-10" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex border-y">
+          {['Posts', 'Reels', 'Photos'].map((t) => (
+            <div key={t} className="flex flex-1 justify-center py-2.5">
+              <Skeleton className="h-4 w-12" />
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-center py-6">
+          <div className="h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" />
+        </div>
       </div>
     );
   }
@@ -825,6 +951,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
   return (
     <div className="mx-auto max-w-xl pb-6">
+      {offlineMode && (
+        <p className="mx-3 mt-2 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-800" role="status">
+          You&apos;re offline — showing a saved copy.
+        </p>
+      )}
       {isMe && completionPct < 100 && nextCompletion && (
         <Link href="/edit-profile" className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 shadow-sm no-underline">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-sm font-extrabold text-white">F</span>
@@ -840,7 +971,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
       )}
       <div className="relative">
         {profile.coverPhotoUrl ? (
-          <button type="button" onClick={() => setPhotoViewer({ url: profile.coverPhotoUrl, alt: 'Cover photo' })} aria-label="View cover photo" className="block h-32 w-full cursor-pointer bg-cover bg-center bg-slate-200" style={{ backgroundImage: `url(${profile.coverPhotoUrl})` }} />
+          <button type="button" onClick={() => setPhotoViewer({ url: profile.coverPhotoUrl, alt: 'Cover photo' })} aria-label="View cover photo" className="block h-32 w-full cursor-pointer overflow-hidden bg-slate-200">
+            <GatedCoverImage src={profile.coverPhotoUrl} alt="Cover photo" />
+          </button>
         ) : (
           <div className="h-32 bg-cover bg-center bg-slate-200" style={{ backgroundImage: `url(/images/default-cover.svg)` }} />
         )}
@@ -862,7 +995,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         <div className="-mt-10 mb-2 flex items-end justify-between">
           <div className="relative h-20 w-20 flex-shrink-0">
             {profile.profilePictureUrl ? (
-              <button type="button" onClick={() => setPhotoViewer({ url: profile.profilePictureUrl, alt: 'Profile photo', thumb: avatarThumbUrl(profile.profilePictureUrl) })} aria-label="View profile photo" className="h-20 w-20 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-slate-200 bg-cover bg-center" style={{ backgroundImage: `url(${profile.profilePictureUrl})` }} />
+              <button type="button" onClick={() => setPhotoViewer({ url: profile.profilePictureUrl, alt: 'Profile photo', thumb: avatarThumbUrl(profile.profilePictureUrl) })} aria-label="View profile photo" className="block h-20 w-20 cursor-pointer overflow-hidden rounded-full border-4 border-white">
+                <Avatar url={profile.profilePictureUrl} name={profile.displayName || profile.username} px={72} />
+              </button>
             ) : (
               <div className="h-20 w-20 overflow-hidden rounded-full border-4 border-white bg-slate-200">
                 <span className="flex h-full w-full items-center justify-center text-2xl font-semibold text-slate-600">{profile.displayName?.[0]?.toUpperCase() || '?'}</span>
@@ -948,13 +1083,21 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         {profile.bio && <p className="mt-2 text-slate-700">{profile.bio}</p>}
 
         <div className="mt-4 flex border-y py-3 text-sm">
-          <span className="flex flex-1 flex-col items-center"><b>{posts.length}</b> <span className="text-xs text-slate-500">Posts</span></span>
-          <span className="flex flex-1 flex-col items-center"><b>{reels.length}</b> <span className="text-xs text-slate-500">Reels</span></span>
+          <span className="flex flex-1 flex-col items-center">
+            {postsLoading && posts.length === 0 ? <Skeleton className="h-5 w-8" /> : <b>{posts.length}</b>}
+            <span className="text-xs text-slate-500">Posts</span>
+          </span>
+          <span className="flex flex-1 flex-col items-center">
+            {reelsLoading && reels.length === 0 ? <Skeleton className="h-5 w-8" /> : <b>{reels.length}</b>}
+            <span className="text-xs text-slate-500">Reels</span>
+          </span>
           <Link href={`/u/${encodeURIComponent(profile.username)}/followers`} className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none">
-            <b>{formatCount(counts.followers)}</b> <span className="text-xs text-slate-500">Followers</span>
+            {!countsReady ? <Skeleton className="h-5 w-10" /> : <b>{formatCount(counts.followers)}</b>}
+            <span className="text-xs text-slate-500">Followers</span>
           </Link>
           <Link href={`/u/${encodeURIComponent(profile.username)}/following`} className="flex flex-1 flex-col items-center no-underline transition-transform duration-150 active:scale-95 focus:outline-none">
-            <b>{formatCount(counts.following)}</b> <span className="text-xs text-slate-500">Following</span>
+            {!countsReady ? <Skeleton className="h-5 w-10" /> : <b>{formatCount(counts.following)}</b>}
+            <span className="text-xs text-slate-500">Following</span>
           </Link>
         </div>
 
@@ -985,7 +1128,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         )}
       </div>
 
-      {!isBlockedView && (highlights.length > 0 || isMe) && (
+      {!isBlockedView && (highlightsLoading || highlights.length > 0 || isMe) && (
         <div className="mt-4 flex gap-4 overflow-x-auto px-4 pb-1">
           {isMe && (
             <button onClick={openCreateHighlight} className="flex w-16 shrink-0 flex-col items-center gap-1">
@@ -993,12 +1136,21 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
               <span className="max-w-full truncate text-xs text-slate-600">New</span>
             </button>
           )}
-          {highlights.map((h) => (
-            <button key={h.id} onClick={() => setViewHighlight(h)} className="flex w-16 shrink-0 flex-col items-center gap-1">
-              <HighlightCover highlight={h} />
-              <span className="max-w-full truncate text-xs text-slate-600">{h.title}</span>
-            </button>
-          ))}
+          {highlightsLoading && highlights.length === 0 ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <span key={i} className="flex w-16 shrink-0 flex-col items-center gap-1">
+                <Skeleton className="h-16 w-16 rounded-full" />
+                <Skeleton className="h-3 w-10" />
+              </span>
+            ))
+          ) : (
+            highlights.map((h) => (
+              <button key={h.id} onClick={() => setViewHighlight(h)} className="flex w-16 shrink-0 flex-col items-center gap-1">
+                <HighlightCover highlight={h} />
+                <span className="max-w-full truncate text-xs text-slate-600">{h.title}</span>
+              </button>
+            ))
+          )}
         </div>
       )}
 
@@ -1091,7 +1243,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
             </div>
           )
         ) : activeTab === 'photos' ? (
-          photoPosts.length === 0 ? (
+          postsLoading ? (
+            <div className="flex justify-center py-6" role="status" aria-label="Loading photos"><div className="h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" /></div>
+          ) : photoPosts.length === 0 ? (
             <p className="px-4 py-8 text-center text-slate-500">No photos yet.</p>
           ) : (
             <div className="grid grid-cols-3 gap-1 px-1">

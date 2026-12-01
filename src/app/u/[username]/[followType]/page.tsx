@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { fetchUserProfile, fetchFollowUsers, toggleFollow } from '@/lib/api/userApi';
+import { getCachedProfile } from '../ProfileClient';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Avatar from '@/components/Avatar';
 import Skeleton from '@/components/Skeleton';
@@ -67,6 +68,22 @@ export default function FollowListPage() {
   const [pagination, setPagination] = useState({ pages: 1, total: 0, hasNext: false, hasPrevious: false });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Page-change loading (profile-loading fixes, 2026-12-01): a page tap
+  // used to replace the whole list with the full skeleton. Now the rows
+  // stay visible and only a small footer spinner shows.
+  const [pageLoading, setPageLoading] = useState(false);
+  const [pageError, setPageError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+  // Which list the rows on screen belong to (null until the first load).
+  // On a Followers <-> Following switch the old rows must never flash
+  // under the new title, so the render below hides them until the new
+  // list lands.
+  const [loadedType, setLoadedType] = useState<string | null>(null);
+  // Rows that belong to the list on screen. On a Followers <-> Following
+  // switch the previous list's rows are hidden (not shown under the new
+  // title) until the new list lands.
+  const visibleUsers = loadedType !== null && loadedType !== type ? [] : users;
+  const showFullSkeleton = !error && (loading || loadedType !== type) && visibleUsers.length === 0;
   const [busyId, setBusyId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   // Final5 (owner 2026-11-26): the search box is gone from the page —
@@ -80,38 +97,61 @@ export default function FollowListPage() {
     let cancelled = false;
 
     async function load() {
-      setLoading(true);
+      // A page tap keeps the current rows on screen (footer spinner
+      // only); a first load or a Followers <-> Following switch takes
+      // the full skeleton instead.
+      const firstLoad = visibleUsers.length === 0;
+      if (firstLoad) setLoading(true);
+      else setPageLoading(true);
       setError(false);
+      setPageError(false);
       try {
-        const profileResult = profile
-          ? { success: true, data: { user: profile } }
-          : await fetchUserProfile(username);
-
-        if (cancelled) return;
-        if (!profileResult.success) {
-          setError(true);
-          setLoading(false);
-          return;
+        let user = profile;
+        let listPromise: Promise<any> | null = null;
+        if (!user) {
+          // Return visit / navigation from the profile: the profile is
+          // already in the navigation cache, so start the list fetch in
+          // parallel with a quiet profile refresh instead of waiting for
+          // the profile round trip first.
+          const cached = getCachedProfile(username);
+          if (cached?.profile?.id) {
+            user = cached.profile;
+            setProfile(user);
+            listPromise = fetchFollowUsers(user.id, type, page, 20);
+            fetchUserProfile(username).then((r) => { if (r?.success && !cancelled) setProfile(r.data.user); }).catch(() => {});
+          }
         }
-
-        setProfile(profileResult.data.user);
-        const result = await fetchFollowUsers(profileResult.data.user.id, type, page, 20);
+        if (!user) {
+          const profileResult = await fetchUserProfile(username);
+          if (cancelled) return;
+          if (!profileResult.success) {
+            if (firstLoad) setError(true);
+            else setPageError(true);
+            return;
+          }
+          user = profileResult.data.user;
+          setProfile(user);
+        }
+        const result = listPromise ? await listPromise : await fetchFollowUsers(user.id, type, page, 20);
+        if (cancelled) return;
         if (!result.success) {
-          setError(true);
+          if (firstLoad) setError(true);
+          else setPageError(true);
         } else {
           setUsers(result.data.users || []);
           setPagination(result.data.pagination || { pages: 1, total: 0, hasNext: false, hasPrevious: false });
+          setLoadedType(type);
         }
       } catch {
-        if (!cancelled) setError(true);
+        if (!cancelled) { if (firstLoad) setError(true); else setPageError(true); }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) { setLoading(false); setPageLoading(false); }
       }
     }
 
     load();
     return () => { cancelled = true; };
-  }, [username, type, page, authResolved, isGuest]);
+  }, [username, type, page, authResolved, isGuest, retryKey]);
 
   async function handleFollow(userId: string) {
     if (busyId) return;
@@ -160,7 +200,7 @@ export default function FollowListPage() {
     return <LoginRequiredCard next={`/u/${encodeURIComponent(username)}/${type}`} />;
   }
 
-  if (loading) {
+  if (showFullSkeleton) {
     return (
       <div className="mx-auto max-w-xl pb-6" role="status" aria-label={type === 'followers' ? 'Loading followers' : 'Loading following'}>
         <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
@@ -220,7 +260,7 @@ export default function FollowListPage() {
         </button>
       </div>
 
-      {users.length === 0 ? (
+      {visibleUsers.length === 0 ? (
         <p className="px-4 py-12 text-center text-slate-500">No {title.toLowerCase()} yet.</p>
       ) : (
         <>
@@ -252,7 +292,7 @@ export default function FollowListPage() {
             <span className="text-lg font-semibold text-slate-900">{pagination.total.toLocaleString('en-US')}</span>
           </div>
           <div className="divide-y">
-          {users
+          {visibleUsers
             .filter((user) => {
               const q = search.trim().toLowerCase();
               if (!q) return true;
@@ -297,7 +337,7 @@ export default function FollowListPage() {
         <div className="flex items-center justify-between border-t px-4 py-4">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={!pagination.hasPrevious}
+            disabled={!pagination.hasPrevious || pageLoading}
             className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-150 hover:bg-slate-50 active:scale-95 disabled:opacity-40"
           >
             Previous
@@ -305,11 +345,23 @@ export default function FollowListPage() {
           <span className="text-sm text-slate-500">Page {page} of {pagination.pages}</span>
           <button
             onClick={() => setPage((p) => p + 1)}
-            disabled={!pagination.hasNext}
+            disabled={!pagination.hasNext || pageLoading}
             className="rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-40"
           >
             Next
           </button>
+        </div>
+      )}
+
+      {pageLoading && (
+        <div className="flex justify-center py-4" role="status" aria-label="Loading page">
+          <div className="h-6 w-6 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" />
+        </div>
+      )}
+      {pageError && (
+        <div className="px-4 py-4 text-center">
+          <p className="text-sm text-slate-500">Could not load this page.</p>
+          <button onClick={() => setRetryKey((k) => k + 1)} className="mt-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">Try again</button>
         </div>
       )}
     </div>

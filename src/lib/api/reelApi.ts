@@ -171,11 +171,17 @@ export async function fetchReelById(reelId: string) {
   } catch { return { success: false, error: { message: 'Unable to load reel.' } }; }
 }
 
-export async function fetchUserReels(username: string) {
+export async function fetchUserReels(username: string, timeoutMs = 30000) {
+  // 30s timeout (profile-loading fixes, 2026-12-01): a stalled reels
+  // fetch must never leave the tab spinner spinning forever — callers
+  // already clear reelsLoading on the failure object below.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(apiUrl(`/api/reels/user/${encodeURIComponent(username)}`), { credentials: 'include' });
+    const res = await fetch(apiUrl(`/api/reels/user/${encodeURIComponent(username)}`), { credentials: 'include', signal: controller.signal });
     return await readResponse(res);
   } catch { return { success: false, error: { message: 'Unable to load reels.' } }; }
+  finally { clearTimeout(timer); }
 }
 
 export async function fetchReelComments(reelId: string) {

@@ -74,9 +74,18 @@ export async function fetchFeed(offset = 0, timeoutMs = 30000, retries = 1, rate
   }
 }
 
-export async function fetchUserPosts(username: string) {
-  const res = await fetch(`${API_URL}/api/posts/user/${username}`, { credentials: 'include', cache: 'no-store' });
-  return readJson(res);
+export async function fetchUserPosts(username: string, timeoutMs = 30000) {
+  // 30s timeout (profile-loading fixes, 2026-12-01): a stalled posts
+  // fetch must never leave the tab spinner spinning forever — callers
+  // already .catch() this and clear postsLoading.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/posts/user/${username}`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    return readJson(res);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function createPost(content: string, image?: File | null, visibility: 'public' | 'private' = 'public', taggedUserIds: string[] = []) {
