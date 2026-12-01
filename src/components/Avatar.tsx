@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // FB-style avatar: a coloured circle with the name's first letter is ALWAYS
 // rendered underneath. The photo sits on top of it — while the photo loads,
@@ -29,6 +29,7 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
   const [failed, setFailed] = useState(false);
   const [triedFull, setTriedFull] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   // `src` is derived from `url` + `triedFull` below, so reset `loaded` on
   // those two (not on `src` itself — it is declared after this effect).
   useEffect(() => { setFailed(false); setTriedFull(false); setLoaded(false); }, [url]);
@@ -43,6 +44,37 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
   // image once before giving up to the letter — never a blank circle.
   const thumb = avatarThumbUrl(url);
   const src = thumb && !triedFull ? thumb : url;
+  // Reveal guard (2026-12-01): a cached image can fire `load` before React
+  // attaches `onLoad`, so `loaded` would stay false forever and the letter
+  // would show instead of the photo. The same instant-failure race can
+  // swallow `onError` for a fast 404, so a finished-but-broken image is
+  // treated as an error here too (same fallback as onError: thumb -> full
+  // once -> letter). If the image is already complete when this effect
+  // runs, settle it at once; otherwise a safety timer settles it after
+  // 1.5s so a missed event can never hide it forever. The timer only
+  // fires while the <img> is still mounted (a real failure unmounts it
+  // via `failed`). Runs again whenever `src` changes (thumb -> full).
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    // Same fallback as onError below: thumb -> full once -> letter.
+    const fail = () => {
+      if (thumb && !triedFull && src === thumb) setTriedFull(true);
+      else setFailed(true);
+    };
+    if (img.complete) {
+      if (img.naturalWidth > 0) setLoaded(true);
+      else fail();
+      return;
+    }
+    const timer = setTimeout(() => {
+      const el = imgRef.current;
+      if (!el) return;
+      if (el.complete && el.naturalWidth === 0) fail();
+      else setLoaded(true);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [src]);
   return (
     <div
       className="relative flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-semibold text-white"
@@ -52,6 +84,7 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
       <span>{initial}</span>
       {src && !failed && (
         <img
+          ref={imgRef}
           src={src}
           alt=""
           draggable={false}
