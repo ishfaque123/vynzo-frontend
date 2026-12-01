@@ -300,13 +300,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const isMessagesList = currentPath === '/messages' || currentPath === '/messages/new';
   const hideHeader = hideChrome || isReels || isMessagesList;
 
-  // Guest chrome (2026-11-29, phase 1): logged-out visitors used to get
-  // no header, no bottom nav and NO login button at all. Guests now get
-  // a header with a visible Log in / Sign up button and a bottom nav
-  // (Home / Reels / Search / Profile, which goes to login). Messages
-  // and Notifications badges are not rendered for guests — they have
-  // no messages or notifications. Chrome-free routes (login, compose,
-  // share links, chat threads, follow lists) stay bare.
+  // Guest chrome (2026-11-29, phase 1; Profile tab removed 2026-12-01):
+  // logged-out visitors used to get no header, no bottom nav and NO
+  // login button at all. Guests now get a header with a visible Log in
+  // / Sign up button and a bottom nav (Home / Reels / Search only — the
+  // Profile tab is hidden for guests, owner order 2026-12-01, because a
+  // guest has no profile and the tab only showed a login wall; guests
+  // reach login from the header button). Messages and Notifications
+  // badges are not rendered for guests — they have no messages or
+  // notifications. Chrome-free routes (login, compose, share links,
+  // chat threads, follow lists) stay bare.
   // Auth-loading chrome (2026-12-01): while the session is still being
   // restored, `user` is null so `isAuthenticated` is false — showing
   // the guest header here would flash the Login button at a logged-in
@@ -358,12 +361,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/" onClick={handleHomeTap} aria-label="Home" className="p-2"><HomeIcon active={currentPath === '/'} /></Link>
             <Link href="/reels" aria-label="Reels" className="p-2"><ReelsIcon active={currentPath === '/reels'} /></Link>
             <Link href="/search" aria-label="Search" className="p-2"><SearchIcon active={currentPath === '/search'} /></Link>
-            {/* Profile gating (2026-11-29): the tab stays visible and
-                navigates to /profile, which renders the Login Required
-                screen — NOT an instant redirect to /login. The header
-                "Log in / Sign up" button above still goes straight to
-                /login?next=<current page>. */}
-            <Link href="/profile" aria-label="Profile" className="p-2"><ProfileIcon active={currentPath === '/profile'} /></Link>
+            {/* Profile tab REMOVED for guests (owner order 2026-12-01):
+                a guest has no profile, so the tab was a dead end that
+                only showed a login wall. Guests reach login from the
+                header "Login" button. /profile itself still renders
+                the Login Required screen for a direct visit. */}
           </div>
         </nav>
       </div>
