@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
 import GuestGate from '@/components/GuestGate';
@@ -12,22 +12,143 @@ const INTRO_PRIVACY_DEFAULTS: Record<string, boolean> = {
   facebook: true, instagram: true, youtube: true, tiktok: true, phone: false, email: false,
 };
 
-const PROFILE_CATEGORIES = ['Personal', 'Video Creator', 'Business', 'Artist', 'Public Figure', 'Other'];
+// 13 categories (owner order 2026-12-02): "Creator" (not "Video Creator"),
+// "Influencer" (not "Public Figure"), plus Musician, Gamer, Education,
+// Sports, Food, Comedy. "No category" is the empty value, shown first.
+const PROFILE_CATEGORIES = ['Personal', 'Creator', 'Business', 'Artist', 'Influencer', 'Musician', 'Gamer', 'Education', 'Sports', 'Food', 'Comedy', 'Other'];
 
 function PrivacyToggle({ isPublic, onChange }: { isPublic: boolean; onChange: (value: boolean) => void }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!isPublic)}
-      className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${isPublic ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-500'}`}
+      className={`flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${isPublic ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-500'}`}
     >
       {isPublic ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>
       ) : (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
       )}
       {isPublic ? 'Public' : 'Locked'}
     </button>
+  );
+}
+
+// Category picker: a compact centred dialog (owner-approved design
+// 2026-12-02), NOT the native <select> — the native Android dialog has
+// large rows and cannot be restyled. Rows are 56px with 17px text and a
+// 20px radio circle on the right; the list scrolls (max 70vh). Closes on
+// option tap, overlay tap, Escape, and the Android back button (a history
+// entry is pushed on open so back closes the dialog instead of leaving
+// the page).
+function CategoryDropdown({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const pushedRef = useRef(false);
+
+  function openDialog() {
+    setOpen(true);
+    try {
+      window.history.pushState({ frianzoCategory: true }, '');
+      pushedRef.current = true;
+    } catch { /* history unavailable — dialog still works, back just leaves the page */ }
+  }
+
+  function closeDialog() {
+    if (!open) return;
+    setOpen(false);
+    if (pushedRef.current) {
+      pushedRef.current = false;
+      try { window.history.back(); } catch { /* ignore */ }
+    }
+  }
+
+  function pick(val: string) {
+    onChange(val);
+    closeDialog();
+  }
+
+  // Android back button: a back press pops our history entry; close the
+  // dialog instead of leaving the page. The listener checks the ref (not
+  // the `open` state) so it never acts on a pop it did not cause, and it
+  // is registered once — a stale `open` closure must not decide this.
+  useEffect(() => {
+    const onPop = () => {
+      if (pushedRef.current) {
+        pushedRef.current = false;
+        setOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // Escape closes.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeDialog(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open ]);
+
+  const options = ['', ...PROFILE_CATEGORIES];
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => (open ? closeDialog() : openDialog())}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex h-[52px] w-full items-center justify-between rounded-[10px] border border-slate-300 bg-white px-3 text-left text-sm text-slate-900 outline-none focus:border-[#1877F2]"
+      >
+        <span className={value ? 'text-slate-900' : 'text-slate-400'}>
+          {value || 'No category'}
+        </span>
+        <span className="ml-2 shrink-0 text-slate-400">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          onClick={closeDialog}
+          role="presentation"
+        >
+          <div
+            className="w-[calc(100vw-32px)] max-w-sm overflow-hidden rounded-2xl bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+            role="listbox"
+            aria-label="Category"
+          >
+            <ul className="max-h-[70vh] overflow-y-auto py-1">
+              {options.map((opt) => {
+                const selected = opt === value;
+                return (
+                  <li key={opt || 'none'} role="option" aria-selected={selected}>
+                    <button
+                      type="button"
+                      onClick={() => pick(opt)}
+                      className={`flex h-14 w-full items-center justify-between px-4 text-left text-[17px] ${selected ? 'font-semibold text-slate-900' : 'text-slate-700'}`}
+                    >
+                      <span>{opt || 'No category'}</span>
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-[#1877F2]' : 'border-slate-300'}`}
+                        aria-hidden="true"
+                      >
+                        {selected && <span className="h-2.5 w-2.5 rounded-full bg-[#1877F2]" />}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -86,6 +207,10 @@ export default function EditProfilePage() {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
   }
 
+  function setCategory(value: string) {
+    setForm((prev) => ({ ...prev, category: value }));
+  }
+
   function togglePrivacy(key: string) {
     return (value: boolean) => setPrivacy((prev) => ({ ...prev, [key]: value }));
   }
@@ -141,11 +266,12 @@ export default function EditProfilePage() {
 
   if (!currentUser) return <GuestGate title="Edit profile needs an account" message="Sign in to edit your profile." />;
 
-  const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-slate-900';
-  const labelCls = 'mb-1 block text-sm font-medium text-slate-700';
+  const inputCls = 'w-full h-[52px] rounded-[10px] border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-[#1877F2]';
+  const textareaCls = 'w-full min-h-[96px] rounded-[10px] border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-[#1877F2] resize-none';
+  const labelCls = 'mb-2 block text-sm font-medium text-slate-700';
 
   return (
-    <div className="mx-auto max-w-xl pb-8">
+    <div className="mx-auto max-w-xl pb-24">
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
         <button onClick={() => router.back()} aria-label="Go back" className="flex h-9 w-9 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
@@ -153,18 +279,18 @@ export default function EditProfilePage() {
         <h1 className="text-base font-semibold text-slate-900">Edit Profile</h1>
       </div>
 
-      <div className="space-y-4 p-4">
+      <div className="space-y-5 p-4">
         <div>
           <label className={labelCls}>Name</label>
           <input value={form.displayName} onChange={set('displayName')} maxLength={50} placeholder="Your name" className={inputCls} />
         </div>
         <div>
           <label className={labelCls}>Bio</label>
-          <textarea value={form.bio} onChange={set('bio')} maxLength={300} rows={3} placeholder="Tell people about yourself" className={`${inputCls} resize-none`} />
+          <textarea value={form.bio} onChange={set('bio')} maxLength={300} rows={3} placeholder="Tell people about yourself" className={textareaCls} />
           <p className="mt-1 text-right text-xs text-slate-400">{form.bio.length}/300</p>
         </div>
         <div>
-          <div className="mb-1 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between">
             <label className="text-sm font-medium text-slate-700">Website</label>
             <PrivacyToggle isPublic={!!privacy.website} onChange={togglePrivacy('website')} />
           </div>
@@ -172,7 +298,7 @@ export default function EditProfilePage() {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="mb-1 flex items-center justify-between">
+            <div className="mb-2 flex items-center justify-between">
               <label className="text-sm font-medium text-slate-700">City</label>
               <PrivacyToggle isPublic={!!privacy.location} onChange={togglePrivacy('location')} />
             </div>
@@ -184,21 +310,15 @@ export default function EditProfilePage() {
           </div>
         </div>
 
-        <div className="border-t border-slate-200 pt-4">
+        <div className="border-t border-slate-200 pt-7">
           <h2 className="text-base font-semibold text-slate-900">Personal Details</h2>
-          <p className="mt-0.5 text-xs text-slate-400">These details appear in the Personal Details section of your profile. Set each one to Public or Locked — locked details are never shown to anyone.</p>
 
-          <div className="mt-4">
-            <div className="mb-1 flex items-center justify-between">
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between">
               <label className="text-sm font-medium text-slate-700">Category</label>
               <PrivacyToggle isPublic={!!privacy.category} onChange={togglePrivacy('category')} />
             </div>
-            <select value={form.category} onChange={set('category')} className={inputCls}>
-              <option value="">No category</option>
-              {PROFILE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
+            <CategoryDropdown value={form.category} onChange={setCategory} />
           </div>
 
           {([
@@ -207,8 +327,8 @@ export default function EditProfilePage() {
             ['youtube', 'YouTube', '@channel or channel link'],
             ['tiktok', 'TikTok', '@username'],
           ] as const).map(([field, label, placeholder]) => (
-            <div key={field} className="mt-4">
-              <div className="mb-1 flex items-center justify-between">
+            <div key={field} className="mt-5">
+              <div className="mb-2 flex items-center justify-between">
                 <label className="text-sm font-medium text-slate-700">{label}</label>
                 <PrivacyToggle isPublic={!!privacy[field]} onChange={togglePrivacy(field)} />
               </div>
@@ -216,7 +336,7 @@ export default function EditProfilePage() {
             </div>
           ))}
 
-          <div className="mt-5 space-y-3">
+          <div className="mt-6 space-y-4">
             {([
               ['dateOfBirth', 'Date of birth', ''],
               ['gender', 'Gender', ''],
