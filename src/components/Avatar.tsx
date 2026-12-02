@@ -50,10 +50,14 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
   // swallow `onError` for a fast 404, so a finished-but-broken image is
   // treated as an error here too (same fallback as onError: thumb -> full
   // once -> letter). If the image is already complete when this effect
-  // runs, settle it at once; otherwise a safety timer settles it after
+  // runs, settle it at once; otherwise a safety timer checks again after
   // 1.5s so a missed event can never hide it forever. The timer only
-  // fires while the <img> is still mounted (a real failure unmounts it
-  // via `failed`). Runs again whenever `src` changes (thumb -> full).
+  // settles a COMPLETE image (2026-12-02 fix): revealing a still-downloading
+  // image showed it rendering progressively top-to-bottom on slow
+  // connections. While it downloads, the photo stays hidden (opacity-0)
+  // and `onLoad` reveals it when it finishes. The timer only fires while
+  // the <img> is still mounted (a real failure unmounts it via `failed`).
+  // Runs again whenever `src` changes (thumb -> full).
   useEffect(() => {
     const img = imgRef.current;
     if (!img) return;
@@ -70,8 +74,13 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
     const timer = setTimeout(() => {
       const el = imgRef.current;
       if (!el) return;
-      if (el.complete && el.naturalWidth === 0) fail();
-      else setLoaded(true);
+      // Only settle a COMPLETE image. If it is still downloading, do
+      // nothing — onLoad reveals it when it finishes. Revealing it here
+      // showed it rendering progressively top-to-bottom on slow networks.
+      if (el.complete) {
+        if (el.naturalWidth > 0) setLoaded(true);
+        else fail();
+      }
     }, 1500);
     return () => clearTimeout(timer);
   }, [src]);
