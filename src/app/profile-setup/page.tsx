@@ -7,6 +7,7 @@ import { updateAvatar } from '@/lib/api/userApi';
 import { useAuth } from '@/lib/auth/useAuth';
 import CountryPicker from '@/components/CountryPicker';
 import Toast from '@/components/Toast';
+import FindFriendsStep from './FindFriendsStep';
 
 export default function ProfileSetupPage() {
   const { user, loading: authLoading, verified } = useAuth();
@@ -16,7 +17,7 @@ export default function ProfileSetupPage() {
   const [countryError, setCountryError] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'error'>('idle');
   const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
-  const [step, setStep] = useState<'form' | 'photo'>('form');
+  const [step, setStep] = useState<'form' | 'photo' | 'friends'>('form');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoUploading, setPhotoUploading] = useState(false);
@@ -169,7 +170,8 @@ export default function ProfileSetupPage() {
     try {
       const result = await updateAvatar(photoFile);
       if (result?.success) {
-        router.replace('/');
+        // Photo saved: move to the Find Friends step.
+        setStep('friends');
         return;
       }
       setToast({ message: result?.error?.message || 'Photo upload failed. Please try again.', type: 'error' });
@@ -181,6 +183,11 @@ export default function ProfileSetupPage() {
   }
 
   function handleSkipPhoto() {
+    // The photo is optional, but the Find Friends step still shows.
+    setStep('friends');
+  }
+
+  function handleFinishSetup() {
     router.replace('/');
   }
 
@@ -249,6 +256,14 @@ export default function ProfileSetupPage() {
         {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
       </div>
     );
+  }
+
+  // Step 3: Find Friends (after the photo step, before the Home Feed).
+  // Skip and Done both go to the Home Feed. A returning user never sees
+  // this step again: profileCompleted is already true, so the redirect
+  // above sends them straight to the Home Feed instead.
+  if (step === 'friends') {
+    return <FindFriendsStep onFinish={handleFinishSetup} />;
   }
 
   const usernameAvailable = usernameStatus === 'available';

@@ -57,6 +57,11 @@ const NEVER_GROUP = new Set([
   'verification_rejected',
   'boost_approved',
   'account_activated',
+  // Friend requests are never grouped: each one is a distinct event
+  // (a re-send after a decline would otherwise merge into an old row
+  // with the wrong message and link).
+  'friend_request',
+  'friend_request_accepted',
 ]);
 
 // Group same-actor + same-type notifications wherever they appear in the
@@ -197,6 +202,8 @@ function RocketIcon() {
 function iconFor(type: string) {
   switch (type) {
     case 'follow':
+    case 'friend_request':
+    case 'friend_request_accepted':
       return { icon: <FollowIcon />, bg: 'bg-blue-100', color: 'text-blue-600' };
     case 'post_like':
     case 'comment_like':
@@ -237,6 +244,10 @@ function messageFor(n: Notification): string {
   switch (n.type) {
     case 'follow':
       return `${name} started following you`;
+    case 'friend_request':
+      return `${name} sent you a friend request`;
+    case 'friend_request_accepted':
+      return `${name} accepted your friend request`;
     case 'post_like':
       return `${name} liked your post`;
     case 'post_comment':
@@ -289,6 +300,10 @@ function messageFor(n: Notification): string {
 function hrefFor(n: Notification, viewerUsername?: string | null): string | null {
   switch (n.type) {
     case 'follow':
+      return n.actor?.username ? `/u/${n.actor.username}` : null;
+    case 'friend_request':
+      return '/friend-requests';
+    case 'friend_request_accepted':
       return n.actor?.username ? `/u/${n.actor.username}` : null;
     case 'post_like':
     case 'post_comment':
@@ -664,7 +679,7 @@ export default function NotificationsPage() {
     if (filter === 'all') return true;
     if (filter === 'likes') return g.type.endsWith('_like');
     if (filter === 'comments') return g.type.includes('comment') || g.type.includes('reply') || g.type.includes('mention');
-    if (filter === 'follows') return g.type === 'follow';
+    if (filter === 'follows') return g.type === 'follow' || g.type === 'friend_request' || g.type === 'friend_request_accepted';
     return true;
   }
 
