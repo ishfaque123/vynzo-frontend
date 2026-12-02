@@ -273,17 +273,14 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className={`mb-2 flex items-center gap-1.5 text-sm ${usernameAvailable ? 'text-green-600' : usernameError ? 'text-red-600' : 'text-slate-600'}`}>
+          <label className={`mb-2 block text-sm ${usernameError ? 'text-red-600' : 'text-slate-600'}`}>
             Username
-            {usernameAvailable && (
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-green-600"><polyline points="20 6 9 17 4 12"/></svg>
-            )}
           </label>
           <input
             placeholder="Choose a username"
             value={form.username}
             onChange={(e) => handleUsernameChange(e.target.value)}
-            className={`h-12 w-full rounded-lg border px-4 py-3 ${usernameError ? 'border-2 border-red-500' : usernameAvailable ? 'border-2 border-green-500' : ''}`}
+            className={`h-12 w-full rounded-lg border px-4 py-3 outline-none ${usernameError ? 'border-2 !border-red-500 focus:ring-2 focus:ring-red-500' : usernameAvailable ? 'border-2 !border-green-500 focus:ring-2 focus:ring-green-500' : 'focus:ring-2 focus:ring-[#1877F2]'}`}
             required
           />
           {usernameStatus === 'checking' && <p className="mt-1 text-xs text-slate-400" aria-live="polite">Checking availability...</p>}
@@ -332,7 +329,7 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-slate-600">Gender (optional)</label>
+          <label className="mb-2 block text-sm text-slate-600">Gender</label>
           <select
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
@@ -355,7 +352,7 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-slate-600">Phone number (optional)</label>
+          <label className="mb-2 block text-sm text-slate-600">Phone number</label>
           <input
             type="tel"
             placeholder="Enter your contact number"
@@ -366,7 +363,7 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-slate-600">Bio (optional)</label>
+          <label className="mb-2 block text-sm text-slate-600">Bio</label>
           <textarea
             placeholder="Write something about yourself"
             value={form.bio}
