@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitProfileSetup, checkUsernameAvailability } from '@/lib/api/authApi';
+import { updateAvatar } from '@/lib/api/userApi';
 import { useAuth } from '@/lib/auth/useAuth';
 import CountryPicker from '@/components/CountryPicker';
 import Toast from '@/components/Toast';
@@ -13,8 +14,15 @@ export default function ProfileSetupPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [loading, setLoading] = useState(false);
   const [countryError, setCountryError] = useState(false);
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'error'>('idle');
+  const [usernameSuggestions, setUsernameSuggestions] = useState<string[]>([]);
+  const [step, setStep] = useState<'form' | 'photo'>('form');
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const usernameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suggestionsFor = useRef<string>('');
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   const USERNAME_REGEX = /^[a-zA-Z0-9_.]{3,30}$/;
@@ -34,16 +42,59 @@ export default function ProfileSetupPage() {
         // Only update if user hasn't typed something new
         setUsernameStatus((prev) => prev === 'checking' ? (available ? 'available' : 'taken') : prev);
       } catch {
-        setUsernameStatus('idle');
+        // Network/API failure is not "available" and not "taken": say so
+        // clearly and let the server decide on submit.
+        setUsernameStatus((prev) => prev === 'checking' ? 'error' : prev);
       }
     }, 500);
   }
 
+  // When a username is taken, suggest up to 3 available alternatives.
+  // Only plain numeric/underscore suffixes: never suggest names that imply
+  // an official Frianzo account (no "the." or ".official").
+  function buildUsernameCandidates(base: string): string[] {
+    const b = base.length > 26 ? base.slice(0, 26) : base;
+    const raw = [`${b}123`, `${b}_`, `${b}1`, `${b}01`, `${b}_1`];
+    const out: string[] = [];
+    for (const c of raw) {
+      if (c === base) continue;
+      if (!USERNAME_REGEX.test(c)) continue;
+      if (out.includes(c)) continue;
+      out.push(c);
+    }
+    return out;
+  }
+
   useEffect(() => {
-    if (verified && user?.profileCompleted) {
+    // Always record the newest username first, so any in-flight suggestion
+    // check for an older username drops its result instead of showing it.
+    suggestionsFor.current = form.username;
+    if (usernameStatus !== 'taken' || !form.username) { setUsernameSuggestions([]); return; }
+    const base = form.username;
+    const candidates = buildUsernameCandidates(base);
+    (async () => {
+      const results = await Promise.all(candidates.map(async (c) => {
+        try { return (await checkUsernameAvailability(c)) ? c : null; } catch { return null; }
+      }));
+      if (suggestionsFor.current !== base) return;
+      setUsernameSuggestions(results.filter(Boolean).slice(0, 3) as string[]);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [usernameStatus, form.username]);
+
+  // Revoke the photo preview blob when it is replaced or when this page
+  // unmounts, so object URLs never leak.
+  useEffect(() => {
+    return () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    };
+  }, [photoPreview]);
+
+  useEffect(() => {
+    if (step === 'form' && verified && user?.profileCompleted) {
       router.replace('/');
     }
-  }, [verified, user, router]);
+  }, [verified, user, router, step]);
 
   function isAtLeast13(dobStr: string): boolean {
     const dob = new Date(dobStr);
@@ -56,6 +107,10 @@ export default function ProfileSetupPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (usernameStatus === 'checking') {
+      setToast({ message: 'Checking your username, please wait a moment.', type: 'error' });
+      return;
+    }
     if (!USERNAME_REGEX.test(form.username)) {
       setToast({ message: 'Username must be 3-30 characters: letters, numbers, underscore, or period.', type: 'error' });
       return;
@@ -83,20 +138,131 @@ export default function ProfileSetupPage() {
       setToast({ message: result.error.message, type: 'error' });
       return;
     }
-    router.push('/');
+    // Form saved: move to the optional profile-photo step.
+    setStep('photo');
   }
 
-  if (authLoading || user?.profileCompleted) {
+  function handlePhotoSelect(file: File | undefined) {
+    if (!file) return;
+    // accept="image/*" is only a picker hint: validate for real.
+    if (!file.type.startsWith('image/')) {
+      setToast({ message: 'Please choose a valid image file.', type: 'error' });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setToast({ message: 'Photo must be smaller than 5 MB.', type: 'error' });
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    // Reset the input so selecting the same file again still fires onChange.
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  }
+
+  async function handlePhotoAction() {
+    if (photoUploading) return;
+    if (!photoFile) {
+      photoInputRef.current?.click();
+      return;
+    }
+    setPhotoUploading(true);
+    try {
+      const result = await updateAvatar(photoFile);
+      if (result?.success) {
+        router.replace('/');
+        return;
+      }
+      setToast({ message: result?.error?.message || 'Photo upload failed. Please try again.', type: 'error' });
+    } catch {
+      setToast({ message: 'Photo upload failed. Please try again.', type: 'error' });
+    } finally {
+      setPhotoUploading(false);
+    }
+  }
+
+  function handleSkipPhoto() {
+    router.replace('/');
+  }
+
+  if (authLoading || (step === 'form' && user?.profileCompleted)) {
     return <div className="flex justify-center py-10" role="status" aria-label="Loading profile"><div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" /></div>;
   }
+
+  // Step 2: optional profile photo (after the form, before the Home Feed).
+  if (step === 'photo') {
+    return (
+      <div className="mx-auto max-w-md px-4 py-12">
+        <h1 className="text-2xl font-semibold">Add a profile photo</h1>
+        <p className="mt-2 text-sm text-slate-500">Optional — help people recognise you on Frianzo.</p>
+
+        <div className="mt-10 flex flex-col items-center">
+          <button
+            type="button"
+            onClick={() => photoInputRef.current?.click()}
+            aria-label="Choose a profile photo"
+            className="relative h-40 w-40 rounded-full bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+          >
+            {photoPreview ? (
+              <img src={photoPreview} alt="Profile photo preview" className="h-full w-full rounded-full object-cover" />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            )}
+            <span className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full bg-[#1877F2] text-white shadow">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </button>
+
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handlePhotoSelect(e.target.files?.[0])}
+          />
+
+          <button
+            type="button"
+            onClick={handlePhotoAction}
+            disabled={photoUploading}
+            aria-live="polite"
+            className="mt-10 h-[50px] w-full rounded-lg bg-[#1877F2] text-base font-semibold text-white disabled:opacity-50"
+          >
+            {photoUploading ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
+                Uploading...
+              </span>
+            ) : photoFile ? 'Save photo' : 'Choose photo'}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSkipPhoto}
+            className="mt-4 text-sm text-slate-500 hover:text-slate-700"
+          >
+            Skip for now
+          </button>
+        </div>
+
+        {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      </div>
+    );
+  }
+
+  const usernameAvailable = usernameStatus === 'available';
+  const usernameError = usernameStatus === 'taken' || usernameStatus === 'invalid';
+  const submitDisabled = loading || usernameStatus === 'taken' || usernameStatus === 'invalid' || usernameStatus === 'checking';
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <h1 className="text-2xl font-semibold">Complete your profile</h1>
+      <p className="mt-2 text-sm text-slate-500">Add a few details to finish setting up your Frianzo profile.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Full name</label>
+          <label className="mb-2 block text-sm text-slate-600">Full name</label>
           <input
             placeholder="Enter your full name"
             value={form.displayName}
@@ -107,23 +273,45 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg> Username</label>
+          <label className={`mb-2 flex items-center gap-1.5 text-sm ${usernameAvailable ? 'text-green-600' : usernameError ? 'text-red-600' : 'text-slate-600'}`}>
+            Username
+            {usernameAvailable && (
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-green-600"><polyline points="20 6 9 17 4 12"/></svg>
+            )}
+          </label>
           <input
             placeholder="Choose a username"
             value={form.username}
             onChange={(e) => handleUsernameChange(e.target.value)}
-            className={`h-12 w-full rounded-lg border px-4 py-3 ${usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'border-red-400' : usernameStatus === 'available' ? 'border-green-400' : ''}`}
+            className={`h-12 w-full rounded-lg border px-4 py-3 ${usernameError ? 'border-2 border-red-500' : usernameAvailable ? 'border-2 border-green-500' : ''}`}
             required
           />
-          {usernameStatus === 'checking' && <p className="mt-1 text-xs text-slate-400">Checking availability...</p>}
-          {usernameStatus === 'available' && <p className="mt-1 text-xs text-green-600">✓ Username available</p>}
-          {usernameStatus === 'taken' && <p className="mt-1 text-xs text-red-500">✗ Username taken, try another</p>}
-          {usernameStatus === 'invalid' && form.username && <p className="mt-1 text-xs text-red-500">3-30 chars: letters, numbers, _ or .</p>}
+          {usernameStatus === 'checking' && <p className="mt-1 text-xs text-slate-400" aria-live="polite">Checking availability...</p>}
+          {usernameStatus === 'error' && <p className="mt-1 text-xs text-amber-600" aria-live="polite">Could not check availability. Please try again.</p>}
+          {usernameStatus === 'taken' && (
+            <div className="mt-1" aria-live="polite">
+              <p className="text-xs text-red-500">Username already taken</p>
+              {usernameSuggestions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {usernameSuggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => handleUsernameChange(s)}
+                      className="rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-600 hover:border-[#1877F2] hover:text-[#1877F2] focus:outline-none focus:ring-2 focus:ring-[#1877F2]"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {usernameStatus === 'invalid' && form.username && <p className="mt-1 text-xs text-red-500" aria-live="polite">3-30 chars: letters, numbers, _ or .</p>}
         </div>
 
-
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Date of birth</label>
+          <label className="mb-2 block text-sm text-slate-600">Date of birth</label>
           <input
             type="date"
             value={form.dateOfBirth}
@@ -132,7 +320,6 @@ export default function ProfileSetupPage() {
             className="h-12 w-full rounded-lg border px-4 py-3"
             required
           />
-          <p className="mt-1 text-xs text-slate-400">You must be at least 13 years old to use Frianzo.</p>
         </div>
 
         <div>
@@ -145,7 +332,7 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Gender</label>
+          <label className="mb-2 block text-sm text-slate-600">Gender (optional)</label>
           <select
             value={form.gender}
             onChange={(e) => setForm({ ...form, gender: e.target.value })}
@@ -168,7 +355,7 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Phone number</label>
+          <label className="mb-2 block text-sm text-slate-600">Phone number (optional)</label>
           <input
             type="tel"
             placeholder="Enter your contact number"
@@ -179,24 +366,28 @@ export default function ProfileSetupPage() {
         </div>
 
         <div>
-          <label className="mb-2 flex items-center gap-1.5 text-sm text-slate-600"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-slate-400"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> Bio</label>
+          <label className="mb-2 block text-sm text-slate-600">Bio (optional)</label>
           <textarea
             placeholder="Write something about yourself"
             value={form.bio}
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             maxLength={300}
             rows={4}
-            className="h-12 w-full rounded-lg border px-4 py-3"
+            className="w-full rounded-lg border px-4 py-3"
           />
-          <p className="mt-1 text-right text-xs text-slate-400">{form.bio.length}/300</p>
         </div>
 
         <button
           type="submit"
-          disabled={loading}
-          className="h-12 w-full rounded-lg bg-slate-900 py-3 text-white disabled:opacity-50"
+          disabled={submitDisabled}
+          className="h-[50px] w-full rounded-lg bg-[#1877F2] text-base font-semibold text-white disabled:opacity-50"
         >
-          {loading ? 'Saving...' : 'Complete profile'}
+          {loading ? (
+            <span className="flex items-center justify-center gap-2">
+              <svg className="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
+              Completing profile...
+            </span>
+          ) : 'Complete profile'}
         </button>
       </form>
 
