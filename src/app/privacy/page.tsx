@@ -146,8 +146,8 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           Frianzo may display advertisements through advertising services. On the website,
-          Google AdSense may be used. In the mobile app, advertisements are currently provided
-          by Adsterra. Google AdMob is not currently used in the mobile app; it may be added
+          Google AdSense may be used. The mobile app does not currently show third-party
+          advertisements. Google AdMob is not currently used in the mobile app; it may be added
           in the future, after approval, if an ad unit is added to the app. When Google AdMob is
           used, Google may process device identifiers, IP address, app activity and
           advertising-related information to serve personalised or non-personalised ads.

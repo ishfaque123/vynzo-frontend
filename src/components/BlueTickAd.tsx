@@ -1,40 +1,28 @@
 'use client';
 
 // House sponsored card (Blue Tick offer) shown in the home feed.
-// Click-to-message, Facebook style: tapping the card opens (or creates)
-// the buyer's chat with Dr Fazeela Shar directly, with the first message
-// already written in the composer — no people-picker in between.
-import { useState } from 'react';
+// Tapping the card opens the verification page in Settings, where the
+// buyer chooses the free route or the paid route (Rs 400 per month,
+// first month free) and pays through PayFast. The card never routes
+// buyers to a private chat — the only place to pay is the verification
+// page (see the blog article on the blue tick).
+//
+// 2026-12-03: fixed for the AdMob review — the old card said "only
+// Rs 400 for a full 12 months" (wrong price; the real price is Rs 400
+// per month) and routed buyers to a private chat with Dr Fazeela Shar.
+// The old R2 image (blue-tick-ad.webp) carried the same wrong price
+// and is no longer used by this card.
 import { useRouter } from 'next/navigation';
-import { createConversation } from '@/lib/api/messageApi';
 import VerifiedBadge from '@/components/VerifiedBadge';
 
-const FAZEELA_ID = '6e1891cf-4bff-4e86-9bb8-ba2cfa8a10d9';
 const FAZEELA_AVATAR =
   'https://pub-72f9ea3dc70249cdb12b7e61642d0bb7.r2.dev/avatars/be6839f0-24a5-4c1a-b217-5c0d1c28402f.jpeg';
-const MESSAGE_TEXT = 'Hello! I Need Blue Tick. Please send me the details.';
 
 export default function BlueTickAd() {
   const router = useRouter();
-  const [opening, setOpening] = useState(false);
 
-  async function openChat() {
-    if (opening) return;
-    setOpening(true);
-    try {
-      const result = await createConversation(FAZEELA_ID);
-      if (result?.success && result.data?.id) {
-        try {
-          sessionStorage.setItem(
-            'frianzo_prefill_message',
-            JSON.stringify({ conversationId: result.data.id, text: MESSAGE_TEXT })
-          );
-        } catch { /* ignore */ }
-        router.push(`/messages/${result.data.id}`);
-        return;
-      }
-    } catch { /* fall through to the profile, whose Message button works the same way */ }
-    router.push('/u/Fazeela');
+  function openVerification() {
+    router.push('/settings-menu/verification');
   }
 
   return (
@@ -62,23 +50,21 @@ export default function BlueTickAd() {
         className="px-3 pb-3 text-right text-[14px] leading-relaxed text-slate-800 dark:text-slate-200"
       >
         اپنے پروفائل کو <span className="font-bold">بلیو ٹک</span> کے ساتھ آفیشل بنائیں — صرف{' '}
-        <span className="font-bold">400 روپے میں پورے 12 ماہ</span>، فیڈ بوسٹ اور سرچ میں ترجیحی
+        <span className="font-bold">400 روپے ماہانہ، پہلا مہینہ مفت</span>، فیڈ بوسٹ اور سرچ میں ترجیحی
         درجے کے ساتھ۔
       </p>
 
       <button
         type="button"
-        onClick={openChat}
-        disabled={opening}
-        className="block w-full disabled:opacity-70"
-        aria-label="Blue Tick offer — tap to message"
+        onClick={openVerification}
+        className="block w-full"
+        aria-label="Blue Tick offer — open verification page"
       >
-        <img
-          src="https://pub-72f9ea3dc70249cdb12b7e61642d0bb7.r2.dev/blue-tick-ad.webp"
-          alt="Frianzo Blue Tick — 12 months for Rs 400"
-          className="block h-auto w-full"
-          loading="lazy"
-        />
+        <div className="flex items-center justify-center bg-blue-600 px-3 py-4">
+          <span className="text-center text-[15px] font-bold leading-snug text-white">
+            Frianzo Blue Tick — Rs 400/month, first month free
+          </span>
+        </div>
       </button>
 
       <div className="flex items-center justify-between px-3 py-2.5">
@@ -87,16 +73,15 @@ export default function BlueTickAd() {
             Frianzo Blue Tick
           </div>
           <div className="text-[11.5px] text-slate-500 dark:text-slate-400">
-            Tap Send Message to order
+            Get verified in Settings
           </div>
         </div>
         <button
           type="button"
-          onClick={openChat}
-          disabled={opening}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-70"
+          onClick={openVerification}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
         >
-          {opening ? 'Opening...' : 'Send Message'}
+          Get Blue Tick
         </button>
       </div>
     </div>

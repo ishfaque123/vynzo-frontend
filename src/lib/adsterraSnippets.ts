@@ -45,14 +45,15 @@ export const ADSTERRA_SNIPPETS = {
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
-   * Code pasted VERBATIM from the Adsterra panel on 2026-12-03. Fired
-   * only through AdsterraPopunderTrigger (website-only, once per
-   * session, own-profile + Notifications + Messages pages). While this
-   * constant is empty, the trigger renders nothing — emptying it is the
-   * kill switch. Script host is afders.org (NOT bicea.org) — the CSP in
-   * src/middleware.ts allows it in script-src.
+   * PAUSED 2026-12-03 for the AdMob review window (owner order: fix
+   * everything before resubmitting). The panel code was
+   * `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`.
+   * While this constant is empty, the trigger renders nothing — emptying
+   * it is the kill switch. To re-enable after AdMob approval, restore
+   * the snippet above. Script host is afders.org (NOT bicea.org) — the
+   * CSP in src/middleware.ts allows it in script-src.
    */
-  popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
+  popunder: ``,
 
   /** Banner 728x90 — placement 31872375. */
   banner728x90: `<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,
