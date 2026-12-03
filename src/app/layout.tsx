@@ -5,6 +5,7 @@ import Shell from '@/components/Shell';
 import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
+import { AdsterraSocialBar } from '@/components/Adsterra';
 import AppReadySignal from '@/components/AppReadySignal';
 import { fetchSeoSettings } from '@/lib/api/settingsApi';
 
@@ -166,6 +167,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Shell>{children}</Shell>
           </FollowProvider>
         </ThemeProvider>
+        {/* Adsterra Social Bar slot (placement 31872374) — SEPARATE from the
+            AdSense loader in <head> above; do not merge the two. Mounted
+            once here (re-enabled 2026-12-03 23:59 on the owner's order);
+            the component itself restricts the bar to public routes
+            (/, /blog, /about, /help, /reels) so it can never appear on
+            chat/DM, settings, admin or auth screens. Renders nothing
+            until the real snippet is in src/lib/adsterraSnippets.ts and
+            the panel unit is Active. */}
+        <AdsterraSocialBar />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

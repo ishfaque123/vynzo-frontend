@@ -8,7 +8,7 @@
  *
  * Approved units:
  *   Native Banner   placement 31872373 -> nativeBanner   (blog article pages)
- *   Social Bar      placement 31872374 -> socialBar      (REMOVED — see below)
+ *   Social Bar      placement 31872374 -> socialBar      (root layout; public routes + home feed + /reels)
  *   Banner 728x90   placement 31872375 -> banner728x90   (landing + blog index, desktop >=768px only)
  *   Banner 300x250  placement 31872376 -> banner300x250  (blog article + about + home feed + profile pages)
  *   Banner 320x50   placement 31872377 -> banner320x50   (help page + reels page + profile pages between posts + landing/blog index below 768px)
@@ -24,12 +24,22 @@
  * the only frequency control. Do NOT add any other popunder unit
  * without the owner's explicit order.
  *
+ * 2026-12-03 23:59: the owner's order RE-ENABLES both the Popunder and
+ * the Social Bar, plus banners wherever needed ("Adstra ka ads popunder
+ * Social bar jaha Joo need hoo"). The Popunder snippet below is restored
+ * from the panel code preserved in the comment; the Social Bar snippet is
+ * restored from git history (commit 7f2e1fd, the real panel code live
+ * before the Oct 23 removal). The Social Bar panel unit 31872374 was
+ * resubmitted Dec 4 00:19 on the owner's order and is now Active, so it
+ * will serve ads once this push is live. The Popunder unit 32631302
+ * is Active in the panel.
+ *
  * 2026-10-23: the Social Bar was REMOVED on the owner's order — as a
- * floating format it popped over pages and broke the UI. The `socialBar`
- * constant is therefore intentionally EMPTY (its slot renders nothing
- * anywhere), and the owner's standing rule is: no floating/pop ad formats;
- * ads only in fixed, in-design spots. Do NOT re-add the Social Bar code
- * without the owner's explicit approval.
+ * floating format it popped over pages and broke the UI. Re-added on the
+ * owner's explicit Dec 3 23:59 order; the component in
+ * src/components/Adsterra.tsx still restricts it to public routes
+ * (/, /about, /help, /reels, /blog*), so it can never appear on
+ * chat/DM, settings, admin or auth screens.
  */
 export const ADSTERRA_SNIPPETS = {
   /** Native Banner — placement 31872373. */
@@ -37,26 +47,26 @@ export const ADSTERRA_SNIPPETS = {
 <div id="container-bd53bf64edbd2d4a41d2dce1586ecebb"></div>`,
 
   /**
-   * Social Bar — placement 31872374. INTENTIONALLY EMPTY: removed on the
-   * owner's order 2026-10-23 (floating format broke the UI). An empty
-   * snippet makes AdsterraSocialBar render nothing on every route.
+   * Social Bar — placement 31872374. RE-ENABLED 2026-12-03 23:59 on the
+   * owner's order. Snippet restored from git history (commit 7f2e1fd —
+   * the real panel code live before the Oct 23 removal). The panel unit
+   * was resubmitted Dec 4 00:19 on the owner's order and is now Active,
+   * so it will serve ads once this push is live.
    */
-  socialBar: ``,
+  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
    * RE-ENABLED 2026-12-04 00:04 on the owner's order ("put the POPUNDER
-   * on NOW, immediately" — popunder first, before Social Bar + banners).
-   * Panel code restored below (it was preserved in this comment when
-   * round-2 paused it Dec 3 22:54 for the AdMob review window). While
-   * this constant is empty, the trigger renders nothing — emptying it is
-   * the kill switch. Script host is afders.org (NOT bicea.org) — the CSP
-   * in src/middleware.ts allows it in script-src. NOTE: the AdMob +
+   * on NOW, immediately" — popunder first, before Social Bar + banners)
+   * and already live (commit 18f8a6e). This push does not change the
+   * popunder snippet; it restores the Social Bar below. While this
+   * constant is empty, the trigger renders nothing — emptying it is
+   * the kill switch. Script host is afders.org (NOT bicea.org) — the
+   * CSP in src/middleware.ts allows it in script-src. NOTE: the AdMob +
    * AdSense reviews are RUNNING (5th AdMob resubmit Dec 3 23:30, AdSense
    * review requested Dec 3 23:19); the owner was warned re-enabling ads
    * during the review window can hurt the review and ordered it anyway.
-   * The Social Bar stays EMPTY in this push (separate change, follows
-   * after the popunder).
    */
   popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
 

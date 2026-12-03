@@ -1,4 +1,5 @@
 const SITE_URL = 'https://www.frianzo.online';
+import { AdsterraBanner } from '@/components/Adsterra';
 
 export const metadata = {
   title: 'About Frianzo | Social Network',
@@ -141,6 +142,10 @@ export default function AboutPage() {
         Our business address is Village Haji Soof Khan, Tharimirwah, District Khairpur,
         Sindh 66150, Pakistan.
       </p>
+
+      {/* Adsterra banner slot (300x250, placement 31872376). Renders nothing
+          until the real snippet is pasted into src/lib/adsterraSnippets.ts. */}
+      <AdsterraBanner size="300x250" className="mt-10 flex justify-center" />
 
     </div>
   );
