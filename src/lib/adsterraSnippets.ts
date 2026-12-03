@@ -6,12 +6,23 @@
  * wired up in src/components/Adsterra.tsx are now LIVE (they render and
  * inject these snippets wherever the components are placed).
  *
- * Approved units (do NOT add popunders or any other format):
+ * Approved units:
  *   Native Banner   placement 31872373 -> nativeBanner   (blog article pages)
  *   Social Bar      placement 31872374 -> socialBar      (REMOVED — see below)
  *   Banner 728x90   placement 31872375 -> banner728x90   (landing + blog index, desktop >=768px only)
  *   Banner 300x250  placement 31872376 -> banner300x250  (blog article + about + home feed + profile pages)
  *   Banner 320x50   placement 31872377 -> banner320x50   (help page + reels page + profile pages between posts + landing/blog index below 768px)
+ *   Popunder        placement 32631302 -> popunder       (Popunder_1, website-only — see below)
+ *
+ * 2026-12-03: the owner's order of 2026-12-03 14:40 REVERSES the old
+ * "do NOT add popunders" rule for this ONE unit. Popunder_1 (ID
+ * 32631302, Mainstream, Active) is wired behind the guards in
+ * src/components/AdsterraPopunderTrigger.tsx: website-only (never fires
+ * inside the frianzo-app WebView), once per session, own-profile page
+ * only + Notifications + Messages pages. The Adsterra panel exposes NO
+ * frequency setting for this unit, so the session guard in that file is
+ * the only frequency control. Do NOT add any other popunder unit
+ * without the owner's explicit order.
  *
  * 2026-10-23: the Social Bar was REMOVED on the owner's order — as a
  * floating format it popped over pages and broke the UI. The `socialBar`
@@ -31,6 +42,17 @@ export const ADSTERRA_SNIPPETS = {
    * snippet makes AdsterraSocialBar render nothing on every route.
    */
   socialBar: ``,
+
+  /**
+   * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
+   * Code pasted VERBATIM from the Adsterra panel on 2026-12-03. Fired
+   * only through AdsterraPopunderTrigger (website-only, once per
+   * session, own-profile + Notifications + Messages pages). While this
+   * constant is empty, the trigger renders nothing — emptying it is the
+   * kill switch. Script host is afders.org (NOT bicea.org) — the CSP in
+   * src/middleware.ts allows it in script-src.
+   */
+  popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
 
   /** Banner 728x90 — placement 31872375. */
   banner728x90: `<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,

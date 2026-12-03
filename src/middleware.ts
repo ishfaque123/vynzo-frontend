@@ -30,7 +30,9 @@ const IMG_API = API_URL === PROD_API_URL ? '' : ` ${API_URL}`;
 function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://pagead2.googlesyndication.com`,
+    // afders.org: Adsterra Popunder script host (unit 32631302, 2026-12-03).
+    // bicea.org is the Adsterra banner/native host.
+    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.

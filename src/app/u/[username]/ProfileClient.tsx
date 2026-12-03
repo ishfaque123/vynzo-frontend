@@ -24,6 +24,7 @@ import Skeleton from '@/components/Skeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
+import { AdsterraPopunderTrigger } from '@/components/AdsterraPopunderTrigger';
 import { isBoostCountryPk } from '@/lib/api/boostApi';
 import { useFollowStatus } from '@/contexts/FollowContext';
 
@@ -985,6 +986,10 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
   return (
     <div className="mx-auto max-w-xl pb-6">
+      {/* Popunder (owner order 2026-12-03): fires only on the viewer's OWN
+          profile (isMe), website-only, once per session — see
+          AdsterraPopunderTrigger. Other users' profiles never fire. */}
+      <AdsterraPopunderTrigger active={isMe} />
       {offlineMode && (
         <p className="mx-3 mt-2 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-800" role="status">
           You&apos;re offline — showing a saved copy.
