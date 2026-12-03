@@ -751,7 +751,7 @@ export const articles: BlogArticle[] = [
     slug: 'blue-tick-verification',
     title: 'Blue tick on Frianzo: what verification means and how it works',
     description:
-      'What the blue tick on a Frianzo profile actually signals, the perks verified accounts receive, and who is eligible for the free route.',
+      'What the blue tick on a Frianzo profile actually signals, the perks verified accounts receive, and who is eligible for the free route — plus the paid route (Rs 400 per month, first month free).',
     date: '2026-10-15',
     readingMinutes: 4,
     sections: [
@@ -782,7 +782,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'Is there a paid route?',
         paragraphs: [
-          'No — not right now. The blue tick is not sold. Verification is earned by established accounts that meet the eligibility criteria above, and a request is reviewed by our team. If a paid option ever opens in the future, it will be announced on the verification page in Settings, with the price and terms shown there first — never through private chats or public posts asking for payment.',
+          'Yes. There are two routes to the blue tick. The free route is for established, genuine accounts that meet the eligibility criteria above — submit a request from the verification page in Settings and the team reviews it. The paid route is Rs 400 per month, with the first month free: open Settings → Verification, choose the Verified plan, and pay through PayFast. The refund terms for the paid route are in our Refund Policy — a full refund if the tick is not activated within 7 days of payment, and no refund for a month once the tick is active. Never pay for verification through private chats or public posts asking for payment; the only place to pay is the verification page in Settings.',
         ],
       },
       {
@@ -794,7 +794,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'How to start',
         paragraphs: [
-          'Open Settings → Verification in the app. You will see your current status, the perks, and whether you qualify for the free route. If you have questions, message the official @frienzo account in the app — the team replies there.',
+          'Open Settings → Verification in the app. You will see your current status, the perks, and whether you qualify for the free route. If you do not qualify for the free route, the same page offers the paid plan — Rs 400 per month, first month free. If you have questions, message the official @frienzo account in the app — the team replies there.',
         ],
       },
     ],

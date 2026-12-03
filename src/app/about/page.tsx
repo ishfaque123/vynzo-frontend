@@ -101,7 +101,7 @@ export default function AboutPage() {
       <p className="mb-4">
         Frianzo grows through the people who build its community. Every account has a
         personal referral link to invite friends to join. Verification works alongside this:
-        the blue tick is earned by real, established accounts — not bought reach — so a
+        the blue tick goes to real, established accounts — through a free route for accounts that meet the eligibility criteria, or a paid route at Rs 400 per month with the first month free — so a
         verified badge on Frianzo actually means something. Our blog explains the
         verification system in plain language, including the exact eligibility ideas behind
         the blue tick.

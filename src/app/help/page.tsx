@@ -123,7 +123,7 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
       },
       {
         q: 'What is the blue tick and how do I get one?',
-        a: 'The blue tick is a verification badge showing that a profile is genuine and established. It is not sold and cannot be requested by brand-new accounts: it is for accounts with a complete profile, real followers, real posts and a clean record. If your account qualifies, you will find the verification option in your settings. Our blog article on the blue tick explains the thinking in detail.',
+        a: 'The blue tick is a verification badge showing that a profile is genuine and established. There are two ways to get one. Free route: established accounts with a complete profile, real followers, real posts and a clean record can apply from the verification page in Settings, and our team reviews the request. Paid route: Rs 400 per month, with the first month free — pay on the same verification page in Settings through PayFast; refund terms are in our Refund Policy. Brand-new accounts cannot request verification. Our blog article on the blue tick explains the thinking in detail.',
       },
       {
         q: 'My post was removed or my account was restricted. Why?',
