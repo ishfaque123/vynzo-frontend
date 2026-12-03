@@ -45,15 +45,20 @@ export const ADSTERRA_SNIPPETS = {
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
-   * PAUSED 2026-12-03 for the AdMob review window (owner order: fix
-   * everything before resubmitting). The panel code was
-   * `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`.
-   * While this constant is empty, the trigger renders nothing — emptying
-   * it is the kill switch. To re-enable after AdMob approval, restore
-   * the snippet above. Script host is afders.org (NOT bicea.org) — the
-   * CSP in src/middleware.ts allows it in script-src.
+   * RE-ENABLED 2026-12-04 00:04 on the owner's order ("put the POPUNDER
+   * on NOW, immediately" — popunder first, before Social Bar + banners).
+   * Panel code restored below (it was preserved in this comment when
+   * round-2 paused it Dec 3 22:54 for the AdMob review window). While
+   * this constant is empty, the trigger renders nothing — emptying it is
+   * the kill switch. Script host is afders.org (NOT bicea.org) — the CSP
+   * in src/middleware.ts allows it in script-src. NOTE: the AdMob +
+   * AdSense reviews are RUNNING (5th AdMob resubmit Dec 3 23:30, AdSense
+   * review requested Dec 3 23:19); the owner was warned re-enabling ads
+   * during the review window can hurt the review and ordered it anyway.
+   * The Social Bar stays EMPTY in this push (separate change, follows
+   * after the popunder).
    */
-  popunder: ``,
+  popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
 
   /** Banner 728x90 — placement 31872375. */
   banner728x90: `<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,
