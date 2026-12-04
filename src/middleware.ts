@@ -26,6 +26,13 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || PROD_API_URL;
 // images come from R2, so only add the API origin to img-src/media-src
 // when it is not the production host (keeps the production CSP identical).
 const IMG_API = API_URL === PROD_API_URL ? '' : ` ${API_URL}`;
+// The app's real-time Socket.IO channel connects over wss:// to the same
+// API host. CSP treats wss:// as a separate scheme from https://, so
+// listing only https://api.frianzo.online in connect-src blocks the
+// socket (owner console 2026-12-04 ~20:49 PKT: wss://api.frianzo.online/
+// socket.io/ blocked). Derive the ws(s) URL from API_URL so it tracks
+// the configured host in every build (production: wss://api.frianzo.online).
+const WS_API_URL = API_URL.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://');
 
 function buildCsp(nonce: string): string {
   return [
@@ -98,10 +105,55 @@ function buildCsp(nonce: string): string {
     // AdSense is still under review (no ads serving yet), so this does
     // not change visible behaviour today — it unblocks the loader's
     // config + tracking so AdSense can work once approved.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com`,
+    // arwf.org ADDED Dec 4 ~21:05 (Popunder fix, owner order) — the
+    // Popunder script (afders.org/1/cc1ca04...) fetches its destination
+    // from https://arwf.org/25 and the owner's PC console shows
+    // connect-src blocking it (plus "Fetch API cannot load"). Verified
+    // 2026-12-04: arwf.org/25 returns HTTP 200, and the popunder script
+    // itself builds arwf.org URLs ('arwf.org'+'/pixel/ase', '/25') and
+    // loads tracking pixels via new Image() from https://arwf.org/pixel/
+    // — so arwf.org is added to img-src (pixels) + connect-src (fetch).
+    // This is likely why the Popunder never fired: the fetch was blocked.
+    // NOT added to frame-src: the popunder opens a new window
+    // (window.open navigation), not an iframe, so frame-src does not apply.
+    // cdn.show-creative1.com ADDED Dec 4 ~21:05 (Social Bar permanent
+    // fix, owner order) — the Social Bar keeps rotating its template CDN
+    // (show-sb.com, then cloudpiko.com, now show-creative1.com), so this
+    // fix adds EVERY verified Social Bar template CDN at once instead of
+    // one at a time. The owner's PC console shows connect-src blocking
+    // https://cdn.show-creative1.com/sb/notifications/utility/default/us/
+    // blog/Progamer/message_redcircle2/9/index.html. Verified 2026-12-04:
+    // that URL returns HTTP 200 (1,564 B, real Social Bar template), and
+    // the template itself loads its image from the same host
+    // (<img src="//src_domain/.../img/1.jpg">) — so it is added to
+    // img-src + connect-src, same as cdn.show-sb.com and cdn.cloudpiko.com.
+    // 8+ independent Adsterra audits list show-creative1.com as a Social
+    // Bar delivery host. NOT added to script-src (no script-execution
+    // blocks observed; same rule as the other Social Bar CDNs).
+    // NOT added (verified, deliberately excluded): cdn.holdbitter.com is
+    // listed in the same audits as a Social Bar asset host, but it returns
+    // NO HTTP response at all from this network (DNS + TLS connect, then
+    // silence), so it cannot be verified to serve assets — if it ever
+    // appears in the owner's console, it is the next one-line addition.
+    // cdn.storageimagedisplay.com serves banner creative images inside
+    // the bicea.org/24/ iframes (their own CSP context), not Social Bar
+    // templates (404 on the template path) — not needed in the parent CSP.
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://arwf.org https://cdn.show-creative1.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google`,
+    // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order
+    // "fix ALL Adsterra ads") — the owner's PC console (~20:49 PKT) shows
+    // three connect-src blocks, all confirmed real:
+    // (1) arwf.org — the Popunder script fetches https://arwf.org/25
+    // (see img-src comment). Added to connect-src so the fetch succeeds.
+    // (2) ${WS_API_URL} — the site's OWN Socket.IO channel (wss://). The
+    // console shows wss://api.frianzo.online/socket.io/ blocked because
+    // connect-src only lists the https:// API origin and CSP treats wss://
+    // as a separate scheme. WS_API_URL is derived from API_URL above so it
+    // tracks the configured host (production: wss://api.frianzo.online).
+    // (3) cdn.show-creative1.com — Social Bar template CDN (see img-src
+    // comment). Added to connect-src so the template fetch succeeds.
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
     "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com",

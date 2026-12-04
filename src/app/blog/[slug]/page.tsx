@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { articles, getArticle } from '@/lib/blog';
-import { AdsterraBanner, AdsterraNative } from '@/components/Adsterra';
+import { AdsterraBanner } from '@/components/Adsterra';
 
 const SITE_URL = 'https://www.frianzo.online';
 
@@ -113,10 +113,21 @@ export default async function BlogArticlePage({
         </section>
       ))}
 
-      {/* Adsterra Native Banner slot (placement 31872373), end of article.
-          Renders nothing until the real snippet is pasted into
-          src/lib/adsterraSnippets.ts. */}
-      <AdsterraNative className="mt-10" />
+      {/* Adsterra banner slot (300x250, placement 31872376), end of article.
+          REPLACED Dec 4 2026: this slot used to render the Native Banner
+          (placement 31872373, AdsterraNative), but Adsterra returns NO ad
+          for that placement — verified 2026-12-04: the native creative
+          endpoint bicea.org/19/bd53bf64edbd2d4a41d2dce1586ecebb returns the
+          SAME empty 963-byte template (frame_width=;frame_height=;) on
+          every fetch, and bicea.org/24/<native-key> returns a Cloudflare
+          challenge instead of a creative, so the direct-iframe fix that
+          works for banners cannot work for native. Panel shows 0
+          impressions for 31872373. The slot now renders the proven-working
+          300x250 banner (direct /24/ iframe, commit 8e832c07) so the
+          article shows a real ad. The Native Banner component + snippet
+          are kept in the codebase in case Adsterra serves native ads later;
+          re-adding it here is a one-line change. */}
+      <AdsterraBanner size="300x250" className="mt-10 flex justify-center" />
 
       <div className="mt-12 rounded-lg bg-slate-950 px-6 py-6 text-white">
         <p className="mb-1 text-lg font-bold">Try Frianzo today</p>
