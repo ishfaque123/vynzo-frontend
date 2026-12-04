@@ -260,7 +260,6 @@ export default function ReferralsPage() {
       {/* Share your referral link — 6 share buttons (owner layout, Dec 4 23:54) */}
       <div className="mb-6">
         <p className="text-base font-semibold text-slate-900">Share your referral link</p>
-        <p className="mt-2 truncate rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{link || 'No referral link yet.'}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           <button type="button" disabled={!link} onClick={shareFacebook} className="flex flex-col items-center gap-1.5 rounded-xl bg-[#1877f2] py-3 text-xs font-medium text-white disabled:opacity-40">
             <FacebookIcon /> Facebook
