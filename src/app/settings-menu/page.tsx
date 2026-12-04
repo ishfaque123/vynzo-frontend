@@ -40,6 +40,17 @@ function LeaderboardIcon() {
     </svg>
   );
 }
+
+function ReferralsIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5" />
+      <path d="M16 5.2a3.5 3.5 0 010 6.3M18.6 15.3c1.6.9 2.6 2.4 2.9 4.7" />
+    </svg>
+  );
+}
+
 function LockIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -205,6 +216,7 @@ const menuItems = [
   { label: 'Professional Dashboard', href: '/settings-menu/dashboard', Icon: ChartIcon },
   { label: 'Leaderboard', href: '/leaderboard', Icon: LeaderboardIcon },
   { label: 'Monetization', href: '/settings-menu/monetization', Icon: MonetizationIcon },
+  { label: 'Referrals', href: '/referrals', Icon: ReferralsIcon },
   { label: 'Verification', href: '/settings-menu/verification', Icon: VerificationIcon },
   { label: 'Your Activity', href: '/settings-menu/activity', Icon: ClockIcon },
   { label: 'Close Friends', href: '/settings-menu/close-friends', Icon: StarIcon },

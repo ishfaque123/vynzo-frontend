@@ -44,7 +44,7 @@ export default function ToolsPage() {
         <ToolRow href="/settings-menu/monetization" label="Monetization">
           <span className="text-lg font-bold">$</span>
         </ToolRow>
-        <ToolRow href="/settings-menu/monetization#referrals" label="Referrals">
+        <ToolRow href="/referrals" label="Referrals">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="9" cy="8" r="3.5" />
             <path d="M2.5 20c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5" />

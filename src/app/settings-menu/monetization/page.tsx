@@ -8,7 +8,6 @@ import {
 } from '@/lib/api/payoutApi';
 import Toast from '@/components/Toast';
 import Skeleton from '@/components/Skeleton';
-import Avatar from '@/components/Avatar';
 import { AdsterraBanner } from '@/components/Adsterra';
 
 function MonetizationIcon() {
@@ -76,26 +75,6 @@ function formatCount(n: number): string {
   if (n < 1000000) { const k = Math.round(n / 100) / 10; return k >= 1000 ? '1M' : `${k % 1 === 0 ? k : k.toFixed(1)}k`; }
   if (n < 1000000000) { const m = Math.round(n / 100000) / 10; return m >= 1000 ? '1B' : `${m % 1 === 0 ? m : m.toFixed(1)}M`; }
   const b = Math.round(n / 100000000) / 10; return `${b % 1 === 0 ? b : b.toFixed(1)}B`;
-}
-
-function joinedLabel(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
-
-function lastActiveLabel(iso: string | null | undefined, joinedIso: string): string {
-  if (!iso) return `Joined ${joinedLabel(joinedIso)}`;
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return `Joined ${joinedLabel(joinedIso)}`;
-  const mins = Math.floor((Date.now() - then) / 60000);
-  if (mins < 5) return 'Active now';
-  if (mins < 60) return `Last active ${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Last active ${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `Last active ${days}d ago`;
-  return `Last active ${joinedLabel(iso)}`;
 }
 
 function payoutDateLabel(iso: string): string {
@@ -381,32 +360,17 @@ export default function MonetizationPage() {
       </div>
       )}
 
-      {/* Your referrals */}
-      <div id="referrals" className="mb-6 scroll-mt-4">
-        <p className="text-base font-semibold text-slate-900">Your referrals</p>
-        {!referralsData || referralsData.referrals.length === 0 ? (
-          <p className="mt-2 text-xs text-slate-500">No referrals yet.</p>
-        ) : (
-          <div className="mt-3 space-y-3">
-            {referralsData.referrals.map((r) => (
-              <a key={r.username} href={`/u/${r.username}`} className="flex items-center gap-3">
-                <Avatar url={r.avatar} name={r.displayName || r.username} px={40} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-slate-900">{r.displayName || r.username}</span>
-                  <span className="block text-xs text-slate-500">{lastActiveLabel(r.lastActiveAt, r.joinedAt)}</span>
-                </span>
-                {r.active ? (
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-emerald-600">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" /> Active
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-xs text-slate-400">Inactive</span>
-                )}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Referrals live on their own page now (owner order 2026-12-04):
+          this card links to /referrals. The old list was removed from here. */}
+      <a href="/referrals" id="referrals" className="mb-6 flex scroll-mt-4 items-center justify-between rounded-xl bg-slate-50 px-3 py-3">
+        <span>
+          <span className="block text-sm font-semibold text-slate-900">Your referrals</span>
+          <span className="block text-xs text-slate-500">
+            {referralsCount} referrals · {referralsData ? referralsData.referrals.filter((r) => r.active).length : 0} active
+          </span>
+        </span>
+        <span className="shrink-0 text-[13px] font-medium text-blue-600">View all ›</span>
+      </a>
 
       {/* Payout methods */}
       <div className="mb-6">
