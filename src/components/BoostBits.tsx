@@ -15,7 +15,9 @@ export function boostHref(contentType: 'post' | 'reel', contentId: string): stri
   return `/boost?type=${contentType}&id=${encodeURIComponent(contentId)}`;
 }
 
-/** Small globe (world) icon — the "Ad" label's icon (owner, 2026-11-25). */
+/** Small globe (world) icon — used by the Boost page header (a
+ * decorative globe next to the "Boost" title). Kept even though the
+ * "Ad" badge below was removed: the Boost page still imports it. */
 export function GlobeIcon({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -26,17 +28,15 @@ export function GlobeIcon({ size = 12 }: { size?: number }) {
   );
 }
 
-/** "Ad" label with a globe icon (owner, 2026-11-25: boosted content reads "Ad" with a world icon next to the timestamp, like the approved example "5d · 🌐 Ad" — replaces the blue "Sponsored" pill). Grey on a light background; white with a soft shadow when overlaid on a video. */
-export function BoostedBadge({ overlay = false }: { overlay?: boolean }) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-medium ${overlay ? 'text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]' : 'text-slate-500'}`}
-    >
-      <GlobeIcon size={12} />
-      Ad
-    </span>
-  );
-}
+/** REMOVED Dec 5 00:18 (owner order Dec 5 00:11–00:12, "Os boost pr
+ * ad na hoo lekha", "Bs normal boost lgai"): a Boosted post must NOT
+ * show an "Ad" / "Sponsored" label — it is a normal boost. Reason:
+ * many people will boost at the same time, so if all said "Ad" the
+ * feed would look full of ads. The old BoostedBadge component (globe
+ * icon + the text "Ad", owner rule 2026-11-25) was deleted here and
+ * its three call sites removed (PostCard, FeedReelCard, reels page).
+ * Boosted posts now look like normal posts — no ad badge anywhere.
+ * GlobeIcon above is kept (the Boost page still uses it). */
 
 /** The call-to-action a live boost puts on its content (Boost v2).
  *  Owner rule (2026-11-18, goals updated 2026-11-25): ONLY a Clicks

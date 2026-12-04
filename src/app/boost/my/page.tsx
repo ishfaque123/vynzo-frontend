@@ -64,7 +64,17 @@ function BoostRow({ b }: { b: Boost }) {
   const rawText = isReel ? b.reel?.caption : b.post?.content;
   const text = rawText && rawText.trim() ? rawText : isReel ? 'Reel' : 'Post';
   const contentId = (isReel ? b.reelId : b.postId) || '';
-  const againHref = `/boost?type=${b.contentType}&id=${encodeURIComponent(contentId)}&purpose=${encodeURIComponent(b.purpose)}&days=${b.planDays}${b.dailyBudget ? `&budget=${b.dailyBudget}` : ''}`;
+  // A Coins Boost runs 1 hour (planHours set, planDays 0, paid with
+  // Coins — owner Dec 5 00:11, "200 Coins 1 Hour"). It shows "1 hour
+  // · Coins" instead of "0 days · Rs 0", and the Boost Again link
+  // leaves the days param out (the Coins flow ignores it and uses
+  // the fixed 1 hour).
+  const isCoinsBoost = b.paymentMethod === 'coins';
+  const durationLabel = isCoinsBoost && b.planHours
+    ? `${b.planHours} ${b.planHours === 1 ? 'hour' : 'hours'}`
+    : `${b.planDays === 1 ? '1 day' : `${b.planDays} days`}`;
+  const costLabel = isCoinsBoost ? 'Coins' : `Rs ${fmt(b.amountPkr)}`;
+  const againHref = `/boost?type=${b.contentType}&id=${encodeURIComponent(contentId)}&purpose=${encodeURIComponent(b.purpose)}${isCoinsBoost ? '' : `&days=${b.planDays}`}${b.dailyBudget ? `&budget=${b.dailyBudget}` : ''}`;
   return (
     <div className="border-b border-slate-100 px-4 py-3">
       <div className="flex items-center gap-3">
@@ -73,8 +83,8 @@ function BoostRow({ b }: { b: Boost }) {
           <p className="line-clamp-2 text-sm text-slate-900">{text}</p>
           <p className="mt-0.5 truncate text-xs text-slate-500">
             {b.dailyBudget
-              ? `Rs ${fmt(b.dailyBudget)}/day · ${b.planDays === 1 ? '1 day' : `${b.planDays} days`} · Rs ${fmt(b.amountPkr)} · ${boostPurposeLabel(b.purpose)}`
-              : `${b.planDays === 1 ? '1 day' : `${b.planDays} days`} · Rs {fmt(b.amountPkr)} · ${boostPurposeLabel(b.purpose)}`}
+              ? `Rs ${fmt(b.dailyBudget)}/day · ${durationLabel} · ${costLabel} · ${boostPurposeLabel(b.purpose)}`
+              : `${durationLabel} · ${costLabel} · ${boostPurposeLabel(b.purpose)}`}
           </p>
           {b.linkUrl && (
             <p className="mt-0.5 truncate text-xs text-slate-500">

@@ -25,7 +25,8 @@ import Skeleton from '@/components/Skeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
-import { isBoostCountryPk } from '@/lib/api/boostApi';
+import { fetchCoinBalance } from '@/lib/api/strikeApi';
+import { CoinIcon } from '@/components/CoinBalance';
 import { useFollowStatus } from '@/contexts/FollowContext';
 
 function playSubmitSound() {
@@ -290,11 +291,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   // and the load effect below waits instead of fetching profile data.
   const isGuest = authVerified && !currentUser;
   const authResolved = !!currentUser || authVerified;
-  // Boost (app-only): profile Boost button + My Boosts entry show only
-  // inside the frianzo-app WebView, on the user's OWN profile, when
-  // their country is PK.
+  // Boost (app-only): the My Boosts entry shows only inside the
+  // frianzo-app WebView, on the user's OWN profile. The Coins Boost
+  // is for ALL countries (owner Dec 5 00:10), so there is NO
+  // Pakistan (PK) gate — the old isBoostCountryPk gate was removed
+  // with the 1-hour Coins Boost.
   const inApp = useInFrianzoApp();
-  const showBoostEntry = inApp && isBoostCountryPk(currentUser?.country);
+  const showBoostEntry = inApp;
   const cachedEntry = profileCache.get(username);
   // G26 (cached-profile paint): the cached profile/counts/posts/reels
   // below paint ONLY once auth has resolved (a cached user exists, or
@@ -312,6 +315,10 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [counts, setCounts] = useState(
     canPaintCache ? (cachedEntry?.counts ?? initialCounts ?? { followers: 0, following: 0 }) : { followers: 0, following: 0 },
   );
+  // Strike Coins balance (owner order 2026-12-04): shown next to
+  // the Name / Blue Tick on the OWN profile only (isMe) — other
+  // people's Coins are private. null = still loading.
+  const [coinBalance, setCoinBalance] = useState<number | null>(null);
   // Counts that never flash 0 (profile-loading fixes, 2026-12-01): true
   // once a real follower/following count has landed — from the cached
   // copy, the profile payload, or the quiet counts refresh. While false
@@ -441,6 +448,28 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     if (result.success) setProfile((prev: any) => ({ ...prev, coverPhotoUrl: result.data.user.coverPhotoUrl }));
     else setToast({ message: result.error?.message || 'Could not update cover photo.', type: 'error' });
   }
+
+  // Strike Coins balance (owner order 2026-12-04): shown next to
+  // the Name / Blue Tick on the OWN profile only — other people's
+  // Coins are private. It refreshes when a claim or a Coins Boost
+  // happens anywhere in the app ('frianzo:coins-changed', see
+  // strikeApi). Placed with the other data effects (before the early
+  // returns below) so the hook order never changes.
+  useEffect(() => {
+    if (!authResolved || isGuest) return;
+    if (!profile || currentUser?.username !== profile.username) return;
+    function loadCoins() {
+      fetchCoinBalance().then((res) => {
+        if (res.success && res.data && typeof res.data.coinBalance === 'number') {
+          setCoinBalance(res.data.coinBalance);
+        }
+      }).catch(() => {});
+    }
+    loadCoins();
+    window.addEventListener('frianzo:coins-changed', loadCoins);
+    return () => window.removeEventListener('frianzo:coins-changed', loadCoins);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authResolved, isGuest, profile?.username, currentUser?.username]);
 
   useEffect(() => {
     // Public preview (2026-12-01): guests fetch profile data too —
@@ -1098,7 +1127,20 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           </div>
         </div>
 
-        <h1 className="flex items-center gap-1.5 text-xl font-semibold">{profile.displayName}{profile.isVerified && <VerifiedBadge size="lg" />}</h1>
+        <h1 className="flex items-center gap-1.5 text-xl font-semibold">{profile.displayName}{profile.isVerified && <VerifiedBadge size="lg" />}
+          {/* Strike Coins (owner order Dec 5 00:21): the TOTAL Coins
+              sit next to the Name — right next to (in front of) the
+              Blue Tick when the user has one. Own profile only
+              (other people's Coins are private); taps through to the
+              Daily Strike page. This REPLACES the old 5th-stat
+              placement — Coins show in ONE place on the Profile. */}
+          {isMe && coinBalance !== null && (
+            <Link href="/strike" aria-label="Your Coins — open Daily Strike" className="ml-1 flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-sm font-semibold text-amber-700 ring-1 ring-amber-200 no-underline">
+              <CoinIcon size={15} />
+              {formatCount(coinBalance)}
+            </Link>
+          )}
+        </h1>
         {!isMe && profile.isOnline && (
           <p className="mt-1 flex items-center gap-1.5 text-sm text-emerald-600">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Active now

@@ -15,6 +15,9 @@ import {
   boostErrorMessage,
   type BoostConfig,
 } from '@/lib/api/boostApi';
+import { fetchCoinBalance, createCoinsBoost, notifyCoinsChanged } from '@/lib/api/strikeApi';
+import { firePopunderOnTap } from '@/lib/popunderOnTap';
+import { CoinIcon } from '@/components/CoinBalance';
 import { fetchUserPosts } from '@/lib/api/postApi';
 import { fetchUserReels } from '@/lib/api/reelApi';
 import { uploadChatMedia } from '@/lib/api/messageApi';
@@ -293,6 +296,17 @@ function BoostPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // Coins Boost (Strike, owner order 2026-12-04): pay with Coins
+  // instead of EasyPaisa/JazzCash. The cost/hours come from
+  // GET /api/boosts/config (coinsBoost) — never hardcoded here.
+  // A Coins Boost is fixed: STRIKE_BOOST_HOURS (1 hour) at
+  // STRIKE_BOOST_COINS_COST (200 Coins), starts right away (no admin
+  // wait, no screenshot). The goal is forced to Views Gain when Coins
+  // is picked — a Clicks boost needs a link, and the Coins flow is
+  // link-free.
+  const [payWithCoins, setPayWithCoins] = useState(false);
+  const [coinBalance, setCoinBalance] = useState<number | null>(null);
+  const [coinsSubmitted, setCoinsSubmitted] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -327,6 +341,23 @@ function BoostPage() {
   useEffect(() => {
     if (inApp && user) void loadConfig();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inApp, user]);
+
+  // Strike Coins balance for the Coins payment option (same load as
+  // the boost config). It refreshes after a Coins Boost too, via the
+  // 'frianzo:coins-changed' event the submit handler fires.
+  useEffect(() => {
+    if (!inApp || !user) return;
+    function loadCoins() {
+      fetchCoinBalance().then((r) => {
+        if (r.success && r.data && typeof r.data.coinBalance === 'number') {
+          setCoinBalance(r.data.coinBalance);
+        }
+      }).catch(() => {});
+    }
+    loadCoins();
+    window.addEventListener('frianzo:coins-changed', loadCoins);
+    return () => window.removeEventListener('frianzo:coins-changed', loadCoins);
   }, [inApp, user]);
 
   // Preselected item (per-post / per-reel Boost button, or Boost
@@ -455,6 +486,42 @@ function BoostPage() {
   if (!appChecked || !inApp) return null;
   if (authLoading || !user) return null;
 
+  // Coins Boost pricing (from GET /api/boosts/config — the fallback
+  // mirrors the server config exactly and is used only if the payload
+  // field ever arrives empty). DECIDED (owner Dec 5 00:11, "200 Coins
+  // 1 Hour"): 200 Coins = a 1-HOUR Boost. Declared here, before the
+  // early returns below, because the Coins success screen uses it.
+  const coinsBoost = config?.coinsBoost ?? { cost: 200, hours: 1 };
+  const coinsCost = coinsBoost.cost;
+  const coinsHours = coinsBoost.hours;
+  const hasEnoughCoins = coinBalance !== null && coinBalance >= coinsCost;
+
+  if (coinsSubmitted) {
+    return (
+      <div className="mx-auto max-w-xl">
+        <div className="flex items-center gap-1 border-b border-slate-100 px-1 py-1">
+          <button type="button" onClick={() => router.back()} aria-label="Back" className="rounded-full p-2 text-slate-700">
+            <BackIcon />
+          </button>
+          <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
+        </div>
+        <div className="flex flex-col items-center px-6 py-16 text-center">
+          <span className="flex h-[88px] w-[88px] items-center justify-center rounded-full bg-green-100 text-green-600">
+            <CheckIcon size={48} />
+          </span>
+          <p className="mt-4 text-base font-semibold text-slate-900">Your boost is live for {coinsHours} {coinsHours === 1 ? 'hour' : 'hours'}</p>
+          <p className="mt-1 text-sm text-slate-500">{coinsCost} Coins used — it started right away, no waiting.</p>
+          <Link href="/boost/my" className="mt-6 flex h-12 items-center rounded-full bg-blue-600 px-6 text-sm font-semibold text-white">
+            My Boosts
+          </Link>
+          <Link href="/" className="mt-2 px-4 py-2 text-sm font-medium text-blue-600">
+            Done
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (submitted) {
     return (
       <div className="mx-auto max-w-xl">
@@ -482,6 +549,18 @@ function BoostPage() {
 
   const cfg = config;
 
+  // Picking Coins as the payment: the goal is forced to Views Gain
+  // when it was Clicks (a Coins Boost carries no link). The Coins
+  // duration is FIXED at 1 hour (owner Dec 5 00:11, "200 Coins 1
+  // Hour") — it does not use the paid flow's `days` state, so nothing
+  // is set here.
+  function selectPayWithCoins(on: boolean) {
+    setPayWithCoins(on);
+    if (on) {
+      if (purpose === 'clicks') setPurpose('views_gain');
+    }
+  }
+
   // Derived v2 pricing + estimates (factors from config, fallbacks
   // mirror the contract). Total = dailyBudget × days, except the
   // first-boost trial size (Rs 100/day × 1 day) costs Rs 79.
@@ -501,8 +580,10 @@ function BoostPage() {
   // Only the three creatable goals are ever offered — even if an old
   // server payload still lists Business Promotion, it is dropped here
   // so the user can never pick it (the server rejects it too).
+  // With Coins as the payment, Clicks is hidden too: a Coins Boost
+  // carries no link (the server rejects 'clicks' for Coins).
   const configPurposes = (cfg?.purposes?.length ? cfg.purposes : FALLBACK_PURPOSES).filter((p) => VALID_PURPOSE_IDS.includes(p.id));
-  const purposes = configPurposes.length ? configPurposes : FALLBACK_PURPOSES;
+  const purposes = (configPurposes.length ? configPurposes : FALLBACK_PURPOSES).filter((p) => !payWithCoins || p.id !== 'clicks');
   const selectedPurpose = purposes.find((p) => p.id === purpose);
   const methods = cfg?.paymentMethods?.length ? cfg.paymentMethods : FALLBACK_METHODS;
   const selectedMethod = methods.find((m) => m.id === methodId) || methods[0];
@@ -528,13 +609,57 @@ function BoostPage() {
   const clicksValid = !isClicks || (trimmedLink !== '' && linkValid && capValid && buttonValid);
 
   async function handleSubmit() {
+    if (!chosen) return;
+    // Coins Boost (Strike): no screenshot, no transaction id, no
+    // budget/duration to validate — the cost is fixed and the server
+    // re-derives it. The boost starts immediately (approved).
+    if (payWithCoins) {
+      if (!hasEnoughCoins) {
+        setFormError('Not enough Coins — claim your daily Strike to earn more.');
+        return;
+      }
+      // OWNER ORDER Dec 5 00:18 ("Jesi hai Boost or click krrrei ga
+      // fr wahi popunder Wala ad"): the Popunder ad (Popunder_1,
+      // placement 32631302) shows ONCE on the Boost click — and ONLY
+      // on this click. Fired synchronously inside the tap handler,
+      // BEFORE the API call, so the browser still counts it as the
+      // user's gesture. firePopunderOnTap is website-only (never in
+      // the app — and this page is app-gated, so it effectively fires
+      // only for website users; see REPORT.md) and fires at most once
+      // per tap event; if it does not fire, the Boost still proceeds.
+      firePopunderOnTap(
+        { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
+        inApp,
+      );
+      setSubmitting(true);
+      setFormError(null);
+      try {
+        const r = await createCoinsBoost({
+          contentType: chosen.contentType,
+          postId: chosen.contentType === 'post' ? chosen.contentId : null,
+          reelId: chosen.contentType === 'reel' ? chosen.contentId : null,
+          purpose,
+        });
+        if (r.success) {
+          setCoinsSubmitted(true);
+          notifyCoinsChanged();
+        } else {
+          setFormError(boostErrorMessage(r));
+        }
+      } catch (e: any) {
+        setFormError(e?.message || 'Could not start the boost');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     // Paid Boost is disabled for now (owner order 2026-12-05) — no new
     // paid PKR Boost can be created. Remove this guard when re-enabling.
     if (!PAID_BOOST_ENABLED) {
       setFormError('Paid Boost is paused for now. Boost with Coins is coming soon for all countries.');
       return;
     }
-    if (!chosen || !shotUrl) return;
+    if (!shotUrl) return;
     // Clicks (owner decisions 2026-11-25 + 2026-11-26 09:41): link
     // and button text are required; the click target is OPTIONAL —
     // blank means the boost runs its full days. The server enforces
@@ -614,15 +739,15 @@ function BoostPage() {
             Retry
           </button>
         </div>
-      ) : cfg !== null && !cfg.eligible ? (
-        <div className="flex flex-col items-center px-6 py-16 text-center">
-          <p className="text-[15px] text-slate-700">Boost is available for users in Pakistan only.</p>
-          <Link href="/" className="mt-3 px-4 py-2 text-sm font-medium text-blue-600">
-            Done
-          </Link>
-        </div>
       ) : cfg !== null ? (
         <>
+          {/* NOTE (Dec 5 00:18): the old whole-page "Pakistan only"
+              block was REMOVED. The Coins Boost is for ALL countries
+              (owner Dec 5 00:10) — a non-Pakistani user must still
+              reach the Coins flow. Only the PAID Boost is
+              Pakistan-only, and that is gated where the paid section
+              renders (Payment summary, Pay with, submit button) and
+              enforced server-side (BOOST_COUNTRY_NOT_ELIGIBLE). */}
           {!chosen && paramId ? (
             <div className="flex justify-center py-16" role="status" aria-label="Loading">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
@@ -775,7 +900,23 @@ function BoostPage() {
                   </div>
                 )}
 
-                {/* Budget + duration */}
+                {/* Budget + duration — fixed for a Coins Boost: the
+                    cost and the days are set by the Strike config, so
+                    there is no slider and no duration to pick. */}
+                {payWithCoins ? (
+                  <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[13px] font-bold text-slate-900">Coins Boost</h2>
+                      <span className="flex items-center gap-1 text-sm font-bold text-slate-900">
+                        <CoinIcon size={16} />
+                        {fmt(coinsCost)} Coins
+                      </span>
+                    </div>
+                    <p className="pt-1.5 text-xs text-slate-600">
+                      Runs for {coinsHours} {coinsHours === 1 ? 'hour' : 'hours'} and starts right away — no payment, no waiting.
+                    </p>
+                  </div>
+                ) : (
                 <div className="mt-5 rounded-xl border border-slate-200 bg-white p-3.5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[13px] font-bold text-slate-900">Daily budget</h2>
@@ -818,6 +959,7 @@ function BoostPage() {
                     </p>
                   )}
                 </div>
+                )}
 
                 {/* Analysis + estimated daily results */}
                 <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5">
@@ -851,9 +993,39 @@ function BoostPage() {
 
                 {/* Payment */}
                 <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5">
-                  {PAID_BOOST_ENABLED ? (
+                  <h2 className="text-[13px] font-bold text-slate-900">Payment summary</h2>
+                  {payWithCoins ? (
                     <>
-                      <h2 className="text-[13px] font-bold text-slate-900">Payment summary</h2>
+                      <div className="flex justify-between pt-2 text-[13px] text-slate-500">
+                        <span>Coins Boost</span>
+                        <span className="flex items-center gap-1 font-semibold text-slate-900">
+                          <CoinIcon size={14} />
+                          {fmt(coinsCost)} Coins
+                        </span>
+                      </div>
+                      <div className="flex justify-between pt-1 text-[13px] text-slate-500">
+                        <span>Duration</span>
+                        <span>
+                          {coinsHours} {coinsHours === 1 ? 'hour' : 'hours'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1.5 text-sm">
+                        <span className="font-semibold text-slate-900">Your balance</span>
+                        <span className="flex items-center gap-1">
+                          <CoinIcon size={15} />
+                          <b className={hasEnoughCoins ? 'text-slate-900' : 'text-red-600'}>
+                            {coinBalance === null ? '…' : fmt(coinBalance)} Coins
+                          </b>
+                        </span>
+                      </div>
+                      {coinBalance !== null && !hasEnoughCoins && (
+                        <p className="pt-2 text-[13px] text-red-600">
+                          Not enough Coins — you need {fmt(coinsCost)}. Claim your daily Strike to earn more.
+                        </p>
+                      )}
+                    </>
+                  ) : PAID_BOOST_ENABLED && cfg?.eligible ? (
+                    <>
                       <div className="flex justify-between pt-2 text-[13px] text-slate-500">
                         <span>Daily budget</span>
                         <span>Rs {fmt(budget)}</span>
@@ -872,46 +1044,101 @@ function BoostPage() {
                           <b className="text-slate-900">Rs {fmt(total)}</b>
                         </span>
                       </div>
+                    </>
+                  ) : PAID_BOOST_ENABLED ? (
+                    // Paid is enabled but this user is not in Pakistan:
+                    // the PAID Boost is Pakistan-only (owner rule). The
+                    // Coins Boost above is for all countries, so the
+                    // user still has a working way to boost.
+                    <p className="pt-2 text-[13px] text-slate-600">
+                      Paid Boost is available for users in Pakistan only. Boost with Coins instead — earn Coins on Daily Strike and boost your post without paying rupees.
+                    </p>
+                  ) : (
+                    <p className="pt-2 text-[13px] text-slate-600">
+                      Paid Boost is paused for now. Boost with Coins is coming soon for all countries — earn Coins on Daily Strike and boost your post without paying rupees.
+                    </p>
+                  )}
 
-                      <h3 className="pt-4 text-[13px] font-bold text-slate-900">Pay with</h3>
-                      <div className="flex flex-col gap-2.5 pt-2.5">
-                        {methods.map((m) => {
-                          const sel = selectedMethod.id === m.id;
-                          return (
-                            <div
-                              key={m.id}
-                              onClick={() => setMethodId(m.id)}
-                              className={`w-full cursor-pointer rounded-xl border p-4 ${sel ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{m.label || m.id}</span>
-                                {sel && (
-                                  <span className="shrink-0 text-blue-600">
-                                    <CheckIcon size={22} />
-                                  </span>
-                                )}
-                              </div>
-                              <span className="mt-2 block text-xs text-slate-500">{m.id === 'easypaisa' ? 'Till ID' : 'Account number'}</span>
-                              <div className="flex items-center gap-2.5">
-                                <span className="min-w-0 flex-1 truncate text-xl font-bold text-blue-600">{m.accountNumber || ''}</span>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    copyNumber(m.id, m.accountNumber || '');
-                                  }}
-                                  className="shrink-0 rounded-full border border-slate-300 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 active:bg-slate-100"
-                                >
-                                  {copiedId === m.id ? 'Copied' : 'Copy'}
-                                </button>
-                              </div>
-                              <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{m.accountTitle || ''}</span>
-                              {m.instructions && <span className="mt-1 block text-xs text-slate-500">{m.instructions}</span>}
-                            </div>
-                          );
-                        })}
+                  <h3 className="pt-4 text-[13px] font-bold text-slate-900">Pay with</h3>
+                  <div className="flex flex-col gap-2.5 pt-2.5">
+                    {/* Coins (Strike): the cost and your balance are
+                        shown BEFORE confirming — ChatGPT's
+                        recommendation. Tapping it switches the whole
+                        flow to Coins (fixed 1-hour Boost, no
+                        screenshot, starts right away). */}
+                    <div
+                      onClick={() => selectPayWithCoins(true)}
+                      className={`w-full cursor-pointer rounded-xl border p-4 ${payWithCoins ? 'border-amber-500 bg-amber-50' : 'border-slate-200 bg-white'}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <CoinIcon size={20} />
+                        <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">Coins</span>
+                        {payWithCoins && (
+                          <span className="shrink-0 text-amber-600">
+                            <CheckIcon size={22} />
+                          </span>
+                        )}
                       </div>
+                      <span className="mt-1 block text-xs text-slate-500">
+                        {fmt(coinsCost)} Coins for {coinsHours} {coinsHours === 1 ? 'hour' : 'hours'} — starts right away, no payment.
+                      </span>
+                      <span className="mt-1 block text-sm font-semibold text-slate-900">
+                        Your balance: {coinBalance === null ? '…' : `${fmt(coinBalance)} Coins`}
+                      </span>
+                      {coinBalance !== null && !hasEnoughCoins && (
+                        <Link href="/strike" className="mt-1 block text-xs font-semibold text-blue-600">
+                          Earn Coins on Daily Strike →
+                        </Link>
+                      )}
+                    </div>
+                    {/* Paid methods are shown only when paid is
+                        enabled AND the user is in Pakistan (the PAID
+                        Boost is Pakistan-only; Coins is for all
+                        countries). */}
+                    {PAID_BOOST_ENABLED && cfg?.eligible && methods.map((m) => {
+                      const sel = !payWithCoins && selectedMethod.id === m.id;
+                      return (
+                        <div
+                          key={m.id}
+                          onClick={() => { selectPayWithCoins(false); setMethodId(m.id); }}
+                          className={`w-full cursor-pointer rounded-xl border p-4 ${sel ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{m.label || m.id}</span>
+                            {sel && (
+                              <span className="shrink-0 text-blue-600">
+                                <CheckIcon size={22} />
+                              </span>
+                            )}
+                          </div>
+                          <span className="mt-2 block text-xs text-slate-500">{m.id === 'easypaisa' ? 'Till ID' : 'Account number'}</span>
+                          <div className="flex items-center gap-2.5">
+                            <span className="min-w-0 flex-1 truncate text-xl font-bold text-blue-600">{m.accountNumber || ''}</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                copyNumber(m.id, m.accountNumber || '');
+                              }}
+                              className="shrink-0 rounded-full border border-slate-300 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 active:bg-slate-100"
+                            >
+                              {copiedId === m.id ? 'Copied' : 'Copy'}
+                            </button>
+                          </div>
+                          <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{m.accountTitle || ''}</span>
+                          {m.instructions && <span className="mt-1 block text-xs text-slate-500">{m.instructions}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
 
+                  {/* Manual payment only — a Coins Boost needs no
+                      screenshot and no transaction id (the Coins are
+                      the payment). Paid is disabled for now, so this
+                      only shows when paid is re-enabled AND the user
+                      is in Pakistan (paid is Pakistan-only). */}
+                  {!payWithCoins && PAID_BOOST_ENABLED && cfg?.eligible && (
+                    <>
                       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleShotChange} />
                       {shotPreview ? (
                         <>
@@ -944,29 +1171,30 @@ function BoostPage() {
                           className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600"
                         />
                       </label>
-                      {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
-                    </>
-                  ) : (
-                    <>
-                      <h2 className="text-[13px] font-bold text-slate-900">Payment</h2>
-                      <p className="pt-2 text-[13px] text-slate-600">
-                        Paid Boost is paused for now. Boost with Coins is coming soon for all countries — earn Coins on Daily Strike and boost your post without paying rupees.
-                      </p>
-                      {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
                     </>
                   )}
+                  {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
                 </div>
               </div>
 
               <div className="sticky bottom-0 mt-4 border-t border-slate-100 bg-white p-4">
                 <button
                   type="button"
-                  disabled={!PAID_BOOST_ENABLED || !shotUrl || uploading || submitting || !clicksValid}
+                  disabled={payWithCoins ? !hasEnoughCoins || uploading || submitting : !PAID_BOOST_ENABLED || !cfg?.eligible || !shotUrl || uploading || submitting || !clicksValid}
                   onClick={() => void handleSubmit()}
-                  className="flex h-[52px] w-full items-center justify-center rounded-full bg-blue-600 text-base font-semibold text-white disabled:bg-slate-300"
+                  className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-blue-600 text-base font-semibold text-white disabled:bg-slate-300"
                 >
-                  {submitting ? 'Sending…' : 'Boost Post Now'}
+                  {submitting
+                    ? 'Sending…'
+                    : payWithCoins
+                      ? (<><CoinIcon size={20} /> Boost with {fmt(coinsCost)} Coins</>)
+                      : 'Boost Post Now'}
                 </button>
+                {payWithCoins && coinBalance !== null && !hasEnoughCoins && (
+                  <p className="pt-2 text-center text-[13px] text-red-600">
+                    You need {fmt(coinsCost)} Coins — you have {fmt(coinBalance)}. Claim your daily Strike to earn more.
+                  </p>
+                )}
               </div>
             </>
           )}

@@ -7,8 +7,7 @@ import { toggleReelLike, recordReelView } from '@/lib/api/reelApi';
 import { useLoginGate } from '@/components/LoginGateOverlay';
 import Avatar from './Avatar';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
-import { isBoostCountryPk } from '@/lib/api/boostApi';
-import { BoostedBadge, BoostCtaButton, boostHref } from './BoostBits';
+import { BoostCtaButton, boostHref } from './BoostBits';
 
 function MuteIcon() {
   return (
@@ -134,13 +133,16 @@ function ReelCaption({ text }: { text: string }) {
 }
 
 export default function FeedReelCard({ reel, currentUser }: { reel: any; currentUser?: any }) {
-  // Boost (app-only): badge + blue Boost button show only inside the
-  // frianzo-app WebView; the button only on the signed-in user's OWN
-  // reels when their country is PK. Call sites that do not pass
-  // currentUser simply never show the button.
+  // Boost (app-only): the blue Boost button shows only inside the
+  // frianzo-app WebView, on the signed-in user's OWN reels. The Coins
+  // Boost is for ALL countries (owner Dec 5 00:10), so there is NO
+  // Pakistan (PK) gate — the old isBoostCountryPk gate was removed
+  // with the 1-hour Coins Boost. (No "Ad" badge: owner order Dec 5
+  // 00:11 — a boosted reel looks like a normal reel.) Call sites
+  // that do not pass currentUser simply never show the button.
   const inApp = useInFrianzoApp();
   const isMine = !!currentUser && !!reel.author?.username && currentUser.username === reel.author.username;
-  const showBoost = inApp && isMine && isBoostCountryPk(currentUser?.country);
+  const showBoost = inApp && isMine;
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
@@ -266,11 +268,6 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
         <div className="absolute right-3 top-2">
           <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">Reel</span>
         </div>
-        {reel.isBoosted && inApp && (
-          <div className="absolute left-3 top-2">
-            <BoostedBadge overlay />
-          </div>
-        )}
         <button
           type="button"
           onClick={toggleMute}

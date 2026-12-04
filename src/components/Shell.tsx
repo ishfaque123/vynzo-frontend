@@ -8,6 +8,8 @@ import { BellIcon } from '@/components/icons/UiIcons';
 import { fetchUnreadCount } from '@/lib/api/notificationApi';
 import { fetchPendingRequestCount } from '@/lib/api/friendRequestApi';
 import { fetchConversations } from '@/lib/api/messageApi';
+import { fetchCoinBalance } from '@/lib/api/strikeApi';
+import CoinBalance from '@/components/CoinBalance';
 import { logoutRequest } from '@/lib/api/authApi';
 import { fetchDashboard, fetchFollowCounts } from '@/lib/api/userApi';
 import { buildLoginUrl } from '@/lib/auth/requireLogin';
@@ -156,6 +158,14 @@ function IsaiIcon() {
   );
 }
 
+function FlameIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+    </svg>
+  );
+}
+
 function PowerIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -168,6 +178,11 @@ function PowerIcon() {
 const drawerLinks = [
   { label: 'Settings', href: '/settings-menu', Icon: SettingsIcon },
   { label: 'Your Activity', href: '/settings-menu/activity', Icon: ActivityIcon },
+  // Daily Strike (owner order 2026-12-04): the 7-day streak page.
+  // It sits here in the main navigation (ChatGPT's recommendation:
+  // Strike must be findable without opening Profile or Dashboard) and
+  // the Coins pill in the header links to it too.
+  { label: 'Daily Strike', href: '/strike', Icon: FlameIcon },
   { label: 'Professional Dashboard', href: '/settings-menu/dashboard', Icon: DashboardIcon },
   { label: 'Close Friends', href: '/settings-menu/close-friends', Icon: FriendsIcon },
   // Friend Requests (2026-12-02): the page where incoming friend
@@ -187,6 +202,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [pendingRequests, setPendingRequests] = useState(0);
+  // Strike Coins balance for the header pill (owner order 2026-12-04:
+  // always visible in the Home Feed header). null = still loading.
+  const [coinBalance, setCoinBalance] = useState<number | null>(null);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -243,6 +261,29 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (currentPath === '/notifications') setUnreadCount(0);
   }, [currentPath]);
+
+  // Strike Coins balance for the header pill (same 30-second poll as
+  // the notification count). It also refreshes immediately when a
+  // claim or a Coins Boost happens anywhere in the app — those fire
+  // the 'frianzo:coins-changed' event (see strikeApi) so the pill
+  // never shows a stale balance.
+  useEffect(() => {
+    if (!isAuthenticated || offline) return;
+    function loadCoins() {
+      fetchCoinBalance().then((res) => {
+        if (res.success && res.data && typeof res.data.coinBalance === 'number') {
+          setCoinBalance(res.data.coinBalance);
+        }
+      }).catch(() => {});
+    }
+    loadCoins();
+    const interval = setInterval(loadCoins, 30000);
+    window.addEventListener('frianzo:coins-changed', loadCoins);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('frianzo:coins-changed', loadCoins);
+    };
+  }, [isAuthenticated, offline]);
 
   // Close the side drawer whenever the route changes.
   useEffect(() => {
@@ -432,6 +473,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-1">
           {!isInSettingsMenu && (
             <>
+              {/* Strike Coins (owner order 2026-12-04): always visible
+                  in the header; taps through to the Daily Strike page. */}
+              <CoinBalance balance={coinBalance} />
               <Link href="/search" aria-label="Search" className="p-2">
                 <SearchIcon active={currentPath === '/search'} />
               </Link>

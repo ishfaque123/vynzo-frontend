@@ -9,6 +9,9 @@ type BoostRequestItem = {
   contentType: 'post' | 'reel';
   purpose: string;
   planDays: number;
+  // Duration of a Coins Boost, in HOURS (owner Dec 5 00:11, "200
+  // Coins 1 Hour"). NULL for paid Boosts (they use planDays).
+  planHours?: number | null;
   amountPkr: number;
   dailyBudget?: number | null;
   linkUrl?: string | null;
@@ -162,7 +165,7 @@ export default function BoostsPage() {
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6">
-                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Plan</p><p className="mt-1 font-semibold text-slate-800">{item.planDays} day{item.planDays > 1 ? 's' : ''}</p></div>
+                <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Plan</p><p className="mt-1 font-semibold text-slate-800">{item.planHours ? `${item.planHours} hour${item.planHours > 1 ? 's' : ''}` : `${item.planDays} day${item.planDays > 1 ? 's' : ''}`}</p></div>
                 <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Daily Budget</p><p className="mt-1 font-semibold text-slate-800">{item.dailyBudget ? `Rs ${item.dailyBudget}` : '—'}</p></div>
                 <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Amount</p><p className="mt-1 font-semibold text-slate-800">Rs {item.amountPkr}</p></div>
                 <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Method</p><p className="mt-1 font-semibold capitalize text-slate-800">{item.paymentMethod}</p></div>

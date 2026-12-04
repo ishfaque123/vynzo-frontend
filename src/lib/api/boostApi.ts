@@ -71,6 +71,11 @@ export interface BoostConfig {
   estimateFactors?: BoostEstimateFactors;
   purposes: BoostPurpose[];
   paymentMethods: BoostPaymentMethod[];
+  // Coins Boost (Strike, owner order 2026-12-04): the fixed cost and
+  // duration for paying with Coins. DECIDED (owner Dec 5 00:11,
+  // "200 Coins 1 Hour"): 200 Coins = a 1-hour Boost. The server
+  // re-derives both from src/config/strike.ts.
+  coinsBoost?: { cost: number; hours: number };
 }
 
 export interface BoostResults {
@@ -87,6 +92,9 @@ export interface Boost {
   userId: string;
   purpose: string;
   planDays: number;
+  // Duration of a Coins Boost, in HOURS (owner Dec 5 00:11, "200
+  // Coins 1 Hour"). NULL for paid Boosts (they use planDays).
+  planHours?: number | null;
   amountPkr: number;
   dailyBudget?: number | null;
   linkUrl?: string | null;
@@ -180,14 +188,13 @@ export async function fetchBoostReelPreview(reelId: string): Promise<any> {
   return readJson(res);
 }
 
-/** PK gate for every Boost UI element (owner rule, DESIGN.md §9.1):
- *  the signed-in user's own country from GET /api/users/me, normalized
- *  the same way the backend does (normalizeCountry) — stored values are
- *  a 2-letter code ("PK") or a legacy full name ("Pakistan"). */
-export function isBoostCountryPk(raw: string | null | undefined): boolean {
-  const t = (raw || '').trim();
-  return t.toUpperCase() === 'PK' || t.toLowerCase() === 'pakistan';
-}
+/** REMOVED Dec 5 00:18: isBoostCountryPk (the PK gate for every Boost
+ * UI element, owner rule DESIGN.md §9.1) was deleted. The Coins Boost
+ * is for ALL countries (owner Dec 5 00:10) — only the PAID Boost is
+ * Pakistan-only, and that is gated where the paid section renders
+ * (/boost page, on cfg.eligible) and enforced server-side
+ * (BOOST_COUNTRY_NOT_ELIGIBLE in assertBoostTarget). No UI element
+ * calls it anymore. */
 
 export function boostPurposeLabel(id: string | null | undefined): string {
   switch (id) {
@@ -211,6 +218,8 @@ export function boostErrorMessage(result: any): string {
   switch (code) {
     case 'BOOST_LIMIT_REACHED':
       return 'You already have 3 boosts running. Wait for one to finish before starting another.';
+    case 'INSUFFICIENT_COINS':
+      return 'Not enough Coins — claim your daily Strike to earn more.';
     case 'BOOST_ALREADY_ACTIVE_OR_PENDING':
       return 'This post already has a boost request pending or running.';
     case 'INVALID_BOOST_PURPOSE':

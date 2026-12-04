@@ -76,8 +76,11 @@ export function shouldFirePopunder(args: {
   return args.checked && !args.inApp && args.active && !args.sessionFired;
 }
 
-/** Inject a snippet's external <script> tags into <head>. */
-function injectSnippetIntoHead(snippet: string): void {
+/** Inject a snippet's external <script> tags into <head>. Exported
+ * for firePopunderOnTap (src/lib/popunderOnTap.ts) — the tap-triggered
+ * Popunder reuses this exact injection, so the script loads the same
+ * way it did for the page-mounted trigger. */
+export function injectSnippetIntoHead(snippet: string): void {
   const holder = document.createElement('div');
   holder.innerHTML = snippet;
   holder.querySelectorAll('script').forEach((old) => {

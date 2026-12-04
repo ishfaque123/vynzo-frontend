@@ -19,8 +19,6 @@ import Avatar from '@/components/Avatar';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { useLoginGate } from '@/components/LoginGateOverlay';
-import { isBoostCountryPk } from '@/lib/api/boostApi';
-import { BoostedBadge } from '@/components/BoostBits';
 import { AdsterraBanner } from '@/components/Adsterra';
 import LimitCompleteCard from '@/components/LimitCompleteCard';
 import { timeAgo } from '@/components/PostCard';
@@ -220,10 +218,13 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   const requireLogin = useRequireLogin();
   const { showLoginGate, loginGate } = useLoginGate();
   // Boost (app-only): the Boost option in the More sheet shows only
-  // inside the frianzo-app WebView, on the signed-in user's OWN reels,
-  // when their country is PK. The Boosted badge is app-only too.
+  // inside the frianzo-app WebView, on the signed-in user's OWN reels.
+  // The Coins Boost is for ALL countries (owner Dec 5 00:10), so
+  // there is NO Pakistan (PK) gate — the old isBoostCountryPk gate
+  // was removed with the 1-hour Coins Boost. (No "Ad" badge: owner
+  // order Dec 5 00:11 — a boosted reel looks like a normal reel.)
   const inApp = useInFrianzoApp();
-  const showReelBoost = inApp && reel.isMine && isBoostCountryPk(currentUser?.country);
+  const showReelBoost = inApp && reel.isMine;
   const CAPTION_LIMIT = 80;
   const captionLong = (reel.caption?.length || 0) > CAPTION_LIMIT;
   const captionShown = !captionLong || captionExpanded ? reel.caption : `${reel.caption!.slice(0, CAPTION_LIMIT)}...`;
@@ -540,7 +541,6 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
     {active && !isPlaying && !isVideoLoading && !videoError && <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"><div className="flex h-20 w-20 items-center justify-center rounded-full bg-black/50"><svg width="36" height="36" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg></div></div>}
     {showControls && <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"><div className="pointer-events-auto flex items-center gap-8 px-4 py-3"><button aria-label="Play or pause" onClick={togglePlayback} className="flex h-14 w-14 items-center justify-center rounded-full bg-black/35 backdrop-blur-sm shadow-lg"><PlayIcon playing={isPlaying} /></button></div></div>}
     <div className="absolute bottom-2 left-0 right-16 z-10 p-4 pb-4 text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]"><div className="relative mb-2 flex items-center gap-2"><Link href={`/u/${reel.author?.username}`} className="flex min-w-0 items-center gap-2"><span className="flex-shrink-0 overflow-hidden rounded-full border border-white/60"><Avatar url={reel.author?.profilePictureUrl} name={reel.author?.displayName} px={36} /></span><span className="min-w-0 truncate text-sm font-semibold">{reel.author?.displayName}</span>{reel.author?.isVerified && <VerifiedBadge size="sm" />}<span className="shrink-0 whitespace-nowrap text-xs text-white/70">· {timeAgo(reel.createdAt)}</span></Link>{showFollow && <button type="button" onClick={handleFollow} disabled={following} aria-label={(reel.friendStatus === 'follow_back' || reel.friendStatus === 'follower') ? 'Follow Back' : 'Follow'} className="shrink-0 whitespace-nowrap rounded-full border border-white/70 bg-black/45 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur-sm disabled:opacity-50">{(reel.friendStatus === 'follow_back' || reel.friendStatus === 'follower') ? 'Follow Back' : 'Follow'}</button>}</div>{reel.category && <span className="mb-1 inline-block rounded-full bg-white/20 px-2 py-0.5 text-xs font-medium capitalize backdrop-blur-sm">#{reel.category}</span>}
-      {reel.isBoosted && inApp && <span className="mb-1 ml-1 inline-block align-middle"><BoostedBadge overlay /></span>}
       {!feedbackGiven && reel.category && active && (watchedEnough || reel.liked) && (
         <div className="mt-2 flex items-center gap-2 rounded-lg bg-black/40 px-3 py-2 backdrop-blur-sm">
           <span className="text-xs text-white/80">Interested in #{reel.category}?</span>

@@ -15,8 +15,7 @@ import VerifiedBadge from './VerifiedBadge';
 import Avatar from './Avatar';
 import PhotoViewer from './PhotoViewer';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
-import { isBoostCountryPk } from '@/lib/api/boostApi';
-import { BoostedBadge, BoostCtaButton, boostHref } from './BoostBits';
+import { BoostCtaButton, boostHref } from './BoostBits';
 
 /**
  * Facebook-style image with shimmer placeholder and fade-in.
@@ -336,13 +335,18 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
   const isOwner = currentUser?.username === post?.author?.username;
   const [hiding, setHiding] = useState(false);
   const [countDelta, setCountDelta] = useState(0);
+  const [showAnalysis, setShowAnalysis] = useState(false);
   const router = useRouter();
-  // Boost (app-only): the blue Boost link next to the author name shows
-  // only inside the frianzo-app WebView, on the signed-in user's OWN
-  // original posts (reposts cannot be boosted), when their country is
-  // PK. The Boosted badge is app-only too (owner rule).
+  // Own-post actions (app-only, owner order Dec 5 00:22): on the
+  // signed-in user's OWN original posts (reposts cannot be boosted),
+  // two small buttons sit next to the author name — "Analysis" (this
+  // post's stats) and "Boost" (boost this post with Coins). Only on
+  // the user's own posts, never on other people's. The Coins Boost is
+  // for ALL countries, so there is NO Pakistan (PK) gate here — the
+  // old isBoostCountryPk gate was removed with the 1-hour Coins
+  // Boost. The Boost page itself is app-gated (inApp).
   const inApp = useInFrianzoApp();
-  const showBoost = inApp && isOwner && !offline && !post.originalPost && isBoostCountryPk(currentUser?.country);
+  const showOwnPostActions = inApp && isOwner && !offline && !post.originalPost;
   // Tap-to-open guard: PostContent copies text on a 500ms long-press, so a
   // press held >= 500ms must NOT navigate (it was a copy, not a tap).
   const pressStartRef = useRef(0);
@@ -432,7 +436,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
                 <Link href={`/u/${post.author.username}`} title={post.author.displayName}
                   className="min-w-0 max-w-[60%] truncate text-[15px] font-semibold text-slate-900"
                 >
-                  {post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}{showBoost && (<><span className="shrink-0 text-slate-400">·</span><Link href={boostHref('post', post.id)} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-blue-600">Boost</Link></>)}
+                  {post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}{showOwnPostActions && (<><span className="shrink-0 text-slate-400">·</span><button type="button" onClick={() => setShowAnalysis(true)} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-blue-600">Analysis</button><span className="shrink-0 text-slate-400">·</span><Link href={boostHref('post', post.id)} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-blue-600">Boost</Link></>)}
                 {!isOwner && !offline && (
                   <span className="shrink-0 whitespace-nowrap">
                     <FollowButton userId={post.author.id} status={post.friendStatus} />
@@ -452,7 +456,6 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
               )}
               <span className="text-xs text-slate-500">{timeAgo(post.createdAt)}{post.location && <> · {post.location}</>}
                 {post.isPinned && <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">📌 Pinned</span>}
-                {post.isBoosted && inApp && <span className="ml-1.5 inline-flex"><BoostedBadge /></span>}
               </span>
             </div>
           </div>
@@ -537,6 +540,48 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         </button>
       </div>
       {loginGate}
+      {/* Post Analysis (owner order Dec 5 00:22): the stats for THIS
+          post, shown only to its owner. Likes / Comments / Shares are
+          the live counts the card already carries; Boost shows
+          whether this post is currently boosted. Per-post VIEWS are
+          not shown — the app records a view per post but has no
+          per-post view count to display (a small GET endpoint would
+          be needed; that is a separate owner decision, not built
+          here). */}
+      {showAnalysis && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setShowAnalysis(false)} role="dialog" aria-modal="true" aria-label="Post analysis">
+          <div className="w-full max-w-sm rounded-t-2xl bg-white p-5 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900">Post Analysis</h2>
+              <button type="button" onClick={() => setShowAnalysis(false)} aria-label="Close" className="rounded-full p-2 text-slate-500 active:bg-slate-100">✕</button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Posted {new Date(post.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-slate-50 px-2 py-3">
+                <div className="text-lg font-bold text-slate-900">{post.likeCount || 0}</div>
+                <div className="text-xs text-slate-500">Likes</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 px-2 py-3">
+                <div className="text-lg font-bold text-slate-900">{Math.max(0, (post.commentCount || 0) + countDelta)}</div>
+                <div className="text-xs text-slate-500">Comments</div>
+              </div>
+              <div className="rounded-xl bg-slate-50 px-2 py-3">
+                <div className="text-lg font-bold text-slate-900">{post.shareCount || 0}</div>
+                <div className="text-xs text-slate-500">Shares</div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+              <span className="text-sm text-slate-600">Boost</span>
+              {post.isBoosted ? (
+                <Link href="/boost/my" onClick={() => setShowAnalysis(false)} className="text-sm font-semibold text-blue-600">Boosted — live now</Link>
+              ) : (
+                <Link href={boostHref('post', post.id)} onClick={() => setShowAnalysis(false)} className="text-sm font-semibold text-blue-600">Not boosted — Boost now</Link>
+              )}
+            </div>
+            <p className="mt-3 text-xs text-slate-400">Views per post are not shown yet — the app records views but has no per-post view count to display.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
