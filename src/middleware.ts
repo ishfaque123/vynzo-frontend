@@ -46,13 +46,30 @@ function buildCsp(nonce: string): string {
     // static.nresystems.com/img.gif blocked by img-src, and the ad
     // domains alone did NOT unblock the ads (browser test 13:15-13:17
     // PKT: no Social Bar, no Popunder).
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com`,
+    // cdn.show-sb.com ADDED Dec 4 ~17:41 on owner order — owner's own
+    // PC Chrome console screenshot (~15:54 PKT) shows the Social Bar
+    // blocked: "Connecting to
+    // 'https://cdn.show-sb.com/sb/notifications/utility/default/us/blog/
+    // Progamer/message_redcircle2/10/index.html' violates the following
+    // Content Security Policy directive: connect-src 'self'
+    // https://api.frianzo.online https://bicea.org https://afders.org
+    // https://static.nresystems.com". The Social Bar script (bicea.org)
+    // loads, but its notification/content fetch goes to cdn.show-sb.com,
+    // which was not allowed. NOT cdn.show.sb — the Adsterra watch read
+    // Jenny's screenshot as "cdn.show.sb", but the owner's own console
+    // clearly shows "cdn.show-sb.com"; only the owner-verified domain
+    // is added here. NOTE (Gemini review, Dec 4): script-src is
+    // intentionally NOT changed — the console shows only a connect-src
+    // violation for an HTML fetch, with no evidence this host serves
+    // executable scripts; adding it to script-src would let that
+    // third-party host run scripts on our origin for no proven benefit.
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self'",
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
-    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com",
+    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
