@@ -6,6 +6,18 @@
  * wired up in src/components/Adsterra.tsx are now LIVE (they render and
  * inject these snippets wherever the components are placed).
  *
+ * 2026-12-04: the three BANNER units (728x90 / 300x250 / 320x50) no
+ * longer render through these snippet constants. Root cause, proven by
+ * deobfuscating Adsterra's 22/ script: the script renders the ad by
+ * executing inline scripts inside an about:blank iframe, and the site's
+ * CSP script-src (no 'unsafe-inline', scripts carry no nonce) blocks
+ * them, so the iframe stays blank. AdsterraBanner in
+ * src/components/Adsterra.tsx now renders a plain <iframe> straight at
+ * Adsterra's own /24/ creative endpoint (the same URL the 22/ script
+ * uses as its fallback) — no CSP change needed. These snippet constants
+ * are kept verbatim as the panel-code record; ADSTERRA_AT_OPTIONS below
+ * still supplies the banner keys + sizes to AdsterraBanner.
+ *
  * Approved units:
  *   Native Banner   placement 31872373 -> nativeBanner   (blog article pages)
  *   Social Bar      placement 31872374 -> socialBar      (root layout; public routes + home feed + /reels)

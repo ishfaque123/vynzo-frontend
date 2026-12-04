@@ -11,6 +11,24 @@
  * set via innerHTML never execute on their own, so they are cloned into
  * fresh elements the browser will run).
  *
+ * BANNERS (728x90 / 300x250 / 320x50) do NOT use AdsterraSlot anymore.
+ * 2026-12-04 root cause, proven by deobfuscating Adsterra's 22/ script
+ * and hash-matching the console errors: the 22/ script fetches the ad
+ * over XHR and then renders it by executing INLINE scripts inside an
+ * about:blank iframe (it writes the ad template plus an
+ * atAsyncContainers setup script into the iframe). The site's CSP
+ * script-src has no 'unsafe-inline' and those scripts carry no nonce,
+ * so the browser blocks them and the iframe stays about:blank forever.
+ * The ad server DOES serve a real creative (verified: the /24/ endpoint
+ * returns a real 300x250/320x50/728x90 ad with no params, 5/5 fills),
+ * so this is purely a client-side CSP block, not an Adsterra no-fill.
+ * Fix: AdsterraBanner renders a plain <iframe> straight at Adsterra's
+ * own iframe creative endpoint https://bicea.org/24/<key> — the same URL
+ * the 22/ script itself uses as its fallback. No external script, no
+ * XHR, no inline script, so nothing for CSP to block (frame-src already
+ * allows bicea.org). The panel codes in adsterraSnippets.ts are kept as
+ * the verbatim record; only the rendering mechanism changed.
+ *
  * Placement policy (hard rule): public pages (landing, /blog, /about,
  * /help) plus — by the owner's explicit orders on 2026-10-23, because most
  * users live there — the logged-in home feed (300x250 banner), the /reels
@@ -77,13 +95,36 @@ function AdsterraSlot({
   );
 }
 
+/**
+ * Banner units. `atOptions` supplies the placement key + size (the same
+ * values Adsterra's 22/ script used). The snippet constants in
+ * adsterraSnippets.ts are kept as the verbatim panel-code record but are
+ * no longer injected for banners: AdsterraBanner renders a direct iframe
+ * at the /24/ creative endpoint instead (see AdsterraBanner).
+ */
 const BANNERS = {
-  '728x90': { snippet: ADSTERRA_SNIPPETS.banner728x90, placementId: '31872375', atOptions: ADSTERRA_AT_OPTIONS['31872375'] },
-  '300x250': { snippet: ADSTERRA_SNIPPETS.banner300x250, placementId: '31872376', atOptions: ADSTERRA_AT_OPTIONS['31872376'] },
-  '320x50': { snippet: ADSTERRA_SNIPPETS.banner320x50, placementId: '31872377', atOptions: ADSTERRA_AT_OPTIONS['31872377'] },
+  '728x90': { placementId: '31872375', atOptions: ADSTERRA_AT_OPTIONS['31872375'] },
+  '300x250': { placementId: '31872376', atOptions: ADSTERRA_AT_OPTIONS['31872376'] },
+  '320x50': { placementId: '31872377', atOptions: ADSTERRA_AT_OPTIONS['31872377'] },
 } as const;
 
-/** Reusable banner slot for the three approved banner sizes. */
+/** Reusable banner slot for the three approved banner sizes.
+ *
+ * Renders a plain <iframe> straight at Adsterra's iframe creative
+ * endpoint (https://bicea.org/24/<key>) instead of injecting the 22/
+ * script tag. The 22/ script's render path is broken by the site's CSP:
+ * it fetches the ad over XHR and then executes inline scripts inside an
+ * about:blank iframe to write the creative in — CSP script-src has no
+ * 'unsafe-inline' and those scripts carry no nonce, so the browser blocks
+ * them and the iframe stays blank (verified 2026-12-04: one blocked
+ * inline script is Adsterra's own atAsyncContainers setup script for the
+ * 320x50 key, and the /24/ endpoint returns a real ad with no params,
+ * 5/5 fills). The /24/ URL is the same endpoint the 22/ script itself
+ * uses as its fallback when its XHR fails, so impressions/clicks are
+ * counted by Adsterra exactly as before. No CSP change is needed:
+ * frame-src already allows https://bicea.org. The iframe is a static
+ * element, so it renders on the server too (no hydration dependency).
+ */
 export function AdsterraBanner({
   size,
   className,
@@ -93,12 +134,20 @@ export function AdsterraBanner({
 }) {
   const banner = BANNERS[size];
   return (
-    <AdsterraSlot
-      snippet={banner.snippet}
-      placementId={banner.placementId}
-      atOptions={banner.atOptions}
-      className={className}
-    />
+    <div
+      data-adsterra-placement={banner.placementId}
+      className={className ?? 'flex justify-center'}
+    >
+      <iframe
+        src={`https://bicea.org/24/${banner.atOptions.key}`}
+        width={banner.atOptions.width}
+        height={banner.atOptions.height}
+        title="Advertisement"
+        frameBorder={0}
+        loading="lazy"
+        style={{ border: 0, display: 'block', overflow: 'hidden' }}
+      />
+    </div>
   );
 }
 
