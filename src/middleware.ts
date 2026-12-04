@@ -37,13 +37,19 @@ function buildCsp(nonce: string): string {
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: ${R2_HOST}${IMG_API}`,
+    // Adsterra CSP fix (Dec 4 2026, agent Jenny): the Popunder + Social
+    // Bar are blocked unless the ad domains are allowed in img-src,
+    // connect-src and frame-src too — script-src alone is not enough
+    // (scripts load, but the Social Bar cannot fetch/show images and the
+    // Popunder is blocked). static.nresystems.com NOT added — only as a
+    // fallback if the ad domains alone do not help.
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self'",
-    `connect-src 'self' ${API_URL}`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
-    "frame-src 'self' https://bicea.org https://googleads.g.doubleclick.net",
+    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
