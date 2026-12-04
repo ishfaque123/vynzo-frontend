@@ -18,6 +18,7 @@ type SwitchAccount = {
   unreadNotifications?: number;
 };
 import Toast from '@/components/Toast';
+import { AdsterraBanner } from '@/components/Adsterra';
 
 function StatCard({ label, value }: { label: string; value: number | string }) {
   return (
@@ -465,6 +466,9 @@ export default function DashboardPage() {
           </button>
         ))}
       </div>
+
+      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 300x250 on Dashboard, below the tabs. */}
+      <AdsterraBanner size="300x250" className="my-4 flex justify-center" />
 
       <StrikesSection variant="warningOnly" />
 

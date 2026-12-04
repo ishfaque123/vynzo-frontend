@@ -9,6 +9,7 @@ import {
 import Toast from '@/components/Toast';
 import Skeleton from '@/components/Skeleton';
 import Avatar from '@/components/Avatar';
+import { AdsterraBanner } from '@/components/Adsterra';
 
 function MonetizationIcon() {
   return (
@@ -331,6 +332,9 @@ export default function MonetizationPage() {
           </div>
         )}
       </div>
+
+      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 300x250 on Monetization, below the Earnings section. */}
+      <AdsterraBanner size="300x250" className="mb-6 flex justify-center" />
 
       {/* Referral link + share */}
       <div className="mb-6">
