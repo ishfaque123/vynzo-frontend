@@ -217,17 +217,25 @@ export function AdsterraNative({ className }: { className?: string }) {
 /**
  * Routes where the Social Bar may ever appear: the public pages, the home
  * route '/' (which is also the logged-in feed — the owner's call), and the
- * reels feed '/reels' exactly (owner's order, 2026-10-23). Everything else
- * — /messages, /settings*, /admin, /compose, /reels/new, /reels/camera,
- * profiles, etc. — is excluded, so the bar can never load on chat/DM or
- * other app screens.
+ * reels feed '/reels' exactly (owner's order, 2026-10-23). By the owner's
+ * order on 2026-12-04 the bar also appears on profile pages
+ * (/u/[username]), the notifications page (/notifications), and individual
+ * reel pages (/reels/[id]). Everything else — /messages, /settings*,
+ * /admin, /compose, /reels/new, /reels/camera — is excluded, so the bar
+ * can never load on chat/DM or other app screens.
  */
-const SOCIAL_BAR_PUBLIC_PATHS = ['/', '/about', '/help', '/reels'];
+const SOCIAL_BAR_PUBLIC_PATHS = ['/', '/about', '/help', '/reels', '/notifications'];
 
 function isSocialBarPath(pathname: string | null): boolean {
   if (!pathname) return false;
+  // Explicit exclusions first: the reel composer/camera screens stay
+  // excluded even though they live under /reels/.
+  if (pathname === '/reels/new' || pathname === '/reels/camera') return false;
   return (
-    SOCIAL_BAR_PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/blog')
+    SOCIAL_BAR_PUBLIC_PATHS.includes(pathname) ||
+    pathname.startsWith('/blog') ||
+    pathname.startsWith('/u/') ||
+    pathname.startsWith('/reels/')
   );
 }
 
