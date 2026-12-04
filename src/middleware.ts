@@ -36,7 +36,13 @@ function buildCsp(nonce: string): string {
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
-    "style-src 'self' 'unsafe-inline'",
+    // fonts.googleapis.com ADDED Dec 4 ~20:13 (Social Bar fix) — the
+    // Social Bar template loads Roboto from Google Fonts; the owner's PC
+    // console shows the stylesheet
+    // https://fonts.googleapis.com/css?family=Roboto:300,400,700&display=swap
+    // blocked by style-src. font-src also needs fonts.gstatic.com — the
+    // font FILES load from there (confirmed in the Roboto CSS itself).
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     // Adsterra CSP fix (Dec 4 2026, agent Jenny): the Popunder + Social
     // Bar are blocked unless the ad domains are allowed in img-src,
     // connect-src and frame-src too — script-src alone is not enough
@@ -63,10 +69,23 @@ function buildCsp(nonce: string): string {
     // violation for an HTML fetch, with no evidence this host serves
     // executable scripts; adding it to script-src would let that
     // third-party host run scripts on our origin for no proven benefit.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com`,
+    // cdn.cloudpiko.com ADDED Dec 4 ~20:13 (Social Bar fix) — the SAME
+    // Social Bar template (Progamer/message_redcircle2/10) loads its
+    // CSS/JS/image assets from cdn.cloudpiko.com: the owner's PC
+    // console (~20:13 PKT) shows connect-src blocking
+    // cdn.cloudpiko.com/.../css/animate.css, .../css/style.css and
+    // .../js/script.js, and img-src blocking .../img/1.jpg. Verified
+    // 2026-12-04: all four URLs return HTTP 200 (real template CSS/JS/
+    // JPEG), and 8 independent sites' Adsterra audits list
+    // cdn.cloudpiko.com as a Social Bar delivery host alongside
+    // cdn.show-sb.com and static.nresystems.com. Same rule as
+    // cdn.show-sb.com: added to img-src + connect-src only, NOT
+    // script-src (the console shows fetch/connect blocks, not script
+    // execution blocks).
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
-    "font-src 'self'",
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com`,
+    "font-src 'self' https://fonts.gstatic.com",
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
     "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com",
