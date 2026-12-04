@@ -82,10 +82,26 @@ function buildCsp(nonce: string): string {
     // cdn.show-sb.com: added to img-src + connect-src only, NOT
     // script-src (the console shows fetch/connect blocks, not script
     // execution blocks).
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com`,
+    // AdSense ADDED Dec 4 ~20:45 (owner order) — the owner's PC console
+    // shows two AdSense blocks: (1) ep1.adtrafficquality.google
+    // ADDED to connect-src: the AdSense loader (show_ads_impl_fy2021.js)
+    // fetches its SODAR (traffic-quality) config from
+    // https://ep1.adtrafficquality.google/getconfig/sodar and connect-src
+    // blocks it (verified: the endpoint returns HTTP 200, it is Google's
+    // own AdSense endpoint). (2) pagead2.googlesyndication.com ADDED
+    // to img-src: the AdSense tracking pixel
+    // https://pagead2.googlesyndication.com/pagead/gen_204?id=ach_evt...
+    // is an IMAGE load and img-src blocks it (verified: gen_204 returns
+    // HTTP 204, the expected tracking-pixel response). pagead2 is
+    // already in script-src (the AdSense loader itself), so adding it to
+    // img-src only permits its tracking pixels, not new scripts.
+    // AdSense is still under review (no ads serving yet), so this does
+    // not change visible behaviour today — it unblocks the loader's
+    // config + tracking so AdSense can work once approved.
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
     "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com",
