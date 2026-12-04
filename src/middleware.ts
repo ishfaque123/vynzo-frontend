@@ -32,7 +32,7 @@ function buildCsp(nonce: string): string {
     "default-src 'self'",
     // afders.org: Adsterra Popunder script host (unit 32631302, 2026-12-03).
     // bicea.org is the Adsterra banner/native host.
-    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com`,
+    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
@@ -41,15 +41,18 @@ function buildCsp(nonce: string): string {
     // Bar are blocked unless the ad domains are allowed in img-src,
     // connect-src and frame-src too — script-src alone is not enough
     // (scripts load, but the Social Bar cannot fetch/show images and the
-    // Popunder is blocked). static.nresystems.com NOT added — only as a
-    // fallback if the ad domains alone do not help.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org`,
+    // Popunder is blocked). static.nresystems.com ADDED Dec 4 14:59 on
+    // owner order — Jenny's fallback: her console screenshot showed
+    // static.nresystems.com/img.gif blocked by img-src, and the ad
+    // domains alone did NOT unblock the ads (browser test 13:15-13:17
+    // PKT: no Social Bar, no Popunder).
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self'",
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
-    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net",
+    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
