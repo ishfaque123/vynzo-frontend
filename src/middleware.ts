@@ -138,7 +138,21 @@ function buildCsp(nonce: string): string {
     // cdn.storageimagedisplay.com serves banner creative images inside
     // the bicea.org/24/ iframes (their own CSP context), not Social Bar
     // templates (404 on the template path) — not needed in the parent CSP.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://arwf.org https://cdn.show-creative1.com`,
+    // ep1.adtrafficquality.google ADDED Dec 4 ~23:08 (AdSense SODAR fix,
+    // owner order) — the owner's PC console shows img-src blocking the
+    // AdSense SODAR traffic-quality IMAGE
+    // https://ep1.adtrafficquality.google/pagead/sodar?id=sodar2... The
+    // SODAR loader loads this as an <img> (a 1x1 tracking pixel), and
+    // img-src does NOT list ep1 yet. ep1 is ALREADY in connect-src
+    // (commit ff38e00) for the SODAR config fetch (/getconfig/sodar), but
+    // connect-src does not cover image loads — the same host needs to be
+    // in img-src too. Verified 2026-12-04: /pagead/sodar returns HTTP 204
+    // (0 bytes, the expected tracking-pixel response) with Google's own
+    // ad-serving headers (P3P policyref to googleadservices.com,
+    // Server: cafe), and /getconfig/sodar returns HTTP 200. NOT added to
+    // script-src: the console shows only an img-src block; ep1 serves no
+    // executable scripts to this page.
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
     // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order
