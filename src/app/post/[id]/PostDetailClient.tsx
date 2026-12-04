@@ -8,6 +8,7 @@ import ShareModal from '@/components/ShareModal';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { AdsterraBanner } from '@/components/Adsterra';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -113,6 +114,9 @@ export default function PostDetailClient({ initialPost }: { initialPost?: any } 
         onUpdated={handlePostUpdated}
         onDeleted={handlePostDeleted}
       />
+
+      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 300x250 on the post detail page, below the post. */}
+      <AdsterraBanner size="300x250" className="my-6 flex justify-center" />
 
       {shareOpen && <ShareModal postId={post.id} onClose={() => setShareOpen(false)} />}
 
