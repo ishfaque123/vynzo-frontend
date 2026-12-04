@@ -475,7 +475,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'The honest truth',
         paragraphs: [
-          'There is no shortcut — accounts that buy followers stall out, because fake followers never watch, like, or comment, and the feed quickly learns the account is hollow. A thousand real followers who actually watch your content are worth more than ten thousand silent ones. Post daily, engage genuinely, and let the For You feed do the rest.',
+          'There is no shortcut — accounts that buy followers stall out, because fake followers never watch, like, or comment, and the feed quickly learns the account is hollow. A thousand real followers who actually watch your content are worth more than ten thousand silent ones. Post daily, engage genuinely, and let the For You feed do the rest. Once you pass 1,000, the road continues — our guide "How to grow from 0 to 10,000 followers" maps the stages from 1,000 to 10,000 across every app, so you always know what to do next.',
           'Ready to start? Download Frianzo free on Google Play and post your first reel today.',
         ],
       },
@@ -1587,6 +1587,383 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'A workable rhythm: check the Dashboard once or twice a week, not once an hour. Compare ranges — this 30 days against the previous 30 — rather than mourning single slow days, which happen to everyone. Post consistently for a few weeks before judging any change, because one viral reel or one quiet week will lie to you in opposite directions.',
           'Above all, let the numbers inform the work, not replace it. The Dashboard tells you what happened; your job is still to make things worth watching. Creators who grow do both — they create with heart and review with clear eyes — and the Dashboard exists to make the reviewing part take five minutes instead of a spreadsheet.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'best-free-social-media-apps-2026',
+    title: 'Best free social media apps in 2026',
+    description:
+      'Compare the best free social media apps in 2026, including Instagram, TikTok, Facebook, YouTube and Frianzo. Find the right app for your needs.',
+    date: '2026-12-03',
+    readingMinutes: 6,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Every social app says it is free. Most of them are — to join. The real question is what you get for free, what you pay for with your attention, and which app actually fits what you want to do. This guide compares the biggest free social apps of 2026 honestly: what each one is best at, where it falls short, and how to pick the right one for you.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Best all-rounder: Instagram — photos, reels, stories and messages in one place. Best for short video: TikTok — one of the strongest discovery platforms for new creators. Best for friends and family: Facebook — the largest audience on earth, groups included. Best for watching and learning: YouTube — long video plus Shorts, and the best search. Best for close friends: Snapchat — private snaps, stories and AR filters. Best for news and conversation: X — fast, text-first, and still where news breaks. Best for calm text posting: Threads — a calmer-feeling place to write short posts. Best small app with creator earning: Frianzo — posts, reels and chat, free, with a real path for small creators to earn.',
+          'If you only want one app, Instagram or TikTok will cover most people. If you are a creator trying to grow from zero, read the whole list — the smaller apps are where a new account can still be seen.',
+        ],
+      },
+      {
+        heading: '1. Instagram — the all-rounder',
+        paragraphs: [
+          'Instagram is the app most people mean when they say "social media". Photos, reels, stories, direct messages and live video all live in one feed, and almost every creator, brand and public figure is already there. Reels are where the growth is now: short video gets the most reach, and the app\u2019s discovery page still sends new viewers to small accounts.',
+          'The trade-off is noise. The feed mixes friends, ads, suggested posts and shopping, and standing out takes consistent posting. Instagram is free to join and use; it earns money from advertising, and some features (like Meta Verified) are paid. If you want one app for everything social, start here.',
+        ],
+      },
+      {
+        heading: '2. TikTok — the discovery machine',
+        paragraphs: [
+          'TikTok remains the best place on the internet for a brand-new creator to be found. Its For You feed shows videos based on what people actually watch, not on who they follow — so a first video from an unknown account can reach thousands of people overnight. No other app does discovery this well.',
+          'The trade-off is speed. Trends move in days, and the app is built to keep you scrolling. It is free to join, supported by ads, with optional in-app purchases (coins for gifts). If your goal is to grow an audience fast with short video, TikTok is still the benchmark every other app copies.',
+        ],
+      },
+      {
+        heading: '3. Facebook — the biggest room',
+        paragraphs: [
+          'Facebook has about 3.1 billion monthly users — roughly 40% of everyone on Earth. For keeping up with family, local communities, school and work groups, and buying and selling nearby, nothing else comes close. Groups are its quiet strength: there is a group for almost every interest, town and profession.',
+          'The trade-off is that Facebook feels crowded and older than the other apps here, and organic reach for pages has fallen for years. It is free, funded by advertising. If your audience is family, neighbours and local community, Facebook is still the first place to be.',
+        ],
+      },
+      {
+        heading: '4. YouTube — the library',
+        paragraphs: [
+          'YouTube is the second most-visited website in the world and the best place to learn anything by video. Long tutorials, documentaries and music sit next to Shorts, its short-video format, so one app covers both deep watching and quick scrolling. Because YouTube is also a search engine, a good video can keep bringing viewers for years — something no feed-based app offers.',
+          'The trade-off is effort: good long video takes more time to make than a photo or a 30-second clip. It is free with ads; YouTube Premium removes ads and adds downloads for a monthly fee. If you want your content to be found months from now, not just today, YouTube is unmatched.',
+        ],
+      },
+      {
+        heading: '5. Snapchat — the private one',
+        paragraphs: [
+          'Snapchat is built for close friends, not audiences. Photos and videos disappear, stories last a day, and the AR filters are still the most fun on any app. Its Spotlight feed gives short videos a second home, and for teenagers and young adults it is often the main place friends actually talk.',
+          'The trade-off is that almost nothing lasts, so it is a poor place to build a public following or a searchable body of work. It is free, with ads and an optional Snapchat+ subscription. If you want a private, playful space for your real friends, this is it.',
+        ],
+      },
+      {
+        heading: '6. X — the news wire',
+        paragraphs: [
+          'X (formerly Twitter) is where news breaks first. Short text posts, threads, live spaces and fast replies make it the best app for following an event as it happens, arguing about it, and finding people who care about the same niche you do.',
+          'The trade-off is the tone: it is the loudest and most argumentative app on this list, and its user base has shrunk while Threads has grown. It is free with ads; X Premium adds longer posts, editing and verification. If you care about real-time conversation and news, X is still the place.',
+        ],
+      },
+      {
+        heading: '7. Threads — the calm feed',
+        paragraphs: [
+          'Threads is Meta\u2019s text-first app, built as the calmer alternative to X. Short posts, photos, carousels and links, with a feed that feels less angry than its rival. It has grown fast — around 500 million monthly users — because signing up takes seconds for anyone with an Instagram account.',
+          'The trade-off is that it is still young: fewer features, less news, and ads are only now arriving. It is free. If you like writing short posts and want a friendlier crowd than X, Threads is worth your time.',
+        ],
+      },
+      {
+        heading: '8. Frianzo — the small app where creators can earn',
+        paragraphs: [
+          'Frianzo is the smallest app on this list, and that is exactly the point. It is a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play. On a giant app, a new creator is one account among billions. On Frianzo, a new creator\u2019s reel can still reach the whole community.',
+          'What makes it different for creators is the earning path. Frianzo\u2019s monetisation opens after 25 referrals, with a $25 minimum payout — a real, reachable target for a small creator, not a million-view threshold. The full earning process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost, and verified accounts get a blue tick with the first month free, then Rs 400/month. Posts, reels, chat and voice notes all work in the app and on the web at frianzo.online, and the app is free on Google Play.',
+          'The honest trade-off is size: the audience is thousands, not billions, and the app is still growing. If you want the biggest possible audience today, pick Instagram or TikTok. If you want a real chance to be seen, to grow with a community, and to earn as a small creator, Frianzo is worth trying alongside them.',
+        ],
+      },
+      {
+        heading: 'How to choose the right app for you',
+        paragraphs: [
+          'If you want to stay in touch with people you know: Facebook or Snapchat. Facebook for family and groups, Snapchat for your closest friends.',
+          'If you want to grow an audience from zero: TikTok for discovery, Instagram for the all-round audience, YouTube Shorts for long-term search traffic — and a smaller app like Frianzo, where a new account can still stand out.',
+          'If you want to earn as a creator: YouTube and TikTok pay the most at scale, but their thresholds are high. Frianzo\u2019s earning path opens far earlier. The smart move is to build on one big app and one small app at the same time.',
+          'If you want news and conversation: X for speed, Threads for a calmer feed.',
+          'If you want to learn things: YouTube, and no other app comes close.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Which social media app is completely free?',
+          'All eight apps in this list are free to join and use. They earn money from advertising and optional paid features — none of them charges you to post, watch, or message.',
+          'Which free social app is best for creators?',
+          'TikTok for fast discovery, YouTube for long-term income, Instagram for the biggest all-round audience. For a new creator who wants to be seen and to start earning early, a smaller app like Frianzo is the easiest place to begin.',
+          'Is Frianzo free?',
+          'Yes. Frianzo is free to download and use on the web and Android, with posts, reels, chat and Boost promotion. A blue tick is free for the first month, then Rs 400/month. Monetisation opens after 25 referrals with a $25 minimum payout.',
+          'What is the best alternative to Instagram and TikTok?',
+          'For short video, YouTube Shorts and Snapchat Spotlight are the closest big alternatives. For a fresh start on a smaller community with creator earning, Frianzo is the alternative built for exactly that.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'The best free social media app is the one that matches what you actually want to do. Big apps give you reach; small apps give you a real chance to be noticed. Most people end up using two or three: one big app for reach, one for close friends, and — if you create — one where a new account still has a fair shot. If that last one sounds like what you need, try Frianzo free on Google Play or at frianzo.online.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How to grow your first 1,000 followers on Frianzo" (frianzo.online/blog/grow-first-1000-followers), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), and "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'grow-0-to-10000-followers',
+    title: 'How to grow from 0 to 10,000 followers',
+    description:
+      'A realistic guide to growing from 0 to 10,000 followers. Learn how to choose a niche, improve your profile, create better reels, and build an engaged audience.',
+    date: '2026-12-04',
+    readingMinutes: 10,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Ten thousand followers is the number where everything changes. Brands start replying to your messages. Your posts reach people you have never met. And on some apps, monetisation starts to become real. But the jump from zero to ten thousand feels impossible when your first post gets three views — two of them from you.',
+          'It is not impossible. It is a process, and it works the same way on every app: pick a clear niche, post short video consistently, learn from your numbers, and give people a reason to follow instead of just watching. This guide shows how to grow from 0 to 10,000 followers in four stages, so you always know what to do next.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          '0 to 100 followers: friends, family and your first real posts. Post every day for two weeks and reply to every comment. 100 to 1,000 followers: find the one format that works for you and repeat it. Reels are the fastest discovery format. 1,000 to 5,000 followers: run a series, post on a schedule, and start collaborating with creators your size. 5,000 to 10,000 followers: cross-post to a second app and borrow other people\u2019s audiences — guests, duets, collabs and shoutouts. The shortcut most creators miss: grow on a small app at the same time. On a giant app you are one account among billions. On a small app like Frianzo, a new creator\u2019s posts have a better chance of being seen — and earning can start earlier.',
+          'There is no trick that skips the work. But there is a wrong way to do the work, and this guide will keep you off it.',
+        ],
+      },
+      {
+        heading: '1. Pick one niche and one promise',
+        paragraphs: [
+          'Every account that grows fast can be described in one sentence. "Easy 15-minute dinners." "Funny skits about office life." "Phone photography for beginners." If a stranger cannot tell what you post from your bio, they will not follow — because they do not know what they are signing up for.',
+          'Pick a niche you can post about for six months without getting bored. Then turn it into a promise: what does a follower get, every time? A laugh, a recipe, a tip, a story. Your niche is the topic. Your promise is the reason to come back. Post about one thing until people know you for it — you can broaden later, once the followers are there.',
+        ],
+      },
+      {
+        heading: '2. Fix your profile before you post anything',
+        paragraphs: [
+          'People decide whether to follow you in about three seconds. Before you publish your next post, make your profile pass this test: a clear photo of you or your brand, a username that is easy to spell and remember, and one bio line that says what you post and how often. "Funny skits every evening" beats "Welcome to my profile" every time.',
+          'Add a link to your other account if you have one, and pin your best post to the top of your profile. A new visitor who lands on your page should see your best work first, not your first awkward attempt.',
+        ],
+      },
+      {
+        heading: '3. Stage 1: 0 to 100 followers — get the engine running',
+        paragraphs: [
+          'Your first hundred followers will mostly be people who already know you. That is fine — they are your seed audience. Tell your friends, put your profile link in your WhatsApp status and your other social bios, and post every day for the first two weeks.',
+          'Do not judge your content by views yet. At this stage, one post a day is the goal: it teaches you how to film, edit and caption quickly, and it gives the feed enough material to learn who likes your content. Reply to every single comment. When your account is tiny, every comment is gold — it doubles your comment count and it turns casual viewers into people who remember you.',
+        ],
+      },
+      {
+        heading: '4. Stage 2: 100 to 1,000 followers — find what works',
+        paragraphs: [
+          'Somewhere between 100 and 1,000 followers, the work changes. You stop posting at random and start looking for patterns. After twenty or thirty posts, check which three got the most views, saves and shares. That is your format. Make more of it. If you want a Frianzo-only version of this stage, our guide "How to grow your first 1,000 followers on Frianzo" walks through the same first 1,000 steps on Frianzo alone.',
+          'Short video is the fastest discovery format on every app right now — reels, Shorts, TikTok clips. The feed shows short video from accounts people do not follow yet, which means a single good reel can put you in front of thousands of strangers overnight. Open with the payoff, not the setup: the punchline first, the question first, the most surprising frame first. Add captions — most people watch with the sound off — and keep it tight: 15 to 30 seconds is the sweet spot for a new account.',
+        ],
+      },
+      {
+        heading: '5. Stage 3: 1,000 to 5,000 followers — series and schedule',
+        paragraphs: [
+          'A series is the single best growth tool between 1,000 and 5,000 followers. "Day 12 of cooking with only $2." "Rating every street food in my city." "One photography tip a day until I hit 10K." A series gives people a reason to follow today — because they want to see tomorrow\u2019s episode — and it gives you a format you can repeat without running out of ideas.',
+          'Pick a posting rhythm you can actually keep for months. Three to five posts a week beats seven posts one week and silence the next. And start talking to creators your own size: comment genuinely on their posts, share their work, suggest a small collaboration. Audiences notice creators who support other creators.',
+          'A simple week could look like this: film on Monday and Thursday, post on Tuesday, Thursday and Saturday, spend twenty minutes a day replying to comments and engaging with creators in your niche, and check your numbers on Sunday. The exact days do not matter — what matters is that filming, posting, engaging and measuring each have a fixed slot, so none of them gets skipped when the week gets busy.',
+        ],
+      },
+      {
+        heading: '6. Stage 4: 5,000 to 10,000 followers — borrow other audiences',
+        paragraphs: [
+          'The last stretch is the hardest, because your own feed alone will not get you there fast enough. You need other people\u2019s audiences. Guest on someone\u2019s video. Do a duet or a stitch. Run a joint live session. Swap shoutouts with a creator in your niche who has a similar-sized audience.',
+          'This is also the stage to open a second front: take your best posts and cross-post them to a second app. A reel that did well on TikTok will often do well as a Short or a reel on Instagram, and the same audience rarely follows you in both places. Two apps growing at once is how the final 5,000 arrive faster than the first 5,000 did.',
+        ],
+      },
+      {
+        heading: '7. Reels: the details that decide everything',
+        paragraphs: [
+          'Short video decides most of your growth, so get the details right. Hook viewers in the first two seconds — that is when most people decide to stay or scroll. Film in good light, ideally daylight or a cheap ring light. Keep the camera steady, cut every dead second, and put the text on screen so the point survives even with the sound off.',
+          'Post when your audience is awake. As a starting point, test evenings first — roughly 6 to 10 PM local time for your audience. Treat that as a testing window, not a universal best time: your own analytics will tell you better than any general rule. Test morning, lunch and evening slots for two weeks, then keep the winner.',
+        ],
+      },
+      {
+        heading: '8. Engagement that actually converts',
+        paragraphs: [
+          'Followers do not come from posting alone. They come from being visible in the places your future followers already hang out. Spend 20 minutes a day commenting on posts in your niche — real comments, not "nice" — and answering every comment on your own posts within the first hour.',
+          'Direct messages matter too. When someone shares your post or replies to your story, answer them like a person, not a brand. The creators who grow fastest are the ones whose followers feel noticed. A follower who has talked to you once will watch your next ten posts. A stranger who only saw one reel will forget you by dinner.',
+        ],
+      },
+      {
+        heading: '9. Read your numbers every week',
+        paragraphs: [
+          'Once a week, look at four numbers: views per post, followers gained, saves and shares, and profile visits. Views tell you what gets seen. Saves and shares tell you what people value. Profile visits tell you whether viewers are curious enough to check you out — if views are high but profile visits are low, your content entertains but your profile does not convert, and the fix is in section 2, not in posting more. If profile visits are high but follows are still low, your bio and pinned posts are not convincing enough — tighten the promise in your bio and pin your best reel, then measure again.',
+          'Do more of whatever your best post did. Drop whatever your worst three posts had in common. This weekly habit is the difference between creators who grow and creators who post for a year and wonder why nothing changed.',
+        ],
+      },
+      {
+        heading: '10. The small-app shortcut: grow on Frianzo as well',
+        paragraphs: [
+          'Here is the part most growth guides skip. On Instagram or TikTok, a new account is one among billions, and the feed has no reason to show you to anyone. On a small, growing app, the opposite is true: the community is small enough that a good reel has a real chance of being seen by much of it. Results vary — a small app improves your odds, it does not guarantee them.',
+          'Frianzo is that kind of app — a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). A new creator\u2019s reel has a real chance of reaching a large part of the community there, and the growth lessons are the same ones in this guide: a clear niche, daily reels, replies to every comment. The difference is the payoff can arrive sooner — and creators can apply for Frianzo monetisation after meeting the referral requirement and the other eligibility checks. Applications are subject to review. The minimum payout is $25, a reachable target instead of a million-view threshold. The full earning process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost — paid promotion — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees followers: they put your posts in front of more people, but people still choose whether to follow.',
+          'The smart strategy is two-track: build on one big app for reach, and build on Frianzo at the same time for visibility, community and early earning. The followers you earn on the small app are real people who will follow you to the big one too.',
+        ],
+      },
+      {
+        heading: '11. What NOT to do',
+        paragraphs: [
+          'Buying followers is the fastest way to ruin an account. Bought followers never watch, never comment and never buy anything — and the algorithm notices that nobody engages, so it stops showing your posts to real people. Your account ends up with a big number and no reach at all.',
+          'Follow-for-follow is nearly as bad: it fills your feed with strangers and your follower list with people who will unfollow you within days. Engagement pods — groups that like and comment on each other\u2019s posts on schedule — look good for a week and teach the algorithm nothing about your real audience. And never repost other people\u2019s content as your own; it gets reported, it gets removed, and it destroys trust.',
+          'If a shortcut sounds too good to be true, it is a shortcut to a dead account.',
+        ],
+      },
+      {
+        heading: '12. How long does it really take?',
+        paragraphs: [
+          'Honestly: for most creators posting 4 to 5 times a week, 0 to 1,000 takes one to three months, 1,000 to 5,000 takes another two to four months, and 5,000 to 10,000 takes two to six months more. That adds up to roughly five to thirteen months of steady work. These are illustrative estimates, not industry-wide benchmarks — how fast you grow depends on your niche, the quality of your content, how consistently you post, whether you already have an audience somewhere, and how each platform distributes your posts.',
+          'Some accounts do it in three months — usually because one reel goes viral or they already had an audience somewhere else. Some take eighteen months. The creators who quit are almost always the ones who expected it in six weeks. The ones who make it are the ones who kept posting when the numbers were flat for a month, because flat months are when the algorithm is learning who your audience is.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Can you really grow to 10,000 followers from zero?',
+          'Yes — thousands of creators do it every year. It takes a clear niche, consistent short video, and usually five to thirteen months of steady posting. These are illustrative estimates — results vary with niche, content quality, consistency, existing audience and platform distribution. There is no shortcut, but there is a proven path, and this guide is that path.',
+          'How many followers do you need to start earning?',
+          'It depends on the app. On YouTube and TikTok the thresholds are high — thousands of followers and millions of views. On Frianzo, creators can apply for monetisation after meeting the referral requirement and the other eligibility checks. Applications are subject to review. The minimum payout is $25, so earning can start long before 10,000 followers. Brand deals usually start appearing around 5,000 to 10,000 followers if your audience is engaged.',
+          'Do hashtags still help you grow?',
+          'A little. Three to five relevant hashtags help the feed understand your topic, but they will not save a weak video. Your hook, your niche and your consistency matter far more than your hashtags.',
+          'Should I post on more than one app?',
+          'Yes, once your first app is growing steadily. Repurpose your best posts — the same reel can work on TikTok, Instagram and YouTube Shorts — and add a smaller app like Frianzo, where a new account can still be seen. Two apps growing together beat one app growing alone.',
+          'What is the best time to post?',
+          'Evenings, roughly 6 to 10 PM in your audience\u2019s time zone, are a good testing window to start with — not a universal best time. But your own analytics matter more than any general rule — test different times for two weeks and keep the winner.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Growing from 0 to 10,000 followers is not a talent contest. It is a system: one niche, one promise, a profile that converts in three seconds, short video posted consistently, a series people come back for, collaborations that borrow other audiences, and a weekly look at your numbers. Start on the big app for reach and on a small app like Frianzo for visibility — and keep going through the flat months, because that is when the growth is quietly building. If you start today, a year or so from now you will wish you had started sooner.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How to grow your first 1,000 followers on Frianzo" (frianzo.online/blog/grow-first-1000-followers), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), and "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-creators-earn-money-social-apps',
+    title: 'How creators actually earn money on social apps',
+    description:
+      'How do creators earn money on social apps? Platform payouts, brand deals, subscriptions, tips and affiliate links — explained honestly, with real thresholds.',
+    date: '2026-12-05',
+    readingMinutes: 9,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Every week, someone posts a screenshot of a payout from a social app, and thousands of people ask the same question: how do creators actually earn money on social apps? The honest answer is less exciting than the screenshots — and more useful. Most creators earn from several small streams at once, not one big payout, and most earn very little at first. This guide explains each real route and what it actually requires — so you can pick the route that fits your audience instead of chasing someone else\u2019s screenshot.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Platform payouts: YouTube and TikTok pay creators a share of ad money once you pass their thresholds — but the pay per view is small and varies a lot by country. Brand deals: brands pay you to feature their product. For most mid-size creators, this is the biggest single income. Subscriptions and fan support: your most loyal followers pay a small monthly amount for extra content. Tips and gifts: viewers send small amounts during lives and on videos — small per gift, but it adds up. Affiliate links: you earn a percentage when someone buys through your link. Your own products and services: courses, presets, merch, or freelance work for your skills — usually the highest margin of all. Frianzo: a smaller app where earning can start earlier — monetisation opens after 25 referrals, with a $25 minimum payout.',
+          'No single route makes you rich. Creators who earn a living combine three or four of them.',
+        ],
+      },
+      {
+        heading: '1. Platform payouts: the apps pay you a share of ad money',
+        paragraphs: [
+          'This is the route most beginners ask about first, and the slowest one: YouTube and TikTok share advertising money with creators, but only after you qualify — and the bar is high.',
+          'YouTube\u2019s Partner Program asks for 1,000 subscribers plus either 4,000 watch hours in the last 12 months or 10 million Shorts views in the last 90 days. Once you are in, YouTube pays you a share of the ads shown on your videos. TikTok\u2019s Creator Rewards Program, in the countries where it is available, asks for 10,000 followers and 100,000 video views in the last 30 days, and pays for videos over one minute long. Instagram and Facebook do not pay most creators per view at all.',
+          'Here is the part the screenshots hide: the pay per 1,000 views is usually a few dollars at most, and it changes a lot depending on where your viewers live and what your videos are about. A million views often pays less than one brand deal. Platform payouts are real income, but they are the slowest route to your first dollar.',
+        ],
+      },
+      {
+        heading: '2. Brand deals: the biggest income for most creators',
+        paragraphs: [
+          'A brand deal is simple: a company pays you to show its product to your audience. A 30-second mention in a video, a reel using their product, a post with their link. For most creators with 5,000 to 100,000 followers, brand deals pay far more than platform payouts — sometimes ten or twenty times more for a single post.',
+          'Brands do not only look at follower counts. They look at engagement — do your followers comment, save and share? — and at fit: does your audience match the people who buy their product? A creator with 8,000 loyal followers in one clear niche often earns more from deals than a creator with 100,000 scattered followers. Brands usually find you once your content is consistent, or you can reach out yourself with a short message, your best three posts, and your audience numbers.',
+          'Two rules keep brand deals honest. First, only promote products you would actually use — your audience can tell when you are reading a script about something you have never touched. Second, always say clearly when a post is paid for. Hidden ads destroy trust and break the rules on most platforms.',
+        ],
+      },
+      {
+        heading: '3. Subscriptions and fan support: your most loyal followers pay monthly',
+        paragraphs: [
+          'Some of your followers like your work enough to pay for more of it. Subscriptions turn that into steady monthly income: YouTube channel memberships, Instagram subscriptions, Patreon, Substack, or a private group. Fans pay a small amount each month — often the price of a coffee — and in return they get extra videos, early access, behind-the-scenes posts, or a private chat with you.',
+          'This route does not need a huge audience. A thousand true fans paying a few dollars a month is a real income, while a hundred thousand casual viewers pay you nothing. The catch is that you have to keep delivering — subscribers leave quickly if the extra content stops. Start subscriptions only when people are already asking for more.',
+        ],
+      },
+      {
+        heading: '4. Tips and gifts: small amounts that add up live',
+        paragraphs: [
+          'On live streams and short videos, viewers can send you tips directly: TikTok gifts, Twitch Bits, YouTube Super Chat and Super Thanks. Each gift is worth very little on its own — often a few cents after the app takes its cut — but during a good live session, hundreds of small gifts add up.',
+          'Tips work best for creators who go live regularly and talk to their audience in real time. They reward personality and consistency more than production quality: people tip the creator they feel connected to, not the one with the best camera. Do not beg for gifts — thank the people who send them and keep the show entertaining.',
+        ],
+      },
+      {
+        heading: '5. Affiliate links: earn when your audience buys',
+        paragraphs: [
+          'Affiliate marketing means you recommend a product with a special link, and you earn a percentage of every sale made through that link. The camera you film with, the editing app you use, the book you just finished — if you genuinely use it, your link earns you money when a follower buys it.',
+          'The percentages are small — often 3 to 10 percent — so this route only pays when your recommendations are trusted and your audience is big enough. The golden rule is disclosure: always say the link earns you a commission. It is the law in most countries, and it is also just honest. Never recommend a product you have not tried. One dishonest recommendation costs more trust than a year of commissions is worth.',
+        ],
+      },
+      {
+        heading: '6. Your own products and services: the highest margin of all',
+        paragraphs: [
+          'The creators who earn the most usually sell something of their own. A photography creator sells presets. A fitness creator sells a workout plan. A language teacher sells a course. When you sell your own product, you keep almost all of the money, instead of a small percentage from an app or a brand.',
+          'You do not need a big audience to start. You need a small audience with a clear problem you can solve. A creator with 2,000 followers who are all trying to learn the same skill can sell a simple guide to a hundred of them — and that one product can earn more than a year of ad payouts. Start with the smallest useful version: a short guide, a template pack, a one-hour consultation.',
+        ],
+      },
+      {
+        heading: '7. Making ads for brands: earn without posting on your own account',
+        paragraphs: [
+          'There is a newer route many beginners miss: user-generated content, or UGC. Brands pay creators to make short videos about their product — but the video goes on the brand\u2019s account, not yours. You do not need followers at all, just a phone, decent light, and the ability to make a 30-second video that looks natural.',
+          'UGC is one of the fastest ways for a small creator to earn their first brand money, because brands care about the video, not your follower count. A single UGC video typically pays a flat fee, and a creator who delivers good videos on time can turn it into regular work. You find these jobs in creator marketplaces, in brand outreach groups, or by messaging small brands directly with one sample video.',
+        ],
+      },
+      {
+        heading: '8. Where Frianzo fits: earning can start earlier',
+        paragraphs: [
+          'Big apps make you wait: thousands of followers, millions of views, and months of work before the first payout. Frianzo is built differently, because it is a smaller, growing app. Monetisation opens after 25 referrals, with a $25 minimum payout — a target a new creator can actually reach. That is the whole point of a small app: your posts have a real chance of being seen, and the earning gate is low enough to reach.',
+          'Frianzo is a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). Creators can apply for monetisation after meeting the referral requirement and the other eligibility checks, and applications are subject to review. The full process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost — paid promotion — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees earnings or followers.',
+          'Use Frianzo as a second track: build on a big app for reach, and build on Frianzo at the same time for visibility, community and early earning. The followers you earn on a small app are real people — and they will follow you to the big app too.',
+        ],
+      },
+      {
+        heading: '9. What the money really looks like',
+        paragraphs: [
+          'Here is the part most guides skip. A creator with 10,000 followers does not earn a fixed salary. Income depends on the niche, the country of the audience, how engaged the followers are, and how many income streams the creator has built. A finance creator with 10,000 followers can earn far more from one brand deal than an entertainment creator with 100,000 followers earns from a month of ad payouts.',
+          'Most creators earn nothing for the first few months. Then one stream starts — a first brand deal, a first affiliate sale, a first payout — and it is small, often just a few dollars. The creators who eventually earn a living kept posting through the months when nothing paid, built three or four streams at once, and treated their audience\u2019s trust as the actual asset. Your follower count is not your income. Your audience\u2019s trust is.',
+          'Take a creator with 10,000 followers in one clear niche who posts four times a week. The first three months usually pay nothing. Then a first small brand deal or affiliate sale might bring a few dollars. By month nine to twelve, with brand deals, affiliate links and tips combined, a few hundred dollars a month is a realistic outcome for an engaged audience in a good niche — not a promise, and not a salary. That slow build is the normal shape; the screenshots only show the end of it.',
+        ],
+      },
+      {
+        heading: '10. Earning scams to avoid',
+        paragraphs: [
+          'Wherever creators look for money, scammers follow. Watch for these: any "earning app" that asks you to pay a joining fee before you can earn; anyone who promises guaranteed income from posting; "brand deals" where the brand asks you to pay for shipping or a deposit first; and any service selling followers or likes as a shortcut to monetisation. Real platforms never charge you to start earning, real brands never ask a creator to pay them, and bought followers never watch, click or buy.',
+          'If an offer sounds too good to be true, it is. If you want the full list of earning scams and the red flags they all share, our guide "Online earning in Pakistan: the scams everyone should recognise" walks through each one — the tricks are the same worldwide, whatever country the message comes from.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'How much do creators actually earn?',
+          'There is no single number. A small creator might earn nothing for months, then a few dollars from tips or affiliate links. A mid-size creator with brand deals and subscriptions can earn hundreds to thousands of dollars a month. A top creator earns far more — but the top is a tiny fraction of all creators.',
+          'How many followers do you need to start earning?',
+          'It depends on the route. Platform payouts need thousands of followers and millions of views. Brand deals can start around 5,000 engaged followers — sometimes fewer, if your niche is valuable. Affiliate links, your own products and UGC need no minimum at all. On Frianzo, monetisation opens after 25 referrals, with a $25 minimum payout, so earning can start long before the big-app thresholds.',
+          'Which app pays creators the most?',
+          'For most creators, YouTube pays the most in platform payouts, because its advertisers pay the highest rates. But platform payouts are rarely the biggest income — brand deals usually pay more, and your own products pay the most per sale. The app matters less than the mix.',
+          'Can you earn on Frianzo with few followers?',
+          'Yes — that is the point of the low gate. Monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. A small, engaged audience on Frianzo can earn earlier than the same audience would on a big app. It will not make you rich overnight; no honest route will.',
+          'Do you need to show your face to earn as a creator?',
+          'No. Plenty of creators earn without ever appearing on camera — voice-over videos, screen recordings, animations, product demos, text-based posts. What matters is whether your content is useful or entertaining, not whether your face is in it. Some UGC jobs need a face on camera, but you can choose jobs that fit you.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Creators earn money on social apps through a mix of routes, not one magic payout: platform ad shares for the patient, brand deals for the trusted, subscriptions for the loyal, tips for the live, affiliate links for the helpful, and their own products for the ambitious. Start with the route that fits your audience today and add a second route when the first one works. And if you are starting from zero, start on a small app like Frianzo as well: the gate is lower, your posts can actually be seen, and your first payout can arrive months earlier. The money follows the trust. Build the trust first.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How creators in Pakistan actually earn online: the legitimate routes" (frianzo.online/blog/how-creators-earn-online-pakistan), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo), and "Online earning in Pakistan: the scams everyone should recognise" (frianzo.online/blog/online-earning-scams-pakistan).',
         ],
       },
     ],
