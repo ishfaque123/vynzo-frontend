@@ -63,6 +63,13 @@ const FALLBACK_FACTORS = {
   clicksPerReach: 0.06,
 };
 
+// Paid (PKR) Boost — DISABLED FOR NOW (owner order 2026-12-05):
+// the paid EasyPaisa/JazzCash Boost is paused; Boost is Coins-only
+// (all countries) once the Strike feature goes live. To re-enable,
+// set PAID_BOOST_ENABLED back to true. The paid code below is kept
+// intact — nothing was deleted, so re-enabling is this one line.
+const PAID_BOOST_ENABLED = false;
+
 // Same gradient classes the feed uses for coloured-background posts
 // (PostCard's POST_BACKGROUND_CLASSES).
 const POST_BACKGROUND_CLASSES: Record<string, string> = {
@@ -521,6 +528,12 @@ function BoostPage() {
   const clicksValid = !isClicks || (trimmedLink !== '' && linkValid && capValid && buttonValid);
 
   async function handleSubmit() {
+    // Paid Boost is disabled for now (owner order 2026-12-05) — no new
+    // paid PKR Boost can be created. Remove this guard when re-enabling.
+    if (!PAID_BOOST_ENABLED) {
+      setFormError('Paid Boost is paused for now. Boost with Coins is coming soon for all countries.');
+      return;
+    }
     if (!chosen || !shotUrl) return;
     // Clicks (owner decisions 2026-11-25 + 2026-11-26 09:41): link
     // and button text are required; the click target is OPTIONAL —
@@ -838,105 +851,117 @@ function BoostPage() {
 
                 {/* Payment */}
                 <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5">
-                  <h2 className="text-[13px] font-bold text-slate-900">Payment summary</h2>
-                  <div className="flex justify-between pt-2 text-[13px] text-slate-500">
-                    <span>Daily budget</span>
-                    <span>Rs {fmt(budget)}</span>
-                  </div>
-                  <div className="flex justify-between pt-1 text-[13px] text-slate-500">
-                    <span>Duration</span>
-                    <span>
-                      {days} {days === 1 ? 'day' : 'days'}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between pt-1.5 text-sm">
-                    <span className="font-semibold text-slate-900">Total</span>
-                    <span className="flex items-center gap-2">
-                      {trialApplies && <span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">First boost</span>}
-                      {trialApplies && <span className="text-[13px] text-slate-500 line-through">Rs {fmt(budget * days)}</span>}
-                      <b className="text-slate-900">Rs {fmt(total)}</b>
-                    </span>
-                  </div>
-
-                  <h3 className="pt-4 text-[13px] font-bold text-slate-900">Pay with</h3>
-                  <div className="flex flex-col gap-2.5 pt-2.5">
-                    {methods.map((m) => {
-                      const sel = selectedMethod.id === m.id;
-                      return (
-                        <div
-                          key={m.id}
-                          onClick={() => setMethodId(m.id)}
-                          className={`w-full cursor-pointer rounded-xl border p-4 ${sel ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{m.label || m.id}</span>
-                            {sel && (
-                              <span className="shrink-0 text-blue-600">
-                                <CheckIcon size={22} />
-                              </span>
-                            )}
-                          </div>
-                          <span className="mt-2 block text-xs text-slate-500">{m.id === 'easypaisa' ? 'Till ID' : 'Account number'}</span>
-                          <div className="flex items-center gap-2.5">
-                            <span className="min-w-0 flex-1 truncate text-xl font-bold text-blue-600">{m.accountNumber || ''}</span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                copyNumber(m.id, m.accountNumber || '');
-                              }}
-                              className="shrink-0 rounded-full border border-slate-300 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 active:bg-slate-100"
-                            >
-                              {copiedId === m.id ? 'Copied' : 'Copy'}
-                            </button>
-                          </div>
-                          <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{m.accountTitle || ''}</span>
-                          {m.instructions && <span className="mt-1 block text-xs text-slate-500">{m.instructions}</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleShotChange} />
-                  {shotPreview ? (
+                  {PAID_BOOST_ENABLED ? (
                     <>
-                      <img src={shotPreview} alt="Payment screenshot" className="mt-4 h-[180px] w-full rounded-xl object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => fileRef.current?.click()}
-                        disabled={uploading}
-                        className="px-1 py-2 text-sm font-medium text-blue-600 disabled:opacity-50"
-                      >
-                        {uploading ? 'Uploading…' : 'Change screenshot'}
-                      </button>
+                      <h2 className="text-[13px] font-bold text-slate-900">Payment summary</h2>
+                      <div className="flex justify-between pt-2 text-[13px] text-slate-500">
+                        <span>Daily budget</span>
+                        <span>Rs {fmt(budget)}</span>
+                      </div>
+                      <div className="flex justify-between pt-1 text-[13px] text-slate-500">
+                        <span>Duration</span>
+                        <span>
+                          {days} {days === 1 ? 'day' : 'days'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1.5 text-sm">
+                        <span className="font-semibold text-slate-900">Total</span>
+                        <span className="flex items-center gap-2">
+                          {trialApplies && <span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">First boost</span>}
+                          {trialApplies && <span className="text-[13px] text-slate-500 line-through">Rs {fmt(budget * days)}</span>}
+                          <b className="text-slate-900">Rs {fmt(total)}</b>
+                        </span>
+                      </div>
+
+                      <h3 className="pt-4 text-[13px] font-bold text-slate-900">Pay with</h3>
+                      <div className="flex flex-col gap-2.5 pt-2.5">
+                        {methods.map((m) => {
+                          const sel = selectedMethod.id === m.id;
+                          return (
+                            <div
+                              key={m.id}
+                              onClick={() => setMethodId(m.id)}
+                              className={`w-full cursor-pointer rounded-xl border p-4 ${sel ? 'border-blue-600 bg-blue-50' : 'border-slate-200 bg-white'}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{m.label || m.id}</span>
+                                {sel && (
+                                  <span className="shrink-0 text-blue-600">
+                                    <CheckIcon size={22} />
+                                  </span>
+                                )}
+                              </div>
+                              <span className="mt-2 block text-xs text-slate-500">{m.id === 'easypaisa' ? 'Till ID' : 'Account number'}</span>
+                              <div className="flex items-center gap-2.5">
+                                <span className="min-w-0 flex-1 truncate text-xl font-bold text-blue-600">{m.accountNumber || ''}</span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    copyNumber(m.id, m.accountNumber || '');
+                                  }}
+                                  className="shrink-0 rounded-full border border-slate-300 px-3.5 py-1.5 text-[13px] font-medium text-slate-700 active:bg-slate-100"
+                                >
+                                  {copiedId === m.id ? 'Copied' : 'Copy'}
+                                </button>
+                              </div>
+                              <span className="mt-1 block truncate text-sm font-semibold text-slate-900">{m.accountTitle || ''}</span>
+                              {m.instructions && <span className="mt-1 block text-xs text-slate-500">{m.instructions}</span>}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleShotChange} />
+                      {shotPreview ? (
+                        <>
+                          <img src={shotPreview} alt="Payment screenshot" className="mt-4 h-[180px] w-full rounded-xl object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => fileRef.current?.click()}
+                            disabled={uploading}
+                            className="px-1 py-2 text-sm font-medium text-blue-600 disabled:opacity-50"
+                          >
+                            {uploading ? 'Uploading…' : 'Change screenshot'}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => fileRef.current?.click()}
+                          disabled={uploading}
+                          className="mt-4 flex h-12 w-full items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700 disabled:opacity-50"
+                        >
+                          {uploading ? 'Uploading…' : 'Upload payment screenshot'}
+                        </button>
+                      )}
+
+                      <label className="mt-3 block">
+                        <span className="mb-1 block text-sm font-medium text-slate-700">Transaction ID</span>
+                        <input
+                          value={txnId}
+                          onChange={(e) => setTxnId(e.target.value)}
+                          className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600"
+                        />
+                      </label>
+                      {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
                     </>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => fileRef.current?.click()}
-                      disabled={uploading}
-                      className="mt-4 flex h-12 w-full items-center justify-center rounded-full border border-slate-300 text-sm font-semibold text-slate-700 disabled:opacity-50"
-                    >
-                      {uploading ? 'Uploading…' : 'Upload payment screenshot'}
-                    </button>
+                    <>
+                      <h2 className="text-[13px] font-bold text-slate-900">Payment</h2>
+                      <p className="pt-2 text-[13px] text-slate-600">
+                        Paid Boost is paused for now. Boost with Coins is coming soon for all countries — earn Coins on Daily Strike and boost your post without paying rupees.
+                      </p>
+                      {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
+                    </>
                   )}
-
-                  <label className="mt-3 block">
-                    <span className="mb-1 block text-sm font-medium text-slate-700">Transaction ID</span>
-                    <input
-                      value={txnId}
-                      onChange={(e) => setTxnId(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600"
-                    />
-                  </label>
-                  {formError && <p className="pt-2.5 text-[13px] text-red-600">{formError}</p>}
                 </div>
               </div>
 
               <div className="sticky bottom-0 mt-4 border-t border-slate-100 bg-white p-4">
                 <button
                   type="button"
-                  disabled={!shotUrl || uploading || submitting || !clicksValid}
+                  disabled={!PAID_BOOST_ENABLED || !shotUrl || uploading || submitting || !clicksValid}
                   onClick={() => void handleSubmit()}
                   className="flex h-[52px] w-full items-center justify-center rounded-full bg-blue-600 text-base font-semibold text-white disabled:bg-slate-300"
                 >
