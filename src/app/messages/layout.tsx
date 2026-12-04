@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import AuthGate from '@/components/AuthGate';
-import { AdsterraPopunderMessagesTrigger } from '@/components/AdsterraPopunderTrigger';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -9,11 +8,9 @@ export const metadata: Metadata = {
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGate title='Messages need an account.' message='Sign in to read and send messages.'>
-      {/* Popunder (owner order 2026-12-03): Messages-section trigger —
-          inbox, threads, /new, /requests, never /messages/settings.
-          AuthGate mounts children only for logged-in users, so guests
-          never reach it; the trigger itself also checks the user. */}
-      <AdsterraPopunderMessagesTrigger />
+      {/* Popunder TEMPORARILY REMOVED (owner order 2026-12-04): it fired on
+          every button click. Re-add by restoring the Messages Popunder
+          trigger component here. */}
       {children}
     </AuthGate>
   );

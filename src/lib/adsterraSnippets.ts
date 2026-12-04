@@ -79,6 +79,10 @@ export const ADSTERRA_SNIPPETS = {
    * AdSense reviews are RUNNING (5th AdMob resubmit Dec 3 23:30, AdSense
    * review requested Dec 3 23:19); the owner was warned re-enabling ads
    * during the review window can hurt the review and ordered it anyway.
+   *
+   * TEMPORARILY REMOVED 2026-12-04 (owner order): fired on every button
+   * click. Snippet kept intact — re-add by restoring the three mounts
+   * (own profile, Notifications, Messages).
    */
   popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
 

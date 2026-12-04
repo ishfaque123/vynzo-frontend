@@ -11,6 +11,11 @@ import { useAuth } from '@/lib/auth/useAuth';
  * (Mainstream, Active, site frianzo.online). Owner order 2026-12-03
  * 14:40 ("Abhai lga oo"): Popunder, WEBSITE-ONLY.
  *
+ * TEMPORARILY REMOVED 2026-12-04 (owner order): the Popunder fired on
+ * every button click, so all three mounts (own profile, Notifications,
+ * Messages) were removed. This component and the snippet are kept
+ * intact — re-add by restoring the three mounts.
+ *
  * Guards (all three must pass before the unit script loads):
  *   1. WEBSITE-ONLY — the Frianzo app is a pure WebView wrapper loading
  *      https://frianzo.online, so website code runs inside the app too.
