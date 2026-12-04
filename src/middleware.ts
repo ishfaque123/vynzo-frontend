@@ -156,7 +156,26 @@ function buildCsp(nonce: string): string {
     `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
-    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com",
+    // AdSense SODAR ADDED Dec 4 ~21:47 (owner order) — the owner's PC
+    // console shows two frame-src blocks from the AdSense SODAR loader
+    // (sodar2.js): (1) https://ep2.adtrafficquality.google/ — the SODAR
+    // runner frame https://ep2.adtrafficquality.google/sodar/sodar2/237/
+    // runner.html. Verified 2026-12-04: sodar2.js returns HTTP 200
+    // (22,418 B, text/javascript) and runner.html returns HTTP 200
+    // (13,159 B, text/html), both served by Google (ASN 15169,
+    // *.1e100.net). The third console line — sodar2.js:35 postMessage
+    // failing because the target origin is 'null' — is a CONSEQUENCE of
+    // this block (the frame never loads, so there is no window to post
+    // to); it should clear once the frame is allowed. No separate fix.
+    // (2) https://www.google.com/ — the SODAR loader also frames a
+    // Google page: sodar2.js itself references
+    // www.google.com/recaptcha/api2/aframe (the reCAPTCHA frame used by
+    // the traffic-quality check). Verified: www.google.com returns HTTP
+    // 200 (real Google homepage). NOT added to script-src: the console
+    // shows no script-src block for either host (sodar2.js runs inside
+    // the runner frame, its own CSP context), so adding them there
+    // would grant script execution for no proven benefit.
+    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com https://ep2.adtrafficquality.google https://www.google.com",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
