@@ -152,7 +152,7 @@ function buildCsp(nonce: string): string {
     // Server: cafe), and /getconfig/sodar returns HTTP 200. NOT added to
     // script-src: the console shows only an img-src block; ep1 serves no
     // executable scripts to this page.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com`,
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://images.pexels.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
     // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order

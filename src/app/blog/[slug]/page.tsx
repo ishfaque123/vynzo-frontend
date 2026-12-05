@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { articles, getArticle } from '@/lib/blog';
+import { articles, getArticle, type BlogImage } from '@/lib/blog';
 import { AdsterraBanner } from '@/components/Adsterra';
 
 const SITE_URL = 'https://www.frianzo.online';
@@ -29,15 +29,38 @@ export async function generateMetadata({
       description: article.description,
       siteName: 'Frianzo',
       publishedTime: article.date,
-      images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
+      images: article.cover
+        ? [{ url: article.cover.src, alt: article.cover.alt }]
+        : [{ url: '/logo.png', alt: 'Frianzo logo' }],
     },
     twitter: {
-      card: 'summary',
+      card: article.cover ? 'summary_large_image' : 'summary',
       title: article.title,
       description: article.description,
-      images: ['/logo.png'],
+      images: [article.cover ? article.cover.src : '/logo.png'],
     },
   };
+}
+
+function BlogFigure({ image, eager = false }: { image: BlogImage; eager?: boolean }) {
+  return (
+    <figure className="mb-6 mt-2">
+      {/* Plain <img>: blog photos are hotlinked from images.pexels.com
+          (allowed in img-src in src/middleware.ts). */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image.src}
+        alt={image.alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        className="w-full rounded-lg object-cover"
+        style={{ aspectRatio: '16 / 9' }}
+      />
+      {image.credit && (
+        <figcaption className="mt-1 text-xs text-slate-400">{image.credit}</figcaption>
+      )}
+    </figure>
+  );
 }
 
 function formatDate(iso: string): string {
@@ -68,7 +91,7 @@ export default async function BlogArticlePage({
     description: article.description,
     datePublished: article.date,
     mainEntityOfPage: `${SITE_URL}/blog/${article.slug}`,
-    image: `${SITE_URL}/logo.png`,
+    image: article.cover ? article.cover.src : `${SITE_URL}/logo.png`,
     author: { '@type': 'Organization', name: 'Frianzo', url: SITE_URL },
     publisher: {
       '@type': 'Organization',
@@ -98,6 +121,8 @@ export default async function BlogArticlePage({
         Frianzo team
       </p>
 
+      {article.cover && <BlogFigure image={article.cover} eager />}
+
       {article.sections.map((section, i) => (
         <section key={i}>
           {section.heading && (
@@ -105,6 +130,7 @@ export default async function BlogArticlePage({
               {section.heading}
             </h2>
           )}
+          {section.image && <BlogFigure image={section.image} />}
           {section.paragraphs.map((p, j) => (
             <p key={j} className="mb-4">
               {p}

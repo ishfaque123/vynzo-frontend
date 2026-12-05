@@ -1,6 +1,13 @@
+export interface BlogImage {
+  src: string;
+  alt: string;
+  credit?: string;
+}
+
 export interface BlogSection {
   heading: string | null;
   paragraphs: string[];
+  image?: BlogImage;
 }
 
 export interface BlogArticle {
@@ -9,6 +16,7 @@ export interface BlogArticle {
   description: string;
   date: string; // ISO yyyy-mm-dd
   readingMinutes: number;
+  cover?: BlogImage;
   sections: BlogSection[];
 }
 
@@ -1973,8 +1981,13 @@ export const articles: BlogArticle[] = [
     title: "The best time to post on Frianzo (and how to find your own)",
     description:
       "When should you post on Frianzo? Simple timing rules for Pakistani creators, why the first hours after posting matter, and how to find the best time for your own followers.",
-    date: "2026-12-05",
+    date: "2026-12-04",
     readingMinutes: 6,
+    cover: {
+      src: "https://images.pexels.com/photos/1440727/pexels-photo-1440727.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "A hand holding a smartphone and scrolling in the evening with city lights behind",
+      credit: "Photo: Pexels",
+    },
     sections: [
       {
         heading: null,
@@ -1992,6 +2005,11 @@ export const articles: BlogArticle[] = [
       },
       {
         heading: "Good starting times for a Pakistani audience",
+        image: {
+          src: "https://images.pexels.com/photos/8088683/pexels-photo-8088683.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          alt: "A group of young people looking at their phones at the same time",
+          credit: "Photo: Pexels",
+        },
         paragraphs: [
           "If most of your followers are in Pakistan, these times are a sensible place to start. They follow the normal rhythm of the day: when people are free, resting or scrolling before sleep. All times are Pakistan time.",
           "Evening, around 7 PM to 10 PM: this is the strongest window for most creators. School, college and work are over, people have eaten, and phones come out. If you only test one time, test this one.",
@@ -2011,6 +2029,11 @@ export const articles: BlogArticle[] = [
       },
       {
         heading: "How to find your own best time in two weeks",
+        image: {
+          src: "https://images.pexels.com/photos/7947960/pexels-photo-7947960.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          alt: "A phone showing a weekly report bar chart next to a smartwatch",
+          credit: "Photo: Pexels",
+        },
         paragraphs: [
           "General advice can only take you so far. The best time for you is the time your own followers are active, and you can find it with a simple test.",
           "Step 1, pick two or three times to test. For example 1 PM, 8 PM and 11 PM.",
@@ -2032,6 +2055,11 @@ export const articles: BlogArticle[] = [
       },
       {
         heading: "Timing works best with consistency",
+        image: {
+          src: "https://images.pexels.com/photos/16059888/pexels-photo-16059888.jpeg?auto=compress&cs=tinysrgb&w=1200",
+          alt: "A phone screen showing a clock widget",
+          credit: "Photo: Pexels",
+        },
         paragraphs: [
           "The creators who grow are rarely the ones who found a secret hour. They are the ones who post regularly, at roughly the same times, so their followers start to expect them. One good post a day at a steady time beats five rushed posts and then a week of silence.",
           "Pick your time, post consistently, reply to your comments, and let the numbers on your dashboard guide you. That simple routine will do more for your reach than any trick.",
