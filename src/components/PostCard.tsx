@@ -73,12 +73,20 @@ export function clampPhotoAspectRatio(imageWidth?: number | null, imageHeight?: 
   return Math.min(FB_MAX_ASPECT_RATIO, Math.max(FB_MIN_ASPECT_RATIO, ratio));
 }
 
-export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imageWidth, imageHeight }: { src: string; mediumSrc?: string | null; thumbSrc?: string | null; alt: string; className?: string; imageWidth?: number | null; imageHeight?: number | null }) {
+export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imageWidth, imageHeight, priority = false }: { src: string; mediumSrc?: string | null; thumbSrc?: string | null; alt: string; className?: string; imageWidth?: number | null; imageHeight?: number | null; priority?: boolean }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
   const [mediumFailed, setMediumFailed] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  // Speed fix (2026-12-06, step 2a): `priority` is ONLY for the first
+  // post's photo — the LCP element (verified live Dec 6: the first
+  // post's medium image was the final LCP entry on Slow 4G). A priority
+  // image starts visible (SSR renders the <img> at once, no
+  // IntersectionObserver gate), loads eager at high priority. Every
+  // other image keeps the lazy + observer behaviour below. The fixed
+  // aspect-ratio box (boxAspectRatio) is unchanged, so CLS stays 0.
+  const [visible, setVisible] = useState(!!priority);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -107,8 +115,11 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
     return () => window.removeEventListener('online', onOnline);
   }, [failed]);
 
-  // IntersectionObserver: only load image when it's near the viewport
+  // IntersectionObserver: only load image when it's near the viewport.
+  // Skipped for a priority (first-post) image — it is visible from SSR
+  // (see above) and must not wait for the observer.
   useEffect(() => {
+    if (priority) return;
     const el = ref.current;
     if (!el) return;
     const observer = new IntersectionObserver(
@@ -122,7 +133,7 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [priority]);
 
   // Option C (2026-11-30): NO wall-clock failure timer. The old 20 s
   // setTimeout killed slow-but-progressing downloads — at 2.66 KB/s any
@@ -138,6 +149,29 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
   // not failed; otherwise the full original (see header comment). The
   // PhotoViewer below always uses src (the original), never feedSrc.
   const feedSrc = mediumSrc && !mediumFailed ? mediumSrc : src;
+
+  // HYDRATION GUARD (2026-12-06): an image that finishes loading BEFORE
+  // React hydrates never fires onLoad (no handler is attached yet) — the
+  // same race the Avatar guards since 2026-12-01. Without this, `loaded`
+  // would stay false forever: the sharp photo stays opacity-0 under the
+  // blurred thumb and LCP never fires. Verified in staging Dec 6: the
+  // first post's medium (R2 via proxy, ~0.35s) beat hydration under 4x
+  // CPU throttling, so the photo stayed blurred and LCP was null at 15s.
+  // If the <img> is already complete when this effect runs, settle it the
+  // same way onLoad/onError would (medium broken -> full original once,
+  // full broken -> error state). Still downloading -> return; onLoad,
+  // attached in the same commit, fires when it finishes.
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el || !el.complete) return;
+    if (el.naturalWidth > 0) setLoaded(true);
+    else if (mediumSrc && feedSrc === mediumSrc && !mediumFailed) setMediumFailed(true);
+    else setFailed(true);
+    // Runs when the image source changes (medium -> full fallback) and on
+    // mount (the SSR/hydration race above). Intentionally not on `loaded`:
+    // settling must not re-run itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedSrc]);
 
   if (failed) {
     // FB-style: tapping ANYWHERE on the box retries (not just the button).
@@ -208,12 +242,14 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
       {/* Only load image when visible (smart lazy loading) */}
       {visible && !failed && (
       <img
+        ref={imgRef}
         key={`${retryCount}:${feedSrc}`}
         src={feedSrc}
         alt={alt}
         className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         draggable={false}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
         onContextMenu={(e) => e.preventDefault()}
         style={{ WebkitTouchCallout: 'none' }}
@@ -329,7 +365,7 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
   );
 }
 
-export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false }: any) {
+export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false, priority = false }: any) {
   const requireLogin = useRequireLogin();
   const { showLoginGate, loginGate } = useLoginGate();
   const isOwner = currentUser?.username === post?.author?.username;
@@ -490,7 +526,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         ) : (
           <PostContent text={post.content} className="whitespace-pre-wrap px-3 pb-2 text-[15px] leading-snug text-slate-900" />
         ))}
-        {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} imageWidth={post.imageWidth} imageHeight={post.imageHeight} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
+        {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} imageWidth={post.imageWidth} imageHeight={post.imageHeight} priority={priority} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
       </div>
 
       {post.originalPost && (

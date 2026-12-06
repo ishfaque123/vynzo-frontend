@@ -100,12 +100,24 @@ export default async function Page() {
   // to be awaited directly here. If that fetch fails, HomeClient loads
   // the feed client-side instead; the page never breaks on it.
   const guestFeed = await getGuestFeedPage();
+  // LCP preload (speed fix, 2026-12-06 — step 2a): the first post's
+  // photo IS the LCP element (verified live Dec 6 with headless Chrome,
+  // Slow 4G: final LCP entry was the first post's medium image). Its URL
+  // is preloaded here so the browser starts downloading it with the
+  // first HTML instead of after JS hydration. The URL MUST match the
+  // <img> SmartImage renders exactly (medium, else full — same rule as
+  // feedSrc in PostCard.tsx), or the browser downloads it twice.
+  const firstPost = guestFeed?.posts?.[0];
+  const firstImageUrl = firstPost?.imageMediumUrl || firstPost?.imageUrl || null;
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appStructuredData) }}
       />
+      {firstImageUrl && (
+        <link rel="preload" as="image" href={firstImageUrl} fetchPriority="high" />
+      )}
       <HomeClient initialPosts={guestFeed?.posts} initialHasMore={guestFeed?.hasMore} />
     </>
   );
@@ -113,13 +125,29 @@ export default async function Page() {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
+// Guest-feed cache (speed fix, 2026-12-06 — steps 1a + R2 incremental
+// cache): the first page is public and unpersonalised, so it is cached
+// for 60 s in the Next.js Data Cache. REQUIREMENT: the Data Cache only
+// persists when the adapter has a real backend — here the R2
+// incremental cache (open-next.config.ts + the NEXT_INC_CACHE_R2_BUCKET
+// binding in wrangler.jsonc). With the default "dummy" cache this
+// revalidate would silently do nothing (verified in the adapter source,
+// @opennextjs/cloudflare 1.20.6: defineCloudflareConfig() with no
+// overrides resolves incrementalCache to "dummy"). The R2 bucket
+// `vynzo-frontend-opennext-cache` must exist before deploy.
+// Safety: a failed/empty API response is NEVER cached — getGuestFeedPage
+// returns null on !res.ok / !success / exception, and HomeClient then
+// loads the feed client-side (the pre-existing behaviour). A backend
+// outage can therefore never poison the cache with an empty feed.
+// Staleness: at most 60 s; one request per minute pays the API wait
+// while all others are served from R2.
 async function getGuestFeedPage(): Promise<{ posts: any[]; hasMore: boolean } | null> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
     try {
       const res = await fetch(`${API_URL}/api/posts?offset=0`, {
-        cache: 'no-store',
+        next: { revalidate: 60 },
         signal: controller.signal,
       });
       if (!res.ok) return null;

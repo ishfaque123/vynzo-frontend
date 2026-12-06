@@ -963,7 +963,7 @@ export default function HomePage({
           <div className="flex flex-col">
             {posts.map((post, index) => (
               <div key={post.id}>
-                <PostCard post={post} currentUser={user}
+                <PostCard post={post} currentUser={user} priority={index === 0}
                   onReactionChange={handleReactionChange} onToggleComments={handleToggleComments} onShare={setShareModalPost}
                   isOpen={false} comments={comments[post.id]}
                   commentText={commentText} setCommentText={setCommentText}

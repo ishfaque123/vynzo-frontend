@@ -10,6 +10,16 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "r2_buckets": [
+    {
+      // Speed fix (2026-12-06, step 1a): R2 bucket backing the Next.js
+      // Data Cache (incremental cache). Create the bucket ONCE before
+      // deploying, or the deploy fails on the missing binding:
+      //   npx wrangler r2 bucket create vynzo-frontend-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "vynzo-frontend-opennext-cache"
+    }
+  ],
   "observability": {
     "enabled": true
   }
