@@ -23,6 +23,7 @@ import FeedReelCard from '@/components/FeedReelCard';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
+import { AdsterraPopunderTrigger } from '@/components/AdsterraPopunderTrigger';
 
 // NAVIGATION MEMORY (2026-11-19): the home feed keeps its loaded state
 // in module scope, so leaving for a profile and coming back restores
@@ -875,6 +876,12 @@ export default function HomePage({
 
   return (
     <div className="mx-auto w-full max-w-xl py-6 md:max-w-5xl app-fade-in">
+      {/* Popunder trigger — owner order 2026-12-07 23:32 PKT ("Ek
+          Popunder Feed wali page par bhi laga do"): the Feed is the
+          4th trigger page. Signed-in users only (active={!!user});
+          guests excluded. Once per user per Pakistan day, first
+          pointerdown only — see AdsterraPopunderTrigger. */}
+      <AdsterraPopunderTrigger active={!!user} />
       {/* GUEST COMPOSER HIDE (2026-12-01): the composer row (avatar,
           "What's on your mind?", + gallery) renders only for a confirmed
           logged-in user. While auth is still loading, the early returns
