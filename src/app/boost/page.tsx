@@ -15,7 +15,6 @@ import {
   type BoostConfig,
 } from '@/lib/api/boostApi';
 import { fetchCoinBalance, createCoinsBoost, notifyCoinsChanged } from '@/lib/api/strikeApi';
-import { firePopunderOnTap } from '@/lib/popunderOnTap';
 import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import { CoinIcon } from '@/components/CoinBalance';
 import { fetchUserPosts } from '@/lib/api/postApi';
@@ -423,25 +422,14 @@ function BoostPage() {
     // still counts it as the user's gesture. openSmartLinkOnTap opens
     // at most once per tap event — in the Frianzo app via the external
     // browser (owner order Dec 7 ~15:01 PKT, "Haan, app mein bhi
-    // kholo"); if it does not open, the Boost still proceeds. It runs
-    // FIRST, before the Popunder trigger below, so a Popunder failure
-    // can never swallow the SmartLink open.
+    // kholo"); if it does not open, the Boost still proceeds. The
+    // Popunder does NOT fire on this click (owner order Dec 7 2026):
+    // the SmartLink owns Claim and Boost taps, and the Popunder fires
+    // at most once per user per day on the trigger pages (own profile,
+    // Notifications, Messages) — see AdsterraPopunderTrigger.
     // NOTE: this page is app-gated, so inApp is always true here and
     // this call always takes the in-app path (external browser).
     openSmartLinkOnTap(
-      { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
-      inApp,
-    );
-    // OWNER ORDER Dec 5 00:18 ("Jesi hai Boost or click krrrei ga
-    // fr wahi popunder Wala ad"): the Popunder ad (Popunder_1,
-    // placement 32631302) shows ONCE on the Boost click — and ONLY
-    // on this click. Fired synchronously inside the tap handler,
-    // BEFORE the API call, so the browser still counts it as the
-    // user's gesture. firePopunderOnTap is website-only (never in
-    // the app — and this page is app-gated, so it effectively fires
-    // only for website users; see REPORT.md) and fires at most once
-    // per tap event; if it does not fire, the Boost still proceeds.
-    firePopunderOnTap(
       { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
       inApp,
     );

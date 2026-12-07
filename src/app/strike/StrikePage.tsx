@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
-import { firePopunderOnTap } from '@/lib/popunderOnTap';
 import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import { CoinIcon } from '@/components/CoinBalance';
@@ -95,18 +94,12 @@ export default function StrikePage() {
     // still counts it as the user's gesture. openSmartLinkOnTap opens
     // at most once per tap event — in a browser via a new tab, in the
     // Frianzo app via the external browser (see smartLinkOnTap.ts);
-    // if it does not open, the Claim still proceeds. It runs
-    // FIRST, before the Popunder trigger below, so a Popunder failure
-    // can never swallow the SmartLink open.
+    // if it does not open, the Claim still proceeds. The Popunder
+    // does NOT fire on this tap (owner order Dec 7 2026): the SmartLink
+    // owns Claim and Boost taps, and the Popunder fires at most once
+    // per user per day on the trigger pages (own profile,
+    // Notifications, Messages) — see AdsterraPopunderTrigger.
     openSmartLinkOnTap({ kind: 'claim' }, inApp);
-    // OWNER ORDER Dec 5 00:18 ("Smart Popunder ka click"): the
-    // Popunder ad (Popunder_1, placement 32631302) shows ONCE on the
-    // Daily Claim tap — and ONLY on this tap. Fired synchronously
-    // inside the tap handler, BEFORE the API call, so the browser
-    // still counts it as the user's gesture. firePopunderOnTap is
-    // website-only (never in the app) and fires at most once per tap
-    // event; if it does not fire, the Claim still proceeds.
-    firePopunderOnTap({ kind: 'claim' }, inApp);
     setClaiming(true);
     setError(null);
     setJustEarned(null);

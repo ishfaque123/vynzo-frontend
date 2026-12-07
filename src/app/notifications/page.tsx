@@ -13,6 +13,7 @@ import SkeletonNotificationRow from '@/components/SkeletonNotificationRow';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Avatar from '@/components/Avatar';
 import { useAuth } from '@/lib/auth/useAuth';
+import { AdsterraPopunderTrigger } from '@/components/AdsterraPopunderTrigger';
 import { saveOfflineNotifications, getOfflineNotifications } from '@/lib/offline/feedCache';
 import { AdsterraBanner } from '@/components/Adsterra';
 
@@ -863,9 +864,11 @@ export default function NotificationsPage() {
 
   return (
     <div className="mx-auto max-w-xl px-2 py-2 pb-20">
-      {/* Popunder TEMPORARILY REMOVED (owner order 2026-12-04): it fired on
-          every button click. Re-add by restoring the Popunder trigger
-          component here (active={!!user}). */}
+      {/* Popunder RE-ENABLED (owner order 2026-12-07): Notifications
+          page trigger — website-only, once per user per day, first
+          pointer interaction only. AuthGate (layout) already guarantees
+          a logged-in viewer; !!user is a second layer. */}
+      <AdsterraPopunderTrigger active={!!user} />
       <div className="flex items-center justify-between px-2 py-2">
         {selectMode ? (
           <>

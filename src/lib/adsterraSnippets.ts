@@ -80,9 +80,22 @@ export const ADSTERRA_SNIPPETS = {
    * review requested Dec 3 23:19); the owner was warned re-enabling ads
    * during the review window can hurt the review and ordered it anyway.
    *
-   * TEMPORARILY REMOVED 2026-12-04 (owner order): fired on every button
-   * click. Snippet kept intact — re-add by restoring the three mounts
-   * (own profile, Notifications, Messages).
+   * RE-ENABLED 2026-12-07 (owner order Dec 7 21:42 PKT: install the
+   * Popunder and keep it until the Google payments-profile issue is
+   * fixed — Play Console Case 4-7024000042535). The Dec 4 firing bug
+   * is fixed in src/components/AdsterraPopunderTrigger.tsx: the script
+   * now injects only inside the user's FIRST pointerdown on a trigger
+   * page (own profile, Notifications, Messages), at most ONCE per user
+   * per Pakistan calendar day (localStorage cap, fail closed). The old
+   * tap-fired helper (src/lib/popunderOnTap.ts) was DELETED — the
+   * SmartLink owns the Claim and Boost taps now, so one tap can never
+   * open both the SmartLink and the Popunder. While this constant is
+   * empty, the trigger renders nothing — emptying it is the kill switch.
+   * Script host is afders.org (NOT bicea.org) — the CSP in
+   * src/middleware.ts allows it in script-src. NOTE: the AdMob +
+   * AdSense reviews are RUNNING (5th AdMob resubmit Dec 3 23:30, AdSense
+   * review requested Dec 3 23:19); the Popunder stays WEBSITE-ONLY
+   * (never in the app WebView) for exactly that reason.
    */
   popunder: `<script data-cfasync="false" src="https://afders.org/1/cc1ca04a160e82ce3416490d9b8bfd24"></script>`,
 

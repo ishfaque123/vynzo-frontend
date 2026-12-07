@@ -25,6 +25,7 @@ import Skeleton from '@/components/Skeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
+import { AdsterraPopunderTrigger } from '@/components/AdsterraPopunderTrigger';
 import { fetchCoinBalance } from '@/lib/api/strikeApi';
 import { CoinIcon } from '@/components/CoinBalance';
 import { useFollowStatus } from '@/contexts/FollowContext';
@@ -1015,9 +1016,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
   return (
     <div className="mx-auto max-w-xl pb-6">
-      {/* Popunder TEMPORARILY REMOVED (owner order 2026-12-04): it fired on
-          every button click. Re-add by restoring the Popunder trigger
-          component here (own profile only, active={isMe}). */}
+      {/* Popunder RE-ENABLED (owner order 2026-12-07): fires only on the
+          viewer's OWN profile (isMe), website-only, once per user per
+          day, first pointer interaction only — see
+          AdsterraPopunderTrigger. Other users' profiles never fire. */}
+      <AdsterraPopunderTrigger active={isMe} />
       {offlineMode && (
         <p className="mx-3 mt-2 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs font-medium text-amber-800" role="status">
           You&apos;re offline — showing a saved copy.

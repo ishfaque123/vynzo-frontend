@@ -5,10 +5,15 @@
 // does NOT serve (Adsterra-side issue, ticket #162555770, Popunder_1
 // 32631302 / Social Bar 31872374 not serving since Dec 4).
 //
-// WHY THIS EXISTS: the Popunder trigger (src/lib/popunderOnTap.ts)
-// is still wired to the same two taps, but the Popunder ad never
-// opens — Adsterra is not serving it. The owner ordered the SmartLink
-// instead: a direct link that opens on the tap.
+// WHY THIS EXISTS: the Popunder ad never opened on these taps —
+// Adsterra was not serving it (Adsterra-side issue, ticket #162555770,
+// Popunder_1 32631302 / Social Bar 31872374 not serving since Dec 4).
+// The owner ordered the SmartLink instead: a direct link that opens on
+// the tap. Since Dec 7 2026 the SmartLink is the SOLE ad on the Claim
+// and Boost taps (the old tap-fired Popunder helper was deleted with
+// the Popunder reinstall — the Popunder now fires separately, at most
+// once per user per day, on the trigger pages only; see
+// AdsterraPopunderTrigger). One tap can never open both.
 //
 // THE LINK: Adsterra Smartlink_1, placement 32628651, status Active.
 // URL verified from the Adsterra panel export (Dec 7 2026 10:57 PKT,
@@ -66,8 +71,10 @@
 // the app too — after being told again that the guard existed because
 // of the AdMob review risk. This change implements that order: the
 // inApp flag now selects the mechanism instead of blocking the open.
-// The Popunder guard is NOT touched — firePopunderOnTap stays
-// website-only (never in the app).
+// The Popunder tap calls were removed with the Dec 7 2026 Popunder
+// reinstall (the SmartLink owns Claim and Boost taps now); the Popunder
+// itself stays website-only (never in the app) via
+// AdsterraPopunderTrigger.
 //
 // CONSEQUENCE THE OWNER SHOULD KNOW: because the guard lived in this
 // shared helper, relaxing it opens the SmartLink on BOTH taps
@@ -91,12 +98,14 @@
 //      read or claimed, never open (a user with storage unavailable
 //      gets no SmartLink at all, never two).
 //
-// ONE DELIBERATE DIFFERENCE from popunderOnTap: in a BROWSER, if
-// window.open returns null (blocked, or a WebView with no popup
-// support), the claim is RELEASED, so a later tap that day may retry.
-// A blocked open did nothing, so releasing is safe — the synchronous
-// Set check still prevents two opens inside one tap. popunderOnTap
-// never releases because an injected script cannot be un-injected.
+// ONE DELIBERATE DIFFERENCE from the old tap-fired Popunder
+// (src/lib/popunderOnTap.ts, deleted Dec 7 2026 — the SmartLink owns
+// the Claim and Boost taps now): in a BROWSER, if window.open returns
+// null (blocked, or a WebView with no popup support), the claim is
+// RELEASED, so a later tap that day may retry. A blocked open did
+// nothing, so releasing is safe — the synchronous Set check still
+// prevents two opens inside one tap. The old Popunder helper never
+// released because an injected script cannot be un-injected.
 // In the APP there is no return value to check (a navigation has no
 // result), so the claim is KEPT — fail closed, one attempt per tap
 // event per day, even if no browser was available to open it. (No
@@ -211,7 +220,8 @@ export function openSmartLinkOnTap(event: SmartLinkTapEvent, inApp: boolean): bo
   const popup = window.open(SMARTLINK_URL, '_blank', 'noopener,noreferrer');
   if (!popup) {
     // Nothing opened — release the claim so a later tap that day may
-    // retry (see header for why this differs from popunderOnTap).
+    // retry (see header for why this differs from the old tap-fired
+    // Popunder, which never released a claim).
     releaseClaim(key);
     return false;
   }
