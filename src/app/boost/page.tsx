@@ -16,6 +16,7 @@ import {
 } from '@/lib/api/boostApi';
 import { fetchCoinBalance, createCoinsBoost, notifyCoinsChanged } from '@/lib/api/strikeApi';
 import { firePopunderOnTap } from '@/lib/popunderOnTap';
+import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import { CoinIcon } from '@/components/CoinBalance';
 import { fetchUserPosts } from '@/lib/api/postApi';
 import { fetchUserReels } from '@/lib/api/reelApi';
@@ -414,6 +415,23 @@ function BoostPage() {
       setFormError('Not enough Coins — claim your daily Strike to earn more.');
       return;
     }
+    // OWNER ORDER Dec 7 11:06 ("Claim aur Boost dono par"): the
+    // Adsterra SmartLink (Smartlink_1, placement 32628651) opens ONCE
+    // on the Boost click — the Popunder itself does not serve
+    // (Adsterra-side issue, ticket #162555770). Opened synchronously
+    // inside the tap handler, BEFORE the API call, so the browser
+    // still counts it as the user's gesture. openSmartLinkOnTap is
+    // website-only (never in the app) and opens at most once per tap
+    // event; if it does not open, the Boost still proceeds. It runs
+    // FIRST, before the Popunder trigger below, so a Popunder failure
+    // can never swallow the SmartLink open.
+    // NOTE: this page is app-gated, so inApp is always true here and
+    // this call can never fire while the gate stands — only the Claim
+    // tap can open the SmartLink in practice (see REPORT.md).
+    openSmartLinkOnTap(
+      { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
+      inApp,
+    );
     // OWNER ORDER Dec 5 00:18 ("Jesi hai Boost or click krrrei ga
     // fr wahi popunder Wala ad"): the Popunder ad (Popunder_1,
     // placement 32631302) shows ONCE on the Boost click — and ONLY

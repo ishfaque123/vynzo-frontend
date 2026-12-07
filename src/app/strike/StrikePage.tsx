@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import { firePopunderOnTap } from '@/lib/popunderOnTap';
+import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import { CoinIcon } from '@/components/CoinBalance';
 import {
@@ -86,6 +87,17 @@ export default function StrikePage() {
 
   async function handleClaim() {
     if (!status?.canClaim || claiming) return;
+    // OWNER ORDER Dec 7 11:06 ("Claim aur Boost dono par"): the
+    // Adsterra SmartLink (Smartlink_1, placement 32628651) opens ONCE
+    // on the Daily Claim tap — the Popunder itself does not serve
+    // (Adsterra-side issue, ticket #162555770). Opened synchronously
+    // inside the tap handler, BEFORE the API call, so the browser
+    // still counts it as the user's gesture. openSmartLinkOnTap is
+    // website-only (never in the app) and opens at most once per tap
+    // event; if it does not open, the Claim still proceeds. It runs
+    // FIRST, before the Popunder trigger below, so a Popunder failure
+    // can never swallow the SmartLink open.
+    openSmartLinkOnTap({ kind: 'claim' }, inApp);
     // OWNER ORDER Dec 5 00:18 ("Smart Popunder ka click"): the
     // Popunder ad (Popunder_1, placement 32631302) shows ONCE on the
     // Daily Claim tap — and ONLY on this tap. Fired synchronously
