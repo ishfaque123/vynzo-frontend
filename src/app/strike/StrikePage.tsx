@@ -92,9 +92,10 @@ export default function StrikePage() {
     // on the Daily Claim tap — the Popunder itself does not serve
     // (Adsterra-side issue, ticket #162555770). Opened synchronously
     // inside the tap handler, BEFORE the API call, so the browser
-    // still counts it as the user's gesture. openSmartLinkOnTap is
-    // website-only (never in the app) and opens at most once per tap
-    // event; if it does not open, the Claim still proceeds. It runs
+    // still counts it as the user's gesture. openSmartLinkOnTap opens
+    // at most once per tap event — in a browser via a new tab, in the
+    // Frianzo app via the external browser (see smartLinkOnTap.ts);
+    // if it does not open, the Claim still proceeds. It runs
     // FIRST, before the Popunder trigger below, so a Popunder failure
     // can never swallow the SmartLink open.
     openSmartLinkOnTap({ kind: 'claim' }, inApp);

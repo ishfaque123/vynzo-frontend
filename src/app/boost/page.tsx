@@ -420,14 +420,14 @@ function BoostPage() {
     // on the Boost click — the Popunder itself does not serve
     // (Adsterra-side issue, ticket #162555770). Opened synchronously
     // inside the tap handler, BEFORE the API call, so the browser
-    // still counts it as the user's gesture. openSmartLinkOnTap is
-    // website-only (never in the app) and opens at most once per tap
-    // event; if it does not open, the Boost still proceeds. It runs
+    // still counts it as the user's gesture. openSmartLinkOnTap opens
+    // at most once per tap event — in the Frianzo app via the external
+    // browser (owner order Dec 7 ~15:01 PKT, "Haan, app mein bhi
+    // kholo"); if it does not open, the Boost still proceeds. It runs
     // FIRST, before the Popunder trigger below, so a Popunder failure
     // can never swallow the SmartLink open.
     // NOTE: this page is app-gated, so inApp is always true here and
-    // this call can never fire while the gate stands — only the Claim
-    // tap can open the SmartLink in practice (see REPORT.md).
+    // this call always takes the in-app path (external browser).
     openSmartLinkOnTap(
       { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
       inApp,
