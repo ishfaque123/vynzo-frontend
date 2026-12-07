@@ -9,7 +9,9 @@ import { useAuth } from '@/lib/auth/useAuth';
 /**
  * Adsterra Popunder trigger — Popunder_1, placement 32631302
  * (Mainstream, Active, site frianzo.online). Owner order 2026-12-03
- * 14:40 ("Abhai lga oo"): Popunder, WEBSITE-ONLY.
+ * 14:40 ("Abhai lga oo"): Popunder, WEBSITE-ONLY — extended into the
+ * Frianzo app WebView by owner order 2026-12-07 22:08 PKT ("Fix kroo
+ * os rok koo khatam kroo", remove the block).
  *
  * RE-ENABLED 2026-12-07 (owner order Dec 7 21:42 PKT: "No issue lga
  * doo, jab tak payments profiles wala issue fix nahi hota tab tak
@@ -31,15 +33,23 @@ import { useAuth } from '@/lib/auth/useAuth';
  * is on.
  *
  * Guards (all must pass before the unit script loads):
- *   1. WEBSITE-ONLY — the Frianzo app is a pure WebView wrapper loading
- *      https://frianzo.online, so website code runs inside the app too.
- *      The app injects `window.FrianzoNative` into every page
- *      (see src/lib/useInFrianzoApp.ts); the popunder NEVER loads while
- *      that bridge is present. The check must RESOLVE first
- *      (checked === true) — before it resolves, nothing fires, so the
- *      popunder can never leak into the app on a slow first paint.
- *      This is the same fail-closed direction as AdUnit.tsx ("assume
- *      app until checked, so no ad flashes").
+ *   1. CHECK MUST RESOLVE FIRST — the in-app check
+ *      (src/lib/useInFrianzoApp.ts) must resolve (checked === true)
+ *      before anything fires, so nothing fires on a slow first paint
+ *      or during SSR. The WEBSITE-ONLY guard is GONE: owner order
+ *      2026-12-07 22:08 PKT ("Fix kroo os rok koo khatam kroo") removed
+ *      the `!inApp` requirement, so the popunder now fires inside the
+ *      Frianzo app WebView too (the app is a pure WebView wrapper
+ *      loading https://frianzo.online, and the app injects
+ *      `window.FrianzoNative` into every page). Same once-per-day cap
+ *      and same first-pointerdown gating apply in the app. Two honest
+ *      caveats, both from the Dec 7 in-app investigation: in the app
+ *      there is no background tab, so the pop opens Chrome in the
+ *      FOREGROUND and yanks the user out of the app; and the WebView
+ *      navigation chain (window.open degrading to a top-level
+ *      navigation → handleUrl → Chrome) is unproven until the owner's
+ *      live tap test passes. Adsterra serving is not guaranteed
+ *      either (14 impressions in 14 days, ticket #162555770 open).
  *   2. ONCE PER USER PER PAKISTAN CALENDAR DAY — the Adsterra panel
  *      exposes NO frequency setting for this unit, so this guard is the
  *      only frequency control: the unit script is injected at most once
@@ -87,8 +97,10 @@ import { useAuth } from '@/lib/auth/useAuth';
  * Placement-policy note: src/components/Adsterra.tsx says never to put
  * ads on chat/DM screens and src/lib/adsterraSnippets.ts used to say
  * "do NOT add popunders". The owner's 2026-12-03 14:40 order reverses
- * both for THIS unit only (website-only, trigger pages above). Do not
- * extend it to other pages or formats without a fresh explicit order.
+ * both for THIS unit only (website-only at first, trigger pages above);
+ * his 2026-12-07 22:08 PKT order ("Fix kroo os rok koo khatam kroo")
+ * extends it into the Frianzo app WebView too. Do not extend it to
+ * other pages or formats without a fresh explicit order.
  */
 
 /** localStorage key prefix — one popunder script load per user per PK day, max. */
@@ -116,13 +128,10 @@ export function popunderDayKey(date: Date = new Date()): string {
  */
 export function shouldFirePopunder(args: {
   checked: boolean;
-  inApp: boolean;
   active: boolean;
   dayAlreadyUsed: boolean;
 }): boolean {
-  return (
-    args.checked && !args.inApp && args.active && !args.dayAlreadyUsed
-  );
+  return args.checked && args.active && !args.dayAlreadyUsed;
 }
 
 /**
@@ -197,7 +206,7 @@ export function injectSnippetIntoHead(snippet: string): void {
  * (the SmartLink owns those taps — see header).
  */
 export function AdsterraPopunderTrigger({ active }: { active: boolean }) {
-  const { checked, inApp } = useInFrianzoAppChecked();
+  const { checked } = useInFrianzoAppChecked();
 
   useEffect(() => {
     const snippet = ADSTERRA_SNIPPETS.popunder;
@@ -205,7 +214,6 @@ export function AdsterraPopunderTrigger({ active }: { active: boolean }) {
     if (
       !shouldFirePopunder({
         checked,
-        inApp,
         active,
         dayAlreadyUsed: popunderDayUsed(),
       })
@@ -226,7 +234,7 @@ export function AdsterraPopunderTrigger({ active }: { active: boolean }) {
       window.removeEventListener('pointerdown', onFirstInteraction, {
         capture: true,
       });
-  }, [checked, inApp, active]);
+  }, [checked, active]);
 
   return null;
 }
