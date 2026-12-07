@@ -158,6 +158,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8689135580842158"
           crossOrigin="anonymous"
         />
+        {/*
+          Monetag site-ownership verification meta tag (2026-12-08, site ID
+          3611830). Verification ONLY — no Monetag ad code is installed and
+          no Monetag format is enabled. File verification was not possible:
+          Monetag's file is named sw.js, which is already the site's own
+          service worker (frianzo-shell-v4); overwriting it would break
+          offline shell caching and the black-screen boot watchdog.
+        */}
+        <meta name="monetag" content="a42b1c9014b1d051b8d7787415a91e1c" />
       </head>
       <body>
         <OfflineServiceWorker />
