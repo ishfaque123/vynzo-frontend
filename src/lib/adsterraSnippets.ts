@@ -59,13 +59,34 @@ export const ADSTERRA_SNIPPETS = {
 <div id="container-bd53bf64edbd2d4a41d2dce1586ecebb"></div>`,
 
   /**
-   * Social Bar — placement 31872374. RE-ENABLED 2026-12-03 23:59 on the
-   * owner's order. Snippet restored from git history (commit 7f2e1fd —
-   * the real panel code live before the Oct 23 removal). The panel unit
-   * was resubmitted Dec 4 00:19 on the owner's order and is now Active,
-   * so it will serve ads once this push is live.
+   * Social Bar — placement 31872374.
+   *
+   * TEMPORARILY REMOVED 2026-12-07 22:54 PKT on the owner's urgent order
+   * ("filhal Social Bar ko remove kar dein, phir jab neeche ho jaye phir
+   * again add karo" — remove it for now, add it back when it goes to the
+   * bottom). The Social Bar script injects a fixed iframe (position:
+   * fixed, z-index 2147483647, top 10px, 410x150px) that covers ALL top
+   * navigation buttons on phones, so no top button can be tapped. The
+   * Adsterra panel has NO position setting (verified Dec 7 22:30 PKT),
+   * and Adsterra support (Paul, ticket #162555770) has been asked to
+   * move the placement to the BOTTOM. Until Paul confirms that, the bar
+   * stays off so navigation works again. RE-ADD CONDITION: Paul/Adsterra
+   * confirms the placement is changed to the bottom — then restore the
+   * snippet below (one line).
+   *
+   * History: snippet restored from git history (commit 7f2e1fd) and
+   * re-enabled Dec 3 23:59 on the owner's order; panel unit resubmitted
+   * Dec 4 00:19 and is Active.
+   *
+   * Original snippet (panel code, keep verbatim for the restore):
+   *   <script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>
+   *
+   * While this constant is empty, AdsterraSlot renders nothing (it
+   * returns null when snippet.trim() is empty) — no script loads, no
+   * iframe is created. Emptying it is the kill switch, same pattern as
+   * the Popunder.
    */
-  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
+  socialBar: ``,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
