@@ -7,7 +7,6 @@ import { getSocket } from '@/lib/socket';
 import { useAuth } from '@/lib/auth/useAuth';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Avatar from '@/components/Avatar';
-import { AdsterraBanner } from '@/components/Adsterra';
 
 function formatConversationTime(dateStr: string) {
   const diffMs = Date.now() - new Date(dateStr).getTime();
@@ -424,9 +423,6 @@ export default function MessagesPage() {
           />
         </div>
       </div>
-
-      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 320x50 on the Messages list, below the search box. */}
-      <AdsterraBanner size="320x50" className="flex justify-center px-4 py-2" />
 
       {requestCount > 0 && (
         <Link href="/messages/requests" className="flex items-center justify-between border-b px-4 py-3 hover:bg-slate-50">

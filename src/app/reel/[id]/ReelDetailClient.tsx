@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { fetchReelById } from '@/lib/api/reelApi';
 import FeedReelCard from '@/components/FeedReelCard';
-import { AdsterraBanner } from '@/components/Adsterra';
 
 // Single-reel page client: renders the reel the server already seeded
 // (public fetch, so it works for logged-out viewers too) inside the
@@ -49,9 +48,6 @@ export default function ReelDetailClient({ initialReel, reelId }: { initialReel?
           Open in Reels
         </Link>
       </div>
-
-      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 320x50 on the reel detail page, below the reel. */}
-      <AdsterraBanner size="320x50" className="mt-4 flex justify-center" />
     </main>
   );
 }

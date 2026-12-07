@@ -6,7 +6,6 @@ import Link from 'next/link';
 import PostCard from '@/components/PostCard';
 import FeedReelCard from '@/components/FeedReelCard';
 import ShareModal from '@/components/ShareModal';
-import { AdsterraBanner } from '@/components/Adsterra';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -92,9 +91,6 @@ export default function TagPage() {
           {items.length} {items.length === 1 ? 'post' : 'posts'}
         </p>
       </div>
-
-      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 300x250 on the tag page, below the tag header. */}
-      <AdsterraBanner size="300x250" className="mb-6 flex justify-center" />
 
       {loading ? (
         <div className="flex justify-center py-12">

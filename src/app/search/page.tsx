@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import VerifiedBadge from '@/components/VerifiedBadge';
-import { AdsterraBanner } from '@/components/Adsterra';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -112,9 +111,6 @@ export default function SearchPage() {
           )}
         </div>
       </div>
-
-      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 320x50 on Search, below the search box. */}
-      <AdsterraBanner size="320x50" className="mt-4 flex justify-center" />
 
       {debouncedQuery && (
         <div className="mt-4 flex items-center gap-6">

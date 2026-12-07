@@ -15,7 +15,6 @@ import Avatar from '@/components/Avatar';
 import { useAuth } from '@/lib/auth/useAuth';
 import { AdsterraPopunderTrigger } from '@/components/AdsterraPopunderTrigger';
 import { saveOfflineNotifications, getOfflineNotifications } from '@/lib/offline/feedCache';
-import { AdsterraBanner } from '@/components/Adsterra';
 
 interface Actor {
   id: string;
@@ -910,9 +909,6 @@ export default function NotificationsPage() {
           </button>
         ))}
       </div>
-
-      {/* Adsterra banner (owner order 2026-12-04, $25/30-day target): 300x250 on Notifications, below the filters. */}
-      <AdsterraBanner size="300x250" className="my-4 flex justify-center px-4" />
 
       <div className="flex flex-col gap-0.5">
         {visibleGroups.map((g) => {
