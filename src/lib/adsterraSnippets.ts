@@ -61,24 +61,25 @@ export const ADSTERRA_SNIPPETS = {
   /**
    * Social Bar — placement 31872374.
    *
-   * TEMPORARILY REMOVED 2026-12-07 22:54 PKT on the owner's urgent order
-   * ("filhal Social Bar ko remove kar dein, phir jab neeche ho jaye phir
-   * again add karo" — remove it for now, add it back when it goes to the
-   * bottom). The Social Bar script injects a fixed iframe (position:
-   * fixed, z-index 2147483647, top 10px, 410x150px) that covers ALL top
-   * navigation buttons on phones, so no top button can be tapped. The
-   * Adsterra panel has NO position setting (verified Dec 7 22:30 PKT),
-   * and Adsterra support (Paul, ticket #162555770) has been asked to
-   * move the placement to the BOTTOM. Until Paul confirms that, the bar
-   * stays off so navigation works again. RE-ADD CONDITION: Paul/Adsterra
-   * confirms the placement is changed to the bottom — then restore the
-   * snippet below (one line).
+   * RE-ADDED 2026-12-08 23:02 PKT on the owner's order ("Fr lga oo na
+   * socialbar ads"). Adsterra agent Tina said on Dec 8 ~17:43 PKT that
+   * she updated the panel settings so the bar appears at the BOTTOM
+   * CENTER of the page. That claim is NOT live-verified — the position
+   * is controlled by Adsterra's server-side config for this unit, NOT
+   * by this code (this file only loads the unit script; the script
+   * injects a fixed iframe with the position from its config). The
+   * Dec 7 bug was a fixed iframe at top:10px, z-index 2147483647,
+   * covering ALL top navigation buttons on phones. Final proof must be
+   * a real phone screenshot on the live site after deploy: top buttons
+   * must all tap, and the bar must sit at the bottom. If the bar still
+   * covers the top buttons, empty this constant again (kill switch).
    *
    * History: snippet restored from git history (commit 7f2e1fd) and
    * re-enabled Dec 3 23:59 on the owner's order; panel unit resubmitted
-   * Dec 4 00:19 and is Active.
+   * Dec 4 00:19 and is Active. Temporarily removed Dec 7 22:54 (empty
+   * snippet) because the top-positioned iframe blocked navigation.
    *
-   * Original snippet (panel code, keep verbatim for the restore):
+   * Original snippet (panel code, keep verbatim):
    *   <script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>
    *
    * While this constant is empty, AdsterraSlot renders nothing (it
@@ -86,7 +87,7 @@ export const ADSTERRA_SNIPPETS = {
    * iframe is created. Emptying it is the kill switch, same pattern as
    * the Popunder.
    */
-  socialBar: ``,
+  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
