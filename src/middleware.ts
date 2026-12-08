@@ -210,7 +210,288 @@ function buildCsp(nonce: string): string {
   ].join('; ');
 }
 
-export function middleware(request: NextRequest) {
+// Share-link lookup for the middleware status decision below.
+// Returns { path, permanent } for a confirmed-valid code, null when the
+// code is confirmed invalid/expired, or undefined when the API could not
+// be reached or its answer could not be trusted (unresolved — the
+// caller must answer 503, never 200).
+// Status matters: the share API answers a genuinely invalid code with
+// HTTP 404 + JSON {success:false} — that is a CONFIRMED invalid code
+// (null). Any other failure (5xx, other 4xx, or an unparseable body) is
+// UNRESOLVED (undefined): a 500 body also carries success:false and
+// must never be read as "invalid".
+// Redirect permanence differs by target type (SEO, 2026-12-03 —
+// ChatGPT pre-production check). Post/reel destinations are immutable:
+// the code maps to a UUID that never changes and is never reassigned,
+// and ShareLink has NO expiry column and NO update/delete code path
+// (shareService.ts, schema.prisma ShareLink: code, targetType,
+// targetId, createdAt only) — so 308 is correct. A profile destination
+// is /u/<username>, and usernames CAN change (graduated change ladder
+// with cooldown, backend userService.ts), so a cached 308 could keep
+// pointing at a renamed username — or at a username later taken by
+// someone else. Profile links therefore use a temporary 302.
+type ShareTarget = { path: string; permanent: boolean };
+
+async function resolveShareTarget(
+  code: string,
+): Promise<ShareTarget | null | undefined> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await fetch(`${API_URL}/api/share/${encodeURIComponent(code)}`, {
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      let result: any = null;
+      try {
+        result = await res.json();
+      } catch {
+        return undefined;
+      }
+      if (!result?.success) {
+        return res.status === 404 ? null : undefined;
+      }
+      if (!res.ok) return undefined;
+      if (result.data?.type === 'profile') {
+        return { path: `/u/${result.data.username}`, permanent: false };
+      }
+      if (result.data?.type === 'reel') {
+        return { path: `/reel/${result.data.reelId}`, permanent: true };
+      }
+      if (result.data?.type === 'post') {
+        return { path: `/post/${result.data.postId}`, permanent: true };
+      }
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+// Tag-emptiness check for the middleware status decision below.
+// Returns true when the API positively confirms the tag has no visible
+// posts or reels, false when it has any, or null when the API could not
+// be reached (unresolved — the caller must answer 503, never 200).
+// A non-2xx here genuinely means API failure: the tag endpoint never
+// 404s for an unknown tag, it returns 200 with empty arrays
+// (backend tagService.getTagContent). The viewer's cookies are
+// forwarded so a logged-in viewer sees exactly what the browser would
+// show them.
+async function isTagEmpty(
+  tag: string,
+  cookieHeader: string | null,
+): Promise<boolean | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await fetch(`${API_URL}/api/tags/${encodeURIComponent(tag)}`, {
+        signal: controller.signal,
+        ...(cookieHeader ? { headers: { cookie: cookieHeader } } : {}),
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data?.success) return null;
+      const posts = Array.isArray(data?.data?.posts) ? data.data.posts : [];
+      const reels = Array.isArray(data?.data?.reels) ? data.data.reels : [];
+      return posts.length === 0 && reels.length === 0;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return null;
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Minimal static 404 page for the middleware status decisions below.
+// The app has no custom not-found.tsx, so this carries the same plain
+// message the page used to render — now with the correct 404 status.
+function staticNotFound(message: string): NextResponse {
+  const res = new NextResponse(
+    `<!doctype html><html><head><title>Not found | Frianzo</title><meta name="robots" content="noindex"></head><body><p style="padding:2rem;text-align:center;color:#64748b;font-family:system-ui,sans-serif">${escapeHtml(message)}</p></body></html>`,
+    { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } },
+  );
+  res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  return res;
+}
+
+// Minimal static 503 page for the middleware status decisions below.
+// An UNRESOLVED lookup (API timeout/failure) is a temporary error, not
+// a missing page and not a page at all: Google retries a 503 and does
+// not index the response, while a 200 on an unvalidated page recreates
+// the soft-404 problem this fix exists to remove (ChatGPT
+// pre-production check, 2026-12-03). Retry-After tells crawlers and
+// browsers when to come back.
+function staticServiceUnavailable(message: string): NextResponse {
+  const res = new NextResponse(
+    `<!doctype html><html><head><title>Temporarily unavailable | Frianzo</title><meta name="robots" content="noindex"></head><body><p style="padding:2rem;text-align:center;color:#64748b;font-family:system-ui,sans-serif">${escapeHtml(message)}</p></body></html>`,
+    {
+      status: 503,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'Retry-After': '60',
+      },
+    },
+  );
+  res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  return res;
+}
+
+// Android WebView detection (2026-12-03, ChatGPT round-3 check): the
+// default Android WebView UA carries "wv" as a STANDALONE token, e.g.
+// "(Linux; Android 13; TECNO SPARK 20 Pro+ Build/TP1A.220624.014; wv)
+// AppleWebKit/537.36 ...". Match it as a token, not a substring: "wv"
+// must be bounded on both sides by a non-alphanumeric character (or
+// the start/end of the string), so "SomeWvToken" or "wvxyz" in some
+// other product token does NOT exempt a request. Case-insensitive.
+// (JS regex: with the /i flag, [^a-z0-9] also excludes A-Z.) A false
+// positive only keeps traffic on the apex (harmless); a false negative
+// would redirect the app.
+const WEBVIEW_UA_TOKEN = /(?:^|[^a-z0-9])wv(?:[^a-z0-9]|$)/i;
+
+function isAndroidWebView(userAgent: string | null): boolean {
+  if (!userAgent) return false;
+  return WEBVIEW_UA_TOKEN.test(userAgent);
+}
+
+export async function middleware(request: NextRequest) {
+  // Canonical host (SEO, 2026-12-03): the apex domain frianzo.online
+  // serves the same site as www with no redirect, so Google sees every
+  // page twice with self-referencing relative canonicals — GSC "Duplicate
+  // without user-selected canonical" (279 URLs, the biggest exclusion
+  // group). Redirect the apex to www permanently, preserving path and
+  // query. Only the exact apex host is redirected (localhost and preview
+  // hosts are untouched). This runs before the nonce/CSP work below.
+  //
+  // WebView exemption (2026-12-03, zero-risk): the native Android app
+  // loads the apex origin in a WebView, and localStorage / IndexedDB /
+  // service-worker caches are scoped per origin — they do NOT move to
+  // www. Redirecting the app would reset its cached feed, cached reel
+  // videos, theme, chat wallpapers and other on-device state (login
+  // itself is safe: the session cookie is Domain=.frianzo.online, so
+  // it is sent to both hosts). The app's WebView always sends the
+  // default UA, which contains the "wv" token — Chrome for Android
+  // never does, and the app never sets a custom UA (verified in
+  // MainActivity.kt; minSdk 24 = Android 7+, so every supported device
+  // sends "wv", and Android 16 UA reduction preserves it). The match
+  // is boundary-aware and case-insensitive (see isAndroidWebView
+  // below): "wv" must appear as a standalone token, so "SomeWvToken"
+  // or "wvxyz" in some other product token does NOT exempt a request.
+  // A false positive only keeps some non-Google traffic on the apex
+  // (harmless), while a false negative would redirect the app.
+  // Googlebot's UA has no "wv", so the SEO fix is unaffected — Google
+  // still gets the 301 and consolidates on www. (X-Requested-With is
+  // NOT used as a signal: Google deprecated it for WebView in 2023
+  // and it is no longer sent unless the app opts in.)
+  const host =
+    request.headers.get('host')?.split(':')[0] ?? request.nextUrl.hostname;
+  const isWebView = isAndroidWebView(request.headers.get('user-agent'));
+  // Android App Links verification fetches
+  // https://frianzo.online/.well-known/assetlinks.json from the exact
+  // host the manifest declares (apex) — a 301 to www would break
+  // re-verification for new installs, so /.well-known/ is never
+  // redirected. The file is served by this same deployment on both
+  // hosts and carries no indexed content, so the SEO fix is
+  // unaffected. (2026-12-03, ChatGPT round-3 deep-link check.)
+  const isWellKnown = request.nextUrl.pathname.startsWith('/.well-known/');
+  const { pathname } = request.nextUrl;
+  // Trailing-slash normalisation (SEO, 2026-12-08 — ChatGPT review of
+  // Fix 1). next.config.js sets skipTrailingSlashRedirect, so the
+  // built-in 308 (/:path+/ -> /:path+) no longer runs before middleware;
+  // the slash is stripped here instead, combined with the apex -> www
+  // redirect into ONE hop: apex /blog/ -> 301
+  // https://www.frianzo.online/blog (slash stripped, query preserved).
+  // www / localhost / WebView keep the same 308 to the slash-less path
+  // on the same host they had from the built-in redirect. The root "/"
+  // is never stripped. The WebView and /.well-known/ exemptions still
+  // apply: a WebView request stays on the apex host (308 to the
+  // slash-less apex path), and /.well-known/ is never redirected to www.
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    const cleanPath = pathname.replace(/\/+$/, '') || '/';
+    // Build the target with the plain WHATWG URL, NOT
+    // request.nextUrl.clone(): NextURL re-adds a trailing slash in
+    // toString() when the ORIGINAL url had one (its internal
+    // trailingSlash flag, parsed in analyze(), survives a pathname
+    // assignment — formatNextPathnameInfo re-appends '/'), so a cloned
+    // NextURL would redirect back to the slashed URL and loop.
+    const url = new URL(request.url);
+    url.pathname = cleanPath;
+    if (host === 'frianzo.online' && !isWebView && !isWellKnown) {
+      url.hostname = 'www.frianzo.online';
+      url.protocol = 'https:';
+      url.port = '';
+      return NextResponse.redirect(url, 301);
+    }
+    return NextResponse.redirect(url, 308);
+  }
+  if (host === 'frianzo.online' && !isWebView && !isWellKnown) {
+    const url = request.nextUrl.clone();
+    url.hostname = 'www.frianzo.online';
+    url.protocol = 'https:';
+    url.port = '';
+    return NextResponse.redirect(url, 301);
+  }
+
+  // 404 / redirect / 503 statuses for /s/ and /tag/ (SEO, 2026-12-03): the
+  // root loading.tsx streams every dynamic page as 200 before the page
+  // renders, so notFound() and redirect() inside a page can only change
+  // the streamed CONTENT, never the status — Google would keep seeing
+  // soft 404s (verified in staging: 404 page content served as 200).
+  // These two routes therefore decide their status here, before any
+  // rendering. A CONFIRMED invalid code / CONFIRMED empty tag returns
+  // 404; an UNRESOLVED lookup (API timeout/failure) returns 503 with
+  // Retry-After — never a 200 page, which would recreate the soft-404
+  // problem. The pages keep their own notFound()/redirect() as a
+  // fallback for prefetch requests (which skip middleware).
+  if (pathname.startsWith('/s/') && pathname.length > 3) {
+    const code = decodeURIComponent(pathname.slice(3).split('/')[0]);
+    if (code) {
+      const target = await resolveShareTarget(code);
+      if (target) {
+        return NextResponse.redirect(
+          new URL(target.path, request.url),
+          target.permanent ? 308 : 302,
+        );
+      }
+      if (target === null) {
+        return staticNotFound('This link is invalid or has expired.');
+      }
+      return staticServiceUnavailable(
+        'This link is temporarily unavailable. Please try again in a moment.',
+      );
+    }
+  }
+  if (pathname.startsWith('/tag/') && pathname.length > 5) {
+    const tag = decodeURIComponent(pathname.slice(5).split('/')[0]).replace(/^#/, '');
+    if (tag) {
+      const empty = await isTagEmpty(tag, request.headers.get('cookie'));
+      if (empty === true) {
+        return staticNotFound(`No posts yet for #${tag}.`);
+      }
+      if (empty === null) {
+        return staticServiceUnavailable(
+          'Tags are temporarily unavailable. Please try again in a moment.',
+        );
+      }
+    }
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
 
   const requestHeaders = new Headers(request.headers);

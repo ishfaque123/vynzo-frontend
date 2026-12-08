@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { articles, getArticle, type BlogImage } from '@/lib/blog';
+import {
+  articles,
+  getArticle,
+  readingMinutesFor,
+  type BlogArticle,
+  type BlogImage,
+} from '@/lib/blog';
 
 const SITE_URL = 'https://www.frianzo.online';
 
@@ -81,7 +87,17 @@ export default async function BlogArticlePage({
   const article = getArticle(slug);
   if (!article) notFound();
 
-  const others = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  // "Related guides": the article's curated related slugs first
+  // (2-4, by topic), falling back to the newest other articles only
+  // when an article has no related slugs set.
+  const related = (article.relatedSlugs ?? [])
+    .map((s) => getArticle(s))
+    .filter((a): a is BlogArticle => !!a && a.slug !== article.slug)
+    .slice(0, 4);
+  const others =
+    related.length > 0
+      ? related
+      : articles.filter((a) => a.slug !== article.slug).slice(0, 3);
 
   const articleJsonLd = {
     '@context': 'https://schema.org',
@@ -89,6 +105,7 @@ export default async function BlogArticlePage({
     headline: article.title,
     description: article.description,
     datePublished: article.date,
+    ...(article.updated ? { dateModified: article.updated } : {}),
     mainEntityOfPage: `${SITE_URL}/blog/${article.slug}`,
     image: article.cover ? article.cover.src : `${SITE_URL}/logo.png`,
     author: { '@type': 'Organization', name: 'Frianzo', url: SITE_URL },
@@ -100,11 +117,30 @@ export default async function BlogArticlePage({
     },
   };
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: article.title,
+        item: `${SITE_URL}/blog/${article.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 text-slate-700">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <p className="mb-4 text-sm">
         <Link href="/blog" className="text-sky-700 hover:underline">
@@ -116,7 +152,9 @@ export default async function BlogArticlePage({
         {article.title}
       </h1>
       <p className="mb-8 text-xs uppercase tracking-wide text-slate-400">
-        {formatDate(article.date)} · {article.readingMinutes} min read · By the
+        {formatDate(article.date)}
+        {article.updated ? ` · Updated ${formatDate(article.updated)}` : ''} ·{' '}
+        {readingMinutesFor(article)} min read · By the
         Frianzo team
       </p>
 
@@ -153,7 +191,7 @@ export default async function BlogArticlePage({
       </div>
 
       <h2 className="mb-3 mt-12 text-lg font-semibold text-slate-900">
-        More from the blog
+        Related guides
       </h2>
       <ul className="list-disc space-y-2 pl-5">
         {others.map((a) => (

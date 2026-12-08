@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { articles } from '@/lib/blog';
+import { articles, readingMinutesFor } from '@/lib/blog';
 
 const SITE_URL = 'https://www.frianzo.online';
 
@@ -49,7 +49,7 @@ export default function BlogIndexPage() {
         {sorted.map((a) => (
           <article key={a.slug} className="border-b border-slate-200 pb-8">
             <p className="mb-1 text-xs uppercase tracking-wide text-slate-400">
-              {formatDate(a.date)} · {a.readingMinutes} min read
+              {formatDate(a.date)} · {readingMinutesFor(a)} min read
             </p>
             <h2 className="mb-2 text-xl font-semibold text-slate-900">
               <Link href={`/blog/${a.slug}`} className="hover:underline">

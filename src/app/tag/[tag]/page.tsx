@@ -1,144 +1,91 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { cache } from 'react';
+import TagPageClient, { type TagFeedItem } from './TagPageClient';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import Link from 'next/link';
-import PostCard from '@/components/PostCard';
-import FeedReelCard from '@/components/FeedReelCard';
-import ShareModal from '@/components/ShareModal';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+type TagApiResponse = {
+  success?: boolean;
+  data?: { posts?: any[]; reels?: any[] };
+};
 
-type FeedItem =
-  | { kind: 'post'; at: number; data: any }
-  | { kind: 'reel'; at: number; data: any };
+// Fetch the tag's items server-side, exactly as the browser would see
+// them: the viewer's own cookies are forwarded, so a logged-in viewer
+// sees their friends-only posts too and a guest sees only public ones.
+// Returns null on any fetch or API failure (fail soft — the client page
+// then renders and fetches in the browser, exactly as before). Returns
+// an empty array only when the API positively confirms the tag has no
+// visible posts or reels. Cached per request: generateMetadata and the
+// page share one lookup.
+const fetchTagItems = cache(async (tag: string): Promise<TagFeedItem[] | null> => {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const cookieHeader = (await cookies()).toString();
+      const res = await fetch(`${API_URL}/api/tags/${encodeURIComponent(tag)}`, {
+        signal: controller.signal,
+        ...(cookieHeader ? { headers: { cookie: cookieHeader } } : {}),
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as TagApiResponse;
+      if (!data?.success) return null;
+      const merged: TagFeedItem[] = [
+        ...((data.data?.posts ?? []).map((p: any) => ({
+          kind: 'post' as const,
+          at: new Date(p.createdAt).getTime(),
+          data: p,
+        })) as TagFeedItem[]),
+        ...((data.data?.reels ?? []).map((r: any) => ({
+          kind: 'reel' as const,
+          at: new Date(r.createdAt).getTime(),
+          data: r,
+        })) as TagFeedItem[]),
+      ].sort((a, b) => b.at - a.at);
+      return merged;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return null;
+  }
+});
 
-export default function TagPage() {
-  const params = useParams();
-  const rawTag = params.tag as string;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tag: string }>;
+}) {
+  const { tag: rawTag } = await params;
   const tag = decodeURIComponent(rawTag || '').replace(/^#/, '');
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState<any>(null);
-  const [sharePostId, setSharePostId] = useState<string | null>(null);
+  // The 404 status must be decided here, not in the page: the root
+  // loading.tsx streams the shell as 200 before the page renders, so a
+  // notFound() in the page alone renders the 404 page with a 200 status
+  // (SEO, 2026-12-03). An empty tag has no content to index: answer a
+  // real 404. Google re-checks 404s, so the tag becomes indexable on its
+  // own once someone posts with it.
+  const items = await fetchTagItems(tag);
+  if (items !== null && items.length === 0) notFound();
+  return {
+    title: { absolute: `#${tag} | Frianzo` },
+    description: `Posts and reels tagged #${tag} on Frianzo.`,
+  };
+}
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`${API_URL}/api/tags/${encodeURIComponent(tag)}`, { credentials: 'include' })
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success) {
-          const merged: FeedItem[] = [
-            ...(res.data.posts || []).map((p: any) => ({
-              kind: 'post' as const,
-              at: new Date(p.createdAt).getTime(),
-              data: p,
-            })),
-            ...(res.data.reels || []).map((r: any) => ({
-              kind: 'reel' as const,
-              at: new Date(r.createdAt).getTime(),
-              data: r,
-            })),
-          ].sort((a, b) => b.at - a.at);
-          setItems(merged);
-        }
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+export default async function TagPage({
+  params,
+}: {
+  params: Promise<{ tag: string }>;
+}) {
+  const { tag: rawTag } = await params;
+  const tag = decodeURIComponent(rawTag || '').replace(/^#/, '');
 
-    fetch(`${API_URL}/api/users/me`, { credentials: 'include' })
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success) setCurrentUser(res.data.user || res.data);
-      })
-      .catch(() => {});
-  }, [tag]);
+  // generateMetadata already 404s on an empty tag; this is a guard for
+  // direct renders.
+  const items = await fetchTagItems(tag);
+  if (items !== null && items.length === 0) notFound();
 
-  function handleReactionChange(postId: string, reaction: string | null, count: number) {
-    setItems((prev) =>
-      prev.map((it) =>
-        it.kind === 'post' && it.data.id === postId
-          ? { ...it, data: { ...it.data, myReaction: reaction, likeCount: count } }
-          : it
-      )
-    );
-  }
-
-  function handleUpdated(postId: string, content: string) {
-    setItems((prev) =>
-      prev.map((it) =>
-        it.kind === 'post' && it.data.id === postId ? { ...it, data: { ...it.data, content } } : it
-      )
-    );
-  }
-
-  function handleDeleted(postId: string) {
-    setItems((prev) => prev.filter((it) => !(it.kind === 'post' && it.data.id === postId)));
-  }
-
-  const sharePost = sharePostId
-    ? items.find((it) => it.kind === 'post' && it.data.id === sharePostId)?.data
-    : null;
-
-  return (
-    <div className="mx-auto max-w-xl px-4 py-6">
-      <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-3xl font-bold text-blue-600">
-          #
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900">#{tag}</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {items.length} {items.length === 1 ? 'post' : 'posts'}
-        </p>
-      </div>
-
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" />
-        </div>
-      ) : items.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-          <p className="text-lg font-semibold text-slate-800">No posts yet</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Be the first to post with #{tag}
-          </p>
-          <Link
-            href="/"
-            className="mt-4 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-          >
-            Back to feed
-          </Link>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {items.map((it) =>
-            it.kind === 'post' ? (
-              <PostCard
-                key={`post-${it.data.id}`}
-                post={it.data}
-                currentUser={currentUser}
-                onReactionChange={handleReactionChange}
-                onToggleComments={(postId: string) => {
-                  window.location.href = `/post/${postId}`;
-                }}
-                onShare={(postId: string) => setSharePostId(postId)}
-                onUpdated={handleUpdated}
-                onDeleted={handleDeleted}
-              />
-            ) : (
-              <FeedReelCard key={`reel-${it.data.id}`} reel={it.data} />
-            )
-          )}
-        </div>
-      )}
-
-      {sharePostId && (
-        <ShareModal
-          postId={sharePostId}
-          initialShareCode={sharePost?.shareCode ?? null}
-          onClose={() => setSharePostId(null)}
-        />
-      )}
-    </div>
-  );
+  return <TagPageClient tag={tag} initialItems={items} />;
 }
