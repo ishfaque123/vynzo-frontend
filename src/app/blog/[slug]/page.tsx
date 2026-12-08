@@ -10,6 +10,52 @@ import {
 
 const SITE_URL = 'https://www.frianzo.online';
 
+// Inline links in article text use [label](url) syntax. Internal
+// /blog/... links render as Next Links, everything else as plain
+// anchors. Any other text is rendered as-is — no HTML is ever
+// injected, so article content cannot break out of its paragraph.
+function renderRichText(text: string, keyPrefix: string) {
+  const parts: React.ReactNode[] = [];
+  const re = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let i = 0;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    const key = `${keyPrefix}-${i++}`;
+    const [, label, href] = m;
+    if (href.startsWith('/')) {
+      parts.push(
+        <Link key={key} href={href} className="text-sky-700 hover:underline">
+          {label}
+        </Link>,
+      );
+    } else {
+      parts.push(
+        <a
+          key={key}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sky-700 hover:underline"
+        >
+          {label}
+        </a>,
+      );
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+function slugifyHeading(heading: string): string {
+  return heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
 }
@@ -132,6 +178,47 @@ export default async function BlogArticlePage({
     ],
   };
 
+  // FAQ schema is derived from the visible "Frequently asked
+  // questions" section, so the structured data can never drift from
+  // what the reader sees. The section's paragraphs alternate
+  // question / answer; only emit the schema when that shape holds.
+  const faqSection = article.sections.find(
+    (s) => s.heading === 'Frequently asked questions',
+  );
+  const faqPairs: { question: string; answer: string }[] = [];
+  if (faqSection && faqSection.paragraphs.length >= 2 && faqSection.paragraphs.length % 2 === 0) {
+    let ok = true;
+    for (let i = 0; i < faqSection.paragraphs.length; i += 2) {
+      if (!faqSection.paragraphs[i].trim().endsWith('?')) {
+        ok = false;
+        break;
+      }
+      faqPairs.push({
+        question: faqSection.paragraphs[i],
+        answer: faqSection.paragraphs[i + 1],
+      });
+    }
+    if (!ok) faqPairs.length = 0;
+  }
+  const faqJsonLd =
+    faqPairs.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faqPairs.map((p) => ({
+            '@type': 'Question',
+            name: p.question,
+            acceptedAnswer: { '@type': 'Answer', text: p.answer },
+          })),
+        }
+      : null;
+
+  const tocHeadings = article.tableOfContents
+    ? article.sections
+        .map((s) => s.heading)
+        .filter((h): h is string => !!h && h !== 'Related guides')
+    : [];
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 text-slate-700">
       <script
@@ -142,6 +229,12 @@ export default async function BlogArticlePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
       <p className="mb-4 text-sm">
         <Link href="/blog" className="text-sky-700 hover:underline">
           ← All articles
@@ -160,19 +253,72 @@ export default async function BlogArticlePage({
 
       {article.cover && <BlogFigure image={article.cover} eager />}
 
+      {tocHeadings.length > 0 && (
+        <nav className="mb-8 rounded-lg bg-slate-100 px-5 py-4">
+          <p className="mb-2 text-sm font-semibold text-slate-900">In this guide</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {tocHeadings.map((h) => (
+              <li key={h}>
+                <a
+                  href={`#${slugifyHeading(h)}`}
+                  className="text-sky-700 hover:underline"
+                >
+                  {h}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
       {article.sections.map((section, i) => (
         <section key={i}>
           {section.heading && (
-            <h2 className="mb-2 mt-8 text-lg font-semibold text-slate-900">
+            <h2
+              id={slugifyHeading(section.heading)}
+              className="mb-2 mt-8 text-lg font-semibold text-slate-900"
+            >
               {section.heading}
             </h2>
           )}
           {section.image && <BlogFigure image={section.image} />}
           {section.paragraphs.map((p, j) => (
             <p key={j} className="mb-4">
-              {p}
+              {renderRichText(p, `p-${i}-${j}`)}
             </p>
           ))}
+          {section.table && (
+            <div className="mb-6 overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    {section.table.headers.map((h, k) => (
+                      <th
+                        key={k}
+                        className="border border-slate-300 bg-slate-100 px-3 py-2 text-left font-semibold text-slate-900"
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {section.table.rows.map((row, r) => (
+                    <tr key={r}>
+                      {row.map((cell, c) => (
+                        <td
+                          key={c}
+                          className="border border-slate-300 px-3 py-2 align-top"
+                        >
+                          {renderRichText(cell, `t-${i}-${r}-${c}`)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       ))}
 

@@ -4,10 +4,18 @@ export interface BlogImage {
   credit?: string;
 }
 
+export interface BlogTable {
+  headers: string[];
+  rows: string[][];
+}
+
 export interface BlogSection {
   heading: string | null;
   paragraphs: string[];
   image?: BlogImage;
+  // Optional table rendered after the section's paragraphs. Cell text
+  // supports the same [label](url) inline-link syntax as paragraphs.
+  table?: BlogTable;
 }
 
 export interface BlogArticle {
@@ -22,6 +30,9 @@ export interface BlogArticle {
   // revised after publication. Only set with a real edit — never invent
   // a date. Shown as "Updated ..." and as dateModified in the schema.
   updated?: string;
+  // Show a "In this guide" table of contents built from the section
+  // headings. Opt-in per article — off by default.
+  tableOfContents?: boolean;
   cover?: BlogImage;
   sections: BlogSection[];
 }
@@ -1572,39 +1583,84 @@ export const articles: BlogArticle[] = [
     description:
       'The Frianzo Dashboard in plain words: the Analytics cards for Views, Earnings, Engagement and Follows, the daily views chart, your top performing content, and the Other tools section — plus how a creator actually uses these numbers.',
     date: '2026-11-22',
+    updated: '2026-12-08',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'how-boost-works-frianzo', 'frianzo-referrals-explained'],
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Posting on instinct works for a while, but creators who grow steadily share one habit: they look at their numbers. The Frianzo Dashboard, which you will find in Settings, gathers your account\u2019s performance into one place — how many people watched, how they responded, whether your audience is growing, and which of your posts did the heavy lifting. This article explains each part of the Dashboard in plain words, and finishes with how to actually use it without becoming obsessed with it.',
+          'Posting on instinct works for a while, but creators who grow steadily share one habit: they look at their numbers. The Frianzo Dashboard, which you will find in Settings under Professional Dashboard, gathers your account\u2019s performance into one place — how many people watched, how they responded, whether your audience is growing, and which of your posts did the heavy lifting. This article explains each part of the Dashboard in plain words, and finishes with how to actually use it without becoming obsessed with it.',
+        ],
+      },
+      {
+        heading: 'How to open it',
+        paragraphs: [
+          'Open Settings, then tap Professional Dashboard. The page has four tabs — Analytics, Content, Community and Interactions — and this article covers the Analytics tab, where the numbers live. The Content tab shows the same top-performing item described below.',
         ],
       },
       {
         heading: 'The four cards and the ranges',
         paragraphs: [
-          'At the top of the Analytics view sit four cards: Views, Earnings, Engagement and Follows. Views counts how much your content was watched; Engagement covers how people responded to it; Follows shows the new followers the period brought you; Earnings shows what your activity earned. Each card carries a change indicator — an upward or downward arrow against the previous period — so you can see direction, not just totals.',
-          'Above the cards you choose the range: the last 7 days, 30 days or 90 days. Short ranges show you the effect of recent changes; longer ranges show the real trend underneath the daily noise. Under the cards, a smaller row gives your totals for Likes, Comments, Shares and Content posted, which together explain the Engagement card — a rise driven by shares means something different from a rise driven by likes.',
+          'At the top of the Analytics view sit four cards: Views, Earnings, Engagement and Follows. Above the cards you choose the range: the last 7 days, 30 days or 90 days. Short ranges show you the effect of recent changes; longer ranges show the real trend underneath the daily noise.',
+          'Views counts how much your content was watched in the range. Engagement counts how people responded — likes, comments and shares added together. Follows shows the new followers the period brought you. Earnings shows what your activity earned, in dollars. Views, Engagement and Follows each carry a change indicator — an upward or downward arrow against the previous period of the same length, marked "vs previous 7 (or 30, or 90) days". Earnings has no change indicator and no chart: for the full earnings detail, the card sends you to the Monetization page instead.',
         ],
+        table: {
+          headers: ['Card', 'What it counts', 'Change indicator?'],
+          rows: [
+            ['Views', 'Total views of your posts and reels', 'Yes — vs previous period'],
+            ['Earnings', 'Dollars earned in the range', 'No — open Monetization for detail'],
+            ['Engagement', 'Likes + comments + shares', 'Yes — vs previous period'],
+            ['Follows', 'New followers in the range', 'Yes — vs previous period'],
+          ],
+        },
       },
       {
         heading: 'The daily views chart',
         paragraphs: [
-          'Below the cards is a chart of your views day by day across the selected range. Its real value appears when you tap a day: you see that day\u2019s exact number, and you can connect it to what you actually did — the reel you posted that morning, the day you posted nothing, the weekend your audience is most active.',
-          'Creators who use this well stop guessing about timing. Post for a few weeks, then read the chart: the pattern of your own audience\u2019s busy days is sitting there, and it is more reliable than any generic advice about the best time to post.',
+          'Below the cards is a chart of your views day by day across the selected range — one point per day, in your phone\u2019s local time. Tap a point and you see that day\u2019s exact number, and you can connect it to what you actually did — the reel you posted that morning, the day you posted nothing, the weekend your audience is most active. Tap the Views, Engagement or Follows card to switch the chart between those three; Earnings has no chart at all. If you only have one day of data, the chart says "Not enough data yet" instead of drawing a line from a single point.',
+          'The chart tells you which days were busy — not which hour to post. A Tuesday peak means Tuesdays work for you; it says nothing about 8 PM versus 10 AM, because the chart has no hours in it at all. For the best hour, test posting times the way our guide [The best time to post on Frianzo (and how to find your own)](/blog/best-time-to-post-on-frianzo) describes. What the chart is genuinely good for is the weekly pattern: post for a few weeks, then read which days keep rising — that pattern is more reliable than any generic advice about timing.',
+          'Under the chart, a Breakdown section splits the number you are looking at: for views, Post views against Reel views; for engagement, Likes against Comments against Shares. A rise driven by shares means something different from a rise driven by likes — shares are people sending your work to others, which is the strongest signal the chart can show you.',
         ],
       },
       {
         heading: 'Top performing content',
         paragraphs: [
-          'The Content section of the Dashboard shows your top performing posts and reels — the pieces your audience responded to most. This is the most actionable list on the page. Look for the pattern across your top items: a topic, a format, a length, a style of opening. Whatever repeats there is what your audience is telling you they want more of.',
-          'The reverse lesson matters too. If a type of post you enjoy making never appears in your top content, that is information, not failure — make it less often, or remake it in the style of the things that do perform. Your Dashboard cannot tell you what to create, but it is very good at telling you what your audience already loves.',
+          'Below the chart, the Content block shows one thing: your single best-performing post or reel by views in the selected range, with its thumbnail and view count. Tap it to open it. There is no ranked list — one winner only — so the question to ask is simple: what did that one piece do that the others did not? Look for the pattern in that one winner: a topic, a format, a length, a style of opening.',
+          'The reverse lesson matters too. If a type of post you enjoy making never becomes that one winner, that is information, not failure — make it less often, or remake it in the style of the things that do perform. Your Dashboard cannot tell you what to create, but it is very good at telling you what your audience already loves.',
         ],
       },
       {
         heading: 'Other tools in one place',
         paragraphs: [
-          'The Dashboard also gathers the rest of your creator tools in an Other tools section, so you are not hunting through menus: Ads Manager, where your boosts live; Monetization, for your earnings and referrals; Referrals themselves; the Leaderboard; Account Status, where you can check your account\u2019s standing; Achievements; and Weekly Goals. Think of the Dashboard as the front desk of your account — the numbers up top, and every office you might need down the hall.',
+          'The Dashboard also gathers the rest of your creator tools nearby. Below the Content block is an Other section with four tiles: Ads Manager, where your boosts live; Monetization, for your earnings and referrals; Settings; and Other tools. That last tile opens the full list: Referrals, the Leaderboard, Account Status, where you can check your account\u2019s standing, Achievements, and Weekly Goals. Think of the Dashboard as the front desk of your account — the numbers up top, and every office you might need down the hall.',
+          'If your monetisation is unlocked, the Dashboard also shows your referral progress — how many of the 25 referrals you have, with a button to copy your referral link.',
+        ],
+      },
+      {
+        heading: 'What the Dashboard does not show',
+        paragraphs: [
+          'Three things creators often go looking for are not here. The Dashboard does not track saves, it does not track profile visits, and it does not list every post with its own numbers — only the single top performer. If a guide tells you to check saves or profile visits, you cannot do that here yet. Judge a post\u2019s pull by the new followers it brings instead: views without follows means the content entertains but the profile does not convert, and the fix is in your bio and pinned posts, not in posting more.',
+        ],
+      },
+      {
+        heading: 'A worked example',
+        paragraphs: [
+          'This is an example with made-up numbers, to show how the pieces fit together. Ayesha posts a cooking reel on Tuesday and a photo on Thursday. On the 30-day range, her Views card reads 12,400, up 18% on the previous 30 days, and the chart shows a clear peak on Tuesdays. She taps the Tuesday point: 1,200 views that day, against 300 on an average day. The Breakdown says most of it is Reel views, driven by shares. The Content block shows the Tuesday reel as her top performer, with 1,200 views. Her conclusion is not "post more" — it is "post the Tuesday-style reel again next Tuesday, and try the same recipe format on Saturday to see whether the day or the recipe did the work."',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Where is the Dashboard?',
+          'Open Settings, then tap Professional Dashboard. The numbers in this article live on the Analytics tab.',
+          'Why does Earnings have no chart or change arrow?',
+          'Earnings is a simple total for the range. The chart and the change arrows cover Views, Engagement and Follows only — for the full earnings detail, the card sends you to the Monetization page.',
+          'Does the Dashboard show saves or profile visits?',
+          'No. It shows views, engagement (likes, comments and shares), new followers and earnings — plus your single top-performing post or reel. Saves and profile visits are not tracked here.',
+          'What time zone is the chart in?',
+          'The days on the chart follow your phone\u2019s local time. A point labelled Tuesday is your Tuesday, wherever you are.',
+          'Why does the chart say "Not enough data yet"?',
+          'The chart needs more than one day of data to draw a line. Post for a few days and come back — a single point cannot show a trend.',
         ],
       },
       {
@@ -1612,6 +1668,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'A workable rhythm: check the Dashboard once or twice a week, not once an hour. Compare ranges — this 30 days against the previous 30 — rather than mourning single slow days, which happen to everyone. Post consistently for a few weeks before judging any change, because one viral reel or one quiet week will lie to you in opposite directions.',
           'Above all, let the numbers inform the work, not replace it. The Dashboard tells you what happened; your job is still to make things worth watching. Creators who grow do both — they create with heart and review with clear eyes — and the Dashboard exists to make the reviewing part take five minutes instead of a spreadsheet.',
+          'When the numbers point somewhere, the next step lives in another guide: [How Boost works on Frianzo](/blog/how-boost-works-frianzo) if you want to promote a post that is already working, [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works) for earnings and the 25-referral requirement, and [Frianzo referrals explained](/blog/frianzo-referrals-explained) for the referral progress the Dashboard shows.',
         ],
       },
     ],
@@ -1620,22 +1677,38 @@ export const articles: BlogArticle[] = [
     slug: 'best-free-social-media-apps-2026',
     title: 'Best free social media apps in 2026',
     description:
-      'Compare the best free social media apps in 2026, including Instagram, TikTok, Facebook, YouTube and Frianzo. Find the right app for your needs.',
+      'Compare the best free social media apps in 2026, including Instagram, TikTok, Facebook, YouTube, WhatsApp and Frianzo. What each one is best at, what it costs you, and how to pick the right one.',
     date: '2026-12-03',
+    updated: '2026-12-08',
+    tableOfContents: true,
     relatedSlugs: ['frianzo-vs-tiktok', 'getting-started-with-frianzo', 'grow-0-to-10000-followers'],
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Every social app says it is free. Most of them are — to join. The real question is what you get for free, what you pay for with your attention, and which app actually fits what you want to do. This guide compares the biggest free social apps of 2026 honestly: what each one is best at, where it falls short, and how to pick the right one for you.',
+          'Every social app says it is free. Most of them are — to join. The real question is what you get for free, what you pay for with your attention, and which app actually fits what you want to do. This guide compares the biggest free social apps of 2026 honestly: what each one is best at, where it falls short, and how to pick the right one for you. One note before we start: Frianzo is the app we make, so its section below is our own description — judge the rest of the list on its own terms. Figures in this guide are dated where they come from, because app numbers go stale fast.',
         ],
       },
       {
         heading: 'The short answer',
         paragraphs: [
-          'Best all-rounder: Instagram — photos, reels, stories and messages in one place. Best for short video: TikTok — one of the strongest discovery platforms for new creators. Best for friends and family: Facebook — the largest audience on earth, groups included. Best for watching and learning: YouTube — long video plus Shorts, and the best search. Best for close friends: Snapchat — private snaps, stories and AR filters. Best for news and conversation: X — fast, text-first, and still where news breaks. Best for calm text posting: Threads — a calmer-feeling place to write short posts. Best small app with creator earning: Frianzo — posts, reels and chat, free, with a real path for small creators to earn.',
+          'Best all-rounder: Instagram — photos, reels, stories and messages in one place. Best for short video: TikTok — one of the strongest discovery platforms for new creators. Best for friends and family: Facebook — still the largest social network by users, groups included. Best for watching and learning: YouTube — long video plus Shorts, and the best search. Best for close friends: Snapchat — private snaps, stories and AR filters. Best for news and conversation: X — fast, text-first, and still where news breaks. Best for calm text posting: Threads — a calmer-feeling place to write short posts. Best for messaging: WhatsApp — the app almost everyone in Pakistan already has. Best small app with creator earning: Frianzo — posts, reels and chat, free, with a real path for small creators to earn.',
           'If you only want one app, Instagram or TikTok will cover most people. If you are a creator trying to grow from zero, read the whole list — the smaller apps are where a new account can still be seen.',
         ],
+        table: {
+          headers: ['App', 'Best for', 'Creator earning', 'Good to know'],
+          rows: [
+            ['Instagram', 'One app for everything', 'Subscriptions, gifts, bonuses — invite-only for most', 'Ads and suggested posts fill the feed'],
+            ['TikTok', 'Fast discovery', 'Creator Rewards — 10,000 followers, not in Pakistan', 'Trends move in days'],
+            ['Facebook', 'Family and groups', 'In-stream ads where available; varies by country', 'Organic reach for pages is low'],
+            ['YouTube', 'Learning and long-term search', 'Partner Program — 1,000 subscribers and watch-time bar', 'Long video takes the most effort'],
+            ['Snapchat', 'Close friends', 'Spotlight rewards — invite-based', 'Almost nothing lasts'],
+            ['X', 'News as it happens', 'Ad revenue share for Premium subscribers', 'The loudest app on this list'],
+            ['Threads', 'Calm short posts', 'No creator payout program yet', 'Ads arrived in 2025'],
+            ['WhatsApp', 'Messaging everyone you know', 'No creator payouts — business use instead', 'Around 100 million users in Pakistan'],
+            ['Frianzo', 'Being seen as a small creator', 'Monetisation after 25 referrals, $25 minimum payout', 'Small community — thousands, not billions'],
+          ],
+        },
       },
       {
         heading: '1. Instagram — the all-rounder',
@@ -1647,21 +1720,21 @@ export const articles: BlogArticle[] = [
       {
         heading: '2. TikTok — the discovery machine',
         paragraphs: [
-          'TikTok remains the best place on the internet for a brand-new creator to be found. Its For You feed shows videos based on what people actually watch, not on who they follow — so a first video from an unknown account can reach thousands of people overnight. No other app does discovery this well.',
+          'TikTok remains one of the best places on the internet for a brand-new creator to be found. Its For You feed shows videos based on what people actually watch, not on who they follow — so a first video from an unknown account can reach thousands of people overnight. No other app does discovery this well.',
           'The trade-off is speed. Trends move in days, and the app is built to keep you scrolling. It is free to join, supported by ads, with optional in-app purchases (coins for gifts). If your goal is to grow an audience fast with short video, TikTok is still the benchmark every other app copies.',
         ],
       },
       {
         heading: '3. Facebook — the biggest room',
         paragraphs: [
-          'Facebook has about 3.1 billion monthly users — roughly 40% of everyone on Earth. For keeping up with family, local communities, school and work groups, and buying and selling nearby, nothing else comes close. Groups are its quiet strength: there is a group for almost every interest, town and profession.',
+          'Facebook last reported 3.07 billion monthly users in December 2023; Meta no longer publishes a Facebook-only figure, so treat any newer number you see as an estimate. For keeping up with family, local communities, school and work groups, and buying and selling nearby, nothing else comes close. Groups are its quiet strength: there is a group for almost every interest, town and profession.',
           'The trade-off is that Facebook feels crowded and older than the other apps here, and organic reach for pages has fallen for years. It is free, funded by advertising. If your audience is family, neighbours and local community, Facebook is still the first place to be.',
         ],
       },
       {
         heading: '4. YouTube — the library',
         paragraphs: [
-          'YouTube is the second most-visited website in the world and the best place to learn anything by video. Long tutorials, documentaries and music sit next to Shorts, its short-video format, so one app covers both deep watching and quick scrolling. Because YouTube is also a search engine, a good video can keep bringing viewers for years — something no feed-based app offers.',
+          'YouTube is one of the most-visited websites in the world and the best place to learn anything by video. Long tutorials, documentaries and music sit next to Shorts, its short-video format, so one app covers both deep watching and quick scrolling. Because YouTube is also a search engine, a good video can keep bringing viewers for years — something no feed-based app offers.',
           'The trade-off is effort: good long video takes more time to make than a photo or a 30-second clip. It is free with ads; YouTube Premium removes ads and adds downloads for a monthly fee. If you want your content to be found months from now, not just today, YouTube is unmatched.',
         ],
       },
@@ -1676,22 +1749,37 @@ export const articles: BlogArticle[] = [
         heading: '6. X — the news wire',
         paragraphs: [
           'X (formerly Twitter) is where news breaks first. Short text posts, threads, live spaces and fast replies make it the best app for following an event as it happens, arguing about it, and finding people who care about the same niche you do.',
-          'The trade-off is the tone: it is the loudest and most argumentative app on this list, and its user base has shrunk while Threads has grown. It is free with ads; X Premium adds longer posts, editing and verification. If you care about real-time conversation and news, X is still the place.',
+          'The trade-off is the tone: it is the loudest and most argumentative app on this list, and it has had a rockier few years, with several reports of a shrinking user base, while Threads has grown past 500 million monthly users. It is free with ads; X Premium adds longer posts, editing and verification. If you care about real-time conversation and news, X is still the place.',
         ],
       },
       {
         heading: '7. Threads — the calm feed',
         paragraphs: [
-          'Threads is Meta\u2019s text-first app, built as the calmer alternative to X. Short posts, photos, carousels and links, with a feed that feels less angry than its rival. It has grown fast — around 500 million monthly users — because signing up takes seconds for anyone with an Instagram account.',
-          'The trade-off is that it is still young: fewer features, less news, and ads are only now arriving. It is free. If you like writing short posts and want a friendlier crowd than X, Threads is worth your time.',
+          'Threads is Meta\u2019s text-first app, built as the calmer alternative to X. Short posts, photos, carousels and links, with a feed that feels less angry than its rival. It has grown fast — more than 500 million monthly users, announced by Meta in June 2026 — because signing up takes seconds for anyone with an Instagram account.',
+          'The trade-off is that it is still young: fewer features, less news, and ads, which opened to all advertisers in April 2025 and now run for all users. There is no creator payout program on Threads yet — it earns Meta money from advertisers, not from paying posters. It is free. If you like writing short posts and want a friendlier crowd than X, Threads is worth your time.',
         ],
       },
       {
-        heading: '8. Frianzo — the small app where creators can earn',
+        heading: '8. WhatsApp — the one everyone already has',
         paragraphs: [
-          'Frianzo is the smallest app on this list, and that is exactly the point. It is a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play. On a giant app, a new creator is one account among billions. On Frianzo, a new creator\u2019s reel can still reach the whole community.',
-          'What makes it different for creators is the earning path. Frianzo\u2019s monetisation opens after 25 referrals, with a $25 minimum payout — a real, reachable target for a small creator, not a million-view threshold. The full earning process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost, and verified accounts get a blue tick with the first month free, then Rs 400/month. Posts, reels, chat and voice notes all work in the app and on the web at frianzo.online, and the app is free on Google Play.',
+          'WhatsApp is not a social feed, and that is why it belongs on this list. It is the messaging app almost every Pakistani already has — Meta says more than 3 billion people use it each month, and Pakistan\u2019s telecom regulator put the country\u2019s WhatsApp users at around 100 million in November 2026. Chats, voice notes, calls, groups, channels and Status cover most of what people actually do with their phones every day.',
+          'The trade-off is that WhatsApp is private by design: there is no public discovery, no For You feed, and no way for a stranger to find your work unless someone shares it. Channels and Status give creators a small public window, and many Pakistani sellers run their whole business through WhatsApp — but as a place to be discovered, it is the weakest app here. It is free, with no ads in chats. If you want to reach people you know, start here; if you want to reach people you do not know, pair it with a public app.',
+        ],
+      },
+      {
+        heading: '9. Frianzo — the small app where creators can earn',
+        paragraphs: [
+          'Frianzo is the smallest app on this list, and that is exactly the point. It is a free social app for posts, reels and chat, with more than 11,000 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). On a giant app, a new creator is one account among billions. On Frianzo, a new creator\u2019s reel can still be seen by a large part of the community.',
+          'What makes it different for creators is the earning path. Frianzo\u2019s monetisation opens after 25 referrals, with a $25 minimum payout — a real, reachable target for a small creator, not a million-view threshold. Applications are subject to review, and no payment is needed to qualify. The full earning process is explained in our guide [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works). Creators can also promote posts with Boost (200 Coins for one hour, earned free on Daily Strike), and verified accounts get a blue tick with the first month free, then Rs 400/month. Posts, reels, chat and voice notes all work in the app and on the web at frianzo.online, and the app is free on Google Play.',
           'The honest trade-off is size: the audience is thousands, not billions, and the app is still growing. If you want the biggest possible audience today, pick Instagram or TikTok. If you want a real chance to be seen, to grow with a community, and to earn as a small creator, Frianzo is worth trying alongside them.',
+        ],
+      },
+      {
+        heading: 'Earning, payouts and age limits',
+        paragraphs: [
+          'Creator payouts are where the apps differ most — and where Pakistani creators get the most surprises. YouTube\u2019s Partner Program asks for 1,000 subscribers plus 4,000 watch hours in a year or 10 million Shorts views in 90 days; from 1 February 2027, new applicants will need 8,000 watch hours or 20 million Shorts views instead. TikTok\u2019s Creator Rewards Program asks for 10,000 followers and 100,000 views in 30 days, for videos over a minute — but it only runs in eight countries, and Pakistan is not one of them. Instagram and Facebook do not pay most creators per view at all; their money comes through subscriptions, gifts and bonuses that are mostly invite-only, and availability varies by country.',
+          'Getting the money to Pakistan is a second hurdle. PayPal does not officially serve Pakistan, so creators here usually receive international payments through Payoneer or Wise, where available, and withdraw to a local bank account. Local buyers and clients pay by JazzCash, Easypaisa or bank transfer. Before chasing any program, check its official country list — the thresholds are only half the story.',
+          'Age limits are simpler: most apps on this list require users to be at least 13, and TikTok and YouTube both restrict what younger accounts can do. If an app is for a child, use its supervised or family settings rather than a full account. And on data: video-heavy apps burn the most — YouTube and TikTok first — while WhatsApp and Facebook use noticeably less, which matters on a small data package.',
         ],
       },
       {
@@ -1708,7 +1796,7 @@ export const articles: BlogArticle[] = [
         heading: 'Frequently asked questions',
         paragraphs: [
           'Which social media app is completely free?',
-          'All eight apps in this list are free to join and use. They earn money from advertising and optional paid features — none of them charges you to post, watch, or message.',
+          'All nine apps in this list are free to join and use. They earn money from advertising and optional paid features — none of them charges you to post, watch, or message.',
           'Which free social app is best for creators?',
           'TikTok for fast discovery, YouTube for long-term income, Instagram for the biggest all-round audience. For a new creator who wants to be seen and to start earning early, a smaller app like Frianzo is the easiest place to begin.',
           'Is Frianzo free?',
@@ -1726,7 +1814,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'Related guides',
         paragraphs: [
-          'Keep reading on Frianzo: "How to grow your first 1,000 followers on Frianzo" (frianzo.online/blog/grow-first-1000-followers), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), and "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo).',
+          'Keep reading on Frianzo: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers), [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works), and [How Boost works on Frianzo](/blog/how-boost-works-frianzo).',
         ],
       },
     ],
@@ -1737,6 +1825,7 @@ export const articles: BlogArticle[] = [
     description:
       'A realistic guide to growing from 0 to 10,000 followers. Learn how to choose a niche, improve your profile, create better reels, and build an engaged audience.',
     date: '2026-12-04',
+    updated: '2026-12-08',
     relatedSlugs: ['grow-first-1000-followers', 'getting-started-with-frianzo', 'frianzo-dashboard-for-creators'],
     sections: [
       {
@@ -1749,9 +1838,18 @@ export const articles: BlogArticle[] = [
       {
         heading: 'The short answer',
         paragraphs: [
-          '0 to 100 followers: friends, family and your first real posts. Post every day for two weeks and reply to every comment. 100 to 1,000 followers: find the one format that works for you and repeat it. Reels are the fastest discovery format. 1,000 to 5,000 followers: run a series, post on a schedule, and start collaborating with creators your size. 5,000 to 10,000 followers: cross-post to a second app and borrow other people\u2019s audiences — guests, duets, collabs and shoutouts. The shortcut most creators miss: grow on a small app at the same time. On a giant app you are one account among billions. On a small app like Frianzo, a new creator\u2019s posts have a better chance of being seen — and earning can start earlier.',
+          '0 to 100 followers: friends, family and your first real posts. Post every day for two weeks and reply to every comment. 100 to 1,000 followers: find the one format that works for you and repeat it. Reels are the fastest discovery format. 1,000 to 5,000 followers: run a series, post on a schedule, and start collaborating with creators your size. 5,000 to 10,000 followers: cross-post to a second app and borrow other people\u2019s audiences — guests, duets, collabs and shoutouts. The shortcut most creators miss: grow on a small app at the same time, where a new account has a better chance of being seen.',
           'There is no trick that skips the work. But there is a wrong way to do the work, and this guide will keep you off it.',
         ],
+        table: {
+          headers: ['Stage', 'Followers', 'Your main job'],
+          rows: [
+            ['Stage 1', '0 to 100', 'Post daily for two weeks, reply to every comment'],
+            ['Stage 2', '100 to 1,000', 'Find your one format and repeat it'],
+            ['Stage 3', '1,000 to 5,000', 'Run a series, keep a schedule, collaborate'],
+            ['Stage 4', '5,000 to 10,000', 'Borrow other audiences and cross-post'],
+          ],
+        },
       },
       {
         heading: '1. Pick one niche and one promise',
@@ -1771,14 +1869,14 @@ export const articles: BlogArticle[] = [
         heading: '3. Stage 1: 0 to 100 followers — get the engine running',
         paragraphs: [
           'Your first hundred followers will mostly be people who already know you. That is fine — they are your seed audience. Tell your friends, put your profile link in your WhatsApp status and your other social bios, and post every day for the first two weeks.',
-          'Do not judge your content by views yet. At this stage, one post a day is the goal: it teaches you how to film, edit and caption quickly, and it gives the feed enough material to learn who likes your content. Reply to every single comment. When your account is tiny, every comment is gold — it doubles your comment count and it turns casual viewers into people who remember you.',
+          'Do not judge your content by views yet. At this stage, one post a day is the goal: it teaches you how to film, edit and caption quickly, and it gives the feed enough material to learn who likes your content. Reply to every single comment. When your account is tiny, every comment is gold — it doubles your comment count and it turns casual viewers into people who remember you. After these two weeks, settle into three to five posts a week — the daily pace is a launch sprint, not a forever rule.',
         ],
       },
       {
         heading: '4. Stage 2: 100 to 1,000 followers — find what works',
         paragraphs: [
           'Somewhere between 100 and 1,000 followers, the work changes. You stop posting at random and start looking for patterns. After twenty or thirty posts, check which three got the most views, saves and shares. That is your format. Make more of it. If you want a Frianzo-only version of this stage, our guide "How to grow your first 1,000 followers on Frianzo" walks through the same first 1,000 steps on Frianzo alone.',
-          'Short video is the fastest discovery format on every app right now — reels, Shorts, TikTok clips. The feed shows short video from accounts people do not follow yet, which means a single good reel can put you in front of thousands of strangers overnight. Open with the payoff, not the setup: the punchline first, the question first, the most surprising frame first. Add captions — most people watch with the sound off — and keep it tight: 15 to 30 seconds is the sweet spot for a new account.',
+          'Short video is the fastest discovery format on every app right now — reels, Shorts, TikTok clips. The feed shows short video from accounts people do not follow yet, which means a single good reel can put you in front of thousands of strangers overnight. Open with the payoff, not the setup: the punchline first, the question first, the most surprising frame first. Add captions — most people watch with the sound off — and keep it tight: 15 to 30 seconds is the sweet spot for a new account. One exception: TikTok\u2019s Creator Rewards only pays for videos over one minute long, so if TikTok payouts are your goal, make longer videos there — but for discovery, short is still what travels.',
         ],
       },
       {
@@ -1793,13 +1891,13 @@ export const articles: BlogArticle[] = [
         heading: '6. Stage 4: 5,000 to 10,000 followers — borrow other audiences',
         paragraphs: [
           'The last stretch is the hardest, because your own feed alone will not get you there fast enough. You need other people\u2019s audiences. Guest on someone\u2019s video. Do a duet or a stitch. Run a joint live session. Swap shoutouts with a creator in your niche who has a similar-sized audience.',
-          'This is also the stage to open a second front: take your best posts and cross-post them to a second app. A reel that did well on TikTok will often do well as a Short or a reel on Instagram, and the same audience rarely follows you in both places. Two apps growing at once is how the final 5,000 arrive faster than the first 5,000 did.',
+          'This is also the stage to open a second front: take your best posts and cross-post them to a second app. A reel that did well on TikTok will often do well as a Short or a reel on Instagram, and the same audience rarely follows you in both places. Two apps growing at once is how the final 5,000 arrive faster than the first 5,000 did. One warning: upload the clean video file, not the version with another app\u2019s watermark on it. Instagram has said since 2021 that Reels carrying another app\u2019s watermark are recommended less often, and the rule now covers photos and carousels too.',
         ],
       },
       {
-        heading: '7. Reels: the details that decide everything',
+        heading: '7. Reels: hooks that earn the second look',
         paragraphs: [
-          'Short video decides most of your growth, so get the details right. Hook viewers in the first two seconds — that is when most people decide to stay or scroll. Film in good light, ideally daylight or a cheap ring light. Keep the camera steady, cut every dead second, and put the text on screen so the point survives even with the sound off.',
+          'The hook is the first line, and it decides almost everything. Four hooks that work in almost any niche: "3 mistakes that kill a new account", "Nobody tells beginners this about [your topic]", "I tried [thing] for 30 days — here is what happened", and "Stop doing this if you want [result]". Write the hook before you film, say it in the first two seconds, and put it on screen as text as well — most viewers watch with the sound off.',
           'Post when your audience is awake. As a starting point, test evenings first — roughly 6 to 10 PM local time for your audience. Treat that as a testing window, not a universal best time: your own analytics will tell you better than any general rule. Test morning, lunch and evening slots for two weeks, then keep the winner.',
         ],
       },
@@ -1813,7 +1911,7 @@ export const articles: BlogArticle[] = [
       {
         heading: '9. Read your numbers every week',
         paragraphs: [
-          'Once a week, look at four numbers: views per post, followers gained, saves and shares, and profile visits. Views tell you what gets seen. Saves and shares tell you what people value. Profile visits tell you whether viewers are curious enough to check you out — if views are high but profile visits are low, your content entertains but your profile does not convert, and the fix is in section 2, not in posting more. If profile visits are high but follows are still low, your bio and pinned posts are not convincing enough — tighten the promise in your bio and pin your best reel, then measure again.',
+          'Once a week, look at four numbers: views per post, followers gained, likes, comments and shares — the numbers the Dashboard actually shows. Views tell you what gets seen. Comments and shares tell you what people value. New followers tell you whether viewers liked you enough to stay. The Dashboard does not track saves or profile visits, so if a guide tells you to check those, you cannot do it here yet — judge a post\u2019s pull by the new followers it brings instead. If views are high but follows are low, your content entertains but your profile does not convert, and the fix is in section 2, not in posting more — tighten the promise in your bio and pin your best reel, then measure again.',
           'Do more of whatever your best post did. Drop whatever your worst three posts had in common. This weekly habit is the difference between creators who grow and creators who post for a year and wonder why nothing changed.',
         ],
       },
@@ -1821,8 +1919,8 @@ export const articles: BlogArticle[] = [
         heading: '10. The small-app shortcut: grow on Frianzo as well',
         paragraphs: [
           'Here is the part most growth guides skip. On Instagram or TikTok, a new account is one among billions, and the feed has no reason to show you to anyone. On a small, growing app, the opposite is true: the community is small enough that a good reel has a real chance of being seen by much of it. Results vary — a small app improves your odds, it does not guarantee them.',
-          'Frianzo is that kind of app — a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). A new creator\u2019s reel has a real chance of reaching a large part of the community there, and the growth lessons are the same ones in this guide: a clear niche, daily reels, replies to every comment. The difference is the payoff can arrive sooner — and creators can apply for Frianzo monetisation after meeting the referral requirement and the other eligibility checks. Applications are subject to review. The minimum payout is $25, a reachable target instead of a million-view threshold. The full earning process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost — paid promotion — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees followers: they put your posts in front of more people, but people still choose whether to follow.',
-          'The smart strategy is two-track: build on one big app for reach, and build on Frianzo at the same time for visibility, community and early earning. The followers you earn on the small app are real people who will follow you to the big one too.',
+          'Frianzo is that kind of app — a free social app for posts, reels and chat, with more than 11,000 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). A new creator\u2019s reel has a real chance of reaching a large part of the community there, and the growth lessons are the same ones in this guide: a clear niche, daily reels, replies to every comment. The difference is the payoff can arrive sooner — and creators can apply for Frianzo monetisation after 25 referrals and the other eligibility checks. Applications are subject to review. The minimum payout is $25, a reachable target instead of a million-view threshold. The full earning process is explained in our guide [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works). Creators can also promote posts with Boost — 200 Coins for one hour, with Coins earned free on Daily Strike — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees followers: they put your posts in front of more people, but people still choose whether to follow.',
+          'The smart strategy is two-track: build on one big app for reach, and build on Frianzo at the same time for visibility, community and early earning. The followers you earn on the small app are real people, and many of them will follow you to the big app too.',
         ],
       },
       {
@@ -1836,17 +1934,26 @@ export const articles: BlogArticle[] = [
       {
         heading: '12. How long does it really take?',
         paragraphs: [
-          'Honestly: for most creators posting 4 to 5 times a week, 0 to 1,000 takes one to three months, 1,000 to 5,000 takes another two to four months, and 5,000 to 10,000 takes two to six months more. That adds up to roughly five to thirteen months of steady work. These are illustrative estimates, not industry-wide benchmarks — how fast you grow depends on your niche, the quality of your content, how consistently you post, whether you already have an audience somewhere, and how each platform distributes your posts.',
+          'Honestly: for most creators posting 4 to 5 times a week, 0 to 1,000 takes one to three months, 1,000 to 5,000 takes another two to four months, and 5,000 to 10,000 takes two to six months more. That adds up to roughly five to thirteen months of steady work. These are illustrative estimates, not industry-wide benchmarks — how fast you grow depends on your niche, the quality of your content, how consistently you post, whether you already have an audience somewhere, and how each platform distributes your posts. Note the pace change behind those numbers: daily posting is only for the first two weeks; after that, three to five posts a week is the rhythm that lasts.',
           'Some accounts do it in three months — usually because one reel goes viral or they already had an audience somewhere else. Some take eighteen months. The creators who quit are almost always the ones who expected it in six weeks. The ones who make it are the ones who kept posting when the numbers were flat for a month, because flat months are when the algorithm is learning who your audience is.',
+        ],
+      },
+      {
+        heading: 'A 30-day starter plan',
+        paragraphs: [
+          'Days 1 to 7: pick your niche and write your one-line promise, fix your profile, and post one short video a day. Reply to every comment, even if there are only two.',
+          'Days 8 to 14: keep posting daily and watch for the pattern — which video got the most views, saves and shares? That is your format. Film three more like it.',
+          'Days 15 to 21: settle into three to five posts a week and start your first series — the same idea, repeated with a new episode each time. Spend twenty minutes a day commenting genuinely on creators in your niche.',
+          'Days 22 to 30: look at your numbers for the month. Which format won? Do more of it next month, drop the format that nobody watched, and plan one collaboration with a creator your size. That is the whole system — repeat it for a year.',
         ],
       },
       {
         heading: 'Frequently asked questions',
         paragraphs: [
           'Can you really grow to 10,000 followers from zero?',
-          'Yes — thousands of creators do it every year. It takes a clear niche, consistent short video, and usually five to thirteen months of steady posting. These are illustrative estimates — results vary with niche, content quality, consistency, existing audience and platform distribution. There is no shortcut, but there is a proven path, and this guide is that path.',
+          'Yes — thousands of creators do it every year. It takes a clear niche, consistent short video, and usually five to thirteen months of steady posting. These are illustrative estimates — results vary with niche, content quality, consistency, existing audience and platform distribution. There is no shortcut, but there is a path that works for most creators, and this guide lays it out.',
           'How many followers do you need to start earning?',
-          'It depends on the app. On YouTube and TikTok the thresholds are high — thousands of followers and millions of views. On Frianzo, creators can apply for monetisation after meeting the referral requirement and the other eligibility checks. Applications are subject to review. The minimum payout is $25, so earning can start long before 10,000 followers. Brand deals usually start appearing around 5,000 to 10,000 followers if your audience is engaged.',
+          'It depends on the app. On YouTube and TikTok the thresholds are high — thousands of followers and millions of views. On Frianzo, creators can apply for monetisation after 25 referrals and the other eligibility checks. Applications are subject to review. The minimum payout is $25, so earning can start long before 10,000 followers. Brand deals usually start appearing around 5,000 to 10,000 followers if your audience is engaged.',
           'Do hashtags still help you grow?',
           'A little. Three to five relevant hashtags help the feed understand your topic, but they will not save a weak video. Your hook, your niche and your consistency matter far more than your hashtags.',
           'Should I post on more than one app?',
@@ -1864,7 +1971,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'Related guides',
         paragraphs: [
-          'Keep reading on Frianzo: "How to grow your first 1,000 followers on Frianzo" (frianzo.online/blog/grow-first-1000-followers), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), and "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo).',
+          'Keep reading on Frianzo: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers), [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works), and [How Boost works on Frianzo](/blog/how-boost-works-frianzo).',
         ],
       },
     ],
@@ -1875,12 +1982,13 @@ export const articles: BlogArticle[] = [
     description:
       'How do creators earn money on social apps? Platform payouts, brand deals, subscriptions, tips and affiliate links — explained honestly, with real thresholds.',
     date: '2026-12-05',
+    updated: '2026-12-08',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'frianzo-monetization-how-it-works', 'how-boost-works-frianzo'],
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Every week, someone posts a screenshot of a payout from a social app, and thousands of people ask the same question: how do creators actually earn money on social apps? The honest answer is less exciting than the screenshots — and more useful. Most creators earn from several small streams at once, not one big payout, and most earn very little at first. This guide explains each real route and what it actually requires — so you can pick the route that fits your audience instead of chasing someone else\u2019s screenshot.',
+          'Every week, someone posts a screenshot of a payout from a social app, and thousands of people ask the same question: how do creators actually earn money on social apps? The honest answer is less exciting than the screenshots — and more useful. Most creators earn from several small streams at once, not one big payout, and most earn very little at first. This guide explains each real route and what it actually requires — so you can pick the route that fits your audience instead of chasing someone else\u2019s screenshot. One note up front: this is Frianzo\u2019s own blog — Frianzo is the app we make — so the Frianzo section below is our own description. The thresholds for the big apps come from their official pages, and they change often, so check the official page before you plan around any number here.',
         ],
       },
       {
@@ -1889,21 +1997,40 @@ export const articles: BlogArticle[] = [
           'Platform payouts: YouTube and TikTok pay creators a share of ad money once you pass their thresholds — but the pay per view is small and varies a lot by country. Brand deals: brands pay you to feature their product. For most mid-size creators, this is the biggest single income. Subscriptions and fan support: your most loyal followers pay a small monthly amount for extra content. Tips and gifts: viewers send small amounts during lives and on videos — small per gift, but it adds up. Affiliate links: you earn a percentage when someone buys through your link. Your own products and services: courses, presets, merch, or freelance work for your skills — usually the highest margin of all. Frianzo: a smaller app where earning can start earlier — monetisation opens after 25 referrals, with a $25 minimum payout.',
           'No single route makes you rich. Creators who earn a living combine three or four of them.',
         ],
+        table: {
+          headers: ['Route', 'Audience needed', 'Time to first dollar'],
+          rows: [
+            ['Platform payouts', 'Thousands of followers and watch time', 'Months — the slowest route'],
+            ['Brand deals', 'Around 5,000 engaged followers', 'Weeks, once brands notice you'],
+            ['Subscriptions', 'A few hundred loyal fans', 'Weeks, once fans ask for more'],
+            ['Tips and gifts', 'Regular live viewers', 'Days — small amounts at first'],
+            ['Affiliate links', 'Trust, more than size', 'Weeks, once links get clicks'],
+            ['Your own products', 'A small audience with one clear problem', 'Weeks — the highest margin'],
+            ['UGC videos for brands', 'No followers needed', 'Days to weeks'],
+            ['Frianzo monetisation', '25 referrals', 'Weeks — the lowest gate here'],
+          ],
+        },
       },
       {
         heading: '1. Platform payouts: the apps pay you a share of ad money',
         paragraphs: [
           'This is the route most beginners ask about first, and the slowest one: YouTube and TikTok share advertising money with creators, but only after you qualify — and the bar is high.',
-          'YouTube\u2019s Partner Program asks for 1,000 subscribers plus either 4,000 watch hours in the last 12 months or 10 million Shorts views in the last 90 days. Once you are in, YouTube pays you a share of the ads shown on your videos. TikTok\u2019s Creator Rewards Program, in the countries where it is available, asks for 10,000 followers and 100,000 video views in the last 30 days, and pays for videos over one minute long. Instagram and Facebook do not pay most creators per view at all.',
+          'YouTube\u2019s Partner Program has two tiers. The full tier, which pays a share of ad money, asks for 1,000 subscribers plus either 4,000 watch hours in the last 12 months or 10 million Shorts views in the last 90 days — and from 1 February 2027, new applicants will need 8,000 watch hours or 20 million Shorts views instead, after YouTube doubled the bar. A lower tier opens earlier: 500 subscribers, 3 public uploads in 90 days, and 3,000 watch hours or 3 million Shorts views unlocks fan funding (memberships, Super Chat, Super Thanks) and Shopping — but no ad revenue. TikTok\u2019s Creator Rewards Program, where it runs, asks for 10,000 followers and 100,000 video views in the last 30 days, and pays for videos over one minute long. It only runs in eight countries — the United States, United Kingdom, Germany, France, Japan, South Korea, Mexico and Brazil — and Pakistan is not one of them. Instagram and Facebook do not pay most creators per view at all.',
           'Here is the part the screenshots hide: the pay per 1,000 views is usually a few dollars at most, and it changes a lot depending on where your viewers live and what your videos are about. A million views often pays less than one brand deal. Platform payouts are real income, but they are the slowest route to your first dollar.',
         ],
       },
       {
         heading: '2. Brand deals: the biggest income for most creators',
         paragraphs: [
-          'A brand deal is simple: a company pays you to show its product to your audience. A 30-second mention in a video, a reel using their product, a post with their link. For most creators with 5,000 to 100,000 followers, brand deals pay far more than platform payouts — sometimes ten or twenty times more for a single post.',
+          'A brand deal is simple: a company pays you to show its product to your audience. A 30-second mention in a video, a reel using their product, a post with their link. For most creators with 5,000 to 100,000 followers, brand deals pay far more than platform payouts — often several times more for a single post.',
           'Brands do not only look at follower counts. They look at engagement — do your followers comment, save and share? — and at fit: does your audience match the people who buy their product? A creator with 8,000 loyal followers in one clear niche often earns more from deals than a creator with 100,000 scattered followers. Brands usually find you once your content is consistent, or you can reach out yourself with a short message, your best three posts, and your audience numbers.',
           'Two rules keep brand deals honest. First, only promote products you would actually use — your audience can tell when you are reading a script about something you have never touched. Second, always say clearly when a post is paid for. Hidden ads destroy trust and break the rules on most platforms.',
+        ],
+      },
+      {
+        heading: 'A brand-pitch message you can copy',
+        paragraphs: [
+          'You do not need a media kit to start. A short message works: "Hi, I make [your niche] videos for [your audience, e.g. students in Pakistan]. My last three reels averaged [your views] views, and my followers often ask about [product type]. I would like to make one honest video about your [product] for [your price or ask what they pay]. Here are my three best posts: [links]." Keep it under a hundred words, send it to the brand\u2019s Instagram or email, and follow up once after a week. Most brands ignore most pitches — send ten, hear back from one or two, and that is normal.',
         ],
       },
       {
@@ -1945,7 +2072,8 @@ export const articles: BlogArticle[] = [
         heading: '8. Where Frianzo fits: earning can start earlier',
         paragraphs: [
           'Big apps make you wait: thousands of followers, millions of views, and months of work before the first payout. Frianzo is built differently, because it is a smaller, growing app. Monetisation opens after 25 referrals, with a $25 minimum payout — a target a new creator can actually reach. That is the whole point of a small app: your posts have a real chance of being seen, and the earning gate is low enough to reach.',
-          'Frianzo is a free social app for posts, reels and chat, with 11,257 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). Creators can apply for monetisation after meeting the referral requirement and the other eligibility checks, and applications are subject to review. The full process is explained in our guide "Frianzo monetization: how earning works, in plain words". Creators can also promote posts with Boost — paid promotion — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees earnings or followers.',
+          'How does Frianzo pay for it? The same way the app itself earns: advertising shown on Frianzo, plus paid features like Boost and blue tick. The 25-referral requirement exists because payouts are funded by the audience the app earns from — every referral grows the community whose attention pays for the next payout. No payment is needed to qualify for monetisation, and applications are subject to review. For Pakistani creators, payouts arrive by JazzCash, Easypaisa or bank transfer; creators in India can use UPI, Paytm or bank transfer, and in the United States by bank transfer or PayPal. The full process is explained in our guide [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
+          'Frianzo is a free social app for posts, reels and chat, with more than 11,000 registered users and a 4.76-star average from 123 ratings on Google Play (December 2026). Creators can also promote posts with Boost — 200 Coins for one hour of promotion, with Coins earned free on Daily Strike — and get a blue tick with the first month free, then Rs 400/month. Neither Boost nor a blue tick guarantees earnings or followers.',
           'Use Frianzo as a second track: build on a big app for reach, and build on Frianzo at the same time for visibility, community and early earning. The followers you earn on a small app are real people — and they will follow you to the big app too.',
         ],
       },
@@ -1962,6 +2090,15 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Wherever creators look for money, scammers follow. Watch for these: any "earning app" that asks you to pay a joining fee before you can earn; anyone who promises guaranteed income from posting; "brand deals" where the brand asks you to pay for shipping or a deposit first; and any service selling followers or likes as a shortcut to monetisation. Real platforms never charge you to start earning, real brands never ask a creator to pay them, and bought followers never watch, click or buy.',
           'If an offer sounds too good to be true, it is. If you want the full list of earning scams and the red flags they all share, our guide "Online earning in Pakistan: the scams everyone should recognise" walks through each one — the tricks are the same worldwide, whatever country the message comes from.',
+        ],
+      },
+      {
+        heading: 'A 30-day starter plan',
+        paragraphs: [
+          'Days 1 to 7: pick one niche and one route from the table above — the one that fits the audience you already have, not the one that pays the most on paper. Set up your profile properly and post three short videos in your niche.',
+          'Days 8 to 14: post every other day and reply to every comment. Note which video got the most saves and shares — that is your format. Send your first three brand pitches using the template above, even if your audience is tiny.',
+          'Days 15 to 21: repeat the winning format three times, with a different hook each time. Add one affiliate link to a product you genuinely use, and disclose it. If you go live, try it once and see whether tips appear.',
+          'Days 22 to 30: look at the month honestly. Which route earned anything, even a few cents? Keep that one, drop the one that earned nothing and felt like a chore, and plan the next 30 days around the winner. One working stream beats four half-started ones.',
         ],
       },
       {
@@ -1988,7 +2125,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'Related guides',
         paragraphs: [
-          'Keep reading on Frianzo: "How creators in Pakistan actually earn online: the legitimate routes" (frianzo.online/blog/how-creators-earn-online-pakistan), "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works), "How Boost works on Frianzo" (frianzo.online/blog/how-boost-works-frianzo), and "Online earning in Pakistan: the scams everyone should recognise" (frianzo.online/blog/online-earning-scams-pakistan).',
+          'Keep reading on Frianzo: [How creators in Pakistan actually earn online: the legitimate routes](/blog/how-creators-earn-online-pakistan), [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works), [How Boost works on Frianzo](/blog/how-boost-works-frianzo), and [Online earning in Pakistan: the scams everyone should recognise](/blog/online-earning-scams-pakistan).',
         ],
       },
     ],
@@ -1999,6 +2136,7 @@ export const articles: BlogArticle[] = [
     description:
       "When should you post on Frianzo? Simple timing rules for Pakistani creators, why the first hours after posting matter, and how to find the best time for your own followers.",
     date: "2026-12-04",
+    updated: "2026-12-08",
     relatedSlugs: ['how-for-you-feed-works', 'grow-first-1000-followers', 'make-better-reels-with-your-phone'],
     cover: {
       src: "https://images.pexels.com/photos/1440727/pexels-photo-1440727.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -2014,9 +2152,25 @@ export const articles: BlogArticle[] = [
         ],
       },
       {
+        heading: "The short answer",
+        paragraphs: [
+          "For most creators with a Pakistani audience, the evening between 7 PM and 10 PM Pakistan time is the safest start. Your own followers may differ, so treat the windows below as starting points to test — not rules — and run the three-week test later in this guide to find your own answer.",
+        ],
+        table: {
+          headers: ["Window (Pakistan time)", "Who it suits", "Notes"],
+          rows: [
+            ["Evening, 7 PM to 10 PM", "Almost everyone", "Strongest window — test this one first"],
+            ["Lunch break, 1 PM to 3 PM", "Short, light posts", "Good second slot"],
+            ["Late night, 10 PM to midnight", "Entertainment, comedy, music", "Younger audiences scroll late"],
+            ["Weekends, mid-morning and afternoon", "Most creators", "People wake later and stay online longer"],
+            ["Ramadan, after Iftar and around Sehri", "Most creators", "Busy hours shift with the fast"],
+          ],
+        },
+      },
+      {
         heading: "Why the first hours after posting matter",
         paragraphs: [
-          "On Frianzo, as on most social apps, a new post gets its best chance in the first hours after it goes up. The For You feed gives fresh posts a fair opportunity to be shown to people, and fresh reels are mixed in near the top so new creators are not buried under old content. As a post gets older, it slowly gives way to newer posts.",
+          "On Frianzo, as on most social apps, a new post gets its best chance in the first hours after it goes up. The For You feed keeps exploration slots for very fresh posts (under three hours old), so new uploads get a fair first audience, and a post's score roughly halves every 24 hours — a good post from an hour ago usually beats a brilliant one from last week. As a post gets older, it slowly gives way to newer posts. The full ranking is explained in [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works).",
           "That means the hours right after you post are your window. If people see your post during that window and like it, comment on it, share it or watch your reel to the end, your post keeps getting shown. If you post when almost nobody is online, that window passes quietly. Good timing does not make a weak post strong, but it gives a good post the audience it deserves.",
         ],
       },
@@ -2040,12 +2194,12 @@ export const articles: BlogArticle[] = [
       {
         heading: "If your followers live outside Pakistan",
         paragraphs: [
-          "Some creators have many followers in the Gulf, the UK, Europe or North America. Their evening is not your evening. The UAE and Saudi Arabia are one to two hours behind Pakistan, so your 8 PM is their 6 or 7 PM, which still works well. The UK is five hours behind Pakistan in winter, so a 7 PM post in London means midnight in Pakistan.",
+          "Some creators have many followers in the Gulf, the UK, Europe or North America. Their evening is not your evening. The UAE and Saudi Arabia are one to two hours behind Pakistan, so your 8 PM is their 6 or 7 PM, which still works well. The UK is five hours behind Pakistan in winter, so a 7 PM post in London means midnight in Pakistan; in summer the UK is on British Summer Time, four hours behind, so 7 PM in London is 11 PM in Pakistan. North America is further away: the US East Coast is ten hours behind Pakistan, so 7 PM in New York is 5 AM the next morning in Pakistan, and the West Coast is thirteen hours behind, so 7 PM in Los Angeles is 8 AM the next morning in Pakistan. If your audience is mostly American, a Pakistani evening post reaches them at breakfast time — so either post very early, or accept the breakfast crowd.",
           "If you are not sure where your followers are, start with Pakistan times. If your comments show a lot of people from one other country, test one post at their evening time and compare.",
         ],
       },
       {
-        heading: "How to find your own best time in two weeks",
+        heading: "How to find your own best time in three weeks",
         image: {
           src: "https://images.pexels.com/photos/7947960/pexels-photo-7947960.jpeg?auto=compress&cs=tinysrgb&w=1200",
           alt: "A phone showing a weekly report bar chart next to a smartwatch",
@@ -2054,11 +2208,15 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           "General advice can only take you so far. The best time for you is the time your own followers are active, and you can find it with a simple test.",
           "Step 1, pick two or three times to test. For example 1 PM, 8 PM and 11 PM.",
-          "Step 2, post at the same times for two weeks. Keep the type of post similar so you are testing the time, not the content.",
-          "Step 3, write down the results the next day. For each post, note the views, likes, comments and shares after 24 hours. The creator dashboard on Frianzo shows how your posts are doing, so you do not have to guess.",
-          "Step 4, compare. After two weeks, look at which time gave your posts the most views and comments on average. That is your main posting time. Keep the second best as a backup.",
+          "Step 2, post at the same times for three weeks, at least five posts in each slot. Keep the type of post similar so you are testing the time, not the content, and rotate across weekdays and weekends — a Tuesday evening and a Saturday evening are different audiences.",
+          "Step 3, write down the results the next day. For each post, note the views, likes, comments and shares after 24 hours. The creator dashboard on Frianzo shows how your posts are doing, so you do not have to guess. Copy this table and fill in one row per post — the numbers below are an example, not real data.",
+          "Step 4, compare using the median, not the average. The median is the middle value when you line your results up — so one viral post cannot fool you the way an average can. The slot with the highest median views and comments is your main posting time. Keep the second best as a backup.",
           "Step 5, check again every month or two. Audiences change. Exams, holidays, Ramadan and the seasons all shift when people are online.",
         ],
+        table: {
+          headers: ["Date", "Time posted", "Views after 24h", "Likes", "Comments", "Shares"],
+          rows: [["Example: 3 Dec", "8 PM", "1,200", "86", "14", "9"]],
+        },
       },
       {
         heading: "Timing mistakes to avoid",
@@ -2086,11 +2244,11 @@ export const articles: BlogArticle[] = [
         heading: "Frequently asked questions",
         paragraphs: [
           "What is the single best time to post on Frianzo?",
-          "For most creators with a Pakistani audience, the evening between 7 PM and 10 PM Pakistan time is the safest start. Your own followers may differ, so test it for two weeks.",
+          "For most creators with a Pakistani audience, the evening between 7 PM and 10 PM Pakistan time is the safest start. Your own followers may differ, so test it for three weeks.",
           "How many times a day should I post?",
           "One or two good posts a day is plenty for most creators. Quality and consistency matter more than quantity.",
           "Does Boost replace good timing?",
-          "No. Boost is paid promotion that can show a post to more people, but it does not guarantee results, and a post that is boosted at a quiet time still reaches fewer people who are actually online.",
+          "No. Boost spends 200 Coins to show a post to more people for one hour — Coins are earned free on Daily Strike — but it does not guarantee results, and a post that is boosted at a quiet time still reaches fewer people who are actually online.",
           "Is it better to post reels or photos at night?",
           "Both can work. Reels usually travel further, and evenings and late nights are when people watch the most reels, so they are a good match.",
         ],
@@ -2098,7 +2256,7 @@ export const articles: BlogArticle[] = [
       {
         heading: "Related guides",
         paragraphs: [
-          "Keep reading on Frianzo: \"How the Frianzo For You feed actually works\" (frianzo.online/blog/how-for-you-feed-works), \"How to grow your first 1,000 followers on Frianzo\" (frianzo.online/blog/grow-first-1000-followers), and \"Your first reel on Frianzo: a 5-minute starter guide\" (frianzo.online/blog/first-reel-starter-guide).",
+          "Keep reading on Frianzo: [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works), [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers), [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide), and [The Frianzo Dashboard: understand your views, engagement and growth](/blog/frianzo-dashboard-for-creators).",
         ],
       },
     ],
