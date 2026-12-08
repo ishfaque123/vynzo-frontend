@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
@@ -24,11 +23,10 @@ import {
 // - The 7-day streak as 7 cards: claimed days ticked, today
 //   highlighted, future days muted; every card shows its Coins.
 // - One big Claim button ("Claim 40 Coins") — disabled once claimed.
-// - How it works (3 steps) + a "Boost with Coins" card (200 Coins =
-//   1-hour Boost, starts right away; the Boost itself runs on /boost,
-//   which is app-only per the existing Boost rule). DECIDED (owner
-//   Dec 5 00:11, "200 Coins 1 Hour"): the 1-hour Boost replaces the
-//   earlier 1-day Boost — there is NO day option.
+// NOTE (owner Dec 5 00:11, "200 Coins 1 Hour"): the 1-hour Boost
+// replaces the earlier 1-day Boost — there is NO day option.
+// (Owner order Dec 8 23:39: the "How it works" card and the
+// "Boost with Coins" card below were removed from this page.)
 
 function FlameIcon({ size = 22 }: { size?: number }) {
   return (
@@ -280,37 +278,6 @@ export default function StrikePage() {
             )}
           </div>
 
-          {/* How it works */}
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="text-[15px] font-bold text-slate-900">How it works</h2>
-            <ol className="mt-3 flex flex-col gap-3">
-              {[
-                { n: '1', text: 'Come back every day and tap Claim — Day 1 pays 20 Coins, Day 7 pays 140.' },
-                { n: '2', text: 'Miss a day and the streak restarts from Day 1 — so keep it going.' },
-                { n: '3', text: `Spend Coins to Boost your post — ${status.boostCost} Coins = ${status.boostHours}-hour Boost, live right away.` },
-              ].map((s) => (
-                <li key={s.n} className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">{s.n}</span>
-                  <span className="text-sm leading-snug text-slate-700">{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* Spend Coins */}
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h2 className="text-[15px] font-bold text-slate-900">Boost with Coins</h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {status.boostCost} Coins = {status.boostHours}-hour Boost on your post or reel. No payment, no waiting — it starts right away.
-            </p>
-            <Link
-              href="/boost"
-              className="mt-3 flex h-12 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Boost a post with Coins
-            </Link>
-            <p className="mt-2 text-center text-xs text-slate-400">Boost opens in the Frianzo app.</p>
-          </div>
         </>
       ) : null}
     </div>
