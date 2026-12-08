@@ -184,14 +184,14 @@ export default function StrikePage() {
               </span>
             </div>
 
-            <div className="mt-3 grid grid-cols-7 gap-1.5">
+            <div className="mt-3 grid grid-cols-7 gap-1.5 max-[430px]:gap-1">
               {status.days.map((d) => {
                 const claimed = d.state === 'claimed';
                 const today = d.state === 'today';
                 return (
                   <div
                     key={d.day}
-                    className={`relative flex flex-col items-center rounded-xl border px-1 py-2.5 ${
+                    className={`relative flex flex-col items-center rounded-xl border px-1 py-2.5 max-[430px]:px-0.5 ${
                       claimed
                         ? 'border-emerald-200 bg-emerald-50'
                         : today
@@ -208,10 +208,10 @@ export default function StrikePage() {
                       Day {d.day}
                     </span>
                     <span className="mt-1 flex items-center gap-0.5">
-                      <CoinIcon size={14} />
-                      <b className={`text-[13px] ${claimed || today ? 'text-slate-900' : 'text-slate-400'}`}>{d.coins}</b>
+                      <CoinIcon size={14} className="max-[430px]:h-3 max-[430px]:w-3" />
+                      <b className={`text-[13px] max-[430px]:text-xs ${claimed || today ? 'text-slate-900' : 'text-slate-400'}`}>{d.coins}</b>
                     </span>
-                    {today && <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-600">Today</span>}
+                    {today && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-600">Today</span>}
                   </div>
                 );
               })}

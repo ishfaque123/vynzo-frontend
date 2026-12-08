@@ -7,9 +7,9 @@ import Link from 'next/link';
 // (Shell / ProfileClient) and passed in; `null` means "still loading"
 // and renders a quiet placeholder so the layout never shifts.
 
-export function CoinIcon({ size = 18 }: { size?: number }) {
+export function CoinIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={`shrink-0 ${className}`}>
       <circle cx="12" cy="12" r="10" fill="#F59E0B" />
       <circle cx="12" cy="12" r="7.25" fill="none" stroke="#FDE68A" strokeWidth="1.5" />
       <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF">C</text>
