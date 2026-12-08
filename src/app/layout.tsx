@@ -6,6 +6,7 @@ import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
 import { AdsterraSocialBar } from '@/components/Adsterra';
+import { MonetagPopunderTrigger } from '@/components/MonetagPopunderTrigger';
 import AppReadySignal from '@/components/AppReadySignal';
 import { fetchSeoSettings } from '@/lib/api/settingsApi';
 
@@ -185,6 +186,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             until the real snippet is in src/lib/adsterraSnippets.ts and
             the panel unit is Active. */}
         <AdsterraSocialBar />
+        {/* Monetag Popunder trigger (OnClick zone 12445553, owner order
+            2026-12-08: Monetag AND Adsterra both running). Mounted once
+            here; the component itself gates on Reels + Blog pages only
+            (never Adsterra's pages, never /strike or /boost), so one tap
+            can never fire both networks or the SmartLink. Renders
+            nothing until the tag is in
+            src/components/MonetagPopunderTrigger.tsx. */}
+        <MonetagPopunderTrigger />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
