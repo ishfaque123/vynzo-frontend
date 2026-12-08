@@ -176,22 +176,22 @@ export default function StrikePage() {
       ) : status ? (
         <>
           {/* 7-day streak cards */}
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm max-[430px]:p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-bold text-slate-900">Your 7-day streak</h2>
-              <span className="text-xs font-semibold text-slate-500">
+              <h2 className="text-[15px] font-bold text-slate-900 max-[430px]:text-base">Your 7-day streak</h2>
+              <span className="text-xs font-semibold text-slate-500 max-[430px]:text-[13px]">
                 Day {status.currentDay} of 7
               </span>
             </div>
 
-            <div className="mt-3 grid grid-cols-7 gap-1.5 max-[430px]:gap-1">
+            <div className="mt-3 grid grid-cols-7 gap-1.5 max-[430px]:mt-4 max-[430px]:flex max-[430px]:flex-wrap max-[430px]:justify-center max-[430px]:gap-2">
               {status.days.map((d) => {
                 const claimed = d.state === 'claimed';
                 const today = d.state === 'today';
                 return (
                   <div
                     key={d.day}
-                    className={`relative flex flex-col items-center rounded-xl border px-1 py-2.5 max-[430px]:px-0.5 ${
+                    className={`relative flex flex-col items-center rounded-xl border px-1 py-2.5 max-[430px]:w-[calc(25%-7px)] max-[430px]:py-3 ${
                       claimed
                         ? 'border-emerald-200 bg-emerald-50'
                         : today
@@ -204,28 +204,28 @@ export default function StrikePage() {
                         <CheckIcon size={10} />
                       </span>
                     )}
-                    <span className={`text-[10px] font-bold uppercase tracking-wide ${claimed ? 'text-emerald-600' : today ? 'text-amber-600' : 'text-slate-400'}`}>
+                    <span className={`text-[10px] max-[430px]:text-[11px] font-bold uppercase tracking-wide ${claimed ? 'text-emerald-600' : today ? 'text-amber-600' : 'text-slate-400'}`}>
                       Day {d.day}
                     </span>
                     <span className="mt-1 flex items-center gap-0.5">
-                      <CoinIcon size={14} className="max-[430px]:h-3 max-[430px]:w-3" />
-                      <b className={`text-[13px] max-[430px]:text-xs ${claimed || today ? 'text-slate-900' : 'text-slate-400'}`}>{d.coins}</b>
+                      <CoinIcon size={14} className="max-[430px]:h-4 max-[430px]:w-4" />
+                      <b className={`text-[13px] max-[430px]:text-[15px] ${claimed || today ? 'text-slate-900' : 'text-slate-400'}`}>{d.coins}</b>
                     </span>
-                    {today && <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-600">Today</span>}
+                    {today && <span className="mt-0.5 text-[10px] max-[430px]:text-[11px] font-bold uppercase tracking-wide text-amber-600">Today</span>}
                   </div>
                 );
               })}
             </div>
 
             {/* Progress bar */}
-            <div className="mt-3.5">
-              <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-3.5 max-[430px]:mt-4">
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100 max-[430px]:h-2.5">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500"
                   style={{ width: `${(status.days.filter((d) => d.state === 'claimed').length / 7) * 100}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-slate-500 max-[430px]:mt-2 max-[430px]:text-[13px]">
                 {status.todayClaimed
                   ? 'Claimed today — come back tomorrow for Day ' + (status.currentDay === 7 ? '1 of a new streak' : status.currentDay + 1) + '.'
                   : `Claim Day ${status.currentDay} to earn ${status.coinsForToday} Coins.`}
