@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
@@ -44,8 +44,119 @@ function CheckIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+function ClockIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 function fmt(n: number): string {
   return n.toLocaleString('en-US');
+}
+
+// Next-claim countdown — owner order Dec 9 00:13 ("Timmer nahi lgiya?").
+//
+// RESET MOMENT (verified from the backend, the source of truth):
+// backend src/config/strike.ts sets STRIKE_TIMEZONE = 'Asia/Karachi'
+// and src/services/strikeService.ts takes the calendar day in that
+// timezone (pkDay) — the next claim opens at 00:00 Asia/Karachi.
+// GET /api/strike/status returns NO next-claim timestamp, so the
+// countdown target is computed client-side from the same rule.
+
+// Milliseconds to add to a UTC instant to get the Asia/Karachi wall
+// clock at that instant. Computed with Intl (mirrors the backend's
+// pkDay) so the countdown never depends on the device's own
+// timezone. Asia/Karachi has no DST, but this stays correct even if
+// that ever changes.
+function pkOffsetMs(at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi',
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second'));
+  return asUtc - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+// Next 00:00 Asia/Karachi after `from`, as a UTC timestamp (ms).
+function nextPkMidnight(from: Date): number {
+  const offset = pkOffsetMs(from);
+  const pkNow = from.getTime() + offset;
+  const nextMidnightPkWall = Math.floor(pkNow / 86400000) * 86400000 + 86400000;
+  let target = nextMidnightPkWall - offset;
+  // Re-check the offset at the target (a DST change between now and
+  // midnight would shift it); one pass converges.
+  const offsetAtTarget = pkOffsetMs(new Date(target));
+  if (offsetAtTarget !== offset) {
+    target = nextMidnightPkWall - offsetAtTarget;
+  }
+  return target;
+}
+
+function formatCountdown(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+}
+
+// Live countdown to the next daily claim. Shown only after today's
+// claim, inside its own card below the streak card (owner order Dec 9
+// 00:26: "Timer ka ek card banao"). Ticks
+// every second from the wall clock (so background-tab throttling
+// self-corrects) and calls onExpire once at zero so the page can
+// re-fetch and offer the new day's Claim.
+export function ClaimCountdown({ onExpire }: { onExpire: () => void }) {
+  const targetRef = useRef<number | null>(null);
+  if (targetRef.current === null) {
+    targetRef.current = nextPkMidnight(new Date());
+  }
+  const [remainingMs, setRemainingMs] = useState(() => Math.max(0, targetRef.current! - Date.now()));
+  const [expired, setExpired] = useState(false);
+  const onExpireRef = useRef(onExpire);
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  });
+
+  useEffect(() => {
+    if (expired) return;
+    const id = window.setInterval(() => {
+      const ms = targetRef.current! - Date.now();
+      if (ms <= 0) {
+        window.clearInterval(id);
+        setRemainingMs(0);
+        setExpired(true);
+        onExpireRef.current();
+      } else {
+        setRemainingMs(ms);
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [expired]);
+
+  if (expired) {
+    return (
+      <p className="mt-1 text-center text-[13px] font-medium text-slate-500">
+        Your next claim is ready — updating…
+      </p>
+    );
+  }
+
+  return (
+    <p className="mt-1.5 text-center text-[28px] font-extrabold leading-none tabular-nums text-slate-900">
+      {formatCountdown(remainingMs)}
+    </p>
+  );
 }
 
 export default function StrikePage() {
@@ -107,6 +218,20 @@ export default function StrikePage() {
     }
   }
 
+  // Light refresh when the countdown hits zero (midnight PK):
+  // re-fetch the status WITHOUT the loading spinner, so the Claim
+  // button simply flips back to claimable. If the fetch fails
+  // (offline at midnight) the page keeps showing "Claimed" until
+  // the next load.
+  async function refreshAfterMidnight() {
+    try {
+      const r = await fetchStrikeStatus();
+      if (r.success && r.data) setStatus(r.data);
+    } catch {
+      // Keep the old state; the next page load re-checks.
+    }
+  }
+
   if (authLoading) {
     return (
       <div className="flex justify-center py-16" role="status" aria-label="Loading">
@@ -135,7 +260,7 @@ export default function StrikePage() {
           </span>
           <div className="min-w-0">
             <h1 className="text-xl font-bold leading-tight">Daily Strike</h1>
-            <p className="text-sm text-white/90">Claim Coins every day, then Boost your posts.</p>
+            <p className="text-sm text-white/90">Claim Coins every day.</p>
           </div>
         </div>
         <div className="mt-4 flex items-end justify-between gap-3">
@@ -227,7 +352,7 @@ export default function StrikePage() {
               </div>
               <p className="mt-1.5 text-xs text-slate-500 max-[430px]:mt-2 max-[430px]:text-[13px]">
                 {status.todayClaimed
-                  ? 'Claimed today — come back tomorrow for Day ' + (status.currentDay === 7 ? '1 of a new streak' : status.currentDay + 1) + '.'
+                  ? 'Claimed today — Day ' + (status.currentDay === 7 ? '1 of a new streak' : status.currentDay + 1) + ' tomorrow.'
                   : `Claim Day ${status.currentDay} to earn ${status.coinsForToday} Coins.`}
               </p>
             </div>
@@ -248,7 +373,7 @@ export default function StrikePage() {
               ) : status.todayClaimed ? (
                 <>
                   <CheckIcon size={18} />
-                  Claimed — come back tomorrow
+                  Claimed
                 </>
               ) : (
                 <>
@@ -277,6 +402,18 @@ export default function StrikePage() {
               </p>
             )}
           </div>
+
+          {/* Next-claim countdown in its own card — only after today is
+              claimed. Owner order Dec 9 00:26 ("Timer ka ek card banao"). */}
+          {status.todayClaimed && (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white px-4 py-5 shadow-sm">
+              <p className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <ClockIcon size={14} />
+                Next claim in
+              </p>
+              <ClaimCountdown onExpire={() => void refreshAfterMidnight()} />
+            </div>
+          )}
 
         </>
       ) : null}
