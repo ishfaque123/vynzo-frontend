@@ -18,7 +18,9 @@ import { useAuth } from '@/lib/auth/useAuth';
  * popunder lga kar rakhna hai") — install the Popunder and keep it
  * until the Google payments-profile issue (Play Console Case
  * 4-7024000042535) is fixed. The Dec 4 firing bug is fixed by the
- * gating below; the mounts are the same three as Dec 3 (own profile,
+ * gating below; since owner order 2026-12-08 ~22:57 PKT there is ONE
+ * mount (AdsterraPopunderLayoutTrigger in src/app/layout.tsx) instead
+ * of the three per-page mounts from Dec 3 (own profile,
  * Notifications, Messages).
  *
  * THE DEC 4 BUG (commit 528ce88b removed the mounts): the old trigger
@@ -62,27 +64,45 @@ import { useAuth } from '@/lib/auth/useAuth';
  *      a user with storage unavailable could get multiple popunders.
  *      Adsterra's own frequency-cap cookie is a second layer, not the
  *      control this file relies on.
- *   3. TRIGGER PAGES ONLY — mount this component on a trigger page
- *      with active=true when that page should pop:
- *        - own profile page only: active={isMe} in ProfileClient
- *          (the bottom-nav Profile button opens /u/<own username>);
- *          other users' profiles never fire.
- *        - Notifications page: active={!!user}.
- *        - Messages section: AdsterraPopunderMessagesTrigger below
- *          (inbox, threads, /new, /requests — never /messages/settings).
+ *   3. TRIGGER PAGES — since owner order 2026-12-08 ~22:57 PKT
+ *      ("Feed, Notifications, Messages, Reels, Profile — everywhere")
+ *      plus owner order ~23:03 PKT (SmartLink removed; Popunder on
+ *      the Claim and Boost pages too), ONE layout-level mount
+ *      (AdsterraPopunderLayoutTrigger below, mounted in
+ *      src/app/layout.tsx) gates on the route itself
+ *      (isAdsterraPopunderPath): Feed (/), any profile (/u/* — ALL
+ *      profiles now, not only the viewer's own; the old per-page
+ *      mount fired only on the own profile, active={isMe}), Reels
+ *      list + reel detail (/reels, /reel/*), Blog list + article
+ *      (/blog, /blog/*), Notifications (/notifications), the
+ *      Messages section (inbox, threads, /new, /requests — never
+ *      /messages/settings), the Daily Claim page (/strike) and the
+ *      Boost page (/boost, /boost/* — Coins-only since Dec 5 2026,
+ *      no payment step exists on this page, so the whole page is a
+ *      trigger page). The four old per-page mounts (HomeClient
+ *      Feed, own-profile, Notifications, Messages layout) were
+ *      REMOVED with this change — one trigger for the whole site, so
+ *      exactly one popunder can ever fire per day. Never on creation
+ *      flows (/reels/camera, /reels/new), and never on /login,
+ *      /search, /settings*, /admin*, /compose, /profile-setup
+ *      or /s/*. Signed-in users only.
  *   4. FIRST GENUINE INTERACTION ONLY — the script is injected
  *      synchronously inside the FIRST `pointerdown` handler (mouse,
  *      touch or pen), never on mount and never on a later interaction.
  *      The listener is one-time (`once: true`) and is removed on
  *      unmount, so a page the user never touches never fires.
  *
- * NO DOUBLE-OPEN WITH THE SMARTLINK: the SmartLink
- * (src/lib/smartLinkOnTap.ts) owns the Daily Claim and Boost taps
- * since Dec 7 2026. The old tap-fired Popunder helper
- * (src/lib/popunderOnTap.ts, Dec 5) was DELETED with this change and
- * its two call sites (StrikePage handleClaim, Boost handleSubmit)
- * removed — the Popunder NEVER fires on a Claim or Boost tap, so one
- * tap can never open both the SmartLink and the Popunder.
+ * SMARTLINK REMOVED 2026-12-08 (owner order ~23:03 PKT): the Adsterra
+ * SmartLink (Smartlink_1, 32628651) is gone from the Daily Claim and
+ * Boost taps — its two call sites (StrikePage handleClaim, Boost
+ * handleSubmit) and src/lib/smartLinkOnTap.ts were DELETED with this
+ * change, and the Popunder now covers those pages instead (see guard
+ * 3: /strike and /boost are trigger pages). One tap can never open
+ * two ads now, because there is only one ad left on those taps. The
+ * Claim/Boost tap itself is untouched: the Popunder injects inside
+ * the first pointerdown without preventDefault or stopPropagation,
+ * so the button's click handler — and the claim/boost API call —
+ * always runs.
  *
  * The snippet lives in ADSTERRA_SNIPPETS.popunder (pasted verbatim
  * from the panel). While that constant is empty, this component is a
@@ -99,8 +119,10 @@ import { useAuth } from '@/lib/auth/useAuth';
  * "do NOT add popunders". The owner's 2026-12-03 14:40 order reverses
  * both for THIS unit only (website-only at first, trigger pages above);
  * his 2026-12-07 22:08 PKT order ("Fix kroo os rok koo khatam kroo")
- * extends it into the Frianzo app WebView too. Do not extend it to
- * other pages or formats without a fresh explicit order.
+ * extends it into the Frianzo app WebView too; his 2026-12-08 ~22:57
+ * PKT order extends it to every signed-in content page (Feed,
+ * Notifications, Messages, Reels, Profile, Blog). Do not extend it
+ * further (or to other formats) without a fresh explicit order.
  */
 
 /** localStorage key prefix — one popunder script load per user per PK day, max. */
@@ -260,10 +282,69 @@ export function isMessagesPopunderPath(pathname: string | null): boolean {
  * and the once-per-day cap stops any re-fire). Active on the inbox, a
  * thread, /new and /requests — never on /messages/settings, keeping
  * the no-ads-in-settings rule intact.
+ *
+ * REMOVED 2026-12-08 (owner order ~22:57 PKT: Popunder everywhere) —
+ * replaced by the layout-level AdsterraPopunderLayoutTrigger below.
+ * isMessagesPopunderPath is KEPT: the new route predicate reuses it.
  */
-export function AdsterraPopunderMessagesTrigger() {
+
+/**
+ * Pure route predicate for the layout-level trigger, exported so it is
+ * unit-testable without a browser. Active on every signed-in content
+ * page (owner order 2026-12-08 ~22:57 PKT: Popunder on Feed,
+ * Notifications, Messages, Reels and Profile — everywhere):
+ *   - Feed (/)
+ *   - any profile (/u/* — ALL profiles, not only the viewer's own)
+ *   - Reels list (/reels) and individual reel detail (/reel/[id])
+ *   - Blog list (/blog) and Blog article (/blog/[slug])
+ *   - Notifications (/notifications)
+ *   - Messages section (inbox, threads, /new, /requests — never
+ *     /messages/settings, via isMessagesPopunderPath)
+ *   - Daily Claim page (/strike) and Boost page (/boost, /boost/*)
+ *     — SmartLink removed Dec 8 ~23:03 PKT, Popunder covers them now.
+ *     /boost is Coins-only (no payment step), so the whole page fires.
+ * Never on creation flows (/reels/camera, /reels/new), and never on
+ * /login, /search, /settings*, /admin*, /compose, /profile-setup
+ * or /s/* — the predicate is an allow-list, so anything not listed
+ * above is excluded automatically.
+ */
+export function isAdsterraPopunderPath(pathname: string | null): boolean {
+  if (pathname === null) return false;
+  if (pathname === '/') return true;
+  if (pathname === '/u' || pathname.startsWith('/u/')) return true;
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) return true;
+  if (pathname === '/reel' || pathname.startsWith('/reel/')) return true;
+  if (pathname === '/reels' || pathname.startsWith('/reels/')) {
+    if (
+      pathname === '/reels/camera' ||
+      pathname.startsWith('/reels/camera/') ||
+      pathname === '/reels/new' ||
+      pathname.startsWith('/reels/new/')
+    ) {
+      return false;
+    }
+    return true;
+  }
+  if (pathname === '/notifications') return true;
+  if (isMessagesPopunderPath(pathname)) return true;
+  if (pathname === '/strike' || pathname.startsWith('/strike/')) return true;
+  if (pathname === '/boost' || pathname.startsWith('/boost/')) return true;
+  return false;
+}
+
+/**
+ * Layout-level variant. Mount ONCE in src/app/layout.tsx (it survives
+ * navigation between Feed / Profile / Reels / Blog / Notifications /
+ * Messages pages, and the once-per-day cap stops any re-fire).
+ * Signed-in users only; renders nothing. Replaces the four per-page
+ * mounts (HomeClient Feed, own-profile, Notifications, Messages
+ * layout) — one trigger for the whole site, so exactly one popunder
+ * can ever fire per day.
+ */
+export function AdsterraPopunderLayoutTrigger() {
   const pathname = usePathname();
+  const { checked } = useInFrianzoAppChecked();
   const { user } = useAuth();
-  const active = !!user && isMessagesPopunderPath(pathname);
+  const active = !!user && isAdsterraPopunderPath(pathname);
   return <AdsterraPopunderTrigger active={active} />;
 }

@@ -106,11 +106,13 @@ export const ADSTERRA_SNIPPETS = {
    * fixed — Play Console Case 4-7024000042535). The Dec 4 firing bug
    * is fixed in src/components/AdsterraPopunderTrigger.tsx: the script
    * now injects only inside the user's FIRST pointerdown on a trigger
-   * page (own profile, Notifications, Messages), at most ONCE per user
-   * per Pakistan calendar day (localStorage cap, fail closed). The old
-   * tap-fired helper (src/lib/popunderOnTap.ts) was DELETED — the
-   * SmartLink owns the Claim and Boost taps now, so one tap can never
-   * open both the SmartLink and the Popunder. While this constant is
+   * page (Feed, profiles, Reels, Blog, Notifications, Messages,
+   * Daily Claim, Boost), at most ONCE per user per Pakistan calendar
+   * day (localStorage cap, fail closed). The old tap-fired helper
+   * (src/lib/popunderOnTap.ts) was DELETED, and the SmartLink that
+   * owned the Claim and Boost taps was itself REMOVED Dec 8 2026
+   * (owner order ~23:03 PKT) — the Popunder now covers those pages
+   * too. While this constant is
    * empty, the trigger renders nothing — emptying it is the kill switch.
    * Script host is afders.org (NOT bicea.org) — the CSP in
    * src/middleware.ts allows it in script-src. NOTE: the AdMob +

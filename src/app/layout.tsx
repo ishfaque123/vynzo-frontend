@@ -6,7 +6,7 @@ import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
 import { AdsterraSocialBar } from '@/components/Adsterra';
-import { MonetagPopunderTrigger } from '@/components/MonetagPopunderTrigger';
+import { AdsterraPopunderLayoutTrigger } from '@/components/AdsterraPopunderTrigger';
 import AppReadySignal from '@/components/AppReadySignal';
 import { fetchSeoSettings } from '@/lib/api/settingsApi';
 
@@ -186,14 +186,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             until the real snippet is in src/lib/adsterraSnippets.ts and
             the panel unit is Active. */}
         <AdsterraSocialBar />
-        {/* Monetag Popunder trigger (OnClick zone 12445553, owner order
-            2026-12-08: Monetag AND Adsterra both running). Mounted once
-            here; the component itself gates on Reels + Blog pages only
-            (never Adsterra's pages, never /strike or /boost), so one tap
-            can never fire both networks or the SmartLink. Renders
-            nothing until the tag is in
-            src/components/MonetagPopunderTrigger.tsx. */}
-        <MonetagPopunderTrigger />
+        {/* Adsterra Popunder trigger (Popunder_1, placement 32631302,
+            owner order 2026-12-08 ~22:57 PKT: Popunder on Feed,
+            Notifications, Messages, Reels and Profile — everywhere).
+            Mounted once here; the component itself gates on the route
+            (Feed, any profile, Reels, Blog, Notifications, Messages,
+            Daily Claim, Boost — never creation flows, login, search,
+            settings, admin, compose, profile-setup or /s/*), and
+            fires only for signed-in users, once per user per Pakistan
+            day, on the first genuine pointerdown. Replaces the four
+            old per-page mounts and the Monetag Popunder trigger
+            (removed with this change — Monetag Popunder is gone). */}
+        <AdsterraPopunderLayoutTrigger />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

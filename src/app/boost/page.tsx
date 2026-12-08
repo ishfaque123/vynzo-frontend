@@ -15,7 +15,6 @@ import {
   type BoostConfig,
 } from '@/lib/api/boostApi';
 import { fetchCoinBalance, createCoinsBoost, notifyCoinsChanged } from '@/lib/api/strikeApi';
-import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import { CoinIcon } from '@/components/CoinBalance';
 import { fetchUserPosts } from '@/lib/api/postApi';
 import { fetchUserReels } from '@/lib/api/reelApi';
@@ -414,25 +413,13 @@ function BoostPage() {
       setFormError('Not enough Coins — claim your daily Strike to earn more.');
       return;
     }
-    // OWNER ORDER Dec 7 11:06 ("Claim aur Boost dono par"): the
-    // Adsterra SmartLink (Smartlink_1, placement 32628651) opens ONCE
-    // on the Boost click — the Popunder itself does not serve
-    // (Adsterra-side issue, ticket #162555770). Opened synchronously
-    // inside the tap handler, BEFORE the API call, so the browser
-    // still counts it as the user's gesture. openSmartLinkOnTap opens
-    // at most once per tap event — in the Frianzo app via the external
-    // browser (owner order Dec 7 ~15:01 PKT, "Haan, app mein bhi
-    // kholo"); if it does not open, the Boost still proceeds. The
-    // Popunder does NOT fire on this click (owner order Dec 7 2026):
-    // the SmartLink owns Claim and Boost taps, and the Popunder fires
-    // at most once per user per day on the trigger pages (own profile,
-    // Notifications, Messages) — see AdsterraPopunderTrigger.
-    // NOTE: this page is app-gated, so inApp is always true here and
-    // this call always takes the in-app path (external browser).
-    openSmartLinkOnTap(
-      { kind: 'boost', contentType: chosen.contentType, contentId: chosen.contentId },
-      inApp,
-    );
+    // SmartLink REMOVED 2026-12-08 (owner order ~23:03 PKT): the
+    // Boost click no longer opens the Adsterra SmartLink. The
+    // Popunder now covers this page instead — it injects inside the
+    // first pointerdown (layout trigger, once per user per day) and
+    // never blocks this click: the boost API call below always runs.
+    // This page is Coins-only (no payment step), so the whole page
+    // is a trigger page.
     setSubmitting(true);
     setFormError(null);
     try {

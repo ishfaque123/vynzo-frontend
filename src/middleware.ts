@@ -39,16 +39,11 @@ function buildCsp(nonce: string): string {
     "default-src 'self'",
     // afders.org: Adsterra Popunder script host (unit 32631302, 2026-12-03).
     // bicea.org is the Adsterra banner/native host.
-    // al5sm.com: Monetag Popunder tag host (OnClick zone 12445553,
-    // "Beautiful tag", owner order 2026-12-08 — Monetag AND Adsterra
-    // both running). The panel snippet loads tag.min.js from here, so
-    // it MUST be in script-src or the browser blocks the tag and
-    // nothing fires. Also added to img-src + connect-src below: the
-    // tag fetches its config and fires tracking pixels from its own
-    // host (same rule as afders.org/arwf.org). NOT added to
-    // frame-src: the popunder opens a new window (window.open
-    // navigation), not an iframe — same documented reason as arwf.org.
-    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://al5sm.com`,
+    // al5sm.com REMOVED 2026-12-08 (owner order ~22:57 PKT: Monetag
+    // Popunder removed, Adsterra Popunder everywhere): the Monetag
+    // tag host is no longer loaded from any page, so it leaves
+    // script-src, img-src and connect-src.
+    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
@@ -161,7 +156,7 @@ function buildCsp(nonce: string): string {
     // Server: cafe), and /getconfig/sodar returns HTTP 200. NOT added to
     // script-src: the console shows only an img-src block; ep1 serves no
     // executable scripts to this page.
-    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://images.pexels.com https://al5sm.com`,
+    `img-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://images.pexels.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
     // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order
@@ -176,7 +171,7 @@ function buildCsp(nonce: string): string {
     // tracks the configured host (production: wss://api.frianzo.online).
     // (3) cdn.show-creative1.com — Social Bar template CDN (see img-src
     // comment). Added to connect-src so the template fetch succeeds.
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com https://al5sm.com`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
     // AdSense SODAR ADDED Dec 4 ~21:47 (owner order) — the owner's PC

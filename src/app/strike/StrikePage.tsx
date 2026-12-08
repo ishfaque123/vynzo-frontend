@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
-import { openSmartLinkOnTap } from '@/lib/smartLinkOnTap';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import { CoinIcon } from '@/components/CoinBalance';
 import {
@@ -86,20 +85,11 @@ export default function StrikePage() {
 
   async function handleClaim() {
     if (!status?.canClaim || claiming) return;
-    // OWNER ORDER Dec 7 11:06 ("Claim aur Boost dono par"): the
-    // Adsterra SmartLink (Smartlink_1, placement 32628651) opens ONCE
-    // on the Daily Claim tap — the Popunder itself does not serve
-    // (Adsterra-side issue, ticket #162555770). Opened synchronously
-    // inside the tap handler, BEFORE the API call, so the browser
-    // still counts it as the user's gesture. openSmartLinkOnTap opens
-    // at most once per tap event — in a browser via a new tab, in the
-    // Frianzo app via the external browser (see smartLinkOnTap.ts);
-    // if it does not open, the Claim still proceeds. The Popunder
-    // does NOT fire on this tap (owner order Dec 7 2026): the SmartLink
-    // owns Claim and Boost taps, and the Popunder fires at most once
-    // per user per day on the trigger pages (own profile,
-    // Notifications, Messages) — see AdsterraPopunderTrigger.
-    openSmartLinkOnTap({ kind: 'claim' }, inApp);
+    // SmartLink REMOVED 2026-12-08 (owner order ~23:03 PKT): the
+    // Daily Claim tap no longer opens the Adsterra SmartLink. The
+    // Popunder now covers this page instead — it injects inside the
+    // first pointerdown (layout trigger, once per user per day) and
+    // never blocks this tap: the claim API call below always runs.
     setClaiming(true);
     setError(null);
     setJustEarned(null);
