@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import ReelDetailClient from './ReelDetailClient';
 
 const SITE_URL = 'https://www.frianzo.online';
@@ -6,11 +7,17 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
 type Props = { params: Promise<{ id: string }> };
 
+// Sentinel for a CONFIRMED 404 from the API (SEO, 2026-12-09, Fix 3
+// N1): distinct from null (request failed / private content), so the
+// page can call notFound() only for a definitively missing reel.
+const NOT_FOUND = Symbol('NOT_FOUND');
+
 async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: controller.signal, next: { revalidate: 120 } });
+    if (res.status === 404) return NOT_FOUND;
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -24,8 +31,11 @@ async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
 // Facebook crawlers can read it too. The backend enforces the rule:
 // only a reel whose author is NOT private is returned, anything else
 // is a 404. The page below never sees private content.
+// Returns 'missing' when the API positively 404s, null when the
+// request failed or the reel is not visible to this viewer.
 async function getPublicReel(id: string) {
   const result = await fetchJson(`${API_URL}/api/reels/${encodeURIComponent(id)}/public`);
+  if (result === NOT_FOUND) return 'missing';
   return result?.success ? result.data?.reel ?? null : null;
 }
 
@@ -33,8 +43,11 @@ async function getPublicReel(id: string) {
 // Anything else is left to ReelDetailClient, which fetches with the
 // viewer's own credentials — so no private content can leak into the
 // public HTML. Fail closed: if the author check fails, do not seed.
+// 'missing' propagates only for a definitively missing reel; a private
+// author still returns null (client path unchanged).
 async function getSeedableReel(id: string) {
   const reel = await getPublicReel(id);
+  if (reel === 'missing') return 'missing';
   if (!reel) return null;
   if (reel.author?.isPrivate) return null;
   return reel;
@@ -67,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const reel = await getPublicReel(id);
 
-  if (!reel) {
+  if (!reel || reel === 'missing') {
     return {
       title: 'Reel | Frianzo',
       description: 'Watch a reel on Frianzo.',
@@ -80,8 +93,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     cleanDescription(reel.caption) || `Watch this reel by ${authorName} on Frianzo.`;
   // Title from the caption's first line (not the author name): two reels
   // by the same creator must not share one title, or Google treats them
-  // as duplicates. Fallback is generic when the caption is empty.
-  const title = `${firstCaptionLine(reel.caption).slice(0, 100) || 'Video on Frianzo'} | Frianzo`;
+  // as duplicates. Fallback is the author + date (SEO, 2026-12-09,
+  // Fix 3 N2) — never the generic 'Video on Frianzo'.
+  const title = `${firstCaptionLine(reel.caption).slice(0, 100) || `Reel by ${authorName} on ${formatReelDate(reel.createdAt)}`} | Frianzo`;
 
   return {
     title,
@@ -183,6 +197,10 @@ function ReelSeoSummary({ reel, id }: { reel: any; id: string }) {
 export default async function ReelDetailPage({ params }: Props) {
   const { id } = await params;
   const reel = await getSeedableReel(id);
+  // Prefetch fallback (SEO, 2026-12-09, Fix 3 N1): middleware is
+  // skipped for prefetch requests, so a definitively missing reel 404s
+  // here. A failed fetch (null) keeps the client path, unchanged.
+  if (reel === 'missing') notFound();
   return (
     <>
       {reel ? <ReelSeoSummary reel={reel} id={id} /> : null}

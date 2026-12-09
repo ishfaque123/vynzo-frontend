@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import PostDetailClient from './PostDetailClient';
 
 const SITE_URL = 'https://www.frianzo.online';
@@ -6,11 +7,17 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
 type Props = { params: Promise<{ id: string }> };
 
+// Sentinel for a CONFIRMED 404 from the API (SEO, 2026-12-09, Fix 3
+// N1): distinct from null (request failed / private content), so the
+// page can call notFound() only for a definitively missing post.
+const NOT_FOUND = Symbol('NOT_FOUND');
+
 async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: controller.signal, next: { revalidate: 120 } });
+    if (res.status === 404) return NOT_FOUND;
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -20,8 +27,11 @@ async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
   }
 }
 
+// Returns 'missing' when the API positively 404s, null when the request
+// failed or the post is not visible to this viewer.
 async function getPublicPost(id: string) {
   const result = await fetchJson(`${API_URL}/api/posts/${encodeURIComponent(id)}`);
+  if (result === NOT_FOUND) return 'missing';
   return result?.success ? result.data?.post ?? null : null;
 }
 
@@ -29,8 +39,11 @@ async function getPublicPost(id: string) {
 // private account. Anything else is left to PostDetailClient, which fetches
 // with the viewer's own credentials — so no private content can leak into
 // the public HTML. Fail closed: if the author check fails, do not seed.
+// 'missing' propagates only for a definitively missing post; an
+// author-fetch failure stays null (client path unchanged).
 async function getSeedablePost(id: string) {
   const post = await getPublicPost(id);
+  if (post === 'missing') return 'missing';
   if (!post) return null;
   if (post.visibility && post.visibility !== 'public') return null;
   const authorUsername = post.author?.username;
@@ -68,7 +81,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const post = await getPublicPost(id);
 
-  if (!post) {
+  if (!post || post === 'missing') {
     return {
       title: 'Post | Frianzo',
       description: 'View a post on Frianzo.',
@@ -91,7 +104,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const authorUsername = post.author?.username;
   const description = cleanDescription(post.content || post.caption) ||
     `A post by ${authorName} on Frianzo.`;
-  const title = `${authorName} on Frianzo`;
+  // Title from the caption's first line (not the author name): every
+  // post by one author must not share one title, or Google treats them
+  // as duplicates (SEO, 2026-12-09, Fix 3 N2). Fallback is the author
+  // + date, never a bare author name.
+  const title = `${firstCaptionLine(post.content || post.caption).slice(0, 100) || `Post by ${authorName} on ${formatPostDate(post.createdAt)}`} | Frianzo`;
 
   return {
     title,
@@ -219,6 +236,10 @@ function PostSeoSummary({ post, id }: { post: any; id: string }) {
 export default async function PostDetailPage({ params }: Props) {
   const { id } = await params;
   const post = await getSeedablePost(id);
+  // Prefetch fallback (SEO, 2026-12-09, Fix 3 N1): middleware is
+  // skipped for prefetch requests, so a definitively missing post 404s
+  // here. A failed fetch (null) keeps the client path, unchanged.
+  if (post === 'missing') notFound();
   return (
     <>
       {post ? <PostSeoSummary post={post} id={id} /> : null}

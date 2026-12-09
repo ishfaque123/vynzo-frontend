@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
 import ProfileClient from './ProfileClient';
 import ProfileSeoSummary from './ProfileSeoSummary';
 
@@ -9,9 +10,14 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
 type Props = { params: Promise<{ username: string }> };
 
+// Sentinel for a CONFIRMED 404 from the API (SEO, 2026-12-09, Fix 3
+// N1): distinct from null (request failed / private content), so the
+// page can call notFound() only for a definitively missing profile.
+const NOT_FOUND = Symbol('NOT_FOUND');
+
 // Server-side fetch with a short timeout. Any failure returns null so the
 // page never breaks — ProfileClient then loads the same data in the browser
-// exactly as before (fail-soft).
+// exactly as before (fail-soft). A 404 returns the NOT_FOUND sentinel.
 async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Record<string, string>; noStore?: boolean }): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -30,6 +36,7 @@ async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Reco
       headers: { ...(cookieHeader ? { cookie: cookieHeader } : {}), ...extra?.headers },
       ...(extra?.noStore ? { cache: 'no-store' } : { next: { revalidate: 300 } }),
     });
+    if (res.status === 404) return NOT_FOUND;
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -39,8 +46,12 @@ async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Reco
   }
 }
 
+// 'missing' when the API positively 404s (definitively no such user),
+// null when the request failed or the profile is not visible to this
+// viewer (private content stays on the client path, unchanged).
 async function getPublicProfile(username: string) {
   const result = await fetchJson(`${API_URL}/api/users/${encodeURIComponent(username)}`);
+  if (result === NOT_FOUND) return 'missing';
   return result?.success ? result.data?.user ?? null : null;
 }
 
@@ -73,7 +84,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // public profile; no login wall is indexed under the user's name.
   const profile = await getPublicProfile(username);
 
-  if (!profile) {
+  if (!profile || profile === 'missing') {
     return {
       title: 'Profile | Frianzo',
       description: 'Frianzo profile page.',
@@ -151,6 +162,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // "open in new tab" and shared links all behave identically.
 export default async function ProfilePage({ params }: Props) {
   const { username } = await params;
+  // Prefetch fallback (SEO, 2026-12-09, Fix 3 N1): middleware is
+  // skipped for prefetch requests, so a definitively missing profile
+  // 404s here. No extra latency — this URL is already fetched in
+  // generateMetadata and Next.js dedupes identical fetches within one
+  // render. A failed fetch (null) keeps the client path, unchanged.
+  const profile = await getPublicProfile(username);
+  if (profile === 'missing') notFound();
   return (
     <>
       <ProfileClient />

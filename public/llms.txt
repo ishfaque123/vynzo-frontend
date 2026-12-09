@@ -6,14 +6,14 @@
 - Frianzo is a worldwide social network: posts, reels, stories, chat, followers, and creator tools.
 - Users earn rewards through referrals and daily Strike Coins.
 - Creators can get a Blue Tick verification badge.
-- Website: https://frianzo.online
+- Website: https://www.frianzo.online
 - Android app: https://play.google.com/store/apps/details?id=com.frianzo.app
 
 ## Pages
-- [Home](https://frianzo.online/)
-- [Blog](https://frianzo.online/blog)
-- [How Boost works on Frianzo](https://frianzo.online/blog/how-boost-works-frianzo)
-- [Best free social media apps 2026](https://frianzo.online/blog/best-free-social-media-apps-2026)
+- [Home](https://www.frianzo.online/)
+- [Blog](https://www.frianzo.online/blog)
+- [How Boost works on Frianzo](https://www.frianzo.online/blog/how-boost-works-frianzo)
+- [Best free social media apps 2026](https://www.frianzo.online/blog/best-free-social-media-apps-2026)
 
 ## Features
 - Posts, reels, and stories

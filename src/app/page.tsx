@@ -85,7 +85,15 @@ const appStructuredData = {
 export default async function Page() {
   const store = await cookies();
   const loggedIn = !!(store.get('vynzo_auth_token') || store.get('vynzo_token'));
-  if (loggedIn) return <HomeClient />;
+  // SEO, 2026-12-09, Fix 3 N6a: the homepage had no H1. Screen-reader
+  // only — no visual change.
+  if (loggedIn)
+    return (
+      <>
+        <h1 className="sr-only">Frianzo – Posts, Reels &amp; Chat Social App</h1>
+        <HomeClient />
+      </>
+    );
   // Guest feed, v24 (2026-11-29): the Android app's WebView gets the guest
   // feed like any browser now. The old "; wv" redirect to /login was
   // removed — the v24 shell (frianzo-app) is guest-ready (it starts at the
@@ -111,6 +119,7 @@ export default async function Page() {
   const firstImageUrl = firstPost?.imageMediumUrl || firstPost?.imageUrl || null;
   return (
     <>
+      <h1 className="sr-only">Frianzo – Posts, Reels &amp; Chat Social App</h1>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appStructuredData) }}

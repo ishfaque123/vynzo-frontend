@@ -302,6 +302,37 @@ async function isTagEmpty(
   }
 }
 
+// Existence check for the middleware status decisions below (SEO,
+// 2026-12-09, Fix 3 N1). Returns 'found' when the API answers 2xx,
+// 'missing' when it positively answers 404, or 'error' when the lookup
+// could not be resolved (other non-2xx, timeout, exception) — the
+// caller must answer 503 for 'error', never 200. Cookies are
+// forwarded so a logged-in viewer's check matches what the browser
+// would show them.
+async function fetchStatus(
+  url: string,
+  cookieHeader: string | null,
+): Promise<'found' | 'missing' | 'error'> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        ...(cookieHeader ? { headers: { cookie: cookieHeader } } : {}),
+        cache: 'no-store',
+      });
+      if (res.status === 404) return 'missing';
+      if (!res.ok) return 'error';
+      return 'found';
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return 'error';
+  }
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -443,6 +474,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
+  // Dead marketing routes (SEO, 2026-12-09, Fix 3 N5): /monetization
+  // and /explore both 404 today. /monetization moves to its real
+  // settings page; /explore has no page (the home feed is the discovery
+  // surface) and goes home.
+  if (pathname === '/monetization') {
+    return NextResponse.redirect(new URL('/settings-menu/monetization', request.url), 301);
+  }
+  if (pathname === '/explore') {
+    return NextResponse.redirect(new URL('/', request.url), 301);
+  }
+
   // 404 / redirect / 503 statuses for /s/ and /tag/ (SEO, 2026-12-03): the
   // root loading.tsx streams every dynamic page as 200 before the page
   // renders, so notFound() and redirect() inside a page can only change
@@ -483,6 +525,73 @@ export async function middleware(request: NextRequest) {
         return staticServiceUnavailable(
           'Tags are temporarily unavailable. Please try again in a moment.',
         );
+      }
+    }
+  }
+
+  // 404 / 503 statuses for dead /u/, /reel/ and /post/ URLs (SEO,
+  // 2026-12-09, Fix 3 N1): the same soft-404 problem as /s/ and /tag/
+  // above — dead profiles, reels and posts stream an empty shell as
+  // 200. The check runs ONLY when no session cookie is present: a
+  // logged-in viewer may legitimately see a private author's reel or
+  // post, and Googlebot never carries a session, so crawlers are
+  // always checked. A CONFIRMED missing target returns 404; an
+  // UNRESOLVED lookup returns 503 with Retry-After — never a 200.
+  // The pages keep their own notFound() as a fallback for prefetch
+  // requests (which skip middleware).
+  const hasSessionCookie = !!(
+    request.cookies.get('vynzo_auth_token') || request.cookies.get('vynzo_token')
+  );
+  if (!hasSessionCookie) {
+    if (pathname.startsWith('/u/') && pathname.length > 3) {
+      const username = decodeURIComponent(pathname.slice(3).split('/')[0]);
+      if (username) {
+        const status = await fetchStatus(
+          `${API_URL}/api/users/${encodeURIComponent(username)}`,
+          request.headers.get('cookie'),
+        );
+        if (status === 'missing') {
+          return staticNotFound('This profile does not exist.');
+        }
+        if (status === 'error') {
+          return staticServiceUnavailable(
+            'Profiles are temporarily unavailable. Please try again in a moment.',
+          );
+        }
+      }
+    }
+    if (pathname.startsWith('/reel/') && pathname.length > 6) {
+      const id = decodeURIComponent(pathname.slice(6).split('/')[0]);
+      if (id) {
+        const status = await fetchStatus(
+          `${API_URL}/api/reels/${encodeURIComponent(id)}/public`,
+          request.headers.get('cookie'),
+        );
+        if (status === 'missing') {
+          return staticNotFound('This reel does not exist.');
+        }
+        if (status === 'error') {
+          return staticServiceUnavailable(
+            'Reels are temporarily unavailable. Please try again in a moment.',
+          );
+        }
+      }
+    }
+    if (pathname.startsWith('/post/') && pathname.length > 6) {
+      const id = decodeURIComponent(pathname.slice(6).split('/')[0]);
+      if (id) {
+        const status = await fetchStatus(
+          `${API_URL}/api/posts/${encodeURIComponent(id)}`,
+          request.headers.get('cookie'),
+        );
+        if (status === 'missing') {
+          return staticNotFound('This post does not exist.');
+        }
+        if (status === 'error') {
+          return staticServiceUnavailable(
+            'Posts are temporarily unavailable. Please try again in a moment.',
+          );
+        }
       }
     }
   }
