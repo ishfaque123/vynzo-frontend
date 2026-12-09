@@ -324,7 +324,7 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
         void recordReelView(reel.id, watchSec);
       }
     };
-  }, [active, reel.id]);
+  }, [active, reel.id, cacheUserId]);
   useEffect(() => {
     if (!active || !cacheUserId || !reel.videoUrl || reel.videoUrl.startsWith('blob:')) return;
     // Never let the offline-cache download compete with playback: it is a

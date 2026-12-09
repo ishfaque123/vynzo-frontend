@@ -196,7 +196,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
         void recordReelView(reel.id, watchSec);
       }
     };
-  }, [inView, reel.id]);
+  }, [inView, reel.id, currentUser?.id]);
 
   async function handleLike(e: React.MouseEvent) {
     e.preventDefault();
