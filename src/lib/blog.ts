@@ -115,16 +115,17 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'online-earning-scams-pakistan',
-    title: 'Online earning in Pakistan: the scams everyone should recognise',
+    title: 'Online Earning Scams: Red Flags and How to Stay Safe',
     description:
-      'Fake investment apps, jobs that charge a joining fee, WhatsApp task scams and OTP phishing steal money from hopeful Pakistanis every day. Learn exactly how each one works, the red flags they all share, and what to do if you have already sent money.',
+      'Fake investment apps, jobs that charge a joining fee, WhatsApp task scams and OTP phishing steal money from hopeful people every day. Learn exactly how each one works, the red flags they all share, and what to do if you have already sent money.',
     date: '2026-10-23',
+    updated: '2026-12-10',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'protect-accounts-passwords-two-factor-phishing', 'spot-misinformation-before-you-share'],
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Every week, people across Pakistan lose money they could not afford to lose to "online earning" schemes — students with their savings, homemakers with household money, young men borrowing from friends to invest. The schemes wear different costumes, but they run on the same few tricks. This article names those tricks plainly. If you recognise the pattern while it is happening to you or someone in your family, you can stop before the money is gone.',
+          'Every week, people around the world lose money they could not afford to lose to "online earning" schemes — students with their savings, homemakers with household money, young people borrowing from friends to invest. The schemes wear different costumes, but they run on the same few tricks. This article names those tricks plainly. If you recognise the pattern while it is happening to you or someone in your family, you can stop before the money is gone.',
         ],
       },
       {
@@ -146,7 +147,7 @@ export const articles: BlogArticle[] = [
         ],
       },
       {
-        heading: 'Scam 4: Fake bank, JazzCash and Easypaisa messages',
+        heading: 'Scam 4: Fake bank and mobile wallet messages',
         paragraphs: [
           'A text or call claims your account will be blocked, a transaction failed, or a prize is waiting — and asks for your PIN, your OTP code, or a click on a link to "verify". Sometimes it is a fake courier demanding a small customs payment for a parcel. Remember the rule that defeats all of these: no bank or wallet company will ever ask for your PIN or OTP, on a call, in a message, or through a link. Those codes are for your fingers only. If a message creates panic and urgency, that panic is the product — hang up, and call the official helpline printed on your card or inside the real app instead.',
         ],
@@ -161,13 +162,13 @@ export const articles: BlogArticle[] = [
         heading: 'The red flags every scam shares',
         paragraphs: [
           'Different costumes, same skeleton. Be suspicious when you see: guaranteed or unusually high returns; pressure to act immediately before the "offer" closes; payment requested only into a personal wallet or bank account rather than a registered business; no real office, registration, or verifiable company behind the scheme; earnings that depend on recruiting more people; and support that exists only as a WhatsApp number. One red flag can be an accident. Three together are a design.',
-          'Before sending money anywhere, do three free checks: search the scheme\u2019s name together with the word "scam" and read what victims say; ask what legal company runs it and verify the name independently; and tell a level-headed friend the full plan out loud — scams often collapse the moment they are described in plain words to someone who is not inside the excitement.',
+          'Before sending money anywhere, do three free checks: search the scheme’s name together with the word "scam" and read what victims say; ask what legal company runs it and verify the name independently; and tell a level-headed friend the full plan out loud — scams often collapse the moment they are described in plain words to someone who is not inside the excitement.',
         ],
       },
       {
         heading: 'If you have already sent money',
         paragraphs: [
-          'Act in hours, not days. Call your bank or wallet provider\u2019s official helpline immediately and report the transaction as fraud — fast reports sometimes stop money from moving further. Save every screenshot, number, and receipt. Then report the case to the FIA\u2019s cybercrime wing (NR3C) through its official complaint channels, and warn the group or community where you found the scheme; your warning may save the next person. Do not pay any "recovery agent" who contacts you afterwards — that is the same criminals returning for a second harvest, and it is heartbreakingly common.',
+          'Act in hours, not days. Call your bank or wallet provider’s official helpline immediately and report the transaction as fraud — fast reports sometimes stop money from moving further. Save every screenshot, number, and receipt. Then report it to your country’s cybercrime authority — in Pakistan, that is the FIA’s cybercrime wing (NR3C) — through its official complaint channels, and warn the group or community where you found the scheme; your warning may save the next person. Do not pay any "recovery agent" who contacts you afterwards — that is the same criminals returning for a second harvest, and it is heartbreakingly common.',
         ],
       },
       {
@@ -244,22 +245,23 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'grow-social-media-safely-pakistan',
-    title: 'How to grow your social media account safely in Pakistan',
+    title: 'How to Grow a Social Media Account Safely',
     description:
       'Bought followers, password-hungry "growth apps" and engagement tricks promise fast growth and deliver banned, stolen or hollow accounts. This guide covers the safe road: security first, real content, honest engagement, and growth that is still yours next year.',
     date: '2026-10-22',
+    updated: '2026-12-09',
     relatedSlugs: ['grow-first-1000-followers', 'how-creators-earn-online-pakistan', 'healthy-social-media-habits'],
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Everyone wants the number to go up. Around that desire an entire market has grown in Pakistan: panels selling followers by the thousand, apps promising instant likes, "growth services" asking for your password. They do grow one thing reliably — the list of accounts that end up banned, stolen, or followed by ten thousand ghosts who never watch a single video. Safe growth is not slower growth; it is growth that survives. This guide lays out the road that keeps your account secure, your audience real, and your progress yours to keep.',
+          'Everyone wants the number to go up. Around that desire an entire market has grown: panels selling followers by the thousand, apps promising instant likes, "growth services" asking for your password. They do grow one thing reliably — the list of accounts that end up banned, stolen, or followed by ten thousand ghosts who never watch a single video. Safe growth is not slower growth; it is growth that survives. This guide lays out the road that keeps your account secure, your audience real, and your progress yours to keep.',
         ],
       },
       {
         heading: '1. Secure the account before you grow it',
         paragraphs: [
-          'Growth makes an account a target, so do the boring security work first, while you are small: a strong unique password, two-step verification turned on, and a recovery email and phone number that you actually control. Growing creators in Pakistan lose accounts most often not to brilliant hackers but to simple tricks — a message claiming their account will be deleted unless they "verify" through a link, a fake brand deal that asks them to log in on a lookalike page. If a message creates fear or greed and ends with a login page, it is a trap. Always reach your account through the app itself, never through a link someone sent you.',
+          'Growth makes an account a target, so do the boring security work first, while you are small: a strong unique password, two-step verification turned on, and a recovery email and phone number that you actually control. Growing creators lose accounts most often not to brilliant hackers but to simple tricks — a message claiming their account will be deleted unless they "verify" through a link, a fake brand deal that asks them to log in on a lookalike page. If a message creates fear or greed and ends with a login page, it is a trap. Always reach your account through the app itself, never through a link someone sent you.',
         ],
       },
       {
@@ -271,7 +273,7 @@ export const articles: BlogArticle[] = [
       {
         heading: '3. Never give your password to a "growth" tool',
         paragraphs: [
-          'Any app or website that asks for your social media password in exchange for followers, likes, or "who viewed your profile" reports is asking for the keys to your account. Some use your account to follow and spam others without your knowledge, which gets you flagged or banned by the platform\u2019s automated systems. Others simply take the account. Platforms do not share profile-visitor data with anyone, so every such promise is false by design. The same goes for auto-like and auto-comment bots: the platforms detect robotic patterns, and the penalties — reduced reach, restrictions, permanent bans — land on your account, not on the tool that caused them.',
+          'Any app or website that asks for your social media password in exchange for followers, likes, or "who viewed your profile" reports is asking for the keys to your account. Some use your account to follow and spam others without your knowledge, which gets you flagged or banned by the platform’s automated systems. Others simply take the account. Platforms do not share profile-visitor data with anyone, so every such promise is false by design. The same goes for auto-like and auto-comment bots: the platforms detect robotic patterns, and the penalties — reduced reach, restrictions, permanent bans — land on your account, not on the tool that caused them.',
         ],
       },
       {
@@ -289,13 +291,19 @@ export const articles: BlogArticle[] = [
       {
         heading: '6. Respect copyright before it respects you',
         paragraphs: [
-          'New creators often build on other people\u2019s work: full songs, drama scenes, match highlights, film clips. Platforms scan for this automatically, and the consequences range from muted audio and blocked videos to copyright strikes that can end an account. Use the music library the app itself provides, your own recordings, and footage you have permission for. Commentary and review have some room in most policies, but "I added subtitles" does not make a full episode yours. One strike is a warning you never want; three can be the end of an account you spent a year building.',
+          'New creators often build on other people’s work: full songs, drama scenes, match highlights, film clips. Platforms scan for this automatically, and the consequences range from muted audio and blocked videos to copyright strikes that can end an account. Use the music library the app itself provides, your own recordings, and footage you have permission for. Commentary and review have some room in most policies, but "I added subtitles" does not make a full episode yours. One strike is a warning you never want; three can be the end of an account you spent a year building.',
         ],
       },
       {
         heading: '7. Protect yourself as the account grows',
         paragraphs: [
-          'Visibility has a personal cost if you let it. Keep your home address, your family\u2019s routines and your children\u2019s school out of your content. Use a separate public contact — a work email or second SIM — rather than your personal number. Post location after leaving, not while present. And decide in advance how you will handle abuse: mute, restrict and block are tools, not admissions of defeat. Pakistani creators, especially women, grow fastest in the long run when the audience gets the work, not unrestricted access to the person.',
+          'Visibility has a personal cost if you let it. Keep your home address, your family’s routines and your children’s school out of your content. Use a separate public contact — a work email or second SIM — rather than your personal number. Post location after leaving, not while present. And decide in advance how you will handle abuse: mute, restrict and block are tools, not admissions of defeat. Creators, especially women, grow fastest in the long run when the audience gets the work, not unrestricted access to the person.',
+        ],
+      },
+      {
+        heading: '8. Scams wear local clothes',
+        paragraphs: [
+          'The same tricks appear everywhere, dressed in local details. In Pakistan, the panels sell followers by the thousand, priced in rupees, and the "growth services" ask for your password in Urdu or English. In other countries the same offers arrive in other languages and other currencies, on other apps, with other prices. The names change; the trick does not. So the defence is the same everywhere: never pay for followers, never share your password, and reach your account only through the app itself. If an offer would sound like a scam in another country, it is a scam in yours too.',
         ],
       },
       {
@@ -1435,45 +1443,78 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
-  {
+{
     slug: 'how-boost-works-frianzo',
     title: 'How Boost works on Frianzo: promote a post or reel',
     description:
-      'Frianzo Boost explained plainly: who can boost, the goals, budgets and durations you choose, how manual payment and approval work, where boosted posts appear with their Sponsored label, and how you track results in My Boosts.',
-    date: '2026-11-22',
-    relatedSlugs: ['frianzo-monetization-how-it-works', 'frianzo-dashboard-for-creators', 'grow-first-1000-followers'],
+      'Frianzo Boost explained plainly: Boost costs 200 Coins for 1 hour — no cash payment. How to earn Coins with the daily Strike, how to boost a post, where boosted posts appear with their Sponsored label, and how to track results in My Boosts.',
+    date: '2026-12-07',
     sections: [
       {
         heading: null,
         paragraphs: [
-          'Posting good content is the foundation of growing on Frianzo, but sometimes a post deserves a push — a business announcement, a video you are proud of, a page you are trying to launch. Boost is Frianzo\u2019s built-in way to pay for extra reach for a post or reel you have already published. This article explains exactly how it works: what you choose, what it costs, how payment and approval happen, and how you see the results. No surprises is the point — you should know every step before you spend a rupee.',
+          'Posting good content is the foundation of growing on Frianzo, but sometimes a post deserves a push — a business announcement, a video you are proud of, a page you are trying to launch. Boost is Frianzo\'s built-in way to get extra reach for a post or reel you have already published. It costs Coins, not cash. This article explains exactly how it works: how to earn Coins, what a boost costs, how to start one, where boosted posts appear, and how you track the results. No surprises is the point — you should know every step before you spend anything.',
         ],
       },
       {
-        heading: 'Who can boost, and what you choose',
+        heading: 'The short answer',
         paragraphs: [
-          'Boost is available inside the Frianzo app on your own posts and reels, for users in Pakistan. You start from the post or reel itself by tapping Boost, and the first thing you pick is a goal: gain followers, gain views, or promote a business. The goal matters because it shapes how your boosted post is presented and to whom it is shown first.',
-          'Next you set a daily budget between Rs 100 and Rs 1,000, and a duration of 1, 3, 7 or 14 days. Your total cost is simply the daily budget multiplied by the days. If it is your first-ever boost, there is a starter price: one day costs Rs 79. You can run up to 3 boosts at the same time.',
+          'Boost costs 200 Coins for 1 hour. You earn Coins by claiming your daily Strike reward. Tap Boost on one of your own posts, confirm, and the boost runs for one hour, then ends on its own. That is the whole system — no rupees, no wallet payment, no waiting for approval.',
         ],
       },
       {
-        heading: 'Estimates before you pay',
+        heading: '1. Boost costs Coins, not cash',
         paragraphs: [
-          'Before any payment, the Boost page shows estimated results for the budget and duration you picked — the kind of reach and response a boost like yours is expected to produce. Read that word carefully: estimated. These are honest projections based on how boosts perform, not promises. No platform can guarantee exact numbers, because real people decide what to watch and whom to follow. Use the estimates to compare budgets — what a Rs 300 day is expected to do versus a Rs 100 day — and then choose what your goal is actually worth to you.',
+          'One boost costs 200 Coins and runs for exactly 1 hour. There is no day option and no cash price. You do not pay with EasyPaisa, JazzCash, a card, or any wallet — the only currency is Coins you earned inside the app. When the hour ends, the boost stops on its own. There is no auto-renewal and no surprise second charge, because there is nothing to charge.',
+          'This is different from how Boost used to work. Until Dec 5, 2026, Boost was a paid promotion with daily budgets in rupees and manual payment. That version is gone. If you read an old guide or an old screenshot that talks about paying rupees for a boost, it is out of date — this article is the current version.',
         ],
       },
       {
-        heading: 'How payment and approval work',
+        heading: '2. How to earn Coins: the daily Strike',
         paragraphs: [
-          'Payment on Frianzo is manual, through the mobile wallets most Pakistanis already use: EasyPaisa or JazzCash. The Boost page inside the app shows the current payment details and the exact steps — you send the payment, share the confirmation as instructed, and submit your boost request. Nothing runs yet at this point.',
-          'Every boost request is reviewed by a member of the Frianzo team before it starts. This human check exists to confirm the payment and to make sure the boosted content follows the platform rules. Once approved, your boost goes live for the duration you bought and then ends on its own — there is no auto-renewal and no surprise second charge.',
+          'Coins come from the Strike page. Open it once a day and claim your daily reward. The reward grows each day you keep the streak going: Day 1 gives 20 Coins, Day 2 gives 40, Day 3 gives 60, Day 4 gives 80, Day 5 gives 100, Day 6 gives 120, and Day 7 gives 140. A full seven-day streak earns 560 Coins in total.',
+          'Miss one day and the streak restarts from Day 1 — so the cheapest habit on Frianzo is opening the Strike page every day. A full week of claiming (560 Coins) pays for two boosts (400 Coins) with 160 Coins left over. Two days of claiming at the top of the streak — Day 6 and Day 7, 120 plus 140 — is already 260 Coins, enough for one boost with 60 to spare.',
+          'You can see your Coins balance in three places: the gold-coin pill in the Home Feed header, the TOTAL Coins next to your name on your Profile, and the Strike page itself. Check the balance before you boost, so you know you have the 200 Coins ready.',
         ],
       },
       {
-        heading: 'Where boosted posts appear, and how you track them',
+        heading: '3. How to start a boost',
         paragraphs: [
-          'An approved boost appears inside the normal Frianzo feeds, mixed with regular posts and reels, and it carries a small "Sponsored" label so viewers can tell it is promoted. That honesty is deliberate: people trust a platform that labels its advertising. Depending on your goal, the post is shown first to the viewers most likely to respond to it, and it continues to rotate through the feeds while the boost is active.',
-          'You can follow everything under My Boosts, which lists your boosts and their status, and shows the results each one produced — the views it gathered and the new followers it brought in. When a boost ends, its numbers stay there, so over time you build a real record of what a rupee of promotion actually buys you on Frianzo — far more useful than any estimate.',
+          'Boost lives on your own posts. Open any post or reel you published and you will see two buttons: Analysis and Boost. Tap Boost, and the app shows you the cost — 200 Coins for 1 hour. Confirm, and the boost starts right away. There is no form to fill in, no payment to send, and nobody to wait for.',
+          'Boost only works on your own posts. You cannot boost someone else\'s post, and nobody can boost yours. If the Boost button is missing on a post, check that you are looking at your own post while signed in to the account that published it.',
+        ],
+      },
+      {
+        heading: '4. Where boosted posts appear, and how you track them',
+        paragraphs: [
+          'A boosted post appears inside the normal Frianzo feeds, mixed with regular posts and reels, and it carries a Sponsored label so viewers can tell it is promoted. That honesty is deliberate: people trust a platform that labels its advertising. While the boost is active, the post keeps rotating through the feeds.',
+          'You can follow everything under My Boosts, which lists your boosts and their status, and shows the results each one produced — the views it gathered and the new followers it brought in. When a boost ends, its numbers stay there, so over time you build a real record of what a boost actually does for your posts — far more useful than any estimate.',
+        ],
+      },
+      {
+        heading: '5. The honest part',
+        paragraphs: [
+          'Boost buys reach, not results. It shows your post to more people; whether those people follow you, comment, or buy from you depends on the post itself. A weak post with a boost is still a weak post — it just gets seen by more people who scroll past it. Spend your Coins on the posts that already earned real replies without a boost, because those are the ones a bigger audience will actually respond to.',
+          'Never pay anyone for Coins. Coins come only from the daily Strike inside the app. Anyone offering to sell you Coins or a cheap boost in a private chat is running a scam — report them and do not send money.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Can I boost someone else\'s post?',
+          'No. Boost is only for your own posts and reels. You will see the Boost button on your own posts; other people\'s posts do not have it.',
+          'What happens when the hour ends?',
+          'The boost stops on its own and the post goes back to normal. Its results stay in My Boosts, so you can see what the hour bought you.',
+          'I have 150 Coins. Can I boost?',
+          'Not yet — one boost costs 200 Coins. Claim your daily Strike reward for a few more days first. Two days at the top of the streak (120 + 140) is already more than enough.',
+          'Did Boost used to cost money?',
+          'Yes. Until Dec 5, 2026, Boost was a paid promotion in rupees with manual payment. That version was removed, and Boost is now Coins-only: 200 Coins for 1 hour. Any guide that tells you to pay rupees for a boost is out of date.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Boost is simple now: earn Coins from the daily Strike, spend 200 of them for one hour of extra reach on your best post, and check My Boosts to see what it did. Keep your streak alive, boost the posts that already earned real replies, and never pay anyone for Coins. That is the whole system — and it costs you nothing but a daily tap.',
         ],
       },
     ],
@@ -2257,6 +2298,774 @@ export const articles: BlogArticle[] = [
         heading: "Related guides",
         paragraphs: [
           "Keep reading on Frianzo: [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works), [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers), [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide), and [The Frianzo Dashboard: understand your views, engagement and growth](/blog/frianzo-dashboard-for-creators).",
+        ],
+      },
+    ],
+  },
+{
+    slug: 'frianzo-vs-instagram-vs-tiktok',
+    title: 'Frianzo vs Instagram vs TikTok: which app is right for you?',
+    description:
+      'Frianzo vs Instagram vs TikTok — audience size, discovery, formats, earning and safety compared honestly, so you can pick the app that fits your goals.',
+    date: '2026-12-05',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Picking a social app is not about which one is "the best". It is about what you want from it. Instagram is where polished photos, Reels and shopping live. TikTok is where short video and fast discovery rule. Frianzo is a smaller, newer social app built around posts, reels, chat and early earning for creators. This guide compares all three honestly, so you can choose where your time is best spent.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'If you want the biggest audience and the most polished tools, Instagram is the safe choice. If you want the fastest chance of a video going viral, TikTok is still the strongest. If you are starting from zero and want your posts to actually be seen — and to reach earning sooner — Frianzo is worth a serious look as a second home.',
+        ],
+      },
+      {
+        heading: '1. The three apps at a glance',
+        paragraphs: [
+          'Instagram has roughly 2 billion monthly users, and TikTok has roughly 2 billion too — the exact figures vary a little by source, but both are among the biggest apps on earth. Frianzo has more than 11,200 registered users (December 2026). That gap is the whole story: Instagram and TikTok give you the world, Frianzo gives you a room where people can actually hear you.',
+          'Instagram started as a photo app and grew into everything: photos, Reels, Stories, shopping, messaging and live video. TikTok started as short video and stayed focused on it. Frianzo covers the middle ground: posts, reels, stories and chat.',
+        ],
+      },
+      {
+        heading: '2. Getting discovered as a new creator',
+        paragraphs: [
+          'This is where the apps differ most, and where most new creators make their choice.',
+          'On TikTok, discovery is the product. The For You feed shows videos from strangers, and a brand-new account can reach thousands of people with its first video if the video holds attention. The catch is that the same feed forgets you just as fast, and you have to keep producing to stay visible.',
+          'On Instagram, discovery runs through Reels and Explore, but it leans more on who you already know. A new account grows slower, because the app shows your posts to your followers first and only pushes them wider if they perform well.',
+          'On Frianzo, discovery works differently because the app is small. With more than 11,200 registered users, a good post has a real chance of being seen on the home feed instead of being buried under millions of others. The trade-off: a post that does well on Frianzo reaches hundreds or thousands of people, not millions.',
+        ],
+      },
+      {
+        heading: '3. Formats: posts, short video, stories and chat',
+        paragraphs: [
+          'All three apps let you post photos and short video, but each one has a home format.',
+          'Instagram is the most complete: polished photo posts, Reels for short video, Stories that disappear in a day, shopping tags and direct messages. If you like a beautiful, curated feed, Instagram has the best tools for it.',
+          'TikTok is built for one thing done very well: full-screen short video. Duets and stitches let you react to other people\u2019s videos, trending sounds give every video a hook, and the editor is fast enough to make a video on the bus.',
+          'Frianzo covers the everyday mix: text and photo posts, reels, stories and built-in chat (Messenger) so you can talk to people without leaving the app. It has the formats most people actually use every day — post, reel, story, message — in one place.',
+        ],
+      },
+      {
+        heading: '4. Earning money: what each app actually pays',
+        paragraphs: [
+          'Nobody should pick an app because a screenshot promised easy money. Here is what each app actually offers.',
+          'TikTok pays creators through its Creator Rewards Program, where it is available: you need 10,000 followers and 100,000 video views in the last 30 days, and it pays for videos over one minute long. The bar is high, and the pay per view is small.',
+          'Instagram does not pay most creators per view at all. Earning on Instagram comes from brand deals, subscriptions from followers, gifts on Reels and live streams, affiliate links and selling your own products or services. Brand deals can pay well — but only once you have an audience big enough for brands to notice.',
+          'Frianzo is built for the opposite end of the journey: earning can start earlier. Monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. Creators can also get a blue tick — the first month is free, then Rs 400/month — and promote a post with Boost, which costs 200 Coins for 1 hour. Neither a blue tick nor a Boost guarantees earnings or followers.',
+          'The honest summary: the big apps pay more at the top, and Frianzo pays sooner at the start. A creator with a million followers earns far more on Instagram or TikTok — but a creator with a hundred followers earns nothing there, while on Frianzo that same creator is already on the road to the 25-referral gate.',
+        ],
+      },
+      {
+        heading: '5. Community: huge crowd or small room',
+        paragraphs: [
+          'An app is not just its features — it is the people in it, and how it feels to be there.',
+          'Instagram feels like a big city: everything is available, everyone is there, and it is easy to feel anonymous. You can find any niche and any kind of creator. But your comments can disappear into thousands of others, and the people you follow may never see your posts.',
+          'TikTok feels like a huge festival: loud, fast and fun, with trends sweeping through millions of people in a day. It is the easiest place to feel part of something big — and the easiest place to feel like a face in the crowd.',
+          'Frianzo feels like a small town: fewer people, but your posts get read, your comments get replies, and other creators actually notice you. With more than 11,200 registered users, the community is small enough that a new creator can become a familiar name in weeks, not years. The risk is also real: fewer people means fewer views and a narrower range of content.',
+        ],
+      },
+      {
+        heading: '6. Time, data and battery: what each app costs you',
+        paragraphs: [
+          'This is the part nobody compares, and it matters — especially if you are on a limited data plan or an older phone. TikTok is the heaviest of the three: its full-screen video feed auto-plays constantly, and an hour of scrolling can use a large amount of mobile data.',
+          'Instagram sits in the middle: photos and Reels use less data than TikTok\u2019s endless video, but the app is heavy, with lots of features and background activity. Frianzo is the lightest of the three: a smaller app with a data-saver mode, so you can browse posts and reels with less data use. If data is tight, try the small app first: you can scroll longer for less.',
+        ],
+      },
+      {
+        heading: '7. Safety and privacy controls',
+        paragraphs: [
+          'All three apps let you block, report and control who sees your posts, but the experience is different.',
+          'Instagram has the most mature safety tools: detailed privacy settings, comment filters, restricted accounts, hidden words, two-factor authentication and parental supervision features. The tools are strong, but the settings menu is deep, and most people never open half of it.',
+          'TikTok has strong tools too: private accounts, comment filters, restricted mode, screen-time management and family pairing for parents. Its discovery feed is also the hardest to control — the app decides what you see, and turning off the noise takes deliberate effort.',
+          'Frianzo is simpler by design: privacy controls for who can see your posts, blocking and reporting, and a smaller community where bad behaviour is easier to spot. Our guide "Staying safe on Frianzo: community guidelines" explains the rules in plain words. Whichever app you choose, turn on two-factor authentication and never share your password or one-time codes with anyone.',
+        ],
+      },
+      {
+        heading: '8. Which app fits which goal',
+        paragraphs: [
+          'The right app depends on the goal. Here is the short version.',
+          'If your goal is to grow as fast as possible and you make short video, start with TikTok — its discovery gives a new creator the best odds of going viral. Add Instagram once you have something worth curating.',
+          'If your goal is to build a brand, a shop or a beautiful portfolio, start with Instagram — its tools for visuals, shopping and business profiles are the strongest, and brands look there first.',
+          'If your goal is to be seen from day one, meet real people and reach earning sooner, start with Frianzo as well — post the same content there, where a small audience can actually find you, and build toward the 25-referral monetisation gate.',
+          'If your goal is just to enjoy yourself — watch videos, chat with friends, share your day — try all three for a week and keep the one that makes you happiest. The best app for fun is the one you actually open.',
+        ],
+      },
+      {
+        heading: '9. The honest downsides of each app',
+        paragraphs: [
+          'A fair comparison includes the bad parts. Instagram\u2019s downside is the crowd: your posts compete with millions of others, growth is slow for new accounts, and the app can feel like a highlight reel that makes ordinary life look dull.',
+          'TikTok\u2019s downside is speed: the feed is addictive by design, trends vanish in days, and a creator can spend hours making videos that the algorithm ignores. It is also the app most likely to eat your data and your evening.',
+          'Frianzo\u2019s downside is size. With more than 11,200 registered users, it is much smaller than the other two, and the audience, the content range and the earning ceiling are all smaller too. If you want the biggest possible audience today, Frianzo alone is not the answer. Pick with your eyes open, and use more than one app, so no single downside decides your result.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Is Frianzo better than Instagram and TikTok?',
+          'It depends on what "better" means to you. For audience size, tools and brand deals, Instagram and TikTok are far ahead. For being seen as a new creator, for real replies and community, and for reaching earning sooner, Frianzo is a serious option.',
+          'Can a new creator grow on Frianzo?',
+          'Yes — that is the point of a small app. With more than 11,200 registered users, a good post has a real chance of being seen on the home feed, and a new creator can become a familiar name in weeks. Growth is slower in absolute numbers, but it is more visible and more personal.',
+          'Which app pays creators the most?',
+          'For a creator with a huge audience, Instagram and TikTok pay far more, mostly through brand deals. For a creator starting from zero, Frianzo pays sooner: monetisation opens after 25 referrals with a $25 minimum payout, while TikTok\u2019s Creator Rewards needs 10,000 followers and 100,000 views in 30 days. No app guarantees earnings.',
+          'Do I need to post the same content on all three apps?',
+          'No — but reusing content is smart. Post your video where it fits best, then adapt it: a TikTok video becomes a Reel on Instagram and a reel on Frianzo. Change the caption for each audience, but do not make three completely different videos unless you have the time.',
+          'Is Frianzo free to use?',
+          'Yes. Frianzo is free to download and use — posts, reels, stories and chat cost nothing. Optional extras exist: a blue tick is free for the first month, then Rs 400/month, and Boost costs 200 Coins for 1 hour. You never have to pay to post or to be seen.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Instagram gives you the biggest audience and the most polished tools. TikTok gives you the fastest discovery and the most viral energy. Frianzo gives you a real chance to be seen from day one, a community that answers back, and an earning gate you can actually reach — 25 referrals, not 10,000 followers. Frianzo is much smaller and newer, and it will not replace the big apps for you. But as a second home next to a big app, it is where a new creator stops being invisible. Pick the app that fits your goal today, post there every day, and let the audience — not the app — decide where you grow.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "Best free social media apps in 2026" (frianzo.online/blog/best-free-social-media-apps-2026), "How to grow from 0 to 10,000 followers" (frianzo.online/blog/grow-0-to-10000-followers), "How creators actually earn money on social apps" (frianzo.online/blog/how-creators-earn-money-social-apps), and "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+    ],
+  },
+{
+    slug: 'how-to-create-a-social-media-content-calendar',
+    title: 'How to Create a Social Media Content Calendar (With Examples)',
+    description:
+      'How to create a social media content calendar that actually works: pick your pillars, plan a realistic week, batch your content, and review what worked — with a full 7-day example.',
+    date: '2026-12-06',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Posting every day without a plan is exhausting. You open the app, stare at the blank composer, and either post whatever comes to mind or post nothing at all. A content calendar fixes that. It is not a complicated spreadsheet or a paid tool. It is a simple weekly plan: what you will post, on which day, and in which format — decided once, so you never have to decide from zero again. This guide shows you how to build one that fits a real life, with a full seven-day example you can copy.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'A content calendar is a one-week plan for your posts. Pick three to five topics you can talk about for months, decide how many times a week you can honestly post, plan one week at a time, and make most of the content in one sitting. Leave one or two slots empty for trends and real life. Then review each week and keep what worked.',
+        ],
+      },
+      {
+        heading: '1. What a content calendar actually is',
+        paragraphs: [
+          'A content calendar is a list of your next posts with a date next to each one. That is all. It is not a promise to post ten times a day, and it is not a rigid schedule that punishes you for missing a day. Think of it as a menu for the week: you decide on Sunday what you will cook, so you are not standing in front of an empty fridge every evening wondering what to make.',
+          'The calendar answers three questions before the week starts: what will I post, when will I post it, and what do I need to make it. When those three are answered in advance, posting takes minutes instead of an hour of staring at your phone.',
+        ],
+      },
+      {
+        heading: '2. Start with 3–5 content pillars',
+        paragraphs: [
+          'Before you plan a single post, choose three to five topics — your pillars. A pillar is a subject you know well enough to talk about every week for months. A food creator might pick recipes, restaurant visits, kitchen tips and food prices. A study creator might pick study tips, book summaries, exam motivation and daily routines.',
+          'Three to five is the right number. One pillar makes your profile boring. Ten pillars make it random, and nobody knows what to expect from you. Your followers follow you for a few clear things.',
+          'Write your pillars down and keep them visible. Every post idea must fit under one of them. If an idea fits none of them, it is either a one-off trend post — allowed, but rare — or it belongs on a different account. When you cannot think of what to post, do not look for a new topic. Look at your pillars and ask what you have not said about them yet.',
+        ],
+      },
+      {
+        heading: '3. How often should you post?',
+        paragraphs: [
+          'The honest answer is: as often as you can keep up for three months without burning out. A plan you abandon in week two is worse than a smaller plan you keep.',
+          'For most creators starting out, three to five posts a week is a realistic target: a mix of short videos and photo or text posts. One good reel and two solid posts a week beats seven rushed posts that nobody finishes. Short video takes longer to make than a text post, so count the effort, not just the number.',
+          'Each platform rewards consistency more than volume. Posting every day for a week and then disappearing for a month teaches the algorithm — and your followers — that you are unreliable. Posting three times a week, every week, builds a habit your audience can count on.',
+          'Start smaller than you think. If three posts a week feels easy after a month, add a fourth. If five feels like a second job, drop to three. The calendar is yours; adjust it until it fits your life.',
+        ],
+      },
+      {
+        heading: '4. A 7-day example calendar',
+        paragraphs: [
+          'Here is a full week for a creator who posts about cooking on a small budget — one pillar set, five posts, and two rest days. Copy the shape and swap in your own topics.',
+          'Monday — a reel: cook one cheap dinner in under 60 seconds, filmed on your phone. Tuesday — a photo post: the same meal as a still photo with the full recipe in the caption. Wednesday — rest, or reply to comments from Monday and Tuesday. Thursday — a text post: three things you learned about cooking this week. Friday — a reel: a common kitchen mistake and how to fix it. Saturday — a story or short post: ask your followers what they want you to cook next week. Sunday — plan next week, and film Monday\u2019s reel in one batch.',
+          'Notice what this week does. One idea becomes two posts. Wednesday is deliberately light, because answering comments is also content work. Saturday\u2019s question post gives you next week\u2019s ideas for free. And Sunday is planning time, not posting time.',
+        ],
+      },
+      {
+        heading: '5. Batch your content: one sitting, one week',
+        paragraphs: [
+          'Making one post a day means setting up, filming, editing and writing a caption every single day. Batching means doing each step once for the whole week: film three short videos in one hour, then edit them together, then write all three captions in one go. The same work takes far less time when you are not switching between filming, editing and writing five times.',
+          'Pick one fixed batching slot each week — a quiet hour on Sunday evening, for example — and protect it. In that hour, film the week\u2019s videos back to back while the light is good and the kitchen is already messy. Change your shirt between videos if you want them to look like different days. Record the voiceover for all three while you are in the mood to talk.',
+        ],
+      },
+      {
+        heading: '6. Plan captions, hooks and hashtags in advance',
+        paragraphs: [
+          'A post is not finished when the video is edited. The first two seconds and the first line of the caption decide whether anyone stays. So plan them while you plan the post, not after you have pressed upload.',
+          'For every post, write three things in your calendar: the hook (the first sentence or the first words on screen), the caption (two or three short paragraphs, written the way you talk), and the hashtags (three to five that describe the actual topic, not thirty random ones). A hook that works is specific: \"This dinner costs less than a bus ticket\" beats \"You will not believe this recipe\".',
+          'Keep a running list of hooks and captions that worked for you, and reuse the shape with new content. Creators who plan their words in advance sound natural on camera, because they are not searching for words while recording. Our guide \"How to write captions people actually read\" goes deeper into this.',
+        ],
+      },
+      {
+        heading: '7. Leave room for trends — but do not chase every one',
+        paragraphs: [
+          'A calendar with no empty space breaks the first time something interesting happens. Leave one or two slots each week unplanned. When a trend, a news story or something funny in your own life fits one of your pillars, use a free slot for it. When nothing comes up, use the slot for your best-performing format from last week.',
+          'The rule for trends is simple: join a trend only if you can say something real about it through one of your pillars. A cooking creator joining a dance trend adds nothing; the same creator joining a trend about food prices has something worth saying. Chasing every trend fills your profile with posts that attract the wrong audience — people who came for the trend and leave when it ends.',
+        ],
+      },
+      {
+        heading: '8. The tools: a free spreadsheet is enough',
+        paragraphs: [
+          'You do not need a paid scheduling tool to run a content calendar. A simple table works: one row per day, with columns for the date, the pillar, the format, the hook, and whether the post is filmed, edited and published. A notes app or a piece of paper works just as well when you are starting out.',
+          'Free tools are worth trying once you have more than one platform to manage. A Trello board, a Notion page or a Google Sheet can hold the same table with checkboxes, and they sync to your phone. Some tools can also publish for you at a set time, which helps if your best posting time is when you are busy — but scheduling is a convenience, not a requirement. Plenty of successful creators post by hand.',
+        ],
+      },
+      {
+        heading: '9. Review every week: three numbers that matter',
+        paragraphs: [
+          'A calendar is not a plan you set once and forget. Every week, spend ten minutes looking at what happened, and change next week\u2019s plan based on it. Three numbers are enough: most views, most real comments, and most new followers.',
+          'Keep doing more of whatever won on all three. If reels about mistakes beat reels about recipes three weeks in a row, your audience is telling you something — make more mistake videos. If a format keeps losing, drop it for a month and try something else. Do not judge a post after two hours; wait a full day, because some posts travel slowly.',
+        ],
+      },
+      {
+        heading: '10. Your calendar on Frianzo',
+        paragraphs: [
+          'The same calendar works on Frianzo, and a small app makes it easier to see the results. With more than 11,500 registered users (December 2026), a good post has a real chance of being seen on the home feed instead of disappearing under millions of others — so a consistent week of posting is visible in a way it is not on a huge app.',
+          'Plan your week around Frianzo\u2019s formats: text and photo posts for quick ideas, reels for your best material, and stories for questions and polls. Post your reel when your followers are actually online.',
+          'A calendar also helps you reach Frianzo\u2019s earning gate sooner. Monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review — and the creators who reach it fastest are usually the ones who post every week. Frianzo is free to use, with a 4.76-star average from 123 ratings on Google Play, and creators can also get a blue tick — free for the first month, then Rs 400/month — or promote a post with Boost, which costs 200 Coins for 1 hour. None of those guarantees followers or earnings. The calendar is what guarantees you show up.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Do I need a content calendar if I only post for fun?',
+          'Not a strict one — but even a loose plan helps. Write down three post ideas on Sunday and post them when you feel like it during the week. You keep the fun, and you stop having the empty-composer problem. The calendar serves you; you do not serve it.',
+          'How far ahead should I plan?',
+          'One week ahead is enough for most creators, and a month of rough ideas is a bonus. Plan the exact posts for this week, and keep a list of future ideas you can pull from. Planning a whole month in detail usually wastes time.',
+          'What if I miss a day on my calendar?',
+          'Nothing bad happens. Move the post to the next free slot or skip it — one missed day never hurt an account. What hurts is quitting for a month because you missed a day. The calendar is a plan, not a contract.',
+          'Can a content calendar help me earn money?',
+          'Yes, indirectly. Earning comes from a steady audience, and a steady audience comes from posting regularly about the same few topics. A calendar is what makes regular posting possible. It will not pay you by itself — but the creators who earn are almost always the ones who showed up every week.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'A content calendar is a small weekly habit, not a big project. Pick three to five topics, plan one week at a time, make the content in one sitting, leave room for real life, and review what worked every Sunday. Do that for a month and posting stops feeling like a daily emergency. Start this Sunday: write down five post ideas for next week, film two of them in one hour, and see how different Monday feels.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: \"How to grow from 0 to 10,000 followers\" (frianzo.online/blog/grow-0-to-10000-followers), \"Best free social media apps in 2026\" (frianzo.online/blog/best-free-social-media-apps-2026), \"How creators actually earn money on social apps\" (frianzo.online/blog/how-creators-earn-money-social-apps), and \"Frianzo monetization: how earning works, in plain words\" (frianzo.online/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-calculate-social-media-engagement-rate',
+    title: 'How to Calculate Social Media Engagement Rate (With Examples)',
+    description:
+      'How to calculate social media engagement rate: the three formulas, worked examples with real numbers, what a good rate looks like, and how to raise yours without buying fake likes.',
+    date: '2026-12-07',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Your follower count is the least honest number on your profile. A creator with 100,000 followers and 200 likes per post is shouting into an empty room. A creator with 2,000 followers and 300 likes per post has a real audience. Engagement rate is the number that tells the difference — and it is simple to calculate once you know which formula to use. This guide shows you the three formulas, works through real examples, and explains what a good rate looks like.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Engagement rate is the percentage of people who interacted with your post. Add up the likes, comments, shares and saves, divide by a base number — your followers, your reach, or your impressions — and multiply by 100. For a quick check, use followers. For an honest check, use reach.',
+        ],
+      },
+      {
+        heading: '1. What engagement rate actually measures',
+        paragraphs: [
+          'An engagement is any real action a person takes on your post: a like, a comment, a share, a save, or a click. Engagement rate turns those actions into a percentage, so small and big accounts can be compared fairly. A post with 500 likes means nothing on its own — 500 likes from 1,000 followers is a triumph, and 500 likes from 500,000 followers is a flop. The percentage is what tells you which one it is.',
+          'It matters for three reasons. Brands check it before they pay a creator, because a big follower count is easy to buy and real engagement is hard to fake. Platforms watch it too: posts that earn comments and shares get shown to more people. And it is the only number that tells you whether your audience is listening, instead of just scrolling past.',
+          'Views alone do not count as engagement. A view means someone\'s screen showed your post for a second. A comment means they stopped, thought, and typed.',
+        ],
+      },
+      {
+        heading: '2. The three formulas (and which one to use)',
+        paragraphs: [
+          'There is no single official formula. Three are in common use, and they answer slightly different questions.',
+          'The rate by followers is the simplest: add up the engagements on a post, divide by your follower count, and multiply by 100. It is the only formula you can use for someone else\'s account, because follower counts are public.',
+          'The rate by reach is the most honest: engagements divided by reach, times 100. Reach is the number of different people who actually saw the post. Use it for your own account, because it only counts the people who had a chance to engage.',
+          'The rate by impressions is the strictest: engagements divided by impressions, times 100. Impressions count every view, including the same person seeing the post twice. Use it when a platform only shows you impressions. It will always give the lowest number of the three.',
+          'Pick one formula and stick with it. Comparing a reach-based rate from last month with a follower-based rate from this month tells you nothing.',
+        ],
+      },
+      {
+        heading: '3. Worked example: one post, three answers',
+        paragraphs: [
+          'Here is an example. A cooking creator with 1,200 followers posts a 60-second reel. It gets 180 likes, 24 comments, 12 shares and 9 saves. Add them up: 180 + 24 + 12 + 9 = 225 engagements.',
+          'By followers: 225 divided by 1,200, times 100 = 18.75%.',
+          'The reel reached 900 different people. By reach: 225 divided by 900, times 100 = 25%. A quarter of everyone who saw it did something. That is the number the creator should be proud of.',
+          'The reel was shown 1,400 times in total, because some people watched it twice. By impressions: 225 divided by 1,400, times 100 = 16.1%. Still strong, but lower — because repeat views are counted twice in the base.',
+          'Three formulas, three answers, one post: 18.75%, 25% and 16.1%. None of them is wrong. When you quote your rate to a brand, say which formula you used — "25% by reach" is an honest claim; "25% engagement rate" with no formula means nothing.',
+        ],
+      },
+      {
+        heading: '4. What is a good engagement rate?',
+        paragraphs: [
+          'The honest answer is that it depends on your size and your platform — anyone who gives you one magic number is guessing. But rough guides exist, as long as you treat them as ranges, not targets.',
+          'For most accounts, a rate by followers somewhere between 1% and 5% is normal. Below 1% usually means your followers are not seeing your posts, or they are seeing them and not caring. Between 3% and 5% is solid for a small or mid-sized account. Above 5% is strong, and above 10% usually means a small, tight audience that really knows you.',
+          'Size changes everything. An account with 500 followers can hit 15% because nearly every follower sees every post. An account with 500,000 followers will almost never hit 15%, because its posts reach far beyond its followers and the audience is colder. Big accounts commonly sit at 1% to 2% by followers — that is arithmetic, not failure.',
+          'Platforms differ too. Short-video apps usually show higher engagement than photo apps. So do not compare your Instagram rate with someone\'s TikTok rate. Compare your account with its own past, and with accounts about your size on the same platform.',
+        ],
+      },
+      {
+        heading: '5. Your whole account: the 10-post average',
+        paragraphs: [
+          'One post proves nothing. A single viral post can push your rate to 30% for a day and tell you nothing about your account. The number that matters is your average over time.',
+          'Take your last 10 posts. Add up the engagements on each one, add those ten totals together, and divide by 10. Divide that average by your followers, or by your average reach if you have it, and multiply by 100.',
+          'Do this once a month, with the same formula. A monthly number smooths out the lucky posts and the unlucky ones, and shows you the trend. If the average climbs from 2% to 3% over three months, your content is genuinely improving. If it slides from 4% to 1%, something changed.',
+          'Keep the numbers in a notes app or a spreadsheet. After three months you will have a trend line that no single post can give you.',
+        ],
+      },
+      {
+        heading: '6. Why reach matters more than followers now',
+        paragraphs: [
+          'Five years ago, most of your views came from your followers. Today, most platforms show your posts to strangers first — the For You page, the Explore page, the recommended feed.',
+          'That is why a rate by followers can look worse even when a post did well. Imagine a post that reaches 10,000 strangers and earns 500 engagements. By followers — say you have 2,000 — that is 25%, which looks amazing. But the reach-based rate is 5%: of the people who actually saw it, one in twenty engaged. That is the honest number.',
+          'So track both numbers, but judge a post by reach. Followers are a promise; reach is what actually happened. When a platform hides reach from you, use followers — and remember the number is a rough guide, not a verdict.',
+        ],
+      },
+      {
+        heading: '7. The traps that make the number lie',
+        paragraphs: [
+          'Engagement rate is easy to game, and the gaming always ends badly.',
+          'Bought likes and bought followers are the oldest trap. A thousand bought followers add nothing to your engagements but add a thousand to the base — your rate collapses overnight. Platforms also detect fake accounts and remove them, so the money is wasted twice.',
+          'Engagement pods are groups where creators like and comment on each other\'s posts on a schedule. The comments look real at a glance — "nice!", "great post!" — but they come from the same twenty people every time, and they never turn into followers or customers.',
+          'Viral-but-empty posts are the subtlest trap. A post gets a million views and ten thousand likes, and the rate by reach looks terrible — because a million strangers scrolled past and almost none of them cared. A viral post that brings no new followers and no comments is a firework: bright for a day, gone the next. The rate told the truth; the view count lied.',
+        ],
+      },
+      {
+        heading: '8. How to raise your engagement rate for real',
+        paragraphs: [
+          'There is no trick — only habits that give people a reason to stop and act.',
+          'Reply to every comment in the first hour. Early replies double the comment count — the commenter often replies back — and they tell the platform the post starts conversations. People who get a reply are far more likely to comment next time.',
+          'Ask a real question in the caption, not a lazy one. "What do you think?" gets nothing. "Which of these two dinners would you cook tonight — the cheap one or the fast one?" gets answers, because it is a real choice.',
+          'Post when your followers are actually online. A post published at 3 a.m. is buried before your audience wakes up. Check your analytics for the hours your followers are active, and post in that window.',
+          'Make content worth saving. Lists, recipes, how-tos, prices, and mistakes to avoid are the posts people save for later — and a save counts as an engagement. Saves mean the post was useful.',
+          'Finally, keep doing more of whatever already works. If reels about mistakes earn three times the comments of reels about recipes, your audience has voted.',
+        ],
+      },
+      {
+        heading: '9. Engagement rate on Frianzo',
+        paragraphs: [
+          'The same maths works on Frianzo, and a small app makes it easier to see the result. With more than 11,500 registered users (December 2026), a good post has a real chance of being seen on the home feed instead of disappearing under millions of others.',
+          'On Frianzo, comments count heavily: a post with twenty real comments travels further than a post with two hundred silent likes. Replying in the first hour matters here, because the audience is small enough that your replies are actually seen.',
+          'A steady engagement rate also helps you reach Frianzo\'s earning gate sooner. Monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review — and the creators who reach it fastest are usually the ones whose posts get real replies every week. Frianzo is free to use, with a 4.76-star average from 123 ratings on Google Play, and creators can also get a blue tick — free for the first month, then Rs 400/month — or promote a post with Boost, which costs 200 Coins for 1 hour. None of those guarantees followers or earnings.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Do I need a tool to calculate my engagement rate?',
+          'No. A phone calculator is enough: add up the likes, comments, shares and saves, divide by your reach or your followers, and multiply by 100.',
+          'Why is my rate falling as I grow?',
+          'That is normal, and it is mostly arithmetic. When you grow, your posts reach more strangers, and strangers engage less than your first followers did. A fall from 8% to 3% while your followers tripled usually means your total engagements went up even as the percentage went down.',
+          'Should I count my own comments and likes?',
+          'No. Your own actions are not engagement — count only what other people did.',
+          'Is a high engagement rate enough to earn money?',
+          'No, but it helps a lot. Brands pay creators whose audiences act, so a high rate makes you easier to hire. But earning still needs a real offer: a product, a service, or a platform\'s monetisation programme with its own rules. On Frianzo, monetisation opens after 25 referrals with a $25 minimum payout, and applications are subject to review. A high rate opens doors; it does not pay you by itself.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Engagement rate is a simple fraction: what people did, divided by how many people could have done it. Calculate it by reach when you can and by followers when you must, always say which formula you used, and judge yourself against your own past, not against a celebrity. Track the 10-post average once a month, ignore every shortcut that buys the number, and put your energy into the habits that earn real replies.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How to grow from 0 to 10,000 followers" (frianzo.online/blog/grow-0-to-10000-followers), "How to Create a Social Media Content Calendar (With Examples)" (frianzo.online/blog/how-to-create-a-social-media-content-calendar), "How creators actually earn money on social apps" (frianzo.online/blog/how-creators-earn-money-social-apps), and "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-turn-one-video-into-multiple-social-media-posts',
+    title: 'How to Turn One Video Into Multiple Social Media Posts',
+    description:
+      'How to turn one video into multiple social media posts: cut one good video into reels, clips, text posts and quote cards for every platform, without filming anything twice.',
+    date: '2026-12-08',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You filmed one good video. You posted it once, and then you moved on. That is the most common waste in content creation. One strong video is not one post — it is a week\'s worth of posts, if you cut it up the right way. This guide shows you how to turn a single video into reels, short clips, text posts and quote cards for every platform, without filming anything twice.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Start with one long video, then cut it into pieces that fit each platform. A 10-minute video becomes a full video, two or three short reels, a captioned clip, a written text post, a quote card and a behind-the-scenes post. Change the hook and the caption for each piece, space them out over several days, and never post the exact same clip twice on the same app.',
+        ],
+      },
+      {
+        heading: '1. Why one video is worth more than one post',
+        paragraphs: [
+          'Filming is the slow part. Filming takes an hour or more. Cutting is the fast part. Once the video exists, making five more posts from it takes minutes each.',
+          'There is a second reason. Your audience does not all watch the same way. Some people watch long videos, some only watch 30-second reels, and some never turn the sound on. One video, cut into different shapes, reaches all three groups. The same idea, told three ways, is not repetition.',
+        ],
+      },
+      {
+        heading: '2. Start with the source video',
+        paragraphs: [
+          'Everything begins with one video that is worth cutting up. It should be a video with a clear topic, a clear beginning and end, and at least two or three moments that can stand on their own. A rambling video with no clear points is hard to cut — there is nothing to pull out.',
+          'While you film, mark the good moments. When you say something useful, pause for half a second before and after it. That tiny pause makes the moment easy to find and easy to cut.',
+        ],
+      },
+      {
+        heading: '3. The six pieces you can cut from one video',
+        paragraphs: [
+          'Almost any good video contains the same six pieces. Look for them in this order.',
+          'The best-moment reel is the second piece. Take the single strongest 30 to 60 seconds — the result, the funniest moment, or the most useful tip — and cut it vertical. This is your main short video for Instagram Reels, TikTok, YouTube Shorts and Frianzo reels.',
+          'The hook clip is the third piece. Take the first 15 seconds that make someone stop scrolling — a surprising claim, a mistake, a before-and-after. A hook clip is not the same as the best-moment reel: the reel shows the best part, the hook clip makes people want the rest.',
+          'The one-tip clip is the fourth piece. Pick one tip from the video and cut just that tip, 30 to 45 seconds, with nothing else around it. If your video had five tips, you have five one-tip clips. These are the easiest posts to make.',
+          'The captioned clip is the fifth piece. Take your best-moment reel and add burned-in captions — words on the screen, not just subtitles. Many people watch with the sound off, and a clip with no words on screen is one they scroll past.',
+          'The text post is the sixth piece. Write out the video\'s main points as a short written post: three steps, five tips, or one lesson. Some of your audience prefers reading, and a text post also works on platforms where video is not the main format.',
+        ],
+      },
+      {
+        heading: '4. A worked example: one video, nine posts',
+        paragraphs: [
+          'Here is what this looks like in practice. A cooking creator films one 12-minute video: "How I make biryani in 30 minutes." From that single recording she makes nine posts.',
+          'Day 1: the full 12-minute video on YouTube. Day 2: a 60-second reel of the finished biryani, the best-looking moment, posted vertical on Instagram, TikTok and Frianzo. Day 3: a 20-second hook clip — the moment the lid comes off and the steam rises. Day 4: a 40-second one-tip clip — the one spice mistake that ruins biryani. Day 5: a text post listing the five steps, written out, no video at all. Day 6: a captioned version of the best-moment reel, for silent viewers. Day 7: a quote card with one line from the video: "The rice is ready when it stands up, not when it falls apart." Day 8: a behind-the-scenes clip of the messy kitchen after filming. Day 9: a short reply clip answering the most common comment from the week.',
+        ],
+      },
+      {
+        heading: '5. Cut it right: lengths that work',
+        paragraphs: [
+          'Short video has a simple rule: shorter is safer. A clip between 15 and 90 seconds fits reels, Shorts and TikTok, and it fits a Frianzo reel too. If a clip needs more than 90 seconds to make its point, it is probably two clips, not one.',
+          'Cut the dead air first. The two seconds where you look at your notes, the "um" before the answer, the long pause while you find the pan — cut all of it. A tight 40-second clip beats a loose 90-second clip every time.',
+          'Start every clip in the middle of the action, not at the beginning. The first two seconds decide whether someone watches or scrolls. If the clip starts with you saying "Hi guys, welcome back to my channel", it is already over. Start with the result, the claim, or the mistake — then explain.',
+        ],
+      },
+      {
+        heading: '6. Change the hook, not just the crop',
+        paragraphs: [
+          'The most common mistake is posting the same clip everywhere with the same caption. That is not repurposing — that is copying. And on the same app, it is worse: followers who saw the clip yesterday will ignore it today.',
+          'Change three things for each version. First, the opening line: the hook that worked on TikTok may not work on Instagram, because the audiences arrived from different places. Second, the caption: write a fresh caption for each platform instead of pasting the same one. Third, the cover frame: the still image people see before they press play should show the most interesting frame, not the first frame.',
+        ],
+      },
+      {
+        heading: '7. Captions and text: why silent viewers matter',
+        paragraphs: [
+          'A large share of social video is watched with the sound off. People watch in buses, in offices, in bed next to someone asleep. If your clip only works with sound, a big part of your audience sees a silent person moving their mouth — and scrolls on.',
+          'Add words on the screen for the key lines. Not a full transcript — just the point, in short phrases, timed to when you say it.',
+        ],
+      },
+      {
+        heading: '8. Do not post the same clip everywhere on the same day',
+        paragraphs: [
+          'Spacing is what turns repurposing into a strategy instead of spam. Post the full video first, then spread the cut pieces over the next week. Your followers on each platform are mostly different people, but the ones who follow you in two places should not see the same clip twice in one day.',
+          'A simple order works: full video on day one, best-moment reel on day two, one-tip clips on the following days, text post midweek, captioned version near the end of the week. If a clip does very well, wait at least two weeks before you post a new version of it — and change the hook when you do.',
+        ],
+      },
+      {
+        heading: '9. The repost rule: how often can you reuse a clip?',
+        paragraphs: [
+          'You can reuse a clip, but not by posting the identical file again. Platforms and audiences both notice exact duplicates. On the same app, an identical repost usually performs worse than the first time, because the people who liked it already saw it.',
+          'Instead, make a new version. Cut a different 30 seconds from the same video. Change the first line. Add a new caption that answers a comment from the first post. A new version of an old idea is a new post; the same file twice is a repeat.',
+        ],
+      },
+      {
+        heading: '10. Free tools for cutting and captioning',
+        paragraphs: [
+          'You do not need paid software. The free editor on your phone — the one built into the gallery or the camera app — can trim a clip, crop it vertical, and cut the dead air. That covers most of what this guide needs.',
+          'For captions, free apps can add automatic subtitles that you can edit before posting. Check every auto-generated line: apps mishear names, numbers and local words, and a wrong caption is worse than no caption. Fix the mistakes before you publish.',
+          'The tool matters far less than the habit.',
+        ],
+      },
+      {
+        heading: '11. Doing it on Frianzo',
+        paragraphs: [
+          'The same system works on Frianzo, and a smaller app makes the result easier to see. With more than 11,600 registered users (December 2026), a good reel has a real chance of being seen on the home feed instead of disappearing under millions of others.',
+          'Post the full video or the best-moment reel first, then follow up with one-tip clips through the week. Frianzo reels favour short vertical video, and comments count heavily — a post with twenty real comments travels further than a post with two hundred silent likes. Reply to the comments on each cut, because a reply on a small app is actually seen.',
+          'If one of your cut pieces does well, you can give it a push with Boost, which costs 200 Coins for 1 hour — no cash, no approval wait. And if you are building toward earning, remember the gate: monetisation on Frianzo opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. Frianzo is free to use, with a 4.76-star average from 123 ratings on Google Play, and creators can also get a blue tick — free for the first month, then Rs 400/month. None of those guarantees followers or earnings.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Is reposting the same video on many apps spam?',
+          'No — if you adapt it. The same idea in a different shape, with a fresh hook and caption, is normal on every platform. What reads as spam is the identical file, with the identical caption, posted everywhere on the same day.',
+          'How many posts can one video really make?',
+          'Five to ten, for most videos. A short video with one idea makes three to five pieces. A longer video with several tips makes eight to ten. After that, film the next video.',
+          'Do I need paid tools to do this?',
+          'No. A phone\'s built-in editor trims and crops, free apps add captions, and a notes app writes the text post. Paid tools save a little time, but they do not make the posts better.',
+          'Will platforms punish reposted content?',
+          'Posting your own video on several apps is normal and expected. What performs badly is posting the exact same file twice on the same app. Change the hook, the caption or the cut, and it is a new post.',
+          'Should the text post say the same thing as the video?',
+          'Yes, roughly. The text post is the same lesson in written form, for people who prefer reading. Keep it short — three to five points — and end it with a question.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'One video is not one post. Film once, then cut the best moments into reels, hook clips, one-tip clips, captioned versions and a written post, and spread them across the week. Change the hook and the caption for each version, keep every clip tight, and add words on screen for the viewers watching in silence. Do that for every video you film, and a creator who posts twice a week will have the output of a creator who posts every day.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How to grow from 0 to 10,000 followers" (frianzo.online/blog/grow-0-to-10000-followers), "How to Create a Social Media Content Calendar (With Examples)" (frianzo.online/blog/how-to-create-a-social-media-content-calendar), "How creators actually earn money on social apps" (frianzo.online/blog/how-creators-earn-money-social-apps), and "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'social-media-image-and-video-sizes-guide',
+    title: 'Social Media Image and Video Sizes: A Practical Guide',
+    description:
+      'Social media image and video sizes for 2026: the exact pixels for Instagram, TikTok, Facebook, YouTube, X and LinkedIn — plus the three sizes that cover almost everything.',
+    date: '2026-12-09',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You made a good photo or video. You uploaded it, and it came out cropped, blurry, or with the words cut off at the edges. The picture was fine — the size was wrong. Every platform wants a different shape, and the wrong shape is the most common reason a good post looks bad.',
+          'This guide gives you the exact sizes for the platforms that matter in 2026: Instagram, TikTok, Facebook, YouTube, X, LinkedIn and Pinterest. The sizes were checked against current guides in December 2026. Platforms change them sometimes, so treat this as a guide for today, not forever.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'If you remember nothing else, remember three sizes. A portrait photo at 1080 by 1350 pixels fits the feed on Instagram and Facebook. A vertical video at 1080 by 1920 pixels fits Reels, TikTok, Shorts and Stories. A wide link image at 1200 by 630 pixels fits link previews on Facebook and most other places. Those three cover almost everything a normal creator posts. The rest of this guide covers profile photos, covers, thumbnails and banners.',
+        ],
+      },
+      {
+        heading: '1. The three sizes that cover almost everything',
+        paragraphs: [
+          'You do not need twenty sizes. You need three, and you need to know when each one applies.',
+          'Portrait, 1080 by 1350 pixels, ratio 4:5. This is the feed photo: taller than it is wide, so it takes up more of the screen than a square photo, and the platform does not crop it. Use it for Instagram and Facebook feed posts, and it also works as a LinkedIn post image.',
+          'Vertical, 1080 by 1920 pixels, ratio 9:16. This is the full-screen video and story size — the shape of a phone held upright. Use it for Instagram Reels and Stories, TikTok, YouTube Shorts, Facebook Stories and Reels, and Snapchat. One vertical export works on all of them.',
+          'Wide, 1200 by 630 pixels, ratio 1.91:1. This is the link preview — when you share a link, the platform shows this image next to it. Use it for Facebook link posts; it is also the standard Open Graph image size for a website. LinkedIn uses a nearly identical 1200 by 627 pixels — one pixel of difference does not matter.',
+        ],
+      },
+      {
+        heading: '2. Instagram: feed, Stories and Reels',
+        paragraphs: [
+          'Feed posts come in three shapes. Portrait is 1080 by 1350 pixels (4:5) and is the recommended feed size — it fills the most screen without being cropped. Square is 1080 by 1080 pixels (1:1), the safe choice that has worked since 2015. Landscape is 1080 by 566 pixels (1.91:1), for wide photos. Instagram also accepts a taller portrait, 1080 by 1440 pixels (3:4), but only from the app itself, not from a scheduling tool.',
+          'Stories and Reels are both 1080 by 1920 pixels (9:16) — one export serves both. The Reel cover is different: Instagram recommends 420 by 654 pixels, and you cannot change the cover after you post, so pick the frame before you publish.',
+          'Watch the profile grid: Instagram crops every post there to 3:4, cutting about 240 pixels from the top and bottom of a 1080 by 1920 reel cover. Keep the important part of a cover in the middle.',
+          'Upload your profile photo at 320 by 320 pixels, square. Instagram shows it as a small circle, so keep faces and logos in the centre.',
+        ],
+      },
+      {
+        heading: '3. TikTok: one size, done right',
+        paragraphs: [
+          'Videos are 1080 by 1920 pixels (9:16), vertical, full screen. TikTok accepts video as small as 540 by 960 pixels, but 1080 by 1920 is the recommended size. Horizontal (1920 by 1080) and square (1080 by 1080) video are also accepted, but vertical is what fills the screen.',
+          'Photo posts use the same frame: 1080 by 1920 pixels, JPEG or WebP up to 20 MB each.',
+          'Your profile photo should be at least 200 by 200 pixels, square — a small upload will look soft.',
+        ],
+      },
+      {
+        heading: '4. Facebook: feed, links and covers',
+        paragraphs: [
+          'Feed photos work best at 1080 by 1350 pixels (4:5) or 1080 by 1080 pixels (1:1). Meta publishes no official organic feed size; these match its feed ad specification, and they are the same sizes as Instagram, so one portrait export works on both.',
+          'Link previews need at least 1200 by 630 pixels, as close to 1.91:1 as possible, up to 8 MB. Below 600 by 315 pixels, Facebook shows the preview much smaller.',
+          'Stories and Reels are 1080 by 1920 pixels (9:16), the same vertical frame as everywhere else — every Facebook video is now a reel.',
+          'Your profile photo should be 320 by 320 pixels; Facebook crops it to a circle. Your page cover photo loads fastest at 851 by 315 pixels, saved as a small sRGB JPG under 100 KB. The cover shows full width on computers and is cropped much wider on mobile, so keep text in the middle.',
+        ],
+      },
+      {
+        heading: '5. YouTube: thumbnails, Shorts and banners',
+        paragraphs: [
+          'Video thumbnails are 16:9. YouTube now recommends uploading them as large as possible — up to 3840 by 2160 pixels, minimum 640 wide, file limit 50 MB. The long-standing 1280 by 720 still works fine; a larger thumbnail simply stays sharp on big screens and TVs.',
+          'Shorts use the vertical frame: 1080 by 1920 pixels (9:16), up to 3 minutes long. A Shorts thumbnail is 2160 by 3840 pixels, but Shorts show in 2:3 tiles, which cuts about 150 pixels from the top and bottom — keep faces and text in the middle third.',
+          'The channel banner is 2560 by 1440 pixels (16:9), minimum 2048 by 1152, limit 6 MB. YouTube shows the whole banner on TVs but only a thin strip from the middle on phones, so keep everything important inside the safe area: 1235 by 338 pixels in the centre. Your profile photo should be a square at 800 by 800 pixels.',
+        ],
+      },
+      {
+        heading: '6. X: posts, profile and header',
+        paragraphs: [
+          'Post images: 1600 by 900 pixels (16:9) for a single landscape image; square (1080 by 1080) and portrait (1080 by 1350) also post unchanged. You can attach up to four images per post, each up to 5 MB. Videos are 1280 by 720 pixels (16:9) or 720 by 1280 pixels (9:16).',
+          'Your profile photo should be 400 by 400 pixels (1:1), under 2 MB. Your header should be 1500 by 500 pixels (3:1), and up to 60 pixels at its top and bottom can be cropped, so keep text and logos in the middle band.',
+        ],
+      },
+      {
+        heading: '7. LinkedIn: posts and profile',
+        paragraphs: [
+          'Link images are 1200 by 627 pixels (1.91:1). Square images at 1200 by 1200 pixels are also recommended — LinkedIn calls square the best format for every device. Portrait post images at 1080 by 1350 pixels (4:5) also post unchanged; anything taller than 4:5 gets cropped.',
+          'Your profile photo should be 400 by 400 pixels, under 8 MB. Your personal cover image is 1584 by 396 pixels. A company page uses a different cover, 1512 by 256 pixels, changed in 2026, with a 3 MB limit; its logo should be 400 by 400 pixels, at least 268 by 268.',
+          'Video can be any ratio from 1:2.4 to 2.4:1, from 3 seconds to 15 minutes. A vertical video sits inside a 4:5 box, so it never fills the screen the way it does on TikTok.',
+        ],
+      },
+      {
+        heading: '8. Pinterest: tall pins',
+        paragraphs: [
+          'Pinterest is the one platform where tall still wins. The recommended pin is 1000 by 1500 pixels, ratio 2:3. That shape takes up the most space in the feed, and Pinterest crops pins taller than 2:3, so going taller does not help. If you only post on Pinterest occasionally, one 1000 by 1500 export per pin is all you need.',
+        ],
+      },
+      {
+        heading: '9. Safe zones: where text gets cut off',
+        paragraphs: [
+          'On Meta Stories, keep about 14 percent at the top, 35 percent at the bottom and 6 percent on each side free of text — that bottom third holds the reply box, the link sticker and the profile row. On Reels, the caption and the action buttons cover the right side and the bottom, so keep names, prices and calls to action in the upper middle.',
+          'On YouTube Shorts and TikTok, the browse tiles crop the top and bottom of your thumbnail. The rule is the same everywhere: the middle of the image is safe, the edges are not. Put the face, the product and the words in the middle, and let the edges be background.',
+        ],
+      },
+      {
+        heading: '10. File types and file sizes',
+        paragraphs: [
+          'For photos, JPG is the right choice in almost every case: small files, good quality. Use PNG only for sharp text, a logo, or transparency. For video, MP4 is accepted everywhere.',
+          'Keep files under the platform limits: Instagram feed images up to 8 MB, X images up to 5 MB each, YouTube thumbnails up to 50 MB, TikTok photos up to 20 MB each. If your export is over the limit, lower the JPG quality to 80–85 percent before you shrink the pixels. A slightly softer photo at the right size looks better than one the platform compressed for you.',
+        ],
+      },
+      {
+        heading: '11. A simple workflow: shoot once, export three sizes',
+        paragraphs: [
+          'First, shoot at the highest quality your phone allows, with the subject in the middle of the frame and space around it. That space lets you crop to any shape later without cutting off a face or a hand.',
+          'Second, export the vertical version first: 1080 by 1920 — your reel, TikTok, Short and story. Third, the portrait version: 1080 by 1350, cropped from the same shot, for the feed. Fourth, the wide version: 1200 by 630, for links and previews.',
+          'Check each export before you post it, on your phone, not only on your computer, and look at the edges. If text touches an edge, move it toward the middle and export again. Thirty seconds of checking saves a post that looks broken to everyone who sees it.',
+        ],
+      },
+      {
+        heading: '12. Doing it on Frianzo',
+        paragraphs: [
+          'The same sizes work on Frianzo. Reels are short vertical video, so use 1080 by 1920, exactly as on TikTok and Instagram Reels. Feed photos work best as portrait or square — the same 1080 by 1350 or 1080 by 1080 you already export for Instagram.',
+          'A smaller app makes the result easier to see. With more than 11,600 registered users (December 2026), a good reel has a real chance of being seen on the home feed instead of disappearing under millions of others. Post the vertical version first, then the portrait version later in the week — the same shoot, two posts.',
+          'If one of your posts does well, you can give it a push with Boost, which costs 200 Coins for 1 hour — no cash, no approval wait. If you are building toward earning, remember the gate: monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. Frianzo is free to use, with a 4.76-star average from 123 ratings on Google Play, and creators can also get a blue tick — free for the first month, then a small monthly fee (Rs 400/month in Pakistan; prices vary by country). None of those guarantees followers or earnings.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why does my photo look blurry after uploading?',
+          'Usually because you uploaded a small image and the platform stretched it, or a huge image that it compressed hard. Upload at the sizes in this guide — 1080 pixels wide for feed photos, 1080 by 1920 for vertical video — and keep JPG quality at 80 to 85 percent.',
+          'Why is my text cut off on Stories and Reels?',
+          'Because the platform covers the edges with its own buttons. On Meta Stories, keep 14 percent at the top, 35 percent at the bottom and 6 percent on each side free of text. On Reels, keep text in the upper middle.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Wrong sizes make good posts look bad, and the fix is simple. Export portrait photos at 1080 by 1350, vertical video at 1080 by 1920, and link images at 1200 by 630. Keep text in the middle of the frame, away from the edges where platforms put their buttons, and check each export on your phone before you post it. Those habits cover almost every platform, and they cost nothing.',
+        ],
+      },
+      {
+        heading: 'Related guides',
+        paragraphs: [
+          'Keep reading on Frianzo: "How to grow from 0 to 10,000 followers" (frianzo.online/blog/grow-0-to-10000-followers), "How creators actually earn money on social apps" (frianzo.online/blog/how-creators-earn-money-social-apps), "Make better reels with your phone" (frianzo.online/blog/make-better-reels-with-your-phone), "Video editing basics for beginners" (frianzo.online/blog/video-editing-basics-beginners), and "Frianzo monetization: how earning works, in plain words" (frianzo.online/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-use-hashtags-2026',
+    title: 'How to Use Hashtags in 2026: What Actually Works',
+    description:
+      'Hashtags in 2026: how many to use on Instagram, TikTok, X and LinkedIn, which tags help and which ones waste space — plus a 10-minute method for picking yours.',
+    date: '2026-12-10',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'For years the advice was simple: add as many hashtags as you can. Thirty on Instagram, a wall of tags under every TikTok, and hope the algorithm notices. That advice is dead. Instagram is rolling out a five-hashtag limit on posts and Reels, TikTok rewards videos with one or two, and the words in your caption matter more than the tags underneath it.',
+          'This guide gives you the rules that actually work in 2026: how many hashtags to use on each platform, which kinds help, which ones waste space, and a ten-minute method for picking yours. No tricks, no guaranteed reach — just what the platforms do now and what the data shows.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Use three to five hashtags on Instagram and TikTok, one to two on X, and one to three on LinkedIn, Facebook and YouTube. Put them at the end of your caption. Pick specific tags about your topic, not giant generic ones. And write your real keywords into the caption itself, because that is where discovery happens now.',
+        ],
+      },
+      {
+        heading: '1. What hashtags actually do in 2026',
+        paragraphs: [
+          'A hashtag is a label now, not a lever. It tells the platform what your post is about so it can file it under the right topic and show it in search. It does not push your post to more people by itself.',
+          'That is a big change from a few years ago. Instagram removed the ability to follow a hashtag in late 2024. The cap then dropped from thirty hashtags to five in December 2025. Meanwhile the thing that actually drives discovery — search — moved into the caption itself. Platforms now read your caption, your on-screen text and the words you speak.',
+          'So the honest way to think about hashtags is this: they help the platform classify your post. The post itself — the video, the caption, the first two seconds — is what earns the views.',
+        ],
+      },
+      {
+        heading: '2. How many hashtags per platform',
+        paragraphs: [
+          'The numbers below are the consensus of current 2026 guides, checked in December 2026. Only one of them is a platform limit: Instagram\'s five, which is rolling out. The rest are practice — the range that keeps a post readable and on topic.',
+          'Instagram: three to five. Instagram is rolling out a five-hashtag limit on posts and Reels since December 2025, so five is the practical maximum. One to two also works fine; in Virlo\'s scan of 70,787 videos, Reels with one to two hashtags got about 7 percent more views than similar Reels, and Reels with three to five got about 5 percent more. Reels with no hashtags got about 10 percent fewer.',
+          'TikTok: three to five is the safe default, but one to two performed best in the data. In the same Virlo scan, TikToks with one to two hashtags got 1.37 times the views of similar videos — the best result of any count. The three-to-five range most creators use scored exactly average. Six to ten hashtags scored worse than average, so more is not better here.',
+          'X: one to two, written inside the post, not piled at the end. More than two looks like spam on X.',
+          'LinkedIn: one to three. Some guidance says three to five, so test both — but one reused block of tags under every post reads as spam, and LinkedIn has removed hashtags from promoted posts.',
+          'Facebook and YouTube: one to three. Facebook barely uses hashtags at all now; one or two relevant ones are enough. On YouTube, put one to three in the description, not the title.',
+          'Threads: one topic tag per post. Threads works differently — you tag a topic, not a list of keywords.',
+        ],
+      },
+      {
+        heading: '3. Instagram: the five-tag limit changes everything',
+        paragraphs: [
+          'The December 2025 limit is the single most important hashtag fact of 2026. Instagram is gradually limiting captions on posts and Reels to five hashtags, so the old habit of twenty or thirty tags is becoming impossible — and it was already hurting you.',
+          'With only five slots, every tag has to earn its place. That means no filler, no #love, and no tag that has nothing to do with the post. Five specific tags beat twenty generic ones, because the platform can now classify your post cleanly instead of guessing from a pile of unrelated words.',
+        ],
+      },
+      {
+        heading: '4. TikTok: fewer tags, better words',
+        paragraphs: [
+          'TikTok is where the "fewer is better" result is clearest. The Virlo scan of 38,872 TikToks posted in October and early November 2026 found that videos with one to two hashtags got 1.37 times the views of similar videos, while videos with three to five scored average and videos with six to ten scored below average. And 81.5 percent of TikToks use three to five — the most common choice is not the best-performing one.',
+          'Why? TikTok reads the text on screen and transcribes the audio. Saying and showing your keywords does more than any tag. Keep your tags in the caption, not in a comment, since caption tags carry the weight. Lean niche, because narrow tags draw the more engaged audience.',
+        ],
+      },
+      {
+        heading: '5. The three kinds of hashtags to use',
+        paragraphs: [
+          'With five slots or fewer, a simple structure works. Use one broad tag, two niche tags, and one or two that change with the specific post.',
+          'One broad tag tells the platform the general topic: #cooking, #football, #study. It has millions of posts, so it will not bring you an audience by itself, but it puts you in the right neighbourhood.',
+          'Two niche tags name the specific thing: #biryaniathome, #streetfootball, #studytips. Aim for tags with roughly 10,000 to 500,000 posts — used enough that people search for them, not so much that your post disappears within a minute.',
+          'One or two rotating tags fit the exact post: the dish you cooked today, the match you watched, the exam you are preparing for. These are the tags that change every time, and they are what keep your posts from looking copied.',
+          'A fourth useful kind is a brand tag — your own name or your series name — but only once people already know it. A brand tag nobody searches for is a wasted slot for a new account.',
+        ],
+      },
+      {
+        heading: '6. Tags to stop using',
+        paragraphs: [
+          'Some tags are so big and so generic that they do nothing for you. Stop using them.',
+          '#FYP, #foryou, #viral and #explore are the worst offenders. They have billions of posts, they describe no topic at all, and TikTok\'s own guidance has never said they help. A video does not reach the For You page because it carries #fyp — it reaches it because people watch it to the end.',
+          '#Love, #instagood, #photooftheday and #followme are the same story on Instagram: hundreds of millions of posts, zero information about your content, and they make your caption look like it was copied from 2016.',
+          'Tags in another language you do not speak, tags for a trend you are not part of, and tags for a city you do not live in are all wasted slots too. Every tag should describe something true about the post it sits under.',
+        ],
+      },
+      {
+        heading: '7. Where to put your hashtags',
+        paragraphs: [
+          'Put hashtags at the end of the caption, separated from the text — or in the first comment on Instagram and LinkedIn if you prefer a cleaner caption. Do not insert them inside sentences, where they break the reading flow and hurt the read rate.',
+          'On TikTok, keep them in the caption itself. TikTok\'s system gives caption tags the weight; comment tags do not carry the same signal. On YouTube, put them in the description, and keep them out of the title.',
+          'On X, write one or two tags inside the post, where they read naturally. A pile of tags at the end of a tweet looks like a bot wrote it.',
+        ],
+      },
+      {
+        heading: '8. The caption matters more than the tags now',
+        paragraphs: [
+          'This is the most important change of 2026. Social apps have become search engines — about 41 percent of Gen Z now treat social apps as a primary search engine, according to Sprout Social\'s Q2 2025 survey. People search for restaurants, tutorials and reviews inside the apps, not on Google.',
+          'That means the words in your caption, the text on your video and the words you say out loud are now your real hashtags. If you make a video about cooking biryani, the caption should say "how to cook biryani at home" in plain words. The tags underneath are the filing system; the caption is the search result.',
+          'So before you pick tags, write a caption that says what the post is actually about, in the words a person would type into search. Then add three to five tags that match.',
+        ],
+      },
+      {
+        heading: '9. A ten-minute method for choosing your tags',
+        paragraphs: [
+          'You do not need a tool or a paid app. Ten minutes and the search bar of the platform are enough.',
+          'First, write down the one sentence that describes your post: "I cooked chicken biryani at home for the first time." Second, search that topic in the app and note the tags on the top posts — those are the tags the platform already associates with your topic. Third, check the size of each tag: tap it and look at the post count. Keep the ones between 10,000 and 500,000 posts and drop the ones with millions. Fourth, build four or five tag sets, one per content pillar — cooking, daily life, study, cricket — and store them in your notes app. Fifth, rotate them: never paste the same set under every post, because one reused block reads as spam.',
+          'Do this once for each kind of post you make, and choosing tags becomes a thirty-second job forever.',
+        ],
+      },
+      {
+        heading: '10. Common mistakes',
+        paragraphs: [
+          'The most common mistake is hashtag stuffing: twenty tags on Instagram, fifteen on TikTok. It signals spam, it dilutes the classification signal, and on Instagram it is now blocked by the cap. Fewer, specific tags always beat a wall of tags.',
+          'The second mistake is copying a popular creator\'s tag block. Their tags describe their audience and their niche, not yours.',
+          'The third mistake is using the same set under every post. Platforms notice repetition, and your posts start to look automated. Build a few sets and rotate them.',
+          'The fourth mistake is treating hashtags as the growth strategy. Hashtags classify. Growth comes from posting consistently, making content people finish, and replying to the people who comment. If your videos are not being watched to the end, no tag will fix that.',
+          'The fifth mistake is chasing banned or broken tags. Some tags are restricted by platforms — usually because they were flooded with spam — and posts using them can be hidden from search. If a tag shows almost no recent posts when you tap it, skip it.',
+        ],
+      },
+      {
+        heading: '11. Hashtags on Frianzo',
+        paragraphs: [
+          'Frianzo works the same way as the bigger apps: hashtags help people find your post by topic, and the words in your caption matter at least as much. Use three to five tags on a reel or post, keep them specific to what you actually posted, and write the topic into the caption in plain words.',
+          'A small creator on Frianzo has one advantage the big apps do not offer: a smaller, real audience. More than 11,600 people use Frianzo, and a specific tag like #biryani or #cricket has far less competition here than on Instagram. Your post can actually be found.',
+          'If you want to grow on Frianzo, the path is the same as everywhere else: post regularly, use honest tags, reply to comments, and invite friends with your referral link. After 25 referrals you can apply for monetisation, with a $25 minimum payout. No tag will do that work for you — but the right tags make sure the right people see the work you did.',
+        ],
+      },
+      {
+        heading: 'The honest summary',
+        paragraphs: [
+          'Hashtags in 2026 are a filing system, not a growth hack. Use three to five on Instagram and TikTok, one to two on X, one to three on LinkedIn, Facebook and YouTube, and one topic tag on Threads. Pick specific tags between 10,000 and 500,000 posts, drop #fyp and the other giant generic tags, and write your real keywords into the caption. Do that, post consistently, and let the content do the rest. No tag will save a post nobody finishes — and no good post needs thirty tags to be found.',
         ],
       },
     ],
