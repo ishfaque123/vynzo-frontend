@@ -79,6 +79,14 @@ export const ADSTERRA_SNIPPETS = {
    * Dec 4 00:19 and is Active. Temporarily removed Dec 7 22:54 (empty
    * snippet) because the top-positioned iframe blocked navigation.
    *
+   * REMOVED 2026-12-10 ~12:16 PKT on the owner's order ("Fix krwa oo"):
+   * the bottom-positioned bar's invisible iframe blocked the bottom
+   * buttons on phones while the ad itself was not visible to the owner.
+   * Kill switch applied: this constant emptied (AdsterraSlot renders
+   * nothing when it is empty). Adsterra agent Dominic was asked to
+   * move the bar to the top for mobile — that is now moot. To restore,
+   * paste the original snippet below back into this constant.
+   *
    * Original snippet (panel code, keep verbatim):
    *   <script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>
    *
@@ -87,7 +95,7 @@ export const ADSTERRA_SNIPPETS = {
    * iframe is created. Emptying it is the kill switch, same pattern as
    * the Popunder.
    */
-  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
+  socialBar: ``,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
