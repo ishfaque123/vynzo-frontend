@@ -25,6 +25,7 @@
  *   Banner 300x250  placement 31872376 -> banner300x250  (blog article + about + home feed + profile pages)
  *   Banner 320x50   placement 31872377 -> banner320x50   (help page + reels page + profile pages between posts + landing/blog index below 768px)
  *   Popunder        placement 32631302 -> popunder       (Popunder_1, website-only — see below)
+ *   Interstitial    placement 32753911 -> interstitial   (root layout; signed-in content pages, same routes as Popunder)
  *
  * 2026-12-03: the owner's order of 2026-12-03 14:40 REVERSES the old
  * "do NOT add popunders" rule for this ONE unit. Popunder_1 (ID
@@ -79,14 +80,6 @@ export const ADSTERRA_SNIPPETS = {
    * Dec 4 00:19 and is Active. Temporarily removed Dec 7 22:54 (empty
    * snippet) because the top-positioned iframe blocked navigation.
    *
-   * REMOVED 2026-12-10 ~12:16 PKT on the owner's order ("Fix krwa oo"):
-   * the bottom-positioned bar's invisible iframe blocked the bottom
-   * buttons on phones while the ad itself was not visible to the owner.
-   * Kill switch applied: this constant emptied (AdsterraSlot renders
-   * nothing when it is empty). Adsterra agent Dominic was asked to
-   * move the bar to the top for mobile — that is now moot. To restore,
-   * paste the original snippet below back into this constant.
-   *
    * Original snippet (panel code, keep verbatim):
    *   <script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>
    *
@@ -94,8 +87,15 @@ export const ADSTERRA_SNIPPETS = {
    * returns null when snippet.trim() is empty) — no script loads, no
    * iframe is created. Emptying it is the kill switch, same pattern as
    * the Popunder.
+   *
+   * REMOVAL CANCELLED 2026-12-10 ~12:22 PKT: the owner changed his mind
+   * the same day — the bar stays and EXPANDS to more pages (see the
+   * route allow-list in src/components/Adsterra.tsx) instead of being
+   * removed. The Dec 10 ~12:16 kill-switch removal (live commit
+   * 88150f8) is reverted by this push; the snippet below is the
+   * original panel code, unchanged.
    */
-  socialBar: ``,
+  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
@@ -139,6 +139,26 @@ export const ADSTERRA_SNIPPETS = {
 
   /** Banner 320x50 — placement 31872377. */
   banner320x50: `<script src="https://bicea.org/22/102a0e7a9a62c8ec91979d4b1c6d88e9"></script>`,
+
+  /**
+   * Interstitial — "Social Bar Interstitial", placement 32753911 (Active).
+   *
+   * INSTALLED 2026-12-10 ~12:18 PKT on the owner's urgent order
+   * ("Website pr lga doo", "jaldi"). Standalone panel code, pasted
+   * verbatim below — own key cb98fa18a55ff79a8a0e8114aea34e13, different
+   * from the Social Bar key (08c7d5ffbc80298d685e1ff9c33e248f). Panel
+   * instruction: "Insert it right above the closing </body> tag" —
+   * mounted once in src/app/layout.tsx next to AdsterraSocialBar.
+   * Gating (AdsterraInterstitial in src/components/Adsterra.tsx):
+   * signed-in users only, same route allow-list as the Popunder
+   * (isAdsterraPopunderPath). Frequency is controlled by Adsterra
+   * server-side for this unit; no client-side cap (unlike the
+   * Popunder's once-per-day cap). While this constant is empty,
+   * AdsterraSlot renders nothing — emptying it is the kill switch.
+   * CSP: bicea.org is already allowed in script-src, img-src,
+   * connect-src and frame-src (src/middleware.ts) — no CSP change.
+   */
+  interstitial: `<script data-cfasync="false" src="https://bicea.org/14/cb98fa18a55ff79a8a0e8114aea34e13"></script>`,
 } as const;
 
 /**

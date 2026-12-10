@@ -44,6 +44,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ADSTERRA_AT_OPTIONS, ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
+import { useAuth } from '@/lib/auth/useAuth';
+import { isAdsterraPopunderPath } from './AdsterraPopunderTrigger';
 
 function AdsterraSlot({
   snippet,
@@ -215,34 +217,45 @@ export function AdsterraNative({ className }: { className?: string }) {
 }
 
 /**
- * Routes where the Social Bar may ever appear: the public pages, the home
- * route '/' (which is also the logged-in feed — the owner's call), and the
- * reels feed '/reels' exactly (owner's order, 2026-10-23). By the owner's
- * order on 2026-12-04 the bar also appears on profile pages
- * (/u/[username]), the notifications page (/notifications), and individual
- * reel pages (/reels/[id]). Everything else — /messages, /settings*,
- * /admin, /compose, /reels/new, /reels/camera — is excluded, so the bar
- * can never load on chat/DM or other app screens.
+ * Routes where the Social Bar may appear — EXPANDED 2026-12-10 on the
+ * owner's order (he cancelled the Dec 10 ~12:16 removal the same day
+ * and wants the bar on MORE pages, not gone). Content pages: Feed (/),
+ * Reels (/reels + /reel/[id]), Blog, profiles (/u/*), Notifications,
+ * Search (/search) and Messages (/messages, inbox + threads), plus the
+ * public pages /about and /help.
+ *
+ * EXCLUDED for now: /strike and /boost — the bar is still bottom-center
+ * until Adsterra moves it to the top, and there it would cover the
+ * Claim/payment buttons. Also excluded: /login, /settings* (including
+ * /messages/settings), /admin, /compose, /profile-setup, /s/*, and the
+ * reel composer/camera (/reels/new, /reels/camera). Anything not listed
+ * is excluded automatically (allow-list).
  */
-const SOCIAL_BAR_PUBLIC_PATHS = ['/', '/about', '/help', '/reels', '/notifications'];
+const SOCIAL_BAR_PATHS = ['/', '/about', '/help', '/reels', '/notifications', '/search', '/messages'];
 
 function isSocialBarPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  // Explicit exclusions first: the reel composer/camera screens stay
-  // excluded even though they live under /reels/.
+  // Creation flows stay excluded even though they live under /reels/.
   if (pathname === '/reels/new' || pathname === '/reels/camera') return false;
+  // Settings screens stay excluded (including /messages/settings).
+  if (pathname === '/settings' || pathname.startsWith('/settings/')) return false;
+  if (pathname === '/messages/settings' || pathname.startsWith('/messages/settings/')) return false;
   return (
-    SOCIAL_BAR_PUBLIC_PATHS.includes(pathname) ||
+    SOCIAL_BAR_PATHS.includes(pathname) ||
+    pathname.startsWith('/messages/') ||
     pathname.startsWith('/blog') ||
     pathname.startsWith('/u/') ||
-    pathname.startsWith('/reels/')
+    pathname.startsWith('/reels/') ||
+    pathname.startsWith('/reel/') ||
+    pathname.startsWith('/search/')
   );
 }
 
 /**
  * Social Bar slot (placement 31872374), mounted once in the root layout.
- * Renders nothing unless (a) the current route is a public page and
- * (b) the real snippet has been pasted into ADSTERRA_SNIPPETS.socialBar.
+ * Renders nothing unless (a) the current route is a content page (see
+ * isSocialBarPath above) and (b) the real snippet has been pasted into
+ * ADSTERRA_SNIPPETS.socialBar.
  */
 export function AdsterraSocialBar() {
   const pathname = usePathname();
@@ -251,6 +264,35 @@ export function AdsterraSocialBar() {
     <AdsterraSlot
       snippet={ADSTERRA_SNIPPETS.socialBar}
       placementId="31872374"
+    />
+  );
+}
+
+/**
+ * Interstitial slot (placement 32753911, "Social Bar Interstitial"),
+ * mounted once in the root layout next to AdsterraSocialBar.
+ * INSTALLED 2026-12-10 on the owner's urgent order ("Website pr lga
+ * doo", "jaldi"). Standalone panel code (own key
+ * cb98fa18a55ff79a8a0e8114aea34e13) — it does NOT need the Social Bar
+ * code; the two units are independent. Panel instruction: insert the
+ * script right above the closing </body> tag — this layout-level mount
+ * is that spot. Renders nothing unless (a) the viewer is signed in
+ * and (b) the route is a Popunder route (same allow-list as the
+ * Popunder: Feed, profiles, Reels, Blog, Notifications, Messages,
+ * Daily Claim, Boost — never creation flows, login, search, settings,
+ * admin, compose, profile-setup or /s/*). Frequency is controlled by
+ * Adsterra server-side for this unit; there is no client-side cap, so
+ * if it ever shows too often, add one here (same once-per-day pattern
+ * as the Popunder) instead of changing the panel code.
+ */
+export function AdsterraInterstitial() {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  if (!user || !isAdsterraPopunderPath(pathname)) return null;
+  return (
+    <AdsterraSlot
+      snippet={ADSTERRA_SNIPPETS.interstitial}
+      placementId="32753911"
     />
   );
 }

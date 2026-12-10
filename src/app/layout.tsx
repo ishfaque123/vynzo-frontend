@@ -5,7 +5,7 @@ import Shell from '@/components/Shell';
 import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
-import { AdsterraSocialBar } from '@/components/Adsterra';
+import { AdsterraSocialBar, AdsterraInterstitial } from '@/components/Adsterra';
 import { AdsterraPopunderLayoutTrigger } from '@/components/AdsterraPopunderTrigger';
 import AppReadySignal from '@/components/AppReadySignal';
 import { fetchSeoSettings } from '@/lib/api/settingsApi';
@@ -186,6 +186,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             until the real snippet is in src/lib/adsterraSnippets.ts and
             the panel unit is Active. */}
         <AdsterraSocialBar />
+        {/* Adsterra Interstitial (placement 32753911, "Social Bar
+            Interstitial") — installed 2026-12-10 on the owner's urgent
+            order ("Website pr lga doo"). Standalone panel code; mounted
+            once here right above </body>, as the panel instructs. The
+            component itself gates on signed-in users and the same route
+            allow-list as the Popunder. Renders nothing until the real
+            snippet is in src/lib/adsterraSnippets.ts and the panel unit
+            is Active. */}
+        <AdsterraInterstitial />
         {/* Adsterra Popunder trigger (Popunder_1, placement 32631302,
             owner order 2026-12-08 ~22:57 PKT: Popunder on Feed,
             Notifications, Messages, Reels and Profile — everywhere).
