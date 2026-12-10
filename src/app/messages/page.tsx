@@ -537,7 +537,7 @@ export default function MessagesPage() {
       </div>
 
       {selectedConversationIds.length === 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+var(--socialbar-height,0px))] z-40">
           <div className="mx-auto flex w-full max-w-xl justify-end px-4">
             <Link
               href="/messages/new"

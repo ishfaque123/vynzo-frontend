@@ -1886,7 +1886,7 @@ export default function ChatPage() {
           )}
         </div>
       ) : isBlocked ? (
-        <div className="border-t bg-white p-3">
+        <div className="mb-[var(--socialbar-height,0px)] border-t bg-white p-3">
           <button
             onClick={handleUnblock}
             disabled={blockActionLoading}
@@ -1896,7 +1896,7 @@ export default function ChatPage() {
           </button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 border-t bg-white p-3">
+        <div className="mb-[var(--socialbar-height,0px)] flex items-center gap-2 border-t bg-white p-3">
           <input
             ref={imageInputRef}
             type="file"

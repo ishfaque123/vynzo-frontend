@@ -256,10 +256,107 @@ function isSocialBarPath(pathname: string | null): boolean {
  * Renders nothing unless (a) the current route is a content page (see
  * isSocialBarPath above) and (b) the real snippet has been pasted into
  * ADSTERRA_SNIPPETS.socialBar.
+ * Spacer: while mounted, an effect sets --socialbar-height on
+ * documentElement (150px fallback, then the bar iframe's real measured
+ * height) so bottom buttons/content on bar routes sit above the bar
+ * instead of behind it. Cleanup removes the variable on unmount /
+ * route change, so non-bar routes stay at 0.
  */
 export function AdsterraSocialBar() {
   const pathname = usePathname();
-  if (!isSocialBarPath(pathname)) return null;
+  const show =
+    isSocialBarPath(pathname) &&
+    ADSTERRA_SNIPPETS.socialBar.trim().length > 0;
+
+  useEffect(() => {
+    if (!show) return;
+    const root = document.documentElement;
+    // Fallback first: the bar's measured height on live (Dec 7, 2026:
+    // 410x150px iframe). Space is reserved from first paint, so bottom
+    // buttons are never covered even before the ad script answers.
+    root.style.setProperty('--socialbar-height', '150px');
+
+    let barEl: HTMLElement | null = null;
+    let resizeObs: ResizeObserver | null = null;
+    let settled = false; // true once the real height has been measured
+
+    // The Adsterra script injects a viewport-fixed iframe at the bottom
+    // (z-index 2147483647). Find it by computed style, not by key, so a
+    // future placement-key change cannot break the measurement.
+    function findBar(): HTMLElement | null {
+      let best: HTMLElement | null = null;
+      let bestH = 0;
+      document.querySelectorAll('iframe').forEach((f) => {
+        const cs = getComputedStyle(f);
+        const bottom = parseFloat(cs.bottom || 'NaN');
+        const h = f.getBoundingClientRect().height;
+        if (cs.position === 'fixed' && !Number.isNaN(bottom) && bottom <= 20 && h > bestH) {
+          best = f as unknown as HTMLElement;
+          bestH = h;
+        }
+      });
+      return best;
+    }
+
+    function measure() {
+      const bar = findBar();
+      if (bar) {
+        const h = Math.ceil(bar.getBoundingClientRect().height);
+        if (h > 0) {
+          root.style.setProperty('--socialbar-height', `${h}px`);
+          settled = true;
+          if (bar !== barEl) {
+            barEl = bar;
+            resizeObs?.disconnect();
+            resizeObs = new ResizeObserver(() => measure());
+            resizeObs.observe(bar);
+          }
+        }
+      } else if (barEl) {
+        // Bar closed/removed by the user (its X button): drop the space.
+        barEl = null;
+        resizeObs?.disconnect();
+        resizeObs = null;
+        root.style.setProperty('--socialbar-height', '0px');
+        settled = true;
+      }
+    }
+
+    const mo = new MutationObserver((mutations) => {
+      // Only re-measure when an iframe was added or removed (feed
+      // mutations add post divs, not iframes, so this stays cheap).
+      for (const m of mutations) {
+        const nodes = [...m.addedNodes, ...m.removedNodes];
+        if (nodes.some((n) => n instanceof Element && (n.tagName === 'IFRAME' || n.querySelector?.('iframe')))) {
+          measure();
+          break;
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+
+    // Timed re-checks: the script can answer late on slow connections.
+    // If nothing has rendered after 10s (ad blocker / no fill), drop the
+    // reserved space; the observer above still catches a late injection.
+    const timers = [1000, 3000, 6000, 10000].map((t) =>
+      window.setTimeout(() => {
+        measure();
+        if (t === 10000 && !settled && !findBar()) {
+          root.style.setProperty('--socialbar-height', '0px');
+        }
+      }, t),
+    );
+    measure();
+
+    return () => {
+      mo.disconnect();
+      resizeObs?.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      root.style.removeProperty('--socialbar-height');
+    };
+  }, [show]);
+
+  if (!show) return null;
   return (
     <AdsterraSlot
       snippet={ADSTERRA_SNIPPETS.socialBar}

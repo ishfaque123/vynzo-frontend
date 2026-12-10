@@ -368,7 +368,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-16'}>{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[calc(4rem+var(--socialbar-height,0px))]'}>{children}</main>
       </div>
     );
   }
@@ -401,9 +401,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-16'}>{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[calc(4rem+var(--socialbar-height,0px))]'}>{children}</main>
 
-        <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-white" aria-label="Guest navigation">
+        <nav className="fixed bottom-[var(--socialbar-height,0px)] left-0 right-0 z-10 border-t bg-white" aria-label="Guest navigation">
           <div className="mx-auto flex max-w-xl md:max-w-5xl items-center justify-around py-2">
             <Link href="/" onClick={handleHomeTap} aria-label="Home" className="p-2"><HomeIcon active={currentPath === '/'} /></Link>
             <Link href="/reels" aria-label="Reels" className="p-2"><ReelsIcon active={currentPath === '/reels'} /></Link>
@@ -478,7 +478,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>}
 
-      <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1'}>{children}</main>
+      <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[var(--socialbar-height,0px)]'}>{children}</main>
 
       {/* Background post upload progress (composer hands off and goes
           straight to the feed; this bar is the posting feedback). */}

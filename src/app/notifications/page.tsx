@@ -927,7 +927,7 @@ export default function NotificationsPage() {
       {loadMoreFooter}
 
       {selectMode && (
-        <div className="fixed bottom-0 left-0 right-0 z-20 border-t bg-white p-3">
+        <div className="fixed bottom-[var(--socialbar-height,0px)] left-0 right-0 z-20 border-t bg-white p-3">
           <button
             onClick={handleDeleteSelected}
             disabled={selectedIds.size === 0 || deleting}
@@ -940,7 +940,7 @@ export default function NotificationsPage() {
       )}
 
       {pendingUndo && (
-        <div className="fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+        <div className="fixed inset-x-0 bottom-[calc(1.5rem+var(--socialbar-height,0px))] z-[60] flex justify-center px-4">
           <div className="flex max-w-sm items-center gap-3 rounded-full bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg">
             <span>Notification deleted</span>
             <button onClick={handleUndo} className="font-semibold text-blue-400">Undo</button>

@@ -228,7 +228,7 @@ export default function NewMessagePage() {
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
-      <div className="sticky bottom-0 mt-5 bg-white py-3">
+      <div className="sticky bottom-[var(--socialbar-height,0px)] mt-5 bg-white py-3">
         <button
           type="button"
           disabled={!shareUrl || selectedIds.length === 0 || sending}

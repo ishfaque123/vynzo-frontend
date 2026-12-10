@@ -22,7 +22,7 @@ export default function ReelsLoading() {
             <svg className="h-2.5 w-2.5 animate-bounce [animation-delay:300ms]" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg>
           </div>
         </div>
-        <div className="absolute bottom-28 right-3 flex flex-col items-center gap-5">
+        <div className="absolute bottom-[calc(7rem+var(--socialbar-height,0px))] right-3 flex flex-col items-center gap-5">
           <div className="relative">
             <Skeleton className="h-11 w-11 rounded-full bg-white/15" />
             
@@ -34,7 +34,7 @@ export default function ReelsLoading() {
             </div>
           ))}
         </div>
-        <div className="absolute bottom-24 left-3 flex max-w-[70%] flex-col gap-2.5">
+        <div className="absolute bottom-[calc(6rem+var(--socialbar-height,0px))] left-3 flex max-w-[70%] flex-col gap-2.5">
           <div className="flex items-center gap-2">
             <Skeleton className="h-8 w-8 rounded-full bg-white/15" />
             <Skeleton className="h-3 w-24 bg-white/15" />

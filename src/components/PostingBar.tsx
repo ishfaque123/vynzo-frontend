@@ -44,7 +44,7 @@ export default function PostingBar() {
   if (!upload) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[var(--socialbar-height,0px)] z-30 px-4 pb-4">
       <div className="pointer-events-auto mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xl">
         {upload.imagePreviewUrl && (
           <img src={upload.imagePreviewUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
