@@ -3070,6 +3070,141 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: 'video-hooks-first-3-seconds',
+    title: 'Video Hooks: How to Win the First 3 Seconds of Any Reel',
+    description:
+      'Most viewers decide in the first 3 seconds. Learn 7 honest video hook types, exact opening lines you can copy, and the mistakes that make people scroll away.',
+    date: '2026-12-11',
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You can film a great video and still get almost no views. The reason is usually not the middle or the end. It is the first three seconds. That is when a viewer decides to stay or scroll, and most people scroll fast. If your opening is slow, quiet or confusing, the rest of your work never gets a chance.',
+          'This guide shows you how to fix that. You will learn what a hook really is, seven hook types that work on any platform, exact opening lines you can adapt, and the common mistakes that quietly kill good videos. No tricks and no guaranteed views. Just a clear start that earns the next few seconds.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Start in the middle of the action. Say or show the most interesting part first, put the same words on screen, and cut every second of waiting. A good hook makes one clear promise in under three seconds, and the rest of the video keeps that promise.',
+        ],
+      },
+      {
+        heading: '1. What a hook actually is',
+        paragraphs: [
+          'A hook is the first thing a viewer sees and hears. It has one job: give a reason to stay. That reason can be a question, a surprising result, a problem the viewer recognises, or a scene that is already moving.',
+          'A hook is not a logo, a long hello, or your name. New viewers do not know you yet, so they will not wait while you introduce yourself. Introduce yourself later, after you have given them something useful or entertaining.',
+          'Think of it this way. Your video is a shop window on a busy street. People walk past in one second. The window has to show the best thing first. Everything else can come after they stop.',
+        ],
+      },
+      {
+        heading: '2. Why the first seconds decide so much',
+        paragraphs: [
+          'On TikTok, Instagram Reels, YouTube Shorts and Frianzo reels, the next video is always one swipe away. Viewers are not being rude when they scroll. They are sorting. Every opening gets a quick test: is this for me, and is it interesting right now?',
+          'Platforms watch that sorting. When many people leave in the first seconds, the video is shown to fewer new people. When people stay, watch again, comment or share, the video usually travels further. You cannot control the platform, but you can control how clear and fast your opening is.',
+          'That is why small changes matter. Moving your best sentence from second eight to second one can change the whole life of a video, even when nothing else changes.',
+        ],
+      },
+      {
+        heading: '3. Hook type 1: the clear result',
+        paragraphs: [
+          'Show the finished result first. A repaired phone, a finished drawing, a clean room, a cake out of the oven. Then go back and show how you did it.',
+          'Opening lines that work: "This room took 20 minutes to fix." "Here is the result first, then the steps." "I turned this old phone into a camera for my desk."',
+          'This hook works because the viewer can see the reward before spending any time. It is honest, too, as long as the result in the video is the real result you show.',
+        ],
+      },
+      {
+        heading: '4. Hook type 2: the specific question',
+        paragraphs: [
+          'Ask a question your viewer already has. Make it specific. "How do I grow?" is too wide. "Why do your reels stop at 200 views?" is specific, and the right viewer feels seen at once.',
+          'Other examples: "What should you post when you have no ideas?" "Which of these two photos would you click?" "Can you learn this dance step in one minute?"',
+          'Then answer the question in the video. A question hook that never gets an answer feels like a trick, and viewers remember that. They may watch once, but they will not trust the next video.',
+        ],
+      },
+      {
+        heading: '5. Hook type 3: the common mistake',
+        paragraphs: [
+          'Name a mistake your audience makes. People stop for mistakes because they want to check themselves. "Three mistakes that make your food videos look dull." "Stop filming with the light behind you." "Your captions are probably too low on the screen."',
+          'Keep the tone kind. You are helping, not mocking. Show the wrong way for one second, then show the better way. The contrast is easy to understand even with the sound off.',
+        ],
+      },
+      {
+        heading: '6. Hook type 4: start in the middle',
+        paragraphs: [
+          'Begin at the most tense or funny moment, then explain. A ball already in the air. A pan already sizzling. Your face already reacting. Movement in the first frame tells the brain that something is happening.',
+          'This is why "wait for it" usually fails on its own. Waiting is the opposite of movement. If you use those words, something must already be happening on screen while you say them.',
+          'A simple test helps here. Pause your video on the first frame. If that frame looks like nothing, change it. The first frame should already tell a small story.',
+        ],
+      },
+      {
+        heading: '7. Hook type 5: the honest number',
+        paragraphs: [
+          'Numbers make a promise easy to judge. "Five photos to take before you sell anything online." "A 10-minute routine for a small desk." "I tested three free apps so you do not have to."',
+          'Use real numbers from your own video. If you say five tips, give five tips. If you say ten minutes, keep it near ten minutes. Honest numbers build trust, and trust is what turns a viewer into a follower.',
+          'Avoid numbers you cannot prove. "This will get you 10,000 followers" is a promise nobody can keep. Platforms and viewers both punish that kind of claim over time.',
+        ],
+      },
+      {
+        heading: '8. Hook type 6: the relatable problem',
+        paragraphs: [
+          'Say the problem in the viewer\'s own words. "Your phone storage is full again." "You filmed for an hour and the sound is bad." "Nobody comments on your posts, even your friends."',
+          'Relatable hooks work well for small creators because they do not need fame or money. They need honesty. The viewer thinks, that is me, and stays to hear what you did about it.',
+          'Keep it short. One problem, said plainly, beats a long story about your whole week. The story can come after the hook has done its job.',
+        ],
+      },
+      {
+        heading: '9. Hook type 7: the before and after',
+        paragraphs: [
+          'Show before and after side by side, or one after the other in the first two seconds. A messy desk and a clean desk. A dull photo and the edited photo. A quiet street and the same street at festival time.',
+          'This hook is visual, so it works with the sound off. Add short on-screen words like "before" and "after" so nobody has to guess. Then show the steps in order.',
+          'Before and after also works for learning. Show your first drawing from last year, then your drawing today. People love proof that practice works, because it gives them hope for their own practice.',
+        ],
+      },
+      {
+        heading: '10. Put the hook on screen as text',
+        paragraphs: [
+          'Many people watch with the sound off, at work, on a bus, or late at night. If your hook is only spoken, those viewers miss it. Put the same short line on screen in large, clear words.',
+          'Keep the text short enough to read in two seconds. Five to eight words is a good size. Put it where it will not hide behind buttons or captions, usually in the upper middle of the frame.',
+          'Text also helps viewers who watch with sound. Hearing and reading the same promise makes it land faster. Just make sure the words match. Different spoken and written hooks confuse people.',
+        ],
+      },
+      {
+        heading: '11. Mistakes that kill good videos',
+        paragraphs: [
+          'The slow hello is the biggest one. "Hi everyone, welcome back to my channel, today we will..." spends the best seconds on words that help nobody new. Start with the topic. Say hello later, or not at all.',
+          'The empty first frame is next. A black screen, a logo, or a still wall gives the viewer nothing to judge. Start with a face, a result, or movement.',
+          'The vague promise also hurts. "You will not believe this" says nothing. Believe what? Give one real detail instead. Specific beats mysterious almost every time.',
+          'Finally, do not save the best part for the end and tell nobody. If the best part is at the end, show a piece of it at the start. That is not spoiling the video. That is advertising it honestly.',
+        ],
+      },
+      {
+        heading: '12. A simple method to write your hook',
+        paragraphs: [
+          'Write the video first, then write the hook last. When you know your best moment, your result, or your clearest tip, move it to the front.',
+          'Then write three versions of the opening line. One result, one question, one mistake. Say each out loud. Pick the one that is clearest in under three seconds. Short and clear wins.',
+          'Film the hook as its own clip if that helps. Many creators record the opening last, when they know exactly what the video delivers. There is no rule that says you must film in order.',
+          'Before you post, watch the first three seconds with the sound off. Ask one question: would a stranger know what this is about and why to stay? If not, fix the opening, not the whole video.',
+        ],
+      },
+      {
+        heading: '13. Hooks on Frianzo',
+        paragraphs: [
+          'Frianzo works the same way. More than 11,600 people use Frianzo, and the app holds 4.76 stars from 123 Google Play ratings. A clear first frame and a clear first line help your reel reach people who do not follow you yet.',
+          'If you want more people to see a post, Boost costs 200 Coins for 1 hour, and Coins come from daily activity in the app. Boost can put a good video in front of more people, but it cannot fix a slow opening. Fix the hook first, then boost.',
+          'Creators who grow on Frianzo can also earn. Monetisation opens after 25 referrals, and the minimum payout is $25. There are no guaranteed earnings. A strong hook helps more people watch, and honest videos help them stay.',
+        ],
+      },
+      {
+        heading: '14. Your next video',
+        paragraphs: [
+          'Pick one hook type from this guide. Write three opening lines. Film the clearest one, put it on screen as text, and cut every second of waiting before it.',
+          'Then look at what happens. Did more people stay past the first seconds? Did anyone comment on the opening line? Use that answer for the next video. Hooks are a skill, and skills grow with practice, one video at a time.',
+          'Start with the best part. Say it plainly. Keep the promise. That is the whole secret, and it works on every platform.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
