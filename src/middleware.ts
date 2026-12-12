@@ -59,7 +59,14 @@ function buildCsp(nonce: string): string {
     // Dec 4 decision, which was made when only connect-src violations
     // were observed; the Dec 12 investigation is the proof that was
     // missing then. No 'unsafe-inline', no wildcards.
-    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com`,
+    // 2026-12-12 deep trace: Adsterra loader fetches the Social Bar
+    // template script (data-replace) via XHR and injects it as an
+    // INLINE <script> (innerHTML) into an about:blank iframe that
+    // inherits this CSP. Host allowlisting cannot allow inline code,
+    // and 'unsafe-inline' is ignored while a nonce is present, so the
+    // nonce is replaced by 'unsafe-inline'. TRADE-OFF: any inline
+    // script on the page can run; nonce-based XSS protection is lost.
+    `script-src 'self' 'unsafe-inline' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
