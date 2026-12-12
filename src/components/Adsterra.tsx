@@ -257,10 +257,15 @@ function isSocialBarPath(pathname: string | null): boolean {
  * isSocialBarPath above) and (b) the real snippet has been pasted into
  * ADSTERRA_SNIPPETS.socialBar.
  * Spacer: while mounted, an effect sets --socialbar-height on
- * documentElement (150px fallback, then the bar iframe's real measured
- * height) so bottom buttons/content on bar routes sit above the bar
- * instead of behind it. Cleanup removes the variable on unmount /
- * route change, so non-bar routes stay at 0.
+ * documentElement to the bar iframe's real measured height, but ONLY
+ * while a bar is actually visible on screen, so bottom buttons/content
+ * on bar routes sit above the bar instead of behind it. There is no
+ * upfront fallback height: the first version reserved 150px from mount
+ * and only dropped it after 10s, which left the guest bottom nav
+ * floating 150px up the screen, covering article text, on every bar
+ * route where Adsterra served nothing visible (owner screenshot
+ * 2026-12-11). Cleanup removes the variable on unmount / route change,
+ * so non-bar routes stay at 0.
  */
 export function AdsterraSocialBar() {
   const pathname = usePathname();
@@ -271,87 +276,147 @@ export function AdsterraSocialBar() {
   useEffect(() => {
     if (!show) return;
     const root = document.documentElement;
-    // Fallback first: the bar's measured height on live (Dec 7, 2026:
-    // 410x150px iframe). Space is reserved from first paint, so bottom
-    // buttons are never covered even before the ad script answers.
-    root.style.setProperty('--socialbar-height', '150px');
+    // Start at 0 and only lift the UI for a bar that is really on screen.
+    // The MutationObserver below fires in a microtask when the ad script
+    // injects or restyles its iframe, so a real bar is measured in the
+    // same frame it appears; no upfront space needs reserving.
+    root.style.setProperty('--socialbar-height', '0px');
 
     let barEl: HTMLElement | null = null;
     let resizeObs: ResizeObserver | null = null;
-    let settled = false; // true once the real height has been measured
+    // One style/class observer per discovered iframe (see
+    // syncIframeObservers below), so attribute watching never covers the
+    // whole document.
+    const iframeObservers = new Map<HTMLIFrameElement, MutationObserver>();
+    // Upper bound on what counts as the Social Bar. The real bar measured
+    // 410x150px live (Dec 7, 2026); 220px allows a creative 70px (about
+    // 47%) taller than that, while rejecting the signed-in Interstitial
+    // (placement 32753911, mounted in the same layout on overlapping
+    // routes) and any other full-screen or tall bottom sheet, which must
+    // never be mistaken for the bar and reserve most of the viewport.
+    // With the bottom-edge checks below (bar bottom within 30px of the
+    // viewport bottom), the reserved strip can never exceed 250px.
+    const MAX_BAR_HEIGHT = 220;
+
+    // Keep exactly one style/class observer on each iframe currently in
+    // the document, and disconnect observers for iframes that left it.
+    // Ad scripts often inject the bar iframe hidden and show it later (or
+    // hide it on close) with only a style/class change, so those changes
+    // must be seen — but only on iframes. Watching style/class across
+    // document.body would run a callback for every unrelated UI update in
+    // the app (reels progress, drag transforms, upload bars), which is
+    // avoidable work on low-end phones. Called from measure(), which the
+    // body childList observer triggers whenever an iframe arrives or
+    // leaves, so a new iframe is watched from the moment it is discovered
+    // and a removed one is unwatched at once.
+    function syncIframeObservers() {
+      const current = new Set(document.querySelectorAll('iframe'));
+      iframeObservers.forEach((obs, f) => {
+        if (!current.has(f)) {
+          obs.disconnect();
+          iframeObservers.delete(f);
+        }
+      });
+      current.forEach((f) => {
+        if (iframeObservers.has(f)) return;
+        const obs = new MutationObserver(() => measure());
+        obs.observe(f, { attributes: true, attributeFilter: ['style', 'class'] });
+        iframeObservers.set(f, obs);
+      });
+    }
 
     // The Adsterra script injects a viewport-fixed iframe at the bottom
-    // (z-index 2147483647). Find it by computed style, not by key, so a
-    // future placement-key change cannot break the measurement.
+    // (z-index 2147483647). Find it by rendered geometry, not by key, so
+    // a future placement-key change cannot break the measurement. The
+    // checks are deliberately strict about VISIBILITY: an iframe that is
+    // transparent (opacity 0), visibility:hidden, parked offscreen below
+    // the viewport, or tracker-sized must never lift the UI, because the
+    // user sees no bar there (all four cases lifted the nav before).
     function findBar(): HTMLElement | null {
       let best: HTMLElement | null = null;
       let bestH = 0;
       document.querySelectorAll('iframe').forEach((f) => {
         const cs = getComputedStyle(f);
-        const bottom = parseFloat(cs.bottom || 'NaN');
-        const h = f.getBoundingClientRect().height;
-        if (cs.position === 'fixed' && !Number.isNaN(bottom) && bottom <= 20 && h > bestH) {
+        if (cs.position !== 'fixed') return;
+        if (cs.display === 'none' || cs.visibility !== 'visible') return;
+        if (parseFloat(cs.opacity || '1') <= 0.05) return;
+        const r = f.getBoundingClientRect();
+        // Bar-sized: not a tracker pixel, and not a full-screen/tall
+        // interstitial (live bar measured 410x150px; see MAX_BAR_HEIGHT).
+        if (r.height < 40 || r.height > MAX_BAR_HEIGHT || r.width < 120) return;
+        // Actually on screen and anchored to the bottom edge: its bottom
+        // sits at (or within 30px of) the viewport bottom, and a real
+        // part of it is inside the viewport. The rect includes CSS
+        // transforms, so a bar still slid out below the screen fails.
+        if (r.bottom < window.innerHeight - 30) return;
+        if (r.bottom > window.innerHeight + 20) return;
+        if (r.top > window.innerHeight - 20) return;
+        if (r.height > bestH) {
           best = f as unknown as HTMLElement;
-          bestH = h;
+          bestH = r.height;
         }
       });
       return best;
     }
 
     function measure() {
+      syncIframeObservers();
       const bar = findBar();
       if (bar) {
-        const h = Math.ceil(bar.getBoundingClientRect().height);
-        if (h > 0) {
-          root.style.setProperty('--socialbar-height', `${h}px`);
-          settled = true;
-          if (bar !== barEl) {
-            barEl = bar;
-            resizeObs?.disconnect();
-            resizeObs = new ResizeObserver(() => measure());
-            resizeObs.observe(bar);
-          }
+        // Reserve everything from the viewport bottom up to the bar's
+        // top edge, not just its height: if the bar floats a few px above
+        // the bottom, height alone would still leave that strip covered.
+        const h = Math.ceil(window.innerHeight - bar.getBoundingClientRect().top);
+        root.style.setProperty('--socialbar-height', `${h}px`);
+        if (bar !== barEl) {
+          barEl = bar;
+          resizeObs?.disconnect();
+          resizeObs = new ResizeObserver(() => measure());
+          resizeObs.observe(bar);
         }
-      } else if (barEl) {
-        // Bar closed/removed by the user (its X button): drop the space.
+      } else {
+        // No visible bar: never served, closed with its X button, hidden
+        // by the ad script, or removed. The UI belongs at the bottom.
         barEl = null;
         resizeObs?.disconnect();
         resizeObs = null;
         root.style.setProperty('--socialbar-height', '0px');
-        settled = true;
       }
     }
 
+    // Body observation covers iframe insertion/removal ONLY. Style/class
+    // changes are watched per iframe by syncIframeObservers above, never
+    // across the whole document.
     const mo = new MutationObserver((mutations) => {
-      // Only re-measure when an iframe was added or removed (feed
-      // mutations add post divs, not iframes, so this stays cheap).
       for (const m of mutations) {
         const nodes = [...m.addedNodes, ...m.removedNodes];
         if (nodes.some((n) => n instanceof Element && (n.tagName === 'IFRAME' || n.querySelector?.('iframe')))) {
           measure();
-          break;
+          return;
         }
       }
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
-    // Timed re-checks: the script can answer late on slow connections.
-    // If nothing has rendered after 10s (ad blocker / no fill), drop the
-    // reserved space; the observer above still catches a late injection.
-    const timers = [1000, 3000, 6000, 10000].map((t) =>
-      window.setTimeout(() => {
-        measure();
-        if (t === 10000 && !settled && !findBar()) {
-          root.style.setProperty('--socialbar-height', '0px');
-        }
-      }, t),
-    );
+    // Short poll for the first 30s as a safety net: a bar that slides in
+    // with a CSS transition produces no mutations while it moves, and a
+    // slow connection can answer very late. Querying the page's iframes
+    // twice a second is cheap, and the observer above keeps watching
+    // after the poll stops, so a later injection is still caught.
+    let ticks = 0;
+    const poll = window.setInterval(() => {
+      measure();
+      ticks += 1;
+      if (ticks >= 60) window.clearInterval(poll);
+    }, 500);
     measure();
 
     return () => {
       mo.disconnect();
+      iframeObservers.forEach((obs) => obs.disconnect());
+      iframeObservers.clear();
       resizeObs?.disconnect();
-      timers.forEach((t) => window.clearTimeout(t));
+      window.clearInterval(poll);
       root.style.removeProperty('--socialbar-height');
     };
   }, [show]);
