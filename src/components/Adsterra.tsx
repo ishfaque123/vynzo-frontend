@@ -256,10 +256,20 @@ function isSocialBarPath(pathname: string | null): boolean {
  * Renders nothing unless (a) the current route is a content page (see
  * isSocialBarPath above) and (b) the real snippet has been pasted into
  * ADSTERRA_SNIPPETS.socialBar.
- * Spacer: while mounted, an effect sets --socialbar-height on
- * documentElement to the bar iframe's real measured height, but ONLY
- * while a bar is actually visible on screen, so bottom buttons/content
- * on bar routes sit above the bar instead of behind it. There is no
+ * Layout (owner order 2026-12-12: "Buttons nechai ad oper" — buttons
+ * at the very bottom, ad above them, never overlapping): the guest
+ * bottom nav is fixed at the viewport bottom and never lifts. While
+ * mounted, an effect measures the guest nav and offsets the bar
+ * iframe upward by exactly that height (the loader positions it
+ * fixed at bottom:10px, or 28px with the "Ad" text strip, and only
+ * re-applies that on window resize, which the observers below catch
+ * and re-offset), so the bar renders directly above the buttons.
+ * Signed-in pages have no bottom nav, so the bar stays at the bottom
+ * there exactly as before. The effect also sets --socialbar-height
+ * on documentElement to the distance from the viewport bottom to the
+ * bar's top edge, but ONLY while a bar is actually visible on
+ * screen, so page content and signed-in bottom UI (reels rail, chat
+ * composer, FAB) sit above the bar instead of behind it. There is no
  * upfront fallback height: the first version reserved 150px from mount
  * and only dropped it after 10s, which left the guest bottom nav
  * floating 150px up the screen, covering article text, on every bar
@@ -284,6 +294,17 @@ export function AdsterraSocialBar() {
 
     let barEl: HTMLElement | null = null;
     let resizeObs: ResizeObserver | null = null;
+    // Bar-sized iframes proven blank (see hasVisibleCreative below).
+    // While one is on screen its pointer events are disabled so it
+    // cannot sit invisibly over the bottom strip swallowing taps;
+    // restored the moment real creative content appears or it leaves.
+    const blankFrames = new Set<HTMLIFrameElement>();
+    // Loader-chosen bottom gap (10px, or 28px with the "Ad" text
+    // strip) captured per iframe before we offset it above the guest
+    // nav, so the offset preserves the loader's own spacing and the
+    // original value can be restored on cleanup.
+    const loaderBottomGap = new WeakMap<HTMLIFrameElement, number>();
+    const offsetFrames = new Set<HTMLIFrameElement>();
     // One style/class observer per discovered iframe (see
     // syncIframeObservers below), so attribute watching never covers the
     // whole document.
@@ -325,6 +346,82 @@ export function AdsterraSocialBar() {
       });
     }
 
+    // Does this iframe contain creative content the user can actually
+    // see? The Social Bar loader mounts a same-origin about:blank
+    // iframe, writes the template HTML into its body, inlines the
+    // template CSS/JS, then flips the iframe to display:block. When
+    // the template JS cannot run (the site CSP has no 'unsafe-inline'
+    // in script-src; verified 2026-12-12 by reading the loader and
+    // the live template), the content stays display:none: a bar-sized,
+    // fully "visible" iframe with nothing painted inside, which used
+    // to lift the guest bottom nav mid-screen with no bar under it
+    // (owner screenshots 2026-12-11 blog, 2026-12-12 app feed).
+    // Because the iframe document is same-origin, the blank state is
+    // directly measurable. Returns true (real content), false (proven
+    // blank), or null when the document cannot be inspected
+    // (cross-origin iframe, e.g. a future src-based unit) — null keeps
+    // geometry-only behaviour, so an uninspectable bar is never
+    // second-guessed.
+    function hasVisibleCreative(f: HTMLIFrameElement): boolean | null {
+      let doc: Document | null;
+      try {
+        doc = f.contentDocument;
+        if (!doc || !doc.body) return null;
+      } catch {
+        return null;
+      }
+      const win = doc.defaultView;
+      if (!win) return null;
+      const els = doc.body.querySelectorAll('*');
+      for (const el of els) {
+        const tag = el.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') continue;
+        const r = el.getBoundingClientRect();
+        // Creative-sized, not the loader's own close (x) button or
+        // "Ad" label, which it appends inside the iframe at ~28px.
+        if (r.width < 80 || r.height < 30) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility !== 'visible') continue;
+        if (parseFloat(cs.opacity || '1') <= 0.05) continue;
+        return true;
+      }
+      return false;
+    }
+
+    // Height of the guest bottom nav (home / reels / search), the one
+    // bottom bar the ad must sit ABOVE. Signed-in pages have no bottom
+    // nav (theirs is sticky-top), so this is 0 there and the bar keeps
+    // its loader position at the viewport bottom, as before.
+    function guestNavHeight(): number {
+      const nav = document.querySelector('nav[aria-label="Guest navigation"]');
+      if (!nav) return 0;
+      return Math.ceil(nav.getBoundingClientRect().height);
+    }
+
+    // Move the bar iframe up so its bottom edge sits exactly above the
+    // guest nav, preserving the loader's own bottom gap. The loader
+    // sets position once at mount and re-applies it on window resize
+    // (verified in its source 2026-12-12); the per-iframe style
+    // observer sees that reset and measure() re-applies this offset,
+    // so the bar cannot drop back over the buttons. The close button
+    // and click area live inside the iframe and move with it.
+    function applyBarOffset(f: HTMLIFrameElement, navH: number) {
+      if (!loaderBottomGap.has(f)) {
+        const gap = parseFloat(getComputedStyle(f).bottom || '10');
+        loaderBottomGap.set(f, Number.isFinite(gap) ? Math.min(Math.max(gap, 0), 40) : 10);
+      }
+      const target = `${navH + (loaderBottomGap.get(f) || 0)}px`;
+      if (f.style.bottom !== target) f.style.bottom = target;
+      offsetFrames.add(f);
+    }
+
+    function restoreBarOffset(f: HTMLIFrameElement) {
+      if (!offsetFrames.has(f)) return;
+      offsetFrames.delete(f);
+      const gap = loaderBottomGap.get(f);
+      f.style.bottom = gap === undefined ? '' : `${gap}px`;
+    }
+
     // The Adsterra script injects a viewport-fixed iframe at the bottom
     // (z-index 2147483647). Find it by rendered geometry, not by key, so
     // a future placement-key change cannot break the measurement. The
@@ -332,7 +429,7 @@ export function AdsterraSocialBar() {
     // transparent (opacity 0), visibility:hidden, parked offscreen below
     // the viewport, or tracker-sized must never lift the UI, because the
     // user sees no bar there (all four cases lifted the nav before).
-    function findBar(): HTMLElement | null {
+    function findBar(navH: number): HTMLElement | null {
       let best: HTMLElement | null = null;
       let bestH = 0;
       document.querySelectorAll('iframe').forEach((f) => {
@@ -344,28 +441,52 @@ export function AdsterraSocialBar() {
         // Bar-sized: not a tracker pixel, and not a full-screen/tall
         // interstitial (live bar measured 410x150px; see MAX_BAR_HEIGHT).
         if (r.height < 40 || r.height > MAX_BAR_HEIGHT || r.width < 120) return;
-        // Actually on screen and anchored to the bottom edge: its bottom
-        // sits at (or within 30px of) the viewport bottom, and a real
+        // Actually on screen and anchored to the bottom zone: its
+        // bottom sits between the loader position (viewport bottom)
+        // and the offset position above the guest nav, and a real
         // part of it is inside the viewport. The rect includes CSS
         // transforms, so a bar still slid out below the screen fails.
-        if (r.bottom < window.innerHeight - 30) return;
+        if (r.bottom < window.innerHeight - navH - 40) return;
         if (r.bottom > window.innerHeight + 20) return;
         if (r.top > window.innerHeight - 20) return;
+        // Geometry says "bar", but is anything painted inside? A
+        // proven blank frame reserves nothing, is not offset, and must
+        // not swallow taps meant for the buttons/content under it.
+        // Content appearing later (poll + observers re-measure)
+        // restores it as a real bar.
+        if (hasVisibleCreative(f) === false) {
+          if (!blankFrames.has(f)) {
+            blankFrames.add(f);
+            f.style.pointerEvents = 'none';
+          }
+          return;
+        }
+        if (blankFrames.delete(f)) f.style.pointerEvents = '';
         if (r.height > bestH) {
           best = f as unknown as HTMLElement;
           bestH = r.height;
         }
+      });
+      blankFrames.forEach((f) => {
+        if (!f.isConnected) blankFrames.delete(f);
       });
       return best;
     }
 
     function measure() {
       syncIframeObservers();
-      const bar = findBar();
+      const navH = guestNavHeight();
+      const bar = findBar(navH);
       if (bar) {
+        // Buttons stay at the very bottom; the ad goes above them.
+        // Offset first, then measure, so the reserved strip below
+        // already includes the nav height on guest pages.
+        applyBarOffset(bar as HTMLIFrameElement, navH);
         // Reserve everything from the viewport bottom up to the bar's
-        // top edge, not just its height: if the bar floats a few px above
-        // the bottom, height alone would still leave that strip covered.
+        // top edge, not just its height: if the bar floats a few px
+        // above its anchor, height alone would still leave that strip
+        // covered. Guest content padding takes max(4rem, this), so
+        // the nav is never double-counted.
         const h = Math.ceil(window.innerHeight - bar.getBoundingClientRect().top);
         root.style.setProperty('--socialbar-height', `${h}px`);
         if (bar !== barEl) {
@@ -377,6 +498,7 @@ export function AdsterraSocialBar() {
       } else {
         // No visible bar: never served, closed with its X button, hidden
         // by the ad script, or removed. The UI belongs at the bottom.
+        if (barEl) restoreBarOffset(barEl as HTMLIFrameElement);
         barEl = null;
         resizeObs?.disconnect();
         resizeObs = null;
@@ -407,8 +529,17 @@ export function AdsterraSocialBar() {
     const poll = window.setInterval(() => {
       measure();
       ticks += 1;
-      if (ticks >= 60) window.clearInterval(poll);
+      // After 30s the observers alone are enough — except while a
+      // blank frame is being held down: creative content appearing
+      // inside it produces no parent-document mutation, so keep
+      // polling (cheap: a handful of iframes) until it turns real.
+      if (ticks >= 60 && blankFrames.size === 0) window.clearInterval(poll);
     }, 500);
+    // Rotation/resize changes the nav height and makes the loader
+    // reset the bar to the viewport bottom; re-measure (and
+    // re-offset) at once instead of waiting for the next mutation.
+    const onResize = () => measure();
+    window.addEventListener('resize', onResize);
     measure();
 
     return () => {
@@ -417,6 +548,13 @@ export function AdsterraSocialBar() {
       iframeObservers.clear();
       resizeObs?.disconnect();
       window.clearInterval(poll);
+      window.removeEventListener('resize', onResize);
+      // Hand the iframe back exactly as the loader left it.
+      offsetFrames.forEach((f) => restoreBarOffset(f));
+      blankFrames.forEach((f) => {
+        f.style.pointerEvents = '';
+      });
+      blankFrames.clear();
       root.style.removeProperty('--socialbar-height');
     };
   }, [show]);
