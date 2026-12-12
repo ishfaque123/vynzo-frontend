@@ -3205,6 +3205,112 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: 'how-to-write-social-media-bio',
+    title: 'How to Write a Social Media Bio That Gets Followers',
+    description:
+      'Your bio decides in seconds whether a visitor follows you. Learn the simple 4-line bio formula, real examples for creators and small businesses, and the mistakes to avoid.',
+    date: '2026-12-12',
+    relatedSlugs: ['grow-0-to-10000-followers', 'grow-first-1000-followers', 'how-to-use-hashtags-2026'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Someone finds your reel, likes it, and taps your name. Now they are on your profile, and you have about five seconds. In those five seconds they read your bio and decide: follow, or go back to scrolling. Most bios lose that test, not because the person is boring, but because the bio says nothing clear.',
+          'The good news is that a strong bio is not about clever words. It is about answering three simple questions fast: who are you, what do you post, and why should I follow you today? This guide gives you a simple formula, real examples you can copy and change, and the common mistakes that quietly cost people followers every day.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Write four short lines. Line one says what you do and who it is for. Line two gives one proof or detail that makes you real. Line three says what followers will get and how often. Line four tells people the one action to take next. Keep it plain, keep it specific, and update it when your content changes.',
+        ],
+      },
+      {
+        heading: '1. Why your bio matters more than you think',
+        paragraphs: [
+          'Your posts bring people to your profile. Your bio turns those visitors into followers. If a hundred people visit your profile and only five follow, the problem is often not your content. It is that visitors could not tell, in a few seconds, what following you would give them.',
+          'A clear bio also helps the right people find you. When your bio uses the words your audience actually searches for, like "home baking", "phone repair" or "daily English lessons", both people and search tools understand your account faster. Vague words like "dreamer" or "living my life" may feel personal, but they tell a new visitor nothing.',
+          'Think of your bio as a shop sign on a busy street. The sign does not need to be funny. It needs to say what the shop sells, so the right people walk in.',
+        ],
+      },
+      {
+        heading: '2. The 4-line bio formula',
+        paragraphs: [
+          'Line one: what you do, and for whom. For example, "Easy home recipes for busy parents" or "Phone repair tips from a real technician". One topic, one audience. If you post about everything, pick the topic you post most and lead with that.',
+          'Line two: one proof or human detail. This can be your city, your years of experience, your job, or a small fact that makes you real. "Cooking in my home kitchen for 10 years" or "Repairing phones since 2018" works because it is specific and checkable.',
+          'Line three: what followers get, and how often. "One new recipe every day" or "A repair tip every morning" sets an expectation. People follow accounts when they can picture the next post. If you post without a schedule, say what kind of posts to expect instead.',
+          'Line four: one clear next step. "Watch my latest reel", "Message me for prices", or "Join free and follow my page" all work. One step only. When a bio asks for three things at once, most people do none of them.',
+        ],
+      },
+      {
+        heading: '3. Examples you can copy and change',
+        paragraphs: [
+          'For a food creator: "Easy home recipes for busy families. Cooking from my own kitchen. One new dish every day. Start with my latest reel." Four lines, no wasted words, and a visitor knows exactly what following means.',
+          'For a small shop: "Fresh bread and cakes baked every morning. Family bakery, open 7 days. Daily offers and new items here. Message us to order." A customer can see what the shop sells, that it is active, and how to buy.',
+          'For a teacher: "Simple English lessons for beginners. 5 years teaching online. One short lesson every day. Follow and learn one phrase a day." The level is clear, so beginners feel welcome and advanced learners know it is not for them. That honesty is a strength, not a weakness.',
+          'For a comedy creator: "Short funny videos about everyday family life. New reel every evening. Follow for your daily laugh." Even entertainment bios work better when they name the topic and the rhythm.',
+          'Notice what these examples do not do. They do not promise money, fame or secret tricks. They do not beg for follows. They simply make the account easy to understand, and easy accounts get followed.',
+        ],
+      },
+      {
+        heading: '4. Your name and username are part of the bio',
+        paragraphs: [
+          'On most apps, your display name is searchable. That makes it valuable space. "Ahmed" alone says little. "Ahmed | Home Recipes" tells a searcher exactly why to tap. Keep your real name first if people know you by it, then add two or three words for your topic.',
+          'Your username should be easy to spell and easy to say out loud. Long strings of numbers and random letters make you hard to find again. If your first choice is taken, add your topic or your city rather than random digits, for example "ahmed.recipes" or "ahmed.kitchen.lahore" style names that a person can remember after hearing them once.',
+          'Use the same name and photo across apps when you can. When someone sees you on one platform and searches for you on another, matching details help them confirm they found the right account. That small trust matters, especially for shops and creators who want customers, not just views.',
+        ],
+      },
+      {
+        heading: '5. Your profile photo does half the work',
+        paragraphs: [
+          'People read your photo before they read your words. A clear face, close to the camera, with good light, builds trust faster than a logo for most creators. Shops can use a clean logo, but it must stay readable at very small size, because that is how most people will see it.',
+          'Avoid group photos, dark photos, and photos where your face is tiny. Avoid changing your photo every week, too. Followers recognise you in the feed by that small circle, and a stable photo becomes part of your identity. Change it when it truly needs updating, then leave it alone.',
+        ],
+      },
+      {
+        heading: '6. Mistakes that cost you followers',
+        paragraphs: [
+          'The first mistake is the empty bio. A blank profile tells visitors the account may be inactive or fake. Even two honest lines are far better than nothing.',
+          'The second mistake is copying a famous person\'s bio style full of quotes and emojis but no information. Quotes do not tell a visitor what you post. Keep one personal line if you love it, but put the useful lines first.',
+          'The third mistake is making claims you cannot prove, like "best in the world" or "making everyone rich". Big claims without proof make careful people leave, and they can also get accounts reported. Specific and true beats big and vague every time.',
+          'The fourth mistake is a bio that never changes. If you started with comedy and now post cooking, your bio must say cooking. Old bios send the wrong visitors away and attract followers who wanted the old content and will not engage with the new.',
+          'The fifth mistake is stuffing the bio with hashtags. One or two topic words written as plain text help search. A wall of hashtags looks like spam and wastes your limited space.',
+        ],
+      },
+      {
+        heading: '7. A 10-minute bio fix you can do today',
+        paragraphs: [
+          'Open your profile and read your bio as a stranger. Ask: can I tell what this account posts in five seconds? If not, rewrite line one first. Then check that line two has one real detail, line three says what followers get, and line four gives one next step.',
+          'Next, check your display name. Add your topic in two or three words if it is missing. Then look at your photo at small size. If you cannot recognise the face or read the logo, replace it with a clearer one.',
+          'Finally, pin or feature your best post if the app allows it. A visitor who reads a clear bio and immediately sees your strongest work has two reasons to follow instead of one. Then leave the profile alone for at least a few weeks and watch whether profile visits turn into follows more often. Change one thing at a time, or you will not know what worked.',
+        ],
+      },
+      {
+        heading: '8. How this works on Frianzo',
+        paragraphs: [
+          'The same rules apply on Frianzo. Your profile shows your name, your photo and your personal details, and visitors decide fast, just like on any other app. A clear photo, an honest description of what you post, and a complete profile make it easier for real people to trust and follow you.',
+          'Frianzo is still a growing app, with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings. On a smaller app, a clear profile stands out more, because you are not competing with millions of accounts in the same topic. When your content is ready to grow, creators can work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned in the app. None of this guarantees followers or earnings. It simply gives a clear profile a fair chance to be seen.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Your bio is not decoration. It is the sign above your shop. Say what you do, prove you are real, promise a clear kind of post, and give one next step. Do that in plain words, keep your photo clear, and update the bio when your content changes. Visitors who understand you in five seconds are the ones who stay.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'How long should a social media bio be? Short enough to read in five seconds. Four short lines, or about 25 to 40 words, is enough for most creators and small businesses. If a line does not help a visitor decide, cut it.',
+          'Should I put hashtags in my bio? Usually no. Write your topic in plain words instead, because plain words are what people search for. At most, one topic hashtag is fine, but a list of hashtags wastes space and looks like spam.',
+          'How often should I change my bio? Change it when your topic, offer or schedule changes, not every week. Give each version a few weeks so you can see whether profile visits turn into follows. Constant changes make your account harder to recognise.',
+          'Can a good bio alone grow my account? No. A bio converts visitors into followers, but your posts must bring the visitors first. Clear bio plus regular, useful posts is the combination that works. Neither half works well alone.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
