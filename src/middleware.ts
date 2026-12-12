@@ -43,7 +43,23 @@ function buildCsp(nonce: string): string {
     // Popunder removed, Adsterra Popunder everywhere): the Monetag
     // tag host is no longer loaded from any page, so it leaves
     // script-src, img-src and connect-src.
-    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com`,
+    // PART B (2026-12-12, Social Bar invisible fix — SEPARATE approval):
+    // the three Adsterra Social Bar template CDNs below are added to
+    // script-src because the loader fetches the template HTML and writes
+    // it into an about:blank iframe, which inherits THIS page CSP; the
+    // template then loads js/script.js from the same rotating host
+    // (verified 2026-12-12: creative host rotated cdn.show-creative1.com
+    // 8/12, cdn.show-sb.com 4/12; template HTML references
+    // //src_domain/.../js/script.js). Without these hosts the template JS
+    // is script-src-blocked, the bar stays invisible, and only the
+    // bicea.org impression pixel fires. SECURITY TRADE-OFF: this lets
+    // those three third-party hosts execute JavaScript on the
+    // frianzo.online origin (inside the ad iframe document, which shares
+    // the origin because it is written by the loader). That reverses the
+    // Dec 4 decision, which was made when only connect-src violations
+    // were observed; the Dec 12 investigation is the proof that was
+    // missing then. No 'unsafe-inline', no wildcards.
+    `script-src 'self' 'nonce-${nonce}' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
@@ -53,7 +69,14 @@ function buildCsp(nonce: string): string {
     // https://fonts.googleapis.com/css?family=Roboto:300,400,700&display=swap
     // blocked by style-src. font-src also needs fonts.gstatic.com — the
     // font FILES load from there (confirmed in the Roboto CSS itself).
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    // PART B (2026-12-12, same approval as script-src above): the Social
+    // Bar template also loads css/animate.css and css/style.css from the
+    // same rotating CDN host (owner console Dec 4 ~20:13 showed those
+    // URLs; verified HTTP 200). Inside the written iframe document they
+    // are stylesheet loads governed by style-src, so the three template
+    // CDNs are added here too. Styles cannot run scripts; risk is visual
+    // only (CSS injection into the ad document).
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com",
     // Adsterra CSP fix (Dec 4 2026, agent Jenny): the Popunder + Social
     // Bar are blocked unless the ad domains are allowed in img-src,
     // connect-src and frame-src too — script-src alone is not enough
@@ -193,7 +216,16 @@ function buildCsp(nonce: string): string {
     // shows no script-src block for either host (sodar2.js runs inside
     // the runner frame, its own CSP context), so adding them there
     // would grant script execution for no proven benefit.
-    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com https://ep2.adtrafficquality.google https://www.google.com",
+    // PART A (2026-12-12, Social Bar invisible fix — low risk, separate
+    // approval from Part B): cdn.show-creative1.com and
+    // cdn.cloudpiko.com ADDED to frame-src. cdn.show-sb.com was already
+    // here; the other two verified Social Bar template CDNs were missing,
+    // so any direct iframe load from them was frame-src-blocked while the
+    // bicea.org impression pixel still fired (Dec 12 investigation:
+    // creative host rotated show-creative1 8/12, show-sb 4/12). Framing a
+    // cross-origin document does not grant it script access to this
+    // origin, so this part carries no script-execution trade-off.
+    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://ep2.adtrafficquality.google https://www.google.com",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
