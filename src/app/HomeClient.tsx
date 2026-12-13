@@ -145,13 +145,6 @@ export default function HomePage({
   // refresh is dropped on an in-flight load; loadFeed's finally block
   // re-runs the load with forceSwapRef set.
   const refreshQueuedRef = useRef(false);
-  // NO-POSTS FIX (2026-12-14): a load that finishes after the identity
-  // changed is discarded below; without a queued re-run for the NEW
-  // identity the screen could settle empty with no error and no retry
-  // (init already consumed). loadFeedRef always points at the latest
-  // render's loadFeed (current identity) for that re-run.
-  const identityReloadQueuedRef = useRef(false);
-  const loadFeedRef = useRef<(isAutoRetry?: boolean, keepList?: boolean) => Promise<void>>(async () => {});
   const didInitRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -236,14 +229,6 @@ export default function HomePage({
     // may remove seen/stale posts from the visible list (2026-12-13).
     const isManualRefresh = forceSwapRef.current;
     const loadViewerId = viewerId;
-    // NO-POSTS FIX (2026-12-14): whether a real list was on screen when
-    // this load started. The don't-yank swap rule protects a list the
-    // user is reading; it must never protect an EMPTY screen. On a slow
-    // signed-in load the skeleton page is taller than the viewport, so
-    // any scroll/pull during the wait set userScrolledRef and the fresh
-    // page was then refused — posts existed, screen stayed empty, and
-    // "No posts yet" showed with no error and no retry.
-    const hadPostsAtStart = posts.length > 0;
     loadInFlightRef.current = true;
     if (!isAutoRetry) {
       autoRetryCountRef.current = 0;
@@ -308,45 +293,20 @@ export default function HomePage({
     }
 
     try {
-      // NO-POSTS FIX (2026-12-14): posts must not wait for reels/mix.
-      // Promise.all held the first page hostage to the slowest of the
-      // three calls (each up to 30s), so a stalled reels request kept
-      // the skeleton up long after posts had arrived. Reels and mix now
-      // land whenever they land; only the posts call gates the list.
-      // 12s timeout with no in-call retry: the auto-retry backoff below
-      // (3s/8s/15s) is the retry, instead of one silent 60s wait.
-      const reelPage1Promise = fetchReelFeed(0).catch(() => null);
-      const mixPromise = fetchContentMix().catch(() => null);
-      const result = await fetchFeed(0, 12000, 0);
+      const [result, reelPage1, mixRes] = await Promise.all([
+        fetchFeed(0), fetchReelFeed(0), fetchContentMix().catch(() => null),
+      ]);
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
-      // under the new one. Queue a fresh load for the new identity so
-      // the screen cannot settle empty (see finally block).
-      if (viewerIdRef.current !== loadViewerId) {
-        identityReloadQueuedRef.current = true;
-        return;
+      // under the new one.
+      if (viewerIdRef.current !== loadViewerId) return;
+      if (!keepList && mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
+        const r = mixRes.data.reelRatio;
+        // User-ordered 2026-10-17: MORE reels in feed.
+        // Heavy reel watcher -> reel after every post; even low -> every 3.
+        setReelEvery(r >= 0.6 ? 1 : r >= 0.3 ? 2 : 3);
       }
-      void mixPromise.then((mixRes) => {
-        if (viewerIdRef.current !== loadViewerId) return;
-        if (!keepList && mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
-          const r = mixRes.data.reelRatio;
-          // User-ordered 2026-10-17: MORE reels in feed.
-          // Heavy reel watcher -> reel after every post; even low -> every 3.
-          setReelEvery(r >= 0.6 ? 1 : r >= 0.3 ? 2 : 3);
-        }
-      });
-      const freshPagePosts = result.success ? (result.data?.posts || []) : [];
-      if (result.success && freshPagePosts.length === 0 && !hadPostsAtStart && !cachedPosts?.length) {
-        // NO-POSTS FIX (2026-12-14): the backend feed has a never-empty
-        // fallback (SEEN RULE 2 keeps seen posts when nothing unseen
-        // remains), so a successful EMPTY first page is an anomaly,
-        // not a real empty feed. Show the error/Retry state and
-        // auto-retry instead of "No posts yet" with no way out.
-        if (!keepList) {
-          setFeedError(true);
-          scheduleAutoRetry();
-        }
-      } else if (result.success) {
+      if (result.success) {
         autoRetryCountRef.current = 0;
         setAutoRetrying(false);
         // SWAP RULE (2026-11-19): replace the on-screen list with the
@@ -362,7 +322,7 @@ export default function HomePage({
         // cleared here and again in the finally block, so it can never
         // leak into a later background load.
         let didSwap = false;
-        if (!keepList && (!hadPostsAtStart || !userScrolledRef.current || forceSwapRef.current)) {
+        if (!keepList && (!userScrolledRef.current || forceSwapRef.current)) {
           didSwap = true;
           setPosts(result.data.posts);
           setHasMore(!!result.data.hasMore);
@@ -418,13 +378,9 @@ export default function HomePage({
         setFeedError(true);
         scheduleAutoRetry();
       }
-      // Reels land in the background; they never gate posts or the
-      // loading state (see NO-POSTS FIX above).
-      void reelPage1Promise.then((reelPage1) => {
-        if (viewerIdRef.current !== loadViewerId) return;
       const reelPool = new Map<string, any>();
       for (const page of [reelPage1]) {
-        if (page?.success) for (const r of page.data.reels || []) reelPool.set(r.id, r);
+        if (page.success) for (const r of page.data.reels || []) reelPool.set(r.id, r);
       }
       const sortedReels = [...reelPool.values()].sort((a, b) => {
         const aFriend = a.friendStatus === 'friends' || a.friendStatus === 'following' ? 1 : 0;
@@ -458,7 +414,6 @@ export default function HomePage({
         // resets the pagination state along with the reel list.
         setReelsHasMore(reelPage1?.success ? !!reelPage1.data?.hasMore : true);
       }
-      });
     } catch {
       // With keepList the remembered feed is already on screen: a failed
       // background refresh changes nothing and shows no error.
@@ -495,18 +450,9 @@ export default function HomePage({
         refreshQueuedRef.current = false;
         forceSwapRef.current = true;
         void loadFeed();
-      } else if (identityReloadQueuedRef.current) {
-        // The discarded load belonged to the previous identity; load
-        // once for whoever is signed in now (latest closure).
-        identityReloadQueuedRef.current = false;
-        void loadFeedRef.current();
       }
     }
   }
-
-  useEffect(() => {
-    loadFeedRef.current = loadFeed;
-  });
 
   // IDENTITY CHANGE (2026-11-29, guest feed): when the viewer identity
   // changes — guest signs in, a user logs out, or the account switches —
