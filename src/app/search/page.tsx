@@ -87,13 +87,18 @@ export default function SearchPage() {
   const [error, setError] = useState(false);
   const [errorFor, setErrorFor] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
+  // Query confirmed with the Search button / Enter. While typing, All shows
+  // a short preview (5/5/4); after pressing Search it shows every result.
+  const [submittedQuery, setSubmittedQuery] = useState('');
   const [recentProfiles, setRecentProfiles] = useState<any[]>([]);
   const [mostSearched, setMostSearched] = useState<any[]>([]);
+  const [topHashtags, setTopHashtags] = useState<string[]>([]);
   const [mostSearchedLoading, setMostSearchedLoading] = useState(true);
   const [mostSearchedError, setMostSearchedError] = useState(false);
   const [mostSearchedRetryNonce, setMostSearchedRetryNonce] = useState(0);
   const cacheRef = useRef<Map<string, any[]>>(new Map());
   const urlReadyRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Recent: profiles this user searched and clicked/visited. Stored only on
   // this device; username is kept for the profile link, never shown in rows.
@@ -165,7 +170,7 @@ export default function SearchPage() {
     setMostSearchedError(false);
     (async () => {
       try {
-        const realRes = await fetch(`${API_URL}/api/search/most-searched?limit=8&days=30`, {
+        const realRes = await fetch(`${API_URL}/api/search/most-searched?limit=2&days=30`, {
           credentials: 'include',
         });
         if (realRes.ok) {
@@ -173,7 +178,7 @@ export default function SearchPage() {
           const users: any[] = real?.data?.users ?? real?.data?.mostSearched ?? [];
           if (real?.success && users.length > 0) {
             if (!cancelled) {
-              setMostSearched(users.slice(0, 8));
+              setMostSearched(users.slice(0, 2));
             }
             return;
           }
@@ -181,7 +186,7 @@ export default function SearchPage() {
       } catch {
         // Counting endpoint not live yet; use the fallback below.
       }
-      const res = await fetch(`${API_URL}/api/users/leaderboard?category=followers&limit=8`, {
+      const res = await fetch(`${API_URL}/api/users/leaderboard?category=followers&limit=2`, {
         credentials: 'include',
       });
       const result = await res.json();
@@ -189,7 +194,7 @@ export default function SearchPage() {
       const leaders: any[] = result.data?.leaderboard ?? [];
       if (!cancelled) {
         setMostSearched(
-          leaders.slice(0, 8).map((u) => ({
+          leaders.slice(0, 2).map((u) => ({
             id: u.id ?? u.username,
             username: u.username,
             displayName: u.displayName || u.username,
@@ -209,6 +214,53 @@ export default function SearchPage() {
       cancelled = true;
     };
   }, [mostSearchedRetryNonce]);
+
+  // Top hashtags under Most Searched: counted from real content through the
+  // existing APIs (latest feed posts + top public reels). Each post/reel
+  // counts a tag once, so one stuffed caption cannot inflate it. No hashtag
+  // endpoint exists yet, so this is a real count over that sample, never a
+  // made-up list: if nothing is found or the APIs fail, no chips show.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const texts: string[] = [];
+      const [postsRes, reelsRes] = await Promise.allSettled([
+        fetch(`${API_URL}/api/posts?offset=0`, { credentials: 'include' }),
+        fetch(`${API_URL}/api/reels/public?sort=top&limit=50`, { credentials: 'include' }),
+      ]);
+      if (postsRes.status === 'fulfilled' && postsRes.value.ok) {
+        const json = await postsRes.value.json().catch(() => null);
+        (json?.data?.posts ?? []).forEach((p: any) => {
+          if (typeof p?.content === 'string') texts.push(p.content);
+        });
+      }
+      if (reelsRes.status === 'fulfilled' && reelsRes.value.ok) {
+        const json = await reelsRes.value.json().catch(() => null);
+        (json?.data?.reels ?? []).forEach((r: any) => {
+          if (typeof r?.caption === 'string') texts.push(r.caption);
+        });
+      }
+      const counts = new Map<string, number>();
+      texts.forEach((text) => {
+        const tags = new Set<string>();
+        for (const m of text.matchAll(/#([\p{L}\p{N}_]{2,30})/gu)) {
+          const tag = m[1].toLowerCase();
+          if (!/^\d+$/.test(tag)) tags.add(tag);
+        }
+        tags.forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
+      });
+      const top = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 5)
+        .map(([tag]) => tag);
+      if (!cancelled) setTopHashtags(top);
+    })().catch(() => {
+      if (!cancelled) setTopHashtags([]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
@@ -306,6 +358,25 @@ export default function SearchPage() {
     setRetryNonce((n) => n + 1);
   };
 
+  // Search button / keyboard Search key: run the full search now instead of
+  // waiting for the typing debounce. Goes to the All tab so People, Posts
+  // and Reels are all fetched for this query (a single tab only fetches its
+  // own kind), bypasses the per-query cache for a fresh deep search, and
+  // closes the mobile keyboard so the results are visible.
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    (['people', 'posts', 'reels'] as Kind[]).forEach((k) =>
+      cacheRef.current.delete(`${k}:${q.toLowerCase()}`)
+    );
+    setTab('all');
+    setSubmittedQuery(q);
+    setDebouncedQuery(q);
+    setRetryNonce((n) => n + 1);
+    inputRef.current?.blur();
+  };
+
   // Never show a list fetched for a different query than the one typed.
   // queryPending covers the debounce window: the moment the text changes,
   // the previous query's results (and tab counts) disappear instead of
@@ -332,6 +403,7 @@ export default function SearchPage() {
   const showSkeleton = !!trimmedQuery && (queryPending || loading || !relevantLoaded) && !hasAny && !showError;
   const showEmpty =
     !loading && !queryPending && !showError && !!debouncedQuery && relevantLoaded && activeCount === 0;
+  const fullResults = !!submittedQuery && submittedQuery === debouncedQuery && !queryPending;
 
   const peopleRow = (u: any, saveRecent = false) => (
     <Link
@@ -417,25 +489,40 @@ export default function SearchPage() {
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
-        <div className="relative flex-1">
+        <form onSubmit={submitSearch} className="relative flex-1" role="search">
           <input
+            ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSubmittedQuery('');
+            }}
             placeholder="Search"
-            className="w-full rounded-full border px-4 py-2 pr-9 dark:border-slate-700 dark:bg-slate-900"
+            enterKeyHint="search"
+            inputMode="search"
+            autoComplete="off"
+            className="w-full rounded-full border px-4 py-2 pr-20 dark:border-slate-700 dark:bg-slate-900"
             autoFocus
           />
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => { setQuery(''); setSubmittedQuery(''); }}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="absolute right-11 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
             </button>
           )}
-        </div>
+          <button
+            type="submit"
+            aria-label="Search"
+            disabled={!query.trim()}
+            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-sky-500 text-white disabled:opacity-40"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+          </button>
+        </form>
       </div>
 
       {trimmedQuery && (
@@ -481,7 +568,7 @@ export default function SearchPage() {
           </div>
           {mostSearchedLoading ? (
             <div className="mt-3 space-y-2" role="status" aria-label="Loading most searched people">
-              {[0, 1, 2, 3].map((i) => (
+              {[0, 1].map((i) => (
                 <div key={i} className="flex items-center gap-3 rounded-lg border p-3 dark:border-slate-700">
                   <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-slate-200 dark:bg-slate-700" />
                   <div className="flex-1 space-y-2">
@@ -505,6 +592,19 @@ export default function SearchPage() {
             <div className="mt-3 space-y-2">{mostSearched.map((u) => peopleRow(u))}</div>
           ) : (
             null
+          )}
+          {topHashtags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {topHashtags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/tag/${encodeURIComponent(tag)}`}
+                  className="rounded-full border px-3 py-1.5 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                >
+                  #{tag}
+                </Link>
+              ))}
+            </div>
           )}
         </div>
       )}
@@ -539,17 +639,17 @@ export default function SearchPage() {
         <div>
           {visiblePeople.length > 0 && (
             <>
-              <div className="mt-5 space-y-2">{visiblePeople.slice(0, 5).map((u) => peopleRow(u, true))}</div>
+              <div className="mt-5 space-y-2">{visiblePeople.slice(0, fullResults ? undefined : 5).map((u) => peopleRow(u, true))}</div>
             </>
           )}
           {visiblePosts.length > 0 && (
             <>
-              <div className="mt-5 divide-y dark:divide-slate-800">{visiblePosts.slice(0, 5).map(postRow)}</div>
+              <div className="mt-5 divide-y dark:divide-slate-800">{visiblePosts.slice(0, fullResults ? undefined : 5).map(postRow)}</div>
             </>
           )}
           {visibleReels.length > 0 && (
             <>
-              <div className="mt-5 grid grid-cols-2 gap-2">{visibleReels.slice(0, 4).map(reelCard)}</div>
+              <div className="mt-5 grid grid-cols-2 gap-2">{visibleReels.slice(0, fullResults ? undefined : 4).map(reelCard)}</div>
             </>
           )}
         </div>
@@ -572,7 +672,7 @@ export default function SearchPage() {
           <p className="font-medium">No results for “{debouncedQuery}”</p>
           <button
             type="button"
-            onClick={() => setQuery('')}
+            onClick={() => { setQuery(''); setSubmittedQuery(''); }}
             className="mt-3 rounded-full border px-5 py-2 text-sm font-semibold dark:border-slate-700"
           >
             Clear search
