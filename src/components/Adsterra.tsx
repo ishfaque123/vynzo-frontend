@@ -217,36 +217,33 @@ export function AdsterraNative({ className }: { className?: string }) {
 }
 
 /**
- * Routes where the Social Bar may appear — EXPANDED 2026-12-10 on the
- * owner's order (he cancelled the Dec 10 ~12:16 removal the same day
- * and wants the bar on MORE pages, not gone). Content pages: Feed (/),
- * Reels (/reels + /reel/[id]), Blog, profiles (/u/*), Notifications,
- * Search (/search) and Messages (/messages, inbox + threads), plus the
- * public pages /about and /help.
+ * Routes where the Social Bar may appear — REDUCED 2026-12-13 on the
+ * owner's order (CPM too low to justify the bar on the main surfaces,
+ * and the reserved strip left empty space behind it there). KEPT:
+ * Notifications, Search (/search + sub-routes), Blog index and
+ * articles (/blog, /blog/*), /about, /help, and Messages INBOX ONLY
+ * (/messages) with a once-per-session limit (see AdsterraSocialBar).
+ * REMOVED: Feed (/), Reels (/reels, /reels/*, /reel/*), profiles
+ * (/u/*), and message threads (/messages/[id], /messages/new) so the
+ * bar never sits over the chat composer while chatting.
  *
- * EXCLUDED for now: /strike and /boost — the bar is still bottom-center
- * until Adsterra moves it to the top, and there it would cover the
- * Claim/payment buttons. Also excluded: /login, /settings* (including
- * /messages/settings), /admin, /compose, /profile-setup, /s/*, and the
- * reel composer/camera (/reels/new, /reels/camera). Anything not listed
- * is excluded automatically (allow-list).
+ * Still excluded as before: /strike, /boost, /login, /settings*
+ * (including /messages/settings), /admin, /compose, /profile-setup,
+ * /s/*. Anything not listed is excluded automatically (allow-list).
+ * Popunder and Interstitial use their own route lists and are not
+ * affected by this change.
  */
-const SOCIAL_BAR_PATHS = ['/', '/about', '/help', '/reels', '/notifications', '/search', '/messages'];
+const SOCIAL_BAR_PATHS = ['/about', '/help', '/notifications', '/search', '/messages'];
 
 function isSocialBarPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  // Creation flows stay excluded even though they live under /reels/.
-  if (pathname === '/reels/new' || pathname === '/reels/camera') return false;
   // Settings screens stay excluded (including /messages/settings).
   if (pathname === '/settings' || pathname.startsWith('/settings/')) return false;
   if (pathname === '/messages/settings' || pathname.startsWith('/messages/settings/')) return false;
   return (
     SOCIAL_BAR_PATHS.includes(pathname) ||
-    pathname.startsWith('/messages/') ||
-    pathname.startsWith('/blog') ||
-    pathname.startsWith('/u/') ||
-    pathname.startsWith('/reels/') ||
-    pathname.startsWith('/reel/') ||
+    pathname === '/blog' ||
+    pathname.startsWith('/blog/') ||
     pathname.startsWith('/search/')
   );
 }
@@ -279,8 +276,34 @@ function isSocialBarPath(pathname: string | null): boolean {
  */
 export function AdsterraSocialBar() {
   const pathname = usePathname();
+  // Messages limit (owner order 2026-12-13: "Messages ma hoo lakin
+  // limit ma"): inbox only (enforced by isSocialBarPath) and at most
+  // once per browser session. The flag is written the first time the
+  // inbox is entered in a session; leaving and returning to the inbox
+  // in the same session does not show the bar again. Other kept pages
+  // are not limited. Starts false so the bar never flashes on the
+  // inbox before the session check runs.
+  const [messagesAllowed, setMessagesAllowed] = useState(false);
+  useEffect(() => {
+    if (pathname !== '/messages') {
+      setMessagesAllowed(false);
+      return;
+    }
+    try {
+      if (window.sessionStorage.getItem('frianzo:socialbar-messages-shown')) {
+        setMessagesAllowed(false);
+        return;
+      }
+      window.sessionStorage.setItem('frianzo:socialbar-messages-shown', '1');
+    } catch {
+      // sessionStorage unavailable (private mode etc.): allow this
+      // visit rather than breaking the slot; inbox-only still applies.
+    }
+    setMessagesAllowed(true);
+  }, [pathname]);
   const show =
     isSocialBarPath(pathname) &&
+    (pathname !== '/messages' || messagesAllowed) &&
     ADSTERRA_SNIPPETS.socialBar.trim().length > 0;
 
   useEffect(() => {
