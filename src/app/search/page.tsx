@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import VerifiedBadge from '@/components/VerifiedBadge';
+import Avatar from '@/components/Avatar';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const RECENT_PROFILES_KEY = 'frianzo:search-recent-profiles';
@@ -25,11 +26,6 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString();
 }
 
-function formatCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
-  return `${n}`;
-}
 
 // Relevance: exact > prefix > word-start > substring.
 // "ghar" must rank a name starting with Ghar above "Laghari"
@@ -78,12 +74,21 @@ export default function SearchPage() {
   const [people, setPeople] = useState<any[]>([]);
   const [posts, setPosts] = useState<any[]>([]);
   const [reels, setReels] = useState<any[]>([]);
+  // Which query each list belongs to. A tab fetches only its own kind, so
+  // the other lists can still hold the previous query (e.g. typing "ghar"
+  // on the Reels tab leaves Ali people/posts in state). Lists are only
+  // shown when their query matches what is in the search box.
+  const [resultsFor, setResultsFor] = useState<Record<Kind, string | null>>({
+    people: null,
+    posts: null,
+    reels: null,
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [errorFor, setErrorFor] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [recentProfiles, setRecentProfiles] = useState<any[]>([]);
   const [mostSearched, setMostSearched] = useState<any[]>([]);
-  const [mostSearchedSource, setMostSearchedSource] = useState<'search' | 'suggested'>('suggested');
   const [mostSearchedLoading, setMostSearchedLoading] = useState(true);
   const [mostSearchedError, setMostSearchedError] = useState(false);
   const [mostSearchedRetryNonce, setMostSearchedRetryNonce] = useState(0);
@@ -116,8 +121,6 @@ export default function SearchPage() {
       displayName: u.displayName,
       profilePictureUrl: u.profilePictureUrl ?? u.avatar ?? null,
       isVerified: !!u.isVerified,
-      followersCount: typeof u.followersCount === 'number' ? u.followersCount : 0,
-      bio: u.bio ?? null,
     };
     setRecentProfiles((prev) => {
       const next = [entry, ...prev.filter((p) => p.username !== entry.username)].slice(0, 12);
@@ -152,10 +155,10 @@ export default function SearchPage() {
     urlReadyRef.current = true;
   }, []);
 
-  // Empty Search: Most searched profiles. Real search counting needs the
+  // Empty Search: Most Searched profiles. Real search counting needs the
   // separated backend patch; until that endpoint exists, fall back to the
-  // public followers leaderboard and label it honestly as suggested people.
-  // Never present follower counts as search counts.
+  // public followers leaderboard. Owner order: no extra words on the page,
+  // only the "Most Searched" title.
   useEffect(() => {
     let cancelled = false;
     setMostSearchedLoading(true);
@@ -171,13 +174,12 @@ export default function SearchPage() {
           if (real?.success && users.length > 0) {
             if (!cancelled) {
               setMostSearched(users.slice(0, 8));
-              setMostSearchedSource('search');
             }
             return;
           }
         }
       } catch {
-        // Counting endpoint not live yet; use the honest fallback below.
+        // Counting endpoint not live yet; use the fallback below.
       }
       const res = await fetch(`${API_URL}/api/users/leaderboard?category=followers&limit=8`, {
         credentials: 'include',
@@ -193,11 +195,8 @@ export default function SearchPage() {
             displayName: u.displayName || u.username,
             profilePictureUrl: u.avatar ?? u.profilePictureUrl ?? null,
             isVerified: u.isVerified,
-            followersCount: typeof u.count === 'number' ? u.count : u.followersCount,
-            bio: u.bio ?? null,
           }))
         );
-        setMostSearchedSource('suggested');
       }
     })()
       .catch(() => {
@@ -260,11 +259,17 @@ export default function SearchPage() {
     if (!debouncedQuery) {
       setLoading(false);
       setError(false);
+      setErrorFor(null);
+      setPeople([]);
+      setPosts([]);
+      setReels([]);
+      setResultsFor({ people: null, posts: null, reels: null });
       return;
     }
     let cancelled = false;
     setLoading(true);
     setError(false);
+    setErrorFor(null);
     const kinds: Kind[] = tab === 'all' ? ['people', 'posts', 'reels'] : [tab];
     Promise.all(kinds.map((k) => fetchKind(k, debouncedQuery)))
       .then((results) => {
@@ -274,9 +279,19 @@ export default function SearchPage() {
           else if (k === 'posts') setPosts(results[i]);
           else setReels(results[i]);
         });
+        setResultsFor((prev) => {
+          const next = { ...prev };
+          kinds.forEach((k) => {
+            next[k] = debouncedQuery.toLowerCase();
+          });
+          return next;
+        });
       })
       .catch(() => {
-        if (!cancelled) setError(true);
+        if (!cancelled) {
+          setError(true);
+          setErrorFor(debouncedQuery.toLowerCase());
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -291,14 +306,32 @@ export default function SearchPage() {
     setRetryNonce((n) => n + 1);
   };
 
+  // Never show a list fetched for a different query than the one typed.
+  // queryPending covers the debounce window: the moment the text changes,
+  // the previous query's results (and tab counts) disappear instead of
+  // sitting stale under the new text.
+  const trimmedQuery = query.trim();
+  const queryPending = trimmedQuery !== debouncedQuery;
+  const visiblePeople = !queryPending && resultsFor.people === debouncedQuery.toLowerCase() ? people : [];
+  const visiblePosts = !queryPending && resultsFor.posts === debouncedQuery.toLowerCase() ? posts : [];
+  const visibleReels = !queryPending && resultsFor.reels === debouncedQuery.toLowerCase() ? reels : [];
   const counts: Record<Kind, number> = useMemo(
-    () => ({ people: people.length, posts: posts.length, reels: reels.length }),
-    [people, posts, reels]
+    () => ({
+      people: visiblePeople.length,
+      posts: visiblePosts.length,
+      reels: visibleReels.length,
+    }),
+    [visiblePeople, visiblePosts, visibleReels]
   );
-  const hasAny = people.length + posts.length + reels.length > 0;
-  const activeCount = tab === 'all' ? people.length + posts.length + reels.length : counts[tab];
-  const showSkeleton = loading && !hasAny;
-  const showEmpty = !loading && !error && !!debouncedQuery && activeCount === 0;
+  const hasAny = visiblePeople.length + visiblePosts.length + visibleReels.length > 0;
+  const activeCount =
+    tab === 'all' ? visiblePeople.length + visiblePosts.length + visibleReels.length : counts[tab];
+  const relevantKinds: Kind[] = tab === 'all' ? ['people', 'posts', 'reels'] : [tab];
+  const relevantLoaded = relevantKinds.every((k) => resultsFor[k] === debouncedQuery.toLowerCase());
+  const showError = error && errorFor === debouncedQuery.toLowerCase() && !queryPending && !loading;
+  const showSkeleton = !!trimmedQuery && (queryPending || loading || !relevantLoaded) && !hasAny && !showError;
+  const showEmpty =
+    !loading && !queryPending && !showError && !!debouncedQuery && relevantLoaded && activeCount === 0;
 
   const peopleRow = (u: any, saveRecent = false) => (
     <Link
@@ -320,23 +353,17 @@ export default function SearchPage() {
       }}
       className="flex items-center gap-3 rounded-lg border p-3 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
     >
-      <div
-        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-200 bg-cover bg-center text-sm font-semibold text-slate-600"
-        style={u.profilePictureUrl ? { backgroundImage: `url(${u.profilePictureUrl})` } : {}}
-      >
-        {!u.profilePictureUrl && (u.displayName?.[0]?.toUpperCase() || '?')}
-      </div>
+      {/* Shared Avatar loads the small -thumb image, keeps the letter
+          placeholder underneath, and stays opacity-0 until the image is
+          fully loaded — no top-to-bottom progressive paint, no layout
+          shift. The old CSS backgroundImage used the full-size photo and
+          painted it progressively on slow connections. */}
+      <Avatar url={u.profilePictureUrl} name={u.displayName} px={44} />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate font-medium">
           {u.displayName}
           {u.isVerified && <VerifiedBadge />}
         </p>
-        {typeof u.followersCount === 'number' && u.followersCount > 0 && (
-          <p className="truncate text-sm text-slate-500">
-            {formatCount(u.followersCount)} followers
-          </p>
-        )}
-        {u.bio && <p className="line-clamp-1 text-sm text-slate-500">{u.bio}</p>}
       </div>
     </Link>
   );
@@ -374,19 +401,10 @@ export default function SearchPage() {
           <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
         </span>
       </div>
-      {r.caption && <p className="mt-1.5 line-clamp-1 text-sm">{r.caption}</p>}
       <p className="text-xs text-slate-500">{r.author?.displayName} · {r.likeCount} likes</p>
     </Link>
   );
 
-  const sectionHead = (label: string, kind: Kind) => (
-    <div className="mb-2 mt-5 flex items-center justify-between">
-      <h2 className="text-[15px] font-semibold">{label}</h2>
-      <button type="button" onClick={() => setTab(kind)} className="text-sm font-medium text-sky-600">
-        See all
-      </button>
-    </div>
-  );
 
   return (
     <div className="mx-auto max-w-xl px-4 py-6">
@@ -403,7 +421,7 @@ export default function SearchPage() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search people, posts and reels"
+            placeholder="Search"
             className="w-full rounded-full border px-4 py-2 pr-9 dark:border-slate-700 dark:bg-slate-900"
             autoFocus
           />
@@ -420,7 +438,7 @@ export default function SearchPage() {
         </div>
       </div>
 
-      {debouncedQuery && (
+      {trimmedQuery && (
         <div className="mt-4 flex items-center gap-6">
           {TABS.map((t) => (
             <button
@@ -443,14 +461,14 @@ export default function SearchPage() {
         <div>
           {recentProfiles.length > 0 && (
             <>
-              <div className="mb-2 mt-5 flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold">Recent</h2>
+              <div className="mb-2 mt-5 flex justify-end">
                 <button
                   type="button"
                   onClick={clearRecentProfiles}
-                  className="text-sm font-medium text-sky-600"
+                  aria-label="Clear"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
-                  Clear all
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
                 </button>
               </div>
               <div className="space-y-2">
@@ -459,12 +477,7 @@ export default function SearchPage() {
             </>
           )}
           <div className="mb-1 mt-5">
-            <h2 className="text-[15px] font-semibold">Most searched on Frianzo</h2>
-            {mostSearchedSource === 'suggested' && !mostSearchedLoading && !mostSearchedError && (
-              <p className="mt-0.5 text-sm text-slate-500">
-                Suggested people until search counting is live
-              </p>
-            )}
+            <h2 className="text-[15px] font-semibold">Most Searched</h2>
           </div>
           {mostSearchedLoading ? (
             <div className="mt-3 space-y-2" role="status" aria-label="Loading most searched people">
@@ -480,7 +493,6 @@ export default function SearchPage() {
             </div>
           ) : mostSearchedError ? (
             <div className="py-8 text-center">
-              <p className="text-slate-500">Most searched people could not load.</p>
               <button
                 type="button"
                 onClick={() => setMostSearchedRetryNonce((n) => n + 1)}
@@ -492,7 +504,7 @@ export default function SearchPage() {
           ) : mostSearched.length > 0 ? (
             <div className="mt-3 space-y-2">{mostSearched.map((u) => peopleRow(u))}</div>
           ) : (
-            <p className="py-8 text-center text-slate-500">No people to show yet.</p>
+            null
           )}
         </div>
       )}
@@ -511,9 +523,8 @@ export default function SearchPage() {
         </div>
       )}
 
-      {error && !loading && (
+      {showError && (
         <div className="py-8 text-center">
-          <p className="text-slate-500">Search could not load. Check your connection.</p>
           <button
             type="button"
             onClick={retry}
@@ -524,45 +535,41 @@ export default function SearchPage() {
         </div>
       )}
 
-      {!error && debouncedQuery && tab === 'all' && hasAny && (
+      {!showError && debouncedQuery && tab === 'all' && hasAny && (
         <div>
-          {people.length > 0 && (
+          {visiblePeople.length > 0 && (
             <>
-              {sectionHead('People', 'people')}
-              <div className="space-y-2">{people.slice(0, 5).map((u) => peopleRow(u, true))}</div>
+              <div className="mt-5 space-y-2">{visiblePeople.slice(0, 5).map((u) => peopleRow(u, true))}</div>
             </>
           )}
-          {posts.length > 0 && (
+          {visiblePosts.length > 0 && (
             <>
-              {sectionHead('Posts', 'posts')}
-              <div className="divide-y dark:divide-slate-800">{posts.slice(0, 5).map(postRow)}</div>
+              <div className="mt-5 divide-y dark:divide-slate-800">{visiblePosts.slice(0, 5).map(postRow)}</div>
             </>
           )}
-          {reels.length > 0 && (
+          {visibleReels.length > 0 && (
             <>
-              {sectionHead('Reels', 'reels')}
-              <div className="grid grid-cols-2 gap-2">{reels.slice(0, 4).map(reelCard)}</div>
+              <div className="mt-5 grid grid-cols-2 gap-2">{visibleReels.slice(0, 4).map(reelCard)}</div>
             </>
           )}
         </div>
       )}
 
-      {!error && debouncedQuery && tab === 'people' && (
-        <div className="mt-4 space-y-2">{people.map((u) => peopleRow(u, true))}</div>
+      {!showError && debouncedQuery && tab === 'people' && (
+        <div className="mt-4 space-y-2">{visiblePeople.map((u) => peopleRow(u, true))}</div>
       )}
 
-      {!error && debouncedQuery && tab === 'posts' && (
-        <div className="mt-2 divide-y dark:divide-slate-800">{posts.map(postRow)}</div>
+      {!showError && debouncedQuery && tab === 'posts' && (
+        <div className="mt-2 divide-y dark:divide-slate-800">{visiblePosts.map(postRow)}</div>
       )}
 
-      {!error && debouncedQuery && tab === 'reels' && (
-        <div className="mt-4 grid grid-cols-2 gap-2">{reels.map(reelCard)}</div>
+      {!showError && debouncedQuery && tab === 'reels' && (
+        <div className="mt-4 grid grid-cols-2 gap-2">{visibleReels.map(reelCard)}</div>
       )}
 
       {showEmpty && (
         <div className="py-8 text-center">
           <p className="font-medium">No results for “{debouncedQuery}”</p>
-          <p className="mt-1 text-sm text-slate-500">Try a different spelling or a shorter word.</p>
           <button
             type="button"
             onClick={() => setQuery('')}
