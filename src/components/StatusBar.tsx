@@ -14,6 +14,13 @@ import { avatarThumbUrl } from './Avatar';
 
 const BG_COLORS = ['#1e293b', '#7c3aed', '#be185d', '#0369a1', '#15803d', '#b45309'];
 
+// STORIES CACHE (2026-12-13): keep the last stories row in module
+// scope, keyed by user id, so returning to the feed paints the real
+// row instantly instead of 5 skeleton circles. A background fetch
+// still refreshes it silently; the skeleton shows only when this
+// user has no cached row yet. Another account never sees this cache.
+let storiesCache: { userId: string; groups: any[] } | null = null;
+
 function PlusBadge() {
   return (
     <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white">
@@ -46,8 +53,9 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
   // it used to dereference user.id unconditionally, which crashed the
   // moment HomeClient rendered with user = null.
   if (!user) return null;
-  const [groups, setGroups] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const cachedGroups = storiesCache && typeof user.id === 'string' && user.id && storiesCache.userId === user.id ? storiesCache.groups : null;
+  const [groups, setGroups] = useState<any[]>(cachedGroups ?? []);
+  const [loading, setLoading] = useState(!cachedGroups);
   const [viewerOpenIndex, setViewerOpenIndex] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [textComposerOpen, setTextComposerOpen] = useState(false);
@@ -63,11 +71,16 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function load() {
-    setLoading(true);
+    // Skeleton only with nothing cached for this user; a cached row
+    // stays on screen while the fetch refreshes it silently.
+    if (!(storiesCache && typeof user.id === 'string' && user.id && storiesCache.userId === user.id)) setLoading(true);
     fetchStatusFeed().then((result) => {
-      if (result.success) setGroups(result.data.feed);
+      if (result.success) {
+        if (typeof user.id === 'string' && user.id) storiesCache = { userId: user.id, groups: result.data.feed };
+        setGroups(result.data.feed);
+      }
       setLoading(false);
-    });
+    }).catch(() => setLoading(false));
   }
   useEffect(() => {
     if (offline) {
@@ -75,7 +88,8 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
       return;
     }
     load();
-  }, [offline]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offline, user.id]);
 
   const myGroup = groups.find((g) => g.userId === user?.id);
   const otherGroups = groups.filter((g) => g.userId !== user?.id);

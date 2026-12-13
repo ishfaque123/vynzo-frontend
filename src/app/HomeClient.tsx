@@ -25,15 +25,15 @@ import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
 
-// NAVIGATION MEMORY (2026-11-19): the home feed keeps its loaded state
-// in module scope, so leaving for a profile and coming back restores
-// the exact list, order and scroll position instead of refetching
-// page 1 from zero. A return within FEED_MEMORY_FRESH_MS does not
-// refetch at all; a later return still paints instantly and refreshes
-// quietly in the background WITHOUT replacing the list on screen.
-// Manual refresh (Home tap / pull-to-refresh) always loads a whole
-// new feed, exactly as before.
-const FEED_MEMORY_FRESH_MS = 60_000;
+// NAVIGATION MEMORY (2026-11-19, return rule tightened 2026-12-13):
+// the home feed keeps its loaded state in module scope, so leaving for
+// Reels/Profile/Notifications and coming back restores the exact list,
+// order and scroll position. A return is NOT a refresh: it never
+// refetches, never shows a skeleton over the remembered list, and
+// never replaces/reorders it after a delay. New posts arrive only on
+// a manual refresh (Home tap while on /, pull-to-refresh, browser
+// reload / cold open). Seen-post removal therefore also happens only
+// at a real refresh, never on return.
 type FeedMemory = {
   userId: string;
   posts: any[];
@@ -78,6 +78,8 @@ export default function HomePage({
   // session (or vice versa) — every cache, snapshot and memory key
   // below uses viewerId, never a bare user id.
   const viewerId = user?.id ?? 'guest';
+  const viewerIdRef = useRef(viewerId);
+  viewerIdRef.current = viewerId;
   const [posts, setPosts] = useState<any[]>(initialPosts ?? []);
   const [reels, setReels] = useState<any[]>([]);
   // Adaptive feed mix: how often reels are injected among posts, based on the
@@ -223,6 +225,10 @@ export default function HomePage({
       if (forceSwapRef.current) refreshQueuedRef.current = true;
       return;
     }
+    // Captured before the swap branch clears it: only a manual refresh
+    // may remove seen/stale posts from the visible list (2026-12-13).
+    const isManualRefresh = forceSwapRef.current;
+    const loadViewerId = viewerId;
     loadInFlightRef.current = true;
     if (!isAutoRetry) {
       autoRetryCountRef.current = 0;
@@ -290,7 +296,11 @@ export default function HomePage({
       const [result, reelPage1, mixRes] = await Promise.all([
         fetchFeed(0), fetchReelFeed(0), fetchContentMix().catch(() => null),
       ]);
-      if (mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
+      // Account switched while this load was in flight: its results
+      // belong to the previous identity — never paint or persist them
+      // under the new one.
+      if (viewerIdRef.current !== loadViewerId) return;
+      if (!keepList && mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
         const r = mixRes.data.reelRatio;
         // User-ordered 2026-10-17: MORE reels in feed.
         // Heavy reel watcher -> reel after every post; even low -> every 3.
@@ -311,7 +321,9 @@ export default function HomePage({
         // user scrolled while the load was in flight. The flag is
         // cleared here and again in the finally block, so it can never
         // leak into a later background load.
+        let didSwap = false;
         if (!keepList && (!userScrolledRef.current || forceSwapRef.current)) {
+          didSwap = true;
           setPosts(result.data.posts);
           setHasMore(!!result.data.hasMore);
           setOffset(result.data.posts.length);
@@ -341,7 +353,11 @@ export default function HomePage({
         // untouched in every non-empty case.
         const freshPosts = result.data.posts || [];
         const freshPostIds = new Set(freshPosts.map((p: any) => p.id));
-        setPosts((prev: any[]) => {
+        // RETURN RULE (2026-12-13): the merge-out below removes seen
+        // posts, so it runs ONLY on a manual refresh. A background or
+        // return load must leave the visible list exactly as it was —
+        // this merge-out was the delayed replacement/jump on return.
+        if (isManualRefresh) setPosts((prev: any[]) => {
           const kept = prev.filter(
             (p: any) => freshPostIds.has(p.id) || locallyChangedPostIdsRef.current.has(p.id),
           );
@@ -350,8 +366,14 @@ export default function HomePage({
           return kept;
         });
         setFeedOffline(false);
-        await saveOfflineFeed(viewerId, result.data.posts, !!result.data.hasMore);
-        saveFeedSnapshot(viewerId, result.data.posts, !!result.data.hasMore);
+        // Only persist the fresh page when it actually reached the
+        // screen (swap/manual refresh). Persisting a background page
+        // would make the next open show new posts the user never
+        // asked to refresh into.
+        if (didSwap || isManualRefresh) {
+          await saveOfflineFeed(viewerId, result.data.posts, !!result.data.hasMore);
+          saveFeedSnapshot(viewerId, result.data.posts, !!result.data.hasMore);
+        }
       } else if (!keepList) {
         setFeedError(true);
         scheduleAutoRetry();
@@ -495,14 +517,35 @@ export default function HomePage({
       // (quietly, keeping the list on screen).
       const y = mem.scrollY;
       if (y > 0) {
-        requestAnimationFrame(() => {
-          window.scrollTo(0, y);
-          setTimeout(() => {
-            if (window.scrollY < y - 4) window.scrollTo(0, y);
-          }, 250);
-        });
+        // Restore exactly, retrying while images/stories/ads grow the
+        // page height and while the router's own scroll-to-top lands.
+        // Any real user gesture cancels the restore immediately.
+        let cancelled = false;
+        const cancel = () => { cancelled = true; };
+        const opts = { passive: true, once: true } as const;
+        window.addEventListener('wheel', cancel, opts);
+        window.addEventListener('touchstart', cancel, opts);
+        window.addEventListener('keydown', cancel, opts);
+        const startedAt = Date.now();
+        const tryRestore = () => {
+          if (cancelled) return;
+          // Only pull down toward the target while the page is still
+          // shorter than it (images/stories growing) or the router
+          // reset to top. If the user/layout already moved past the
+          // target, stop — never fight the user back up.
+          if (window.scrollY < y - 4) window.scrollTo(0, y);
+          if (window.scrollY < y - 4 && Date.now() - startedAt < 1500) {
+            setTimeout(tryRestore, 100);
+          } else {
+            window.removeEventListener('wheel', cancel);
+            window.removeEventListener('touchstart', cancel);
+            window.removeEventListener('keydown', cancel);
+          }
+        };
+        requestAnimationFrame(tryRestore);
       }
-      if (Date.now() - mem.savedAt > FEED_MEMORY_FRESH_MS) void loadFeed(false, true);
+      // No refetch on return, however old the memory is: new posts
+      // only on the user's own refresh (2026-12-13).
       return;
     }
     void loadFeed();
@@ -517,7 +560,12 @@ export default function HomePage({
       // the last 'online' event (loadFeed also refuses to stack on a
       // load already in flight).
       if (onlineTimer) clearTimeout(onlineTimer);
-      onlineTimer = setTimeout(() => { void loadFeed(); }, 1500);
+      onlineTimer = setTimeout(() => {
+        // Reconnecting is not a user refresh: never replace a
+        // remembered/on-screen list behind the user's back.
+        if (feedMemory && feedMemory.userId === viewerIdRef.current && feedMemory.posts.length) return;
+        void loadFeed();
+      }, 1500);
     };
     const handleOffline = () => setFeedOffline(true);
     window.addEventListener('online', handleOnline);
@@ -539,7 +587,16 @@ export default function HomePage({
       if (window.scrollY > 8 && Date.now() > ignoreScrollUntilRef.current) {
         userScrolledRef.current = true;
       }
-      if (feedMemory) feedMemory.scrollY = window.scrollY;
+      if (feedMemory && feedMemory.userId === viewerIdRef.current) {
+        const y = window.scrollY;
+        // Navigating away makes the router scroll the new page to the
+        // top while this listener is still attached; that abrupt jump
+        // to 0 must not erase the remembered feed position. A real
+        // scroll back to the top passes through small values first,
+        // and a manual refresh zeroes the memory explicitly.
+        const abruptNavReset = y === 0 && feedMemory.scrollY > 200 && Date.now() > ignoreScrollUntilRef.current;
+        if (!abruptNavReset) feedMemory.scrollY = y;
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -571,6 +628,7 @@ export default function HomePage({
     userScrolledRef.current = false;
     ignoreScrollUntilRef.current = Date.now() + 1000;
     forceSwapRef.current = true;
+    if (feedMemory && feedMemory.userId === viewerId) feedMemory.scrollY = 0;
     setRefreshing(true);
     try { await loadFeed(); } finally { setRefreshing(false); }
   }
