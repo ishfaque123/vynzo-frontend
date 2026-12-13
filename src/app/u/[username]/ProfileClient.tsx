@@ -21,6 +21,7 @@ import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
 import Avatar, { avatarThumbUrl } from '@/components/Avatar';
 import Skeleton from '@/components/Skeleton';
+import ProfileSkeleton from '@/components/ProfileSkeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Toast from '@/components/Toast';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
@@ -175,6 +176,10 @@ type ProfileCacheEntry = {
   friendStatus: string;
   posts: any[];
   reels: any[];
+  // Last known list sizes, so the Posts/Reels numbers paint from cache
+  // instead of flickering to a skeleton while the lists revalidate.
+  postsCount?: number;
+  reelsCount?: number;
   savedAt: number;
 };
 const profileCache = new Map<string, ProfileCacheEntry>();
@@ -361,6 +366,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   const [postsLoading, setPostsLoading] = useState(!canPaintCache || (!cachedEntry && !initialPosts));
   const [reels, setReels] = useState<any[]>(canPaintCache ? (cachedEntry?.reels ?? initialReels ?? []) : []);
   const [reelsLoading, setReelsLoading] = useState(!canPaintCache || (!cachedEntry && !initialReels));
+  // Last known Posts/Reels sizes (item 3): seeded from the navigation
+  // cache and the on-device copy, so the numbers never flicker to a
+  // skeleton on a cached return while the lists revalidate. Guests
+  // never seed it — canPaintCache is false for them.
+  const [knownListCounts, setKnownListCounts] = useState<{ posts?: number; reels?: number }>(
+    canPaintCache ? { posts: cachedEntry?.postsCount, reels: cachedEntry?.reelsCount } : {},
+  );
   const [activeTab, setActiveTab] = useState<'all' | 'reels' | 'photos'>('all');
   const [openComments, setOpenComments] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, any[]>>({});
@@ -500,6 +512,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         setFriendStatus(cached.friendStatus || 'none');
         if (cached.posts?.length) { setPosts(cached.posts); setPostsLoading(false); }
         if (cached.reels?.length) { setReels(cached.reels); setReelsLoading(false); }
+        setKnownListCounts({ posts: cached.postsCount, reels: cached.reelsCount });
         setLoading(false);
       }
       fetchHighlights(username).then((result) => {
@@ -548,6 +561,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           setPosts((prev: any[]) => (prev.length ? prev : entry.posts));
           setPostsLoading(false);
         }
+        setKnownListCounts((prev) => ({ posts: prev.posts ?? entry.postsCount, reels: prev.reels ?? entry.reelsCount }));
         if (entry.reels?.length && !reelsAuthedRef.current) {
           setReels((prev: any[]) => (prev.length ? prev : entry.reels));
           setReelsLoading(false);
@@ -650,10 +664,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     // Only cache posts/reels once the viewer's own data has loaded;
     // the first-paint lists carry no viewer state and must not be
     // restored later as if they were current.
+    const previous = profileCache.get(username);
     const entry = {
       profile, counts, friendStatus,
       posts: postsAuthedRef.current ? posts : [],
       reels: reelsAuthedRef.current ? reels : [],
+      postsCount: postsAuthedRef.current ? posts.length : previous?.postsCount,
+      reelsCount: reelsAuthedRef.current ? reels.length : previous?.reelsCount,
       savedAt: Date.now(),
     };
     profileCache.set(username, entry);
@@ -853,57 +870,13 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   // Login Required card is gone — guests fall through to the same
   // skeleton, then the public profile, as a logged-in visitor.
 
-  // Layout-matching skeleton (profile-loading fixes, 2026-12-01): a
-  // first-ever visit used to show one lone spinner on a blank page, then
-  // the whole header popped in at once. The skeleton is shaped like the
-  // final header — cover, avatar, name, bio, counts, button, highlights,
-  // tabs — so the real content replaces it in place with no jump. The
-  // small spinner survives only as the fallback inside tab content.
+  // Layout-matching skeleton (profile-loading fixes, 2026-12-01;
+  // shared shell 2026-12-13 item 3): the same ProfileSkeleton the route
+  // loading shell shows, so first open never sits on a blank white page
+  // and the real header replaces it in place with no jump. Cached
+  // returns paint the saved profile instead and never reach this branch.
   if (loading) {
-    return (
-      <div className="mx-auto max-w-xl pb-6" role="status" aria-label="Loading profile">
-        <div className="skeleton-shimmer h-32 w-full" />
-        <div className="px-4">
-          <div className="-mt-10 mb-2 flex items-end justify-between">
-            <Skeleton className="h-20 w-20 shrink-0 rounded-full border-4 border-white" />
-            <div className="flex gap-2 pb-1">
-              <Skeleton className="h-9 w-9 rounded-full" />
-              <Skeleton className="h-9 w-9 rounded-full" />
-            </div>
-          </div>
-          <Skeleton className="h-6 w-44 max-w-[60%]" />
-          <Skeleton className="mt-2 h-4 w-full max-w-sm" />
-          <Skeleton className="mt-1.5 h-4 w-2/3 max-w-xs" />
-          <div className="mt-4 flex border-y py-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center">
-                <Skeleton className="h-5 w-8" />
-                <Skeleton className="h-4 w-12" />
-              </div>
-            ))}
-          </div>
-          <Skeleton className="mt-4 h-10 w-full rounded-lg" />
-        </div>
-        <div className="mt-4 flex gap-4 px-4 pb-1">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex w-16 shrink-0 flex-col items-center gap-1">
-              <Skeleton className="h-16 w-16 rounded-full" />
-              <Skeleton className="h-3 w-10" />
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex border-y">
-          {['Posts', 'Reels', 'Photos'].map((t) => (
-            <div key={t} className="flex flex-1 justify-center py-2.5">
-              <Skeleton className="h-4 w-12" />
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-center py-6">
-          <div className="h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-slate-900" />
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
   if (profileError) {
     return (
@@ -1160,11 +1133,11 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
 
         <div className="mt-4 flex border-y py-3 text-sm">
           <span className="flex flex-1 flex-col items-center">
-            {postsLoading && posts.length === 0 ? <Skeleton className="h-5 w-8" /> : <b>{posts.length}</b>}
+            {postsLoading && posts.length === 0 && knownListCounts.posts == null ? <Skeleton className="h-5 w-8" /> : <b>{posts.length || (postsLoading ? knownListCounts.posts ?? 0 : 0)}</b>}
             <span className="text-xs text-slate-500">Posts</span>
           </span>
           <span className="flex flex-1 flex-col items-center">
-            {reelsLoading && reels.length === 0 ? <Skeleton className="h-5 w-8" /> : <b>{reels.length}</b>}
+            {reelsLoading && reels.length === 0 && knownListCounts.reels == null ? <Skeleton className="h-5 w-8" /> : <b>{reels.length || (reelsLoading ? knownListCounts.reels ?? 0 : 0)}</b>}
             <span className="text-xs text-slate-500">Reels</span>
           </span>
           <Link
