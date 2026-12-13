@@ -462,8 +462,21 @@ export default function HomePage({
   // snapshot/memory checks below are the second line of defence; this
   // reset is the first. A separate 'guest' cache key alone is not
   // enough without it.
-  const prevViewerIdRef = useRef(viewerId);
+  // RETURN FIX (2026-12-13 follow-up): useAuth starts every mount as
+  // user=null/loading=true, so viewerId reads 'guest' before the cached
+  // user resolves — that is "identity unknown", not a guest session.
+  // Treating unknown->user as an identity change nulled feedMemory on
+  // every return mount, so scroll restore never ran and the init effect
+  // refetched + swapped the list seconds later. Only a change between
+  // two SETTLED identities (guest->user, user->guest, user A->user B)
+  // clears the memory; the first settled identity just records itself.
+  const prevViewerIdRef = useRef<string | null>(null);
   useEffect(() => {
+    if (loading) return;
+    if (prevViewerIdRef.current === null) {
+      prevViewerIdRef.current = viewerId;
+      return;
+    }
     if (prevViewerIdRef.current === viewerId) return;
     const wasGuest = prevViewerIdRef.current === 'guest';
     prevViewerIdRef.current = viewerId;
@@ -482,7 +495,7 @@ export default function HomePage({
     didInitRef.current = false;
     userScrolledRef.current = false;
     if (wasGuest) void clearGuestFeedCache();
-  }, [viewerId]);
+  }, [viewerId, loading]);
 
   // READY SIGNAL (2026-11-29, guest feed): re-assert the app shell's
   // ready signal once the session check has settled and the feed is in
