@@ -8,6 +8,7 @@ import { useDraggableStickers, DraggableStickerLayer } from './useDraggableStick
 import StickerSheets, { SheetKind } from './StickerSheets';
 import { StickerFaceIcon } from './StickerIcons';
 import Toast from './Toast';
+import Skeleton from './Skeleton';
 import VerifiedBadge from './VerifiedBadge';
 import { avatarThumbUrl } from './Avatar';
 
@@ -138,11 +139,23 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
     setViewerOpenIndex(idx);
   }
 
-  if (loading || groups.length === 0) {
-    // Still show "Your status" even with an empty feed so there's always
-    // a way to post the first one.
-    if (loading) return null;
+  if (loading) {
+    // Reserve the stories row height while loading so the feed below
+    // does not jump when the real row arrives. Item heights mirror the
+    // loaded row: 56px circle, 4px gap, ~17px label line, mb-3 / pb-1.
+    return (
+      <div className="mb-3 flex gap-3 overflow-hidden pb-1" aria-hidden="true">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex flex-shrink-0 flex-col items-center gap-1">
+            <Skeleton className="h-14 w-14 rounded-full" />
+            <Skeleton className="h-[17px] w-10" />
+          </div>
+        ))}
+      </div>
+    );
   }
+  // Empty groups fall through: "Your status" still shows so there is
+  // always a way to post the first one.
 
   return (
     <>

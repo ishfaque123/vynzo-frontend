@@ -19,6 +19,7 @@ import { takePendingNewPost } from '@/lib/pendingNewPost';
 import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import StatusBar from '@/components/StatusBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
+import SkeletonFeedTop from '@/components/SkeletonFeedTop';
 import FeedReelCard from '@/components/FeedReelCard';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
@@ -804,7 +805,6 @@ export default function HomePage({
   // here that sent every logged-out app user straight to /login; it
   // was removed for the guest feed (2026-11-29) — login happens only
   // via requireLogin() on a gated action (Like, Comment, Follow, ...).
-  const isNativeApp = typeof window !== 'undefined' && !!(window as any).FrianzoNative;
 
   // INSTANT-OPEN SNAPSHOT PAINT (2026-11-19): the first render that
   // knows the user applies the saved first page from localStorage
@@ -866,10 +866,16 @@ export default function HomePage({
   // feed below renders (phase 1, posts only), exactly like in the
   // browser. The posts.length === 0 guard keeps the skeleton from
   // showing forever if loading ever sticks true after posts painted.
-  // On the web the auth check still renders nothing while loading,
-  // unless posts are already painted — then the feed renders.
-  if (!user && isNativeApp && loading && posts.length === 0) return (<div className="w-full flex flex-col gap-4 p-4"><SkeletonPostCard /><SkeletonPostCard /><SkeletonPostCard /></div>);
-  if (loading && posts.length === 0) return null;
+  // The same skeleton now covers the web auth check too (it used to
+  // render nothing there). Painted cache/SSR posts skip it entirely.
+  if (loading && posts.length === 0) return (
+    <div className="mx-auto w-full max-w-xl py-6 md:max-w-5xl" role="status" aria-label="Loading feed">
+      <SkeletonFeedTop />
+      <div className="flex flex-col gap-3 px-4">
+        <SkeletonPostCard /><SkeletonPostCard /><SkeletonPostCard />
+      </div>
+    </div>
+  );
 
   const openPost = posts.find((p) => p.id === openComments);
 

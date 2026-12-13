@@ -9,7 +9,7 @@ import {
   deleteNotifications,
   deleteAllNotifications,
 } from '@/lib/api/notificationApi';
-import SkeletonNotificationRow from '@/components/SkeletonNotificationRow';
+import NotificationsSkeleton from '@/components/NotificationsSkeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Avatar from '@/components/Avatar';
 import { useAuth } from '@/lib/auth/useAuth';
@@ -781,15 +781,9 @@ export default function NotificationsPage() {
   );
 
   if (loading) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col gap-0.5 px-2 py-2" role="status" aria-label="Loading notifications">
-        <SkeletonNotificationRow />
-        <SkeletonNotificationRow />
-        <SkeletonNotificationRow />
-        <SkeletonNotificationRow />
-        <SkeletonNotificationRow />
-      </div>
-    );
+    // Heading and filters stay on screen while loading; only the rows
+    // are skeleton, so nothing jumps when the list arrives.
+    return <NotificationsSkeleton />;
   }
 
   // The fetch failed and there is nothing cached to show: say so and offer a

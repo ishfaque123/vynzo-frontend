@@ -876,9 +876,9 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           <Skeleton className="mt-1.5 h-4 w-2/3 max-w-xs" />
           <div className="mt-4 flex border-y py-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+              <div key={i} className="flex flex-1 flex-col items-center">
                 <Skeleton className="h-5 w-8" />
-                <Skeleton className="h-3 w-12" />
+                <Skeleton className="h-4 w-12" />
               </div>
             ))}
           </div>
