@@ -282,11 +282,22 @@ export default async function BlogArticlePage({
             </h2>
           )}
           {section.image && <BlogFigure image={section.image} />}
-          {section.paragraphs.map((p, j) => (
-            <p key={j} className="mb-4">
-              {renderRichText(p, `p-${i}-${j}`)}
-            </p>
-          ))}
+          {section.paragraphs.map((p, j) =>
+            section.heading === 'Frequently asked questions' &&
+            j % 2 === 0 &&
+            p.trim().endsWith('?') ? (
+              <h3
+                key={j}
+                className="mb-2 mt-6 text-base font-semibold text-slate-900"
+              >
+                {renderRichText(p, `p-${i}-${j}`)}
+              </h3>
+            ) : (
+              <p key={j} className="mb-4">
+                {renderRichText(p, `p-${i}-${j}`)}
+              </p>
+            ),
+          )}
           {section.table && (
             <div className="mb-6 overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -325,8 +336,8 @@ export default async function BlogArticlePage({
       <div className="mt-12 rounded-lg bg-slate-950 px-6 py-6 text-white">
         <p className="mb-1 text-lg font-bold">Try Frianzo today</p>
         <p className="mb-4 text-sm text-slate-300">
-          Posts, reels, stories and real conversations — Pakistan&apos;s own
-          social app, free on Google Play.
+          Posts, reels, stories and real conversations with people around
+          the world. Free on Google Play.
         </p>
         <a
           href="https://play.google.com/store/apps/details?id=com.frianzo.app"

@@ -1449,6 +1449,7 @@ export const articles: BlogArticle[] = [
     description:
       'Frianzo Boost explained plainly: Boost costs 200 Coins for 1 hour — no cash payment. How to earn Coins with the daily Strike, how to boost a post, where boosted posts appear with their Sponsored label, and how to track results in My Boosts.',
     date: '2026-12-07',
+    relatedSlugs: ['frianzo-monetization-how-it-works', 'grow-first-1000-followers', 'frianzo-dashboard-for-creators'],
     sections: [
       {
         heading: null,
@@ -2308,6 +2309,7 @@ export const articles: BlogArticle[] = [
     description:
       'Frianzo vs Instagram vs TikTok — audience size, discovery, formats, earning and safety compared honestly, so you can pick the app that fits your goals.',
     date: '2026-12-05',
+    relatedSlugs: ['best-free-social-media-apps-2026', 'frianzo-vs-tiktok', 'getting-started-with-frianzo'],
     sections: [
       {
         heading: null,
@@ -2434,6 +2436,7 @@ export const articles: BlogArticle[] = [
     description:
       'How to create a social media content calendar that actually works: pick your pillars, plan a realistic week, batch your content, and review what worked — with a full 7-day example.',
     date: '2026-12-06',
+    relatedSlugs: ['content-ideas-pakistani-creators', 'best-time-to-post-on-frianzo', 'how-to-turn-one-video-into-multiple-social-media-posts'],
     sections: [
       {
         heading: null,
@@ -2556,6 +2559,7 @@ export const articles: BlogArticle[] = [
     description:
       'How to calculate social media engagement rate: the three formulas, worked examples with real numbers, what a good rate looks like, and how to raise yours without buying fake likes.',
     date: '2026-12-07',
+    relatedSlugs: ['frianzo-dashboard-for-creators', 'grow-0-to-10000-followers', 'how-to-create-a-social-media-content-calendar'],
     sections: [
       {
         heading: null,
@@ -2684,6 +2688,7 @@ export const articles: BlogArticle[] = [
     description:
       'How to turn one video into multiple social media posts: cut one good video into reels, clips, text posts and quote cards for every platform, without filming anything twice.',
     date: '2026-12-08',
+    relatedSlugs: ['how-to-create-a-social-media-content-calendar', 'video-editing-basics-beginners', 'write-captions-people-read'],
     sections: [
       {
         heading: null,
@@ -2816,6 +2821,7 @@ export const articles: BlogArticle[] = [
     description:
       'Social media image and video sizes for 2026: the exact pixels for Instagram, TikTok, Facebook, YouTube, X and LinkedIn — plus the three sizes that cover almost everything.',
     date: '2026-12-09',
+    relatedSlugs: ['make-better-reels-with-your-phone', 'how-to-write-social-media-bio', 'first-reel-starter-guide'],
     sections: [
       {
         heading: null,
@@ -2953,6 +2959,7 @@ export const articles: BlogArticle[] = [
     description:
       'Hashtags in 2026: how many to use on Instagram, TikTok, X and LinkedIn, which tags help and which ones waste space — plus a 10-minute method for picking yours.',
     date: '2026-12-10',
+    relatedSlugs: ['write-captions-people-read', 'grow-first-1000-followers', 'how-to-write-social-media-bio'],
     sections: [
       {
         heading: null,
@@ -3076,6 +3083,7 @@ export const articles: BlogArticle[] = [
     description:
       'Most viewers decide in the first 3 seconds. Learn 7 honest video hook types, exact opening lines you can copy, and the mistakes that make people scroll away.',
     date: '2026-12-11',
+    relatedSlugs: ['make-better-reels-with-your-phone', 'first-reel-starter-guide', 'how-to-use-hashtags-2026'],
     sections: [
       {
         heading: null,

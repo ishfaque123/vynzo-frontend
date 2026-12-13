@@ -6,20 +6,20 @@ const SITE_URL = 'https://www.frianzo.online';
 export const metadata = {
   title: 'Blog',
   description:
-    'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and get more from Pakistan\'s own social app.',
+    'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
   alternates: { canonical: '/blog' },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/blog`,
     title: 'Blog | Frianzo',
-    description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and get more from Pakistan\'s own social app.',
+    description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
     siteName: 'Frianzo',
     images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
   },
   twitter: {
     card: 'summary',
     title: 'Blog | Frianzo',
-    description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and get more from Pakistan\'s own social app.',
+    description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
     images: ['/logo.png'],
   },
 };
@@ -168,7 +168,7 @@ export default function BlogIndexPage() {
       <p className="mb-10 max-w-3xl">
         Guides and honest advice from the Frianzo team — how the feed works, how
         to grow as a creator, how referrals and verification work, and how to
-        keep your account safe. Written for our community in Pakistan and beyond.
+        keep your account safe. Written for creators and communities around the world.
       </p>
 
       {/* Featured story — newest article, large on top, like Newsroom. */}

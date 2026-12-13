@@ -418,6 +418,289 @@ function staticServiceUnavailable(message: string): NextResponse {
   return res;
 }
 
+// Link-preview bots (SEO, 2026-12-09, Fix 4): WhatsApp, Facebook,
+// X/Twitter, LinkedIn, Telegram, Slack, Discord, Pinterest, VK,
+// Skype and Reddit fetch a shared URL to build a preview card. They
+// read the OG tags on the FIRST response they get and do not reliably
+// follow the redirect chain a short link answers today (apex 301 ->
+// www, then 308 -> target), so a shared /s/ link shows as a bare URL
+// with no card (owner screenshot, WhatsApp, 2026-12-09). These bots
+// therefore get a 200 HTML page carrying the TARGET's OG tags on the
+// shared URL itself, plus a meta-refresh / JS redirect so a human who
+// lands on it still reaches the content. Real browsers keep the direct
+// 308/302 redirect below, unchanged. Matched by substring on the
+// lower-cased UA: every bot here advertises a stable product token.
+// Googlebot is intentionally NOT in this list — it follows the 308 to
+// the target page, which is the canonical URL that should be indexed.
+const LINK_PREVIEW_BOT_TOKENS = [
+  'whatsapp',
+  'facebookexternalhit',
+  'facebookcatalog',
+  'twitterbot',
+  'linkedinbot',
+  'telegrambot',
+  'slackbot',
+  'discordbot',
+  'pinterestbot',
+  'vkshare',
+  'skypeuripreview',
+  'redditbot',
+];
+
+function isLinkPreviewBot(userAgent: string | null): boolean {
+  if (!userAgent) return false;
+  const ua = userAgent.toLowerCase();
+  return LINK_PREVIEW_BOT_TOKENS.some((token) => ua.includes(token));
+}
+
+// The canonical site origin for OG URLs (the target pages use the
+// same constant).
+const SITE_URL = 'https://www.frianzo.online';
+
+function absoluteShareUrl(value: string): string {
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${SITE_URL}${value.startsWith('/') ? '' : '/'}${value}`;
+}
+
+// Small copies of the target pages' metadata helpers
+// (src/app/post/[id]/page.tsx, src/app/reel/[id]/page.tsx): the card
+// must match the target page exactly, and middleware cannot import
+// page modules (Edge runtime). Keep them in sync with the pages.
+function sharePreviewDescription(value: unknown) {
+  return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+}
+
+function sharePreviewDate(value: unknown) {
+  const date = new Date(String(value || ''));
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function sharePreviewFirstLine(value: unknown) {
+  const line = String(value || '')
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .find(Boolean);
+  return (line || '').slice(0, 120);
+}
+
+type ShareOgCard = {
+  title: string;
+  description: string;
+  image: string; // absolute URL
+  imageAlt: string;
+  type: string; // og:type
+  url: string; // canonical target URL (www)
+  targetPath: string;
+  videoUrl?: string;
+  twitterCard: 'summary' | 'summary_large_image';
+};
+
+// Builds the OG card for a /s/<code> link as a link-preview bot
+// would see it — the SAME title/description/image rules the target
+// page's generateMetadata uses, so the card matches the page exactly.
+// Returns the card, 'not-found' when the code is confirmed invalid or
+// the target is confirmed gone, or 'unavailable' when a lookup could
+// not be resolved. Never returns a card for content that could not be
+// positively confirmed: a failed target fetch is 'unavailable' (503),
+// never a 200 with guessed tags.
+// Privacy rules mirror the target pages: a non-public post gets the
+// generic card (no caption, no image beyond the logo); a private
+// author's reel 404s on the public endpoint, so it is 'not-found';
+// a private profile keeps the name/bio/photo card the /u/ page itself
+// serves (only robots change there), so the preview matches it.
+async function fetchSharePreview(
+  code: string,
+): Promise<ShareOgCard | 'not-found' | 'unavailable'> {
+  const target = await resolveShareTarget(code);
+  if (target === null) return 'not-found';
+  if (!target) return 'unavailable';
+  const targetUrl = `${SITE_URL}${target.path}`;
+  const logoUrl = `${SITE_URL}/logo.png`;
+
+  // One shared fetch: 3 s timeout, no cookies (guest view — bots
+  // carry no session, and the public endpoints return exactly what a
+  // guest sees), no-store. 404 is a confirmed-gone target;
+  // anything else non-2xx / timeout / unparseable is unresolved.
+  const fetchTarget = async (url: string) => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const res = await fetch(url, {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        if (res.status === 404) return 'not-found' as const;
+        if (!res.ok) return 'unavailable' as const;
+        try {
+          return await res.json();
+        } catch {
+          return 'unavailable' as const;
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch {
+      return 'unavailable' as const;
+    }
+  };
+
+  if (target.path.startsWith('/post/')) {
+    const id = target.path.slice('/post/'.length);
+    const result = await fetchTarget(
+      `${API_URL}/api/posts/${encodeURIComponent(id)}`,
+    );
+    if (result === 'not-found') return 'not-found';
+    if (result === 'unavailable') return 'unavailable';
+    const post = result?.success ? result.data?.post ?? null : null;
+    if (!post) return 'unavailable';
+    if (post.visibility && post.visibility !== 'public') {
+      return {
+        title: 'Post | Frianzo',
+        description: 'View a post on Frianzo.',
+        image: logoUrl,
+        imageAlt: 'Frianzo logo',
+        type: 'article',
+        url: targetUrl,
+        targetPath: target.path,
+        twitterCard: 'summary',
+      };
+    }
+    const authorName =
+      post.author?.displayName || post.author?.username || 'Frianzo user';
+    const title = `${sharePreviewFirstLine(post.content || post.caption).slice(0, 100) || `Post by ${authorName} on ${sharePreviewDate(post.createdAt)}`} | Frianzo`;
+    return {
+      title,
+      description:
+        sharePreviewDescription(post.content || post.caption) ||
+        `A post by ${authorName} on Frianzo.`,
+      image: post.imageUrl ? absoluteShareUrl(post.imageUrl) : logoUrl,
+      imageAlt: `Post by ${authorName}`,
+      type: 'article',
+      url: targetUrl,
+      targetPath: target.path,
+      twitterCard: post.imageUrl ? 'summary_large_image' : 'summary',
+    };
+  }
+
+  if (target.path.startsWith('/reel/')) {
+    const id = target.path.slice('/reel/'.length);
+    const result = await fetchTarget(
+      `${API_URL}/api/reels/${encodeURIComponent(id)}/public`,
+    );
+    if (result === 'not-found') return 'not-found';
+    if (result === 'unavailable') return 'unavailable';
+    const reel = result?.success ? result.data?.reel ?? null : null;
+    if (!reel) return 'unavailable';
+    const authorName =
+      reel.author?.displayName || reel.author?.username || 'Frianzo user';
+    const title = `${sharePreviewFirstLine(reel.caption).slice(0, 100) || `Reel by ${authorName} on ${sharePreviewDate(reel.createdAt)}`} | Frianzo`;
+    return {
+      title,
+      description:
+        sharePreviewDescription(reel.caption) ||
+        `Watch this reel by ${authorName} on Frianzo.`,
+      image: reel.thumbnailUrl ? absoluteShareUrl(reel.thumbnailUrl) : logoUrl,
+      imageAlt: `Reel by ${authorName}`,
+      type: 'video.other',
+      url: targetUrl,
+      targetPath: target.path,
+      videoUrl: reel.videoUrl ? absoluteShareUrl(reel.videoUrl) : undefined,
+      twitterCard: reel.thumbnailUrl ? 'summary_large_image' : 'summary',
+    };
+  }
+
+  // Profile target: /u/<username>.
+  const username = target.path.slice('/u/'.length);
+  const result = await fetchTarget(
+    `${API_URL}/api/users/${encodeURIComponent(username)}`,
+  );
+  if (result === 'not-found') return 'not-found';
+  if (result === 'unavailable') return 'unavailable';
+  const profile = result?.success ? result.data?.user ?? null : null;
+  if (!profile) return 'unavailable';
+  const displayName = profile.displayName || profile.username || username;
+  const handle = profile.username || username;
+  return {
+    title: `${displayName} (@${handle}) | Frianzo`,
+    description: profile.bio
+      ? String(profile.bio).slice(0, 160)
+      : `${displayName} (@${handle}) on Frianzo. Discover posts, photos, reels and updates.`,
+    image: profile.profilePictureUrl
+      ? absoluteShareUrl(profile.profilePictureUrl)
+      : logoUrl,
+    imageAlt: `${displayName} profile photo`,
+    type: 'profile',
+    url: `${SITE_URL}/u/${encodeURIComponent(handle)}`,
+    targetPath: target.path,
+    twitterCard: 'summary',
+  };
+}
+
+// Escape a value for a double-quoted JavaScript string (the redirect
+// script below). escapeHtml alone is not enough: a backslash or a
+// quote would break out of the string.
+function escapeJs(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\n/g, '\\n')
+    .replace(/\r/g, '\\r');
+}
+
+// Minimal static 200 page carrying a share target's OG tags for
+// link-preview bots (see isLinkPreviewBot). The bot reads the tags
+// from this FIRST response; a human who lands here is sent on to the
+// target by meta refresh + JS, with a plain link as the last resort.
+// Canonical + noindex point crawlers at the target page: the /s/ URL
+// itself must never be indexed. Security headers match the static
+// 404/503 pages; no CSP is set because this page has no external
+// resources and its one inline script must run.
+function staticSharePreview(card: ShareOgCard): NextResponse {
+  const title = escapeHtml(card.title);
+  const description = escapeHtml(card.description);
+  const image = escapeHtml(card.image);
+  const imageAlt = escapeHtml(card.imageAlt);
+  const url = escapeHtml(card.url);
+  const type = escapeHtml(card.type);
+  const video = card.videoUrl
+    ? `<meta property="og:video" content="${escapeHtml(card.videoUrl)}"><meta property="og:video:type" content="video/mp4">`
+    : '';
+  const res = new NextResponse(
+    `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>` +
+      `<meta name="description" content="${description}">` +
+      `<link rel="canonical" href="${url}">` +
+      `<meta name="robots" content="noindex">` +
+      `<meta property="og:type" content="${type}">` +
+      `<meta property="og:url" content="${url}">` +
+      `<meta property="og:title" content="${title}">` +
+      `<meta property="og:description" content="${description}">` +
+      `<meta property="og:site_name" content="Frianzo">` +
+      `<meta property="og:image" content="${image}">` +
+      `<meta property="og:image:alt" content="${imageAlt}">${video}` +
+      `<meta name="twitter:card" content="${card.twitterCard}">` +
+      `<meta name="twitter:title" content="${title}">` +
+      `<meta name="twitter:description" content="${description}">` +
+      `<meta name="twitter:image" content="${image}">` +
+      `<meta http-equiv="refresh" content="0; url=${url}">` +
+      `<script>location.replace("${escapeJs(card.url)}");</script>` +
+      `</head><body><p style="padding:2rem;text-align:center;color:#64748b;font-family:system-ui,sans-serif">Continue to <a href="${url}">${title}</a></p></body></html>`,
+    { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } },
+  );
+  res.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  res.headers.set('X-Content-Type-Options', 'nosniff');
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  return res;
+}
+
 // Android WebView detection (2026-12-03, ChatGPT round-3 check): the
 // default Android WebView UA carries "wv" as a STANDALONE token, e.g.
 // "(Linux; Android 13; TECNO SPARK 20 Pro+ Build/TP1A.220624.014; wv)
@@ -476,6 +759,39 @@ export async function middleware(request: NextRequest) {
   // unaffected. (2026-12-03, ChatGPT round-3 deep-link check.)
   const isWellKnown = request.nextUrl.pathname.startsWith('/.well-known/');
   const { pathname } = request.nextUrl;
+  // Link-preview cards for /s/ short links (SEO, 2026-12-09, Fix 4):
+  // a bot asking for /s/<code> gets the target's OG tags on the FIRST
+  // response (see fetchSharePreview / staticSharePreview above).
+  // Runs FIRST, before the trailing-slash strip and the apex -> www
+  // 301 below, so the bot never has to follow the redirect chain to
+  // reach the tags — that chain is exactly why WhatsApp showed no card
+  // (owner screenshot, 2026-12-09). Real browsers fall through to the
+  // 308/302 redirect below, unchanged. Dead codes still 404 and
+  // unresolved lookups still 503, never a 200 with wrong tags.
+  if (
+    pathname.startsWith('/s/') &&
+    pathname.length > 3 &&
+    isLinkPreviewBot(request.headers.get('user-agent'))
+  ) {
+    let code = '';
+    try {
+      code = decodeURIComponent(pathname.slice(3).split('/')[0]);
+    } catch {
+      code = '';
+    }
+    if (code) {
+      const preview = await fetchSharePreview(code);
+      if (preview === 'not-found') {
+        return staticNotFound('This link is invalid or has expired.');
+      }
+      if (preview === 'unavailable') {
+        return staticServiceUnavailable(
+          'This link is temporarily unavailable. Please try again in a moment.',
+        );
+      }
+      return staticSharePreview(preview);
+    }
+  }
   // Trailing-slash normalisation (SEO, 2026-12-08 — ChatGPT review of
   // Fix 1). next.config.js sets skipTrailingSlashRedirect, so the
   // built-in 308 (/:path+/ -> /:path+) no longer runs before middleware;
