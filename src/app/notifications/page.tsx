@@ -465,10 +465,15 @@ function NotificationRow({
     if (gestureHandled.current) {
       gestureHandled.current = false;
       e.preventDefault();
+      // Shell's capture listener may already have armed the instant
+      // profile skeleton for this link; navigation is cancelled, so
+      // tell it to clear instead of stranding the skeleton.
+      window.dispatchEvent(new CustomEvent('frianzo:profile-navigation-cancelled'));
       return;
     }
     if (selectMode) {
       e.preventDefault();
+      window.dispatchEvent(new CustomEvent('frianzo:profile-navigation-cancelled'));
       onToggleSelected(ids);
     } else if (g.hasUnread) {
       onTapRead(ids);

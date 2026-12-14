@@ -1,5 +1,3 @@
-import { cookies } from 'next/headers';
-
 const SITE_URL = 'https://www.frianzo.online';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.frianzo.online';
 
@@ -20,19 +18,14 @@ async function fetchJson(url: string, timeoutMs = 3000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    // Same cookie-forwarding as page.tsx: the profile endpoints are
-    // optional-auth, so a fetch without cookies returns the public
-    // profile for a guest and the same public fields for a logged-in
-    // visitor. A private account's posts never come back from the API,
-    // and the component returns null for private accounts (line ~72),
-    // so no private data can leak through it for guests or crawlers.
-    const cookieHeader = (await cookies())
-      .getAll()
-      .map((c) => `${c.name}=${c.value}`)
-      .join('; ');
+    // No cookies (2026-12-13 blocker fix, same as page.tsx): the
+    // profile endpoints are optional-auth and this summary only ever
+    // renders public data — it returns null for private accounts
+    // below — so the unauthenticated response is the correct one for
+    // every viewer, and the revalidate cache stays shared instead of
+    // per-viewer. No private data can leak through it.
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
       next: { revalidate: 300 },
     });
     if (!res.ok) return null;

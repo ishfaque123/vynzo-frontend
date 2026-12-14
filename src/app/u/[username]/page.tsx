@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { cookies } from 'next/headers';
-import { notFound } from 'next/navigation';
 import ProfileClient from './ProfileClient';
 import ProfileSeoSummary from './ProfileSeoSummary';
 
@@ -24,16 +22,19 @@ async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Reco
   try {
     // Public preview (2026-12-01): the profile endpoints are
     // optional-auth, so a server fetch without cookies returns the
-    // public profile for a guest (and the same public fields for a
-    // logged-in visitor). Forward the request's cookies so a logged-in
-    // visitor's fetch carries their session.
-    const cookieHeader = (await cookies())
-      .getAll()
-      .map((c) => `${c.name}=${c.value}`)
-      .join('; ');
+    // public profile. Cookies are deliberately NOT forwarded
+    // (2026-12-13 follow-up): reading cookies() made the whole route
+    // dynamic and the per-viewer header defeated the shared data
+    // cache, so generateMetadata waited on a cold API call before
+    // anything could paint — blank white under the header for up to
+    // ~15s on a slow API, loading.tsx skeleton included. Without
+    // cookies the response is the public profile for everyone
+    // (crawlers never had cookies anyway; a private profile falls
+    // back to the generic noindex card, which is safer), and the
+    // revalidate cache below is shared across visitors.
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: { ...(cookieHeader ? { cookie: cookieHeader } : {}), ...extra?.headers },
+      headers: { ...extra?.headers },
       ...(extra?.noStore ? { cache: 'no-store' } : { next: { revalidate: 300 } }),
     });
     if (res.status === 404) return NOT_FOUND;
@@ -50,7 +51,7 @@ async function fetchJson(url: string, timeoutMs = 6000, extra?: { headers?: Reco
 // null when the request failed or the profile is not visible to this
 // viewer (private content stays on the client path, unchanged).
 async function getPublicProfile(username: string) {
-  const result = await fetchJson(`${API_URL}/api/users/${encodeURIComponent(username)}`);
+  const result = await fetchJson(`${API_URL}/api/users/${encodeURIComponent(username)}`, 2500);
   if (result === NOT_FOUND) return 'missing';
   return result?.success ? result.data?.user ?? null : null;
 }
@@ -66,7 +67,7 @@ function isPublicPost(post: any) {
 async function getPublicUserPosts(username: string) {
   const result = await fetchJson(
     `${API_URL}/api/posts/user/${encodeURIComponent(username)}`,
-    3000,
+    1500,
   );
   if (!result?.success) return null;
   return Array.isArray(result.data?.posts) ? result.data.posts : null;
@@ -84,7 +85,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // public profile; no login wall is indexed under the user's name.
   const profile = await getPublicProfile(username);
 
-  if (!profile || profile === 'missing') {
+  if (!profile || profile === 'missing' || profile.isPrivate) {
+    // Private profiles get the generic card only (2026-12-13 blocker
+    // fix): the public endpoint returns name/bio/photo even for a
+    // private account, so metadata must not repeat them — no name,
+    // bio or photo in title/description/OG, and noindex. The page
+    // body still renders client-side for permitted viewers.
     return {
       title: 'Profile | Frianzo',
       description: 'Frianzo profile page.',
@@ -99,16 +105,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${displayName} (@${handle}) on Frianzo. Discover posts, photos, reels and updates.`;
   const canonical = `/u/${encodeURIComponent(handle)}`;
 
-  let robots: Metadata['robots'] = profile.isPrivate
-    ? { index: false, follow: false }
-    : { index: true, follow: true };
+  let robots: Metadata['robots'] = { index: true, follow: true };
 
   // Thin-profile rule: a public profile with no bio and no public posts
   // gives a search engine nothing to read, so it stays out of the index
   // (its links are still followed). The check fails open — when the posts
   // request fails, the profile keeps its normal indexing instead of
   // disappearing from search on a temporary error.
-  if (!profile.isPrivate && !String(profile.bio || '').trim()) {
+  if (!String(profile.bio || '').trim()) {
     const posts = await getPublicUserPosts(username);
     if (posts && posts.filter(isPublicPost).length === 0) {
       robots = { index: false, follow: true };
@@ -162,13 +166,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // "open in new tab" and shared links all behave identically.
 export default async function ProfilePage({ params }: Props) {
   const { username } = await params;
-  // Prefetch fallback (SEO, 2026-12-09, Fix 3 N1): middleware is
-  // skipped for prefetch requests, so a definitively missing profile
-  // 404s here. No extra latency — this URL is already fetched in
-  // generateMetadata and Next.js dedupes identical fetches within one
-  // render. A failed fetch (null) keeps the client path, unchanged.
-  const profile = await getPublicProfile(username);
-  if (profile === 'missing') notFound();
+  // No server await in the page body (2026-12-13 follow-up): the old
+  // getPublicProfile() check here (prefetch 404 fallback, SEO Fix 3)
+  // sat in front of ProfileClient, and together with the metadata
+  // fetch it kept the loading.tsx skeleton from painting on a slow
+  // API — header + blank white instead. ProfileClient already owns
+  // the not-found state (USER_NOT_FOUND), and generateMetadata above
+  // still returns the generic noindex card for a missing profile, so
+  // dropping the body await loses no SEO behaviour and lets the
+  // shell + skeleton paint immediately.
   return (
     <>
       <ProfileClient />

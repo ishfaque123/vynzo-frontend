@@ -17,6 +17,7 @@ import ReviewPrompter from '@/components/ReviewPrompter';
 import SuspendedScreen from '@/components/SuspendedScreen';
 import PostingBar from '@/components/PostingBar';
 import Avatar from '@/components/Avatar';
+import ProfileSkeleton from '@/components/ProfileSkeleton';
 
 function HomeIcon({ active }: { active: boolean }) {
   return (
@@ -202,6 +203,18 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [pendingRequests, setPendingRequests] = useState(0);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Instant profile skeleton (2026-12-13 follow-up): a profile tap
+  // used to sit on the old page / blank white until the route payload
+  // arrived (metadata + server profile check on a slow API), because
+  // the loading.tsx fallback only paints once the server starts
+  // streaming. Swap the main area to the profile skeleton the moment
+  // a profile link is tapped; the route change clears it.
+  // Token, not a boolean (2026-12-13 blocker fix): each profile tap
+  // gets a fresh id, so the 15s safety timer of an older tap can
+  // never clear/reveal a newer navigation still in flight.
+  const [pendingProfileId, setPendingProfileId] = useState(0);
+  const pendingProfileSeq = useRef(0);
+  const pendingProfile = pendingProfileId !== 0;
   const [sharing, setSharing] = useState(false);
   const lastScrollY = useRef(0);
 
@@ -260,7 +273,56 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   // Close the side drawer whenever the route changes.
   useEffect(() => {
     setDrawerOpen(false);
+    setPendingProfileId(0);
   }, [currentPath]);
+
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+      let url: URL;
+      try { url = new URL(anchor.href); } catch { return; }
+      if (url.origin !== window.location.origin) return;
+      if (!/^\/u\/[^/]+$/.test(url.pathname)) {
+        // A newer plain navigation supersedes a pending profile
+        // skeleton — invalidate its token so nothing stale reveals.
+        if (url.pathname !== window.location.pathname) setPendingProfileId(0);
+        return;
+      }
+      if (url.pathname === window.location.pathname) return;
+      pendingProfileSeq.current += 1;
+      setPendingProfileId(pendingProfileSeq.current);
+      window.scrollTo(0, 0);
+    }
+    function onPopState() { setPendingProfileId(0); }
+    // A page handler can still cancel this same click after the
+    // capture listener armed the skeleton (Notifications long-press
+    // / swipe-delete calls preventDefault on the profile link).
+    // It signals the cancellation synchronously during the click
+    // dispatch, so clearing here wins over the armed token before
+    // paint and the skeleton never strands for the 15s safety timer.
+    function onProfileNavigationCancelled() { setPendingProfileId(0); }
+    document.addEventListener('click', onClick, true);
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('frianzo:profile-navigation-cancelled', onProfileNavigationCancelled);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('frianzo:profile-navigation-cancelled', onProfileNavigationCancelled);
+    };
+  }, []);
+
+  // Safety: never strand the skeleton if navigation is cancelled.
+  useEffect(() => {
+    if (!pendingProfileId) return;
+    const id = pendingProfileId;
+    const timer = setTimeout(() => {
+      // Only the tap that armed this timer may be cleared by it.
+      setPendingProfileId((current) => (current === id ? 0 : current));
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, [pendingProfileId]);
 
   // Lock body scroll and allow Escape to close while the drawer is open.
   useEffect(() => {
@@ -368,7 +430,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[max(4rem,var(--socialbar-height,0px))]'}>{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[max(4rem,var(--socialbar-height,0px))]'}>{/* Stable wrapper (blocker fix): children always sit in the same tree position, display:contents normally, hidden while pending — toggling never remounts the feed. */}<div className={pendingProfile ? 'hidden' : 'contents'}>{children}</div>{pendingProfile ? <ProfileSkeleton /> : null}</main>
       </div>
     );
   }
@@ -401,7 +463,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[max(4rem,var(--socialbar-height,0px))]'}>{children}</main>
+        <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[max(4rem,var(--socialbar-height,0px))]'}>{/* Stable wrapper (blocker fix): children always sit in the same tree position, display:contents normally, hidden while pending — toggling never remounts the feed. */}<div className={pendingProfile ? 'hidden' : 'contents'}>{children}</div>{pendingProfile ? <ProfileSkeleton /> : null}</main>
 
         <nav className="fixed bottom-0 left-0 right-0 z-10 border-t bg-white" aria-label="Guest navigation">
           <div className="mx-auto flex max-w-xl md:max-w-5xl items-center justify-around py-2">
@@ -478,7 +540,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>}
 
-      <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[var(--socialbar-height,0px)]'}>{children}</main>
+      <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[var(--socialbar-height,0px)]'}>{/* Stable wrapper (blocker fix): children always sit in the same tree position, display:contents normally, hidden while pending — toggling never remounts the feed. */}<div className={pendingProfile ? 'hidden' : 'contents'}>{children}</div>{pendingProfile ? <ProfileSkeleton /> : null}</main>
 
       {/* Background post upload progress (composer hands off and goes
           straight to the feed; this bar is the posting feedback). */}

@@ -372,7 +372,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   // skeleton on a cached return while the lists revalidate. Guests
   // never seed it — canPaintCache is false for them.
   const [knownListCounts, setKnownListCounts] = useState<{ posts?: number; reels?: number }>(
-    canPaintCache ? { posts: cachedEntry?.postsCount, reels: cachedEntry?.reelsCount } : {},
+    canPaintCache ? { posts: cachedEntry?.postsCount ?? cachedEntry?.posts?.length, reels: cachedEntry?.reelsCount ?? cachedEntry?.reels?.length } : {},
   );
   const [activeTab, setActiveTab] = useState<'all' | 'reels' | 'photos'>('all');
   const [openComments, setOpenComments] = useState<string | null>(null);
@@ -513,7 +513,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
         setFriendStatus(cached.friendStatus || 'none');
         if (cached.posts?.length) { setPosts(cached.posts); setPostsLoading(false); }
         if (cached.reels?.length) { setReels(cached.reels); setReelsLoading(false); }
-        setKnownListCounts({ posts: cached.postsCount, reels: cached.reelsCount });
+        setKnownListCounts({ posts: cached.postsCount ?? cached.posts?.length, reels: cached.reelsCount ?? cached.reels?.length });
         setLoading(false);
       }
       fetchHighlights(username).then((result) => {
@@ -562,7 +562,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           setPosts((prev: any[]) => (prev.length ? prev : entry.posts));
           setPostsLoading(false);
         }
-        setKnownListCounts((prev) => ({ posts: prev.posts ?? entry.postsCount, reels: prev.reels ?? entry.reelsCount }));
+        setKnownListCounts((prev) => ({ posts: prev.posts ?? entry.postsCount ?? entry.posts?.length, reels: prev.reels ?? entry.reelsCount ?? entry.reels?.length }));
         if (entry.reels?.length && !reelsAuthedRef.current) {
           setReels((prev: any[]) => (prev.length ? prev : entry.reels));
           setReelsLoading(false);
@@ -668,10 +668,12 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
     const previous = profileCache.get(username);
     const entry = {
       profile, counts, friendStatus,
-      posts: postsAuthedRef.current ? posts : [],
-      reels: reelsAuthedRef.current ? reels : [],
-      postsCount: postsAuthedRef.current ? posts.length : previous?.postsCount,
-      reelsCount: reelsAuthedRef.current ? reels.length : previous?.reelsCount,
+      // Preserve previous lists until the authed fetch lands — writing
+      // [] on mount wiped the cached lists and flickered counts.
+      posts: postsAuthedRef.current ? posts : (previous?.posts ?? []),
+      reels: reelsAuthedRef.current ? reels : (previous?.reels ?? []),
+      postsCount: postsAuthedRef.current ? posts.length : (previous?.postsCount ?? previous?.posts?.length),
+      reelsCount: reelsAuthedRef.current ? reels.length : (previous?.reelsCount ?? previous?.reels?.length),
       savedAt: Date.now(),
     };
     profileCache.set(username, entry);
