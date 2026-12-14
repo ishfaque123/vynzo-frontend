@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AdsterraBanner } from '@/components/Adsterra';
 import { notFound } from 'next/navigation';
 import {
   articles,
@@ -330,8 +331,23 @@ export default async function BlogArticlePage({
               </table>
             </div>
           )}
+          {i === 1 && article.sections.length > 3 && (
+            <div className="my-10">
+              <p className="mb-1 text-center text-[11px] text-slate-400">
+                Sponsored
+              </p>
+              <AdsterraBanner size="300x250" />
+            </div>
+          )}
         </section>
       ))}
+
+      <div className="my-10">
+        <p className="mb-1 text-center text-[11px] text-slate-400">
+          Sponsored
+        </p>
+        <AdsterraBanner size="300x250" />
+      </div>
 
       <div className="mt-12 rounded-lg bg-slate-950 px-6 py-6 text-white">
         <p className="mb-1 text-lg font-bold">Try Frianzo today</p>

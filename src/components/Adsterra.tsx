@@ -45,7 +45,10 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ADSTERRA_AT_OPTIONS, ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 import { useAuth } from '@/lib/auth/useAuth';
-import { isAdsterraPopunderPath } from './AdsterraPopunderTrigger';
+import {
+  isAdsterraBlogPath,
+  isAdsterraPopunderPath,
+} from './AdsterraPopunderTrigger';
 
 function AdsterraSlot({
   snippet,
@@ -611,7 +614,10 @@ export function AdsterraSocialBar() {
 export function AdsterraInterstitial() {
   const pathname = usePathname();
   const { user } = useAuth();
-  if (!user || !isAdsterraPopunderPath(pathname)) return null;
+  if (!isAdsterraPopunderPath(pathname)) return null;
+  // Guests allowed on blog pages only (owner order 2026-12-14);
+  // every other route stays signed-in only.
+  if (!user && !isAdsterraBlogPath(pathname)) return null;
   return (
     <AdsterraSlot
       snippet={ADSTERRA_SNIPPETS.interstitial}

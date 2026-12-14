@@ -308,6 +308,14 @@ export function isMessagesPopunderPath(pathname: string | null): boolean {
  * or /s/* — the predicate is an allow-list, so anything not listed
  * above is excluded automatically.
  */
+/** Blog index + article pages — public pages where most traffic is
+ * guests (search/Facebook). Owner order 2026-12-14: Popunder and
+ * Interstitial must also run for guests on these pages, where the
+ * 9k+ views land. Everywhere else stays signed-in only. */
+export function isAdsterraBlogPath(pathname: string | null): boolean {
+  return pathname === '/blog' || (pathname?.startsWith('/blog/') ?? false);
+}
+
 export function isAdsterraPopunderPath(pathname: string | null): boolean {
   if (pathname === null) return false;
   if (pathname === '/') return true;
@@ -345,6 +353,7 @@ export function AdsterraPopunderLayoutTrigger() {
   const pathname = usePathname();
   const { checked } = useInFrianzoAppChecked();
   const { user } = useAuth();
-  const active = !!user && isAdsterraPopunderPath(pathname);
+  const active =
+    isAdsterraPopunderPath(pathname) && (!!user || isAdsterraBlogPath(pathname));
   return <AdsterraPopunderTrigger active={active} />;
 }
