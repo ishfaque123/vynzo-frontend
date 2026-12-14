@@ -214,6 +214,13 @@ export default function StrikePage() {
     if (!authLoading && user) {
       void load();
       void loadWeekly();
+      const refreshWeekly = () => { if (!document.hidden) void loadWeekly(); };
+      window.addEventListener('focus', refreshWeekly);
+      document.addEventListener('visibilitychange', refreshWeekly);
+      return () => {
+        window.removeEventListener('focus', refreshWeekly);
+        document.removeEventListener('visibilitychange', refreshWeekly);
+      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user]);
