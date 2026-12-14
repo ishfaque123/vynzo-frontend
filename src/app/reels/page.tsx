@@ -1117,7 +1117,7 @@ function ReelsPage() {
     const probe = document.createElement('video');
     probe.preload = 'metadata';
     probe.onloadedmetadata = () => { const duration = probe.duration; URL.revokeObjectURL(objectUrl); probe.removeAttribute('src'); probe.load(); if (!Number.isFinite(duration) || duration <= 0) { setNotice('Could not read the video duration. Please choose another video.'); return; } if (duration > uploadMaxDuration) { setNotice(`Reels must be ${uploadMaxDuration} seconds or shorter.`); return; } setPendingReelVideo(file, duration); router.push('/reels/new'); };
-    probe.onerror = () => { URL.revokeObjectURL(objectUrl); probe.removeAttribute('src'); probe.load(); setNotice('Could not read this video. Please choose another video.'); };
+    probe.onerror = () => { URL.revokeObjectURL(objectUrl); probe.removeAttribute('src'); probe.load(); setPendingReelVideo(file, 0); router.push('/reels/new'); };
     probe.src = objectUrl;
   }
   // No full-screen loading gate: the reels screen renders immediately and

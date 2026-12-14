@@ -127,7 +127,7 @@ export async function deleteReel(reelId: string) {
   } catch { return { success: false, error: { message: 'Unable to delete reel.' } }; }
 }
 
-export function createReelWithProgress(data: { video: File; cover?: Blob; caption?: string; durationSec?: number; trimStartSec?: number; trimEndSec?: number; filter?: string; textOverlay?: string; textPosition?: string; speed?: string }, onProgress: (pct: number) => void): { promise: Promise<any>; abort: () => void } {
+export function createReelWithProgress(data: { video: File; cover?: Blob; caption?: string; category?: string; durationSec?: number; trimStartSec?: number; trimEndSec?: number; filter?: string; textOverlay?: string; textPosition?: string; speed?: string; letterbox?: string; flip?: string; rotate?: string; crop?: string }, onProgress: (pct: number) => void): { promise: Promise<any>; abort: () => void } {
   let xhr: XMLHttpRequest | null = null;
   const promise = new Promise((resolve) => {
     if (!API_URL) { resolve({ success: false, error: { message: 'API is not configured.' } }); return; }
@@ -135,6 +135,7 @@ export function createReelWithProgress(data: { video: File; cover?: Blob; captio
     formData.append('video', data.video);
     if (data.cover) formData.append('cover', data.cover, 'cover.jpg');
     if (data.caption) formData.append('caption', data.caption);
+    if (data.category) formData.append('category', data.category);
     if (data.durationSec != null) formData.append('durationSec', String(Math.round(data.durationSec)));
     if (data.trimStartSec != null) formData.append('trimStartSec', String(data.trimStartSec));
     if (data.trimEndSec != null) formData.append('trimEndSec', String(data.trimEndSec));
@@ -142,10 +143,14 @@ export function createReelWithProgress(data: { video: File; cover?: Blob; captio
     if (data.textOverlay && data.textOverlay.trim()) formData.append('textOverlay', data.textOverlay.trim().slice(0, 100));
     if (data.textPosition) formData.append('textPosition', data.textPosition);
     if (data.speed && data.speed !== '1') formData.append('speed', data.speed);
+    if (data.letterbox) formData.append('letterbox', data.letterbox);
+    if (data.flip) formData.append('flip', data.flip);
+    if (data.rotate) formData.append('rotate', data.rotate);
+    if (data.crop) formData.append('crop', data.crop);
     xhr = new XMLHttpRequest();
     xhr.open('POST', `${API_URL}/api/reels`);
     xhr.withCredentials = true;
-    xhr.timeout = 120000;
+    xhr.timeout = 600000;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = () => {
       let data: any = {};

@@ -1012,7 +1012,7 @@ export default function HomePage({
             URL.revokeObjectURL(objectUrl);
             probe.removeAttribute('src');
             probe.load();
-            alert('Could not read this video. Please choose another video.');
+            setPendingReelVideo(file, 0); if (!requireLogin(user, '/reels/new')) return; router.push('/reels/new');
           };
           probe.src = objectUrl;
         }} />

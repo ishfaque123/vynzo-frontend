@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { takePendingReelVideo } from '@/lib/pendingReelVideo';
-import { createReelWithProgress } from '@/lib/api/reelApi';
+import { startPendingReelUpload } from '@/lib/pendingReelUpload';
 import Toast from '@/components/Toast';
 import LimitCompleteCard from '@/components/LimitCompleteCard';
 import { useAuth } from '@/lib/auth/useAuth';
@@ -448,19 +448,14 @@ export default function NewReelPage() {
   }
 
   async function handlePost() {
-    if (!file || posting || trimEnd <= trimStart) return;
-    setPosting(true);
-    setUploadProgress(0);
-
-    const trimChanged = trimStart > 0.05 || trimEnd < videoDuration - 0.05;
-    setPostTrimProcessing(trimChanged);
-    const { promise, abort } = createReelWithProgress(
-      {
+    if (!file || posting || (videoDuration > 0 && trimEnd <= trimStart)) return;
+    const trimChanged = videoDuration > 0 && (trimStart > 0.05 || trimEnd < videoDuration - 0.05);
+    const started = startPendingReelUpload({
         video: file,
         ...(coverBlob ? { cover: coverBlob } : {}),
         caption: caption.trim() || undefined,
         ...(aiCategory ? { category: aiCategory } : {}),
-        durationSec: selectedDuration,
+        ...(videoDuration > 0 ? { durationSec: selectedDuration } : {}),
         ...(trimChanged ? { trimStartSec: trimStart, trimEndSec: trimEnd } : {}),
         ...(effectiveFilter !== 'normal' ? { filter: effectiveFilter } : {}),
         ...(textOverlay.trim() ? { textOverlay: textOverlay.trim().slice(0, 100), textPosition } : {}),
@@ -469,23 +464,9 @@ export default function NewReelPage() {
         ...(flip ? { flip: 'true' } : {}),
         ...(rotation !== 0 ? { rotate: String(rotation) } : {}),
         ...(crop !== 'original' ? { crop } : {}),
-      },
-      setUploadProgress
-    );
-    uploadAbortRef.current = abort;
-    const result = await promise;
-    uploadAbortRef.current = null;
-
-    setPosting(false);
-    setUploadProgress(null);
-    setPostTrimProcessing(false);
-
-    if (result.success) {
-      router.replace('/reels');
-    } else if (result.error?.code !== 'ABORTED') {
-      if (result.error?.code === 'DAILY_LIMIT_REACHED') setLimitCard(true);
-      else setToast({ message: result.error?.message || 'Could not post your reel. Please try again.', type: 'error' });
-    }
+      } as any);
+    if (!started) { setToast({ message: 'Another reel is still uploading. Please wait for it to finish.', type: 'error' }); return; }
+    router.replace('/reels');
   }
 
   function handleCancel() {
@@ -931,7 +912,7 @@ export default function NewReelPage() {
       >
         {previewError && (
           <div className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">
-            Video preview is not supported on this device/browser. HEVC/HDR videos may not play here; MP4 (H.264) is recommended.
+            Preview is not supported for this HEVC/HDR video on this device. You can still post it; Frianzo will convert it for playback.
           </div>
         )}
         {posting && postTrimProcessing && uploadProgress === 100 && (
@@ -958,7 +939,7 @@ export default function NewReelPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-around border-t border-white/10 px-2 pt-3">
+        <div className={"flex items-center justify-around border-t border-white/10 px-2 pt-3 " + (previewError ? "pointer-events-none opacity-40" : "")}>
           <button onClick={() => setEditOpen(true)} className="relative flex w-16 flex-col items-center gap-1.5 text-white">
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 transition active:scale-90 active:bg-white/20">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>

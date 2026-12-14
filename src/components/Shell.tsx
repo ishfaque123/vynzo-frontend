@@ -16,6 +16,7 @@ import PushRegistrar from '@/components/PushRegistrar';
 import ReviewPrompter from '@/components/ReviewPrompter';
 import SuspendedScreen from '@/components/SuspendedScreen';
 import PostingBar from '@/components/PostingBar';
+import ReelUploadBar from '@/components/ReelUploadBar';
 import Avatar from '@/components/Avatar';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 
@@ -545,6 +546,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {/* Background post upload progress (composer hands off and goes
           straight to the feed; this bar is the posting feedback). */}
       <PostingBar />
+      <ReelUploadBar />
 
       {/* Professional side-drawer menu (replaces the old full-page hamburger menu) */}
       <div className={`fixed inset-0 z-40 ${drawerOpen ? '' : 'pointer-events-none'}`} aria-hidden={!drawerOpen}>

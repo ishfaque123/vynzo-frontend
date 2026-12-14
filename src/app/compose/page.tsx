@@ -288,7 +288,7 @@ function ComposeForm() {
       URL.revokeObjectURL(objectUrl);
       probe.removeAttribute('src');
       probe.load();
-      setVideoNotice('Could not read this video. Please choose another video.');
+      setPendingReelVideo(file, 0); router.push('/reels/new');
     };
     probe.src = objectUrl;
   }
