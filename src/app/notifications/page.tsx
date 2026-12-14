@@ -12,6 +12,7 @@ import {
 import NotificationsSkeleton from '@/components/NotificationsSkeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Avatar from '@/components/Avatar';
+import { AdsterraBanner } from '@/components/Adsterra';
 import { useAuth } from '@/lib/auth/useAuth';
 import { saveOfflineNotifications, getOfflineNotifications } from '@/lib/offline/feedCache';
 
@@ -899,12 +900,12 @@ export default function NotificationsPage() {
       </div>
 
       <div className="flex flex-col gap-0.5">
-        {visibleGroups.map((g) => {
+        {visibleGroups.map((g, index) => {
           const ids = g.items.map((x) => x.id);
           const allSelected = ids.every((id) => selectedIds.has(id));
           return (
+            <div key={g.key}>
             <NotificationRow
-              key={g.key}
               g={g}
               href={hrefFor(g.latest, user?.username)}
               selectMode={selectMode}
@@ -914,6 +915,13 @@ export default function NotificationsPage() {
               onSwipeDelete={handleSwipeDelete}
               onTapRead={handleRowTap}
             />
+            {(index + 1) % 10 === 5 && (
+              <div className="my-4 px-2">
+                <p className="mb-1 text-center text-[11px] text-slate-400">Sponsored</p>
+                <AdsterraBanner size="300x250" />
+              </div>
+            )}
+            </div>
           );
         })}
       </div>
