@@ -63,6 +63,20 @@ function reelAuthorOf(r: any): string {
   return r?.userId ?? r?.author?.id ?? r?.id ?? '';
 }
 
+// True only for a hard browser reload of this document (not SPA
+// navigation, not first load). Used by the swap rule: reload is a
+// manual refresh, so the fresh page must replace the snapshot even
+// though scroll restoration marked the user as scrolled.
+function isDocumentReload(): boolean {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (nav) return nav.type === 'reload';
+    return (performance as any).navigation?.type === 1;
+  } catch {
+    return false;
+  }
+}
+
 export default function HomePage({
   initialPosts,
   initialHasMore,
@@ -130,6 +144,11 @@ export default function HomePage({
   // handleManualRefresh, consumed (and cleared) by loadFeed's swap
   // branch and finally block.
   const forceSwapRef = useRef(false);
+  // RELOAD SETTLED-FEED FIX: document-reload swap is one-shot — only
+  // the first successful load after a hard reload may swap over the
+  // restored scroll position; later background loads in the same
+  // document must obey the normal don't-yank rule.
+  const reloadSwapConsumedRef = useRef(false);
   // STALE-FEED FIX (2026-11-28): ids of posts the user created or
   // edited in this session. The merge-out in loadFeed() never drops
   // these: a just-published post may not be on the server's fresh
@@ -318,8 +337,24 @@ export default function HomePage({
       // set, so reload returned the identical deterministic first
       // page. Send the locally stored shown ids; the backend seeds
       // its seen set with them and rotates like signed-in SEEN RULE 2.
-      const guestSeenBefore = loadViewerId === 'guest' ? readGuestSeenPostIds() : [];
-      const result = await fetchFeed(0, 15000, 0, 3, guestSeenBefore);
+      // RELOAD SETTLED-FEED FIX (2026-12-14): the posts already on
+      // screen (SSR first page for guests, localStorage snapshot for
+      // signed-in) were NOT in the exclude set. On the first reload
+      // after the guest-rotation deploy the stored set was still
+      // empty, so the client fetch returned the identical page that
+      // SSR had just painted and the settled feed looked unchanged;
+      // signed-in snapshot posts below the fold likewise had no
+      // recorded view yet. Everything currently shown counts as seen
+      // for this fetch, for guest and signed-in alike.
+      const onScreenIds = [...posts, ...(cachedPosts ?? [])]
+        .map((post: any) => post?.id)
+        .filter((id: any) => typeof id === 'string' && id.length > 0);
+      const guestSeenBefore = loadViewerId === 'guest'
+        ? [...new Set([...readGuestSeenPostIds(), ...onScreenIds])].slice(-200)
+        : [];
+      if (loadViewerId === 'guest' && onScreenIds.length > 0) addGuestSeenPostIds(onScreenIds);
+      const excludeIds = loadViewerId === 'guest' ? guestSeenBefore : [...new Set(onScreenIds)].slice(-200);
+      const result = await fetchFeed(0, 15000, 0, 3, excludeIds);
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
       // under the new one.
@@ -347,8 +382,22 @@ export default function HomePage({
         // swaps in the rotated page; the signed-in return rule above
         // is untouched.
         const guestRotateSwap = loadViewerId === 'guest';
-        if (!keepList && (!userScrolledRef.current || forceSwapRef.current || guestRotateSwap)) {
+        // RELOAD SETTLED-FEED FIX (2026-12-14): a browser reload is a
+        // manual refresh, not an in-app return. Scroll restoration set
+        // userScrolledRef, so a signed-in reload kept the painted
+        // snapshot forever even though the fresh rotated page had
+        // arrived. SPA returns never reach here (feedMemory short-
+        // circuits the init effect), so swapping on a document reload
+        // cannot break the return rule.
+        const documentReloadSwap = !reloadSwapConsumedRef.current && isDocumentReload();
+        if (!keepList && (!userScrolledRef.current || forceSwapRef.current || guestRotateSwap || documentReloadSwap)) {
           didSwap = true;
+          if (documentReloadSwap) reloadSwapConsumedRef.current = true;
+          if (documentReloadSwap && !isManualRefresh) {
+            // Reload means "show me the fresh top", like manual refresh.
+            userScrolledRef.current = false;
+            try { window.scrollTo(0, 0); } catch { /* best-effort */ }
+          }
           setPosts(result.data.posts);
           setHasMore(!!result.data.hasMore);
           setOffset(result.data.posts.length);
