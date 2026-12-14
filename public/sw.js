@@ -1,4 +1,4 @@
-const CACHE_NAME = 'frianzo-shell-v4';
+const CACHE_NAME = 'frianzo-shell-v5';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -50,19 +50,22 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.destination === 'script' || request.destination === 'style' || request.destination === 'font') {
+    // Network-first: cache-first here pinned the Android WebView to a
+    // stale shell (old feed code) long after deploys. Hashed chunks are
+    // immutable, so network-first only costs a revalidation.
     event.respondWith(
-      caches.match(request).then((cached) => {
+      fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
+          );
+        }
+        return response;
+      }).catch(() => caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
-            );
-          }
-          return response;
-        });
-      })
+        throw new Error('offline');
+      }))
     );
   }
 });
