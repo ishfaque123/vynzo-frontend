@@ -20,7 +20,7 @@ import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import StatusBar from '@/components/StatusBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
 import SkeletonFeedTop from '@/components/SkeletonFeedTop';
-import FeedReelCard from '@/components/FeedReelCard';
+import FeedReelsSection, { FeedReelsSectionSkeleton, REELS_SECTION_CHUNK, REELS_SECTION_MIN } from '@/components/FeedReelsSection';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
@@ -104,6 +104,11 @@ export default function HomePage({
   // beyond the loaded set. Set from the first reel page's hasMore and
   // from each pagination fetch; false stops further reel requests.
   const [reelsHasMore, setReelsHasMore] = useState(true);
+  // Reels section skeleton gate: false until the first reels fetch settles
+  // (success or failure). While false the section slot shows the fixed-size
+  // skeleton; once true, fewer than 3 reels hides the section instead of
+  // leaving a skeleton on screen forever.
+  const [reelsSettled, setReelsSettled] = useState(false);
   const loadingReelsRef = useRef(false);
   const [feedLoading, setFeedLoading] = useState(!(initialPosts && initialPosts.length > 0));
   const [feedError, setFeedError] = useState(false);
@@ -310,6 +315,10 @@ export default function HomePage({
       }
       setFeedLoading(false);
       loadInFlightRef.current = false;
+      // No reels fetch is attempted on this offline path, so the reels
+      // section skeleton must retire here instead of spinning forever
+      // over the cached posts (ChatGPT review fix, 2026-12-14).
+      setReelsSettled(true);
       // The load "completed" (offline, showing cache): clear the manual
       // refresh flag so it cannot leak into a later background load, and
       // tell the native spinner the load is done.
@@ -330,6 +339,58 @@ export default function HomePage({
       // the screen for 60s and double the load on a struggling server;
       // scheduleAutoRetry's 3s/8s/15s backoff is the retry path.
       const reelPromise = fetchReelFeed(0).catch(() => ({ success: false, data: { reels: [] } } as any));
+      // Attach the reels handler immediately, not after the posts
+      // await below: if the posts fetch throws, the old placement
+      // never attached it and reelsSettled stayed false forever
+      // (skeleton stuck). Reels still paint in the background.
+      void reelPromise.then((reelPage1: any) => {
+        if (viewerIdRef.current !== loadViewerId) return;
+      const reelPool = new Map<string, any>();
+      for (const page of [reelPage1]) {
+        if (page.success) for (const r of page.data?.reels || []) reelPool.set(r.id, r);
+      }
+      const sortedReels = [...reelPool.values()].sort((a, b) => {
+        const aFriend = a.friendStatus === 'friends' || a.friendStatus === 'following' ? 1 : 0;
+        const bFriend = b.friendStatus === 'friends' || b.friendStatus === 'following' ? 1 : 0;
+        if (aFriend !== bFriend) return bFriend - aFriend;
+        return (b.likeCount || 0) - (a.likeCount || 0);
+      });
+      // REEL AUTHOR DIVERSITY (2026-11-11): the backend diversifies, but
+      // this client sort (friends-first, then likes) re-bunches one
+      // author's reels together — a prolific author with high-like reels
+      // lands back-to-back on page 1. Re-run the same greedy
+      // no-same-author-back-to-back reorder after sorting, so the first
+      // page keeps the friends/likes bias approximately (the greedy picks
+      // the highest-ranked first, just skips same-author consecutively).
+      // Same greedy rule as the posts diversity fix.
+      const diversifiedReels: any[] = [];
+      const remainingReels = [...sortedReels];
+      while (remainingReels.length > 0) {
+        let pickIdx = 0;
+        if (diversifiedReels.length > 0) {
+          const lastAuthor = reelAuthorOf(diversifiedReels[diversifiedReels.length - 1]);
+          pickIdx = remainingReels.findIndex((r: any) => reelAuthorOf(r) !== lastAuthor);
+          if (pickIdx === -1) pickIdx = 0;
+        }
+        diversifiedReels.push(remainingReels[pickIdx]);
+        remainingReels.splice(pickIdx, 1);
+      }
+      if (!keepList) {
+        setReels(diversifiedReels);
+        // The first reel page reports whether more reels exist; a refresh
+        // resets the pagination state along with the reel list.
+        setReelsHasMore(reelPage1?.success ? !!reelPage1.data?.hasMore : true);
+      }
+      }).catch(() => null).finally(() => {
+        // REELS SKELETON FIX (2026-12-14, ChatGPT review): settle in
+        // finally, not only on success. A rejected/failed reels fetch
+        // (or a throw while processing its page) must retire the
+        // section skeleton and hide the section, never leave it
+        // pulsing forever. Identity guard: a stale load must not
+        // settle the skeleton for the account that replaced it; that
+        // account's own load (or its offline path) settles it.
+        if (viewerIdRef.current === loadViewerId) setReelsSettled(true);
+      });
       void fetchContentMix().then((mixRes) => {
         if (viewerIdRef.current !== loadViewerId || keepList) return;
         if (mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
@@ -481,45 +542,6 @@ export default function HomePage({
         setFeedError(true);
         scheduleAutoRetry();
       }
-      void reelPromise.then((reelPage1: any) => {
-        if (viewerIdRef.current !== loadViewerId) return;
-      const reelPool = new Map<string, any>();
-      for (const page of [reelPage1]) {
-        if (page.success) for (const r of page.data.reels || []) reelPool.set(r.id, r);
-      }
-      const sortedReels = [...reelPool.values()].sort((a, b) => {
-        const aFriend = a.friendStatus === 'friends' || a.friendStatus === 'following' ? 1 : 0;
-        const bFriend = b.friendStatus === 'friends' || b.friendStatus === 'following' ? 1 : 0;
-        if (aFriend !== bFriend) return bFriend - aFriend;
-        return (b.likeCount || 0) - (a.likeCount || 0);
-      });
-      // REEL AUTHOR DIVERSITY (2026-11-11): the backend diversifies, but
-      // this client sort (friends-first, then likes) re-bunches one
-      // author's reels together — a prolific author with high-like reels
-      // lands back-to-back on page 1. Re-run the same greedy
-      // no-same-author-back-to-back reorder after sorting, so the first
-      // page keeps the friends/likes bias approximately (the greedy picks
-      // the highest-ranked first, just skips same-author consecutively).
-      // Same greedy rule as the posts diversity fix.
-      const diversifiedReels: any[] = [];
-      const remainingReels = [...sortedReels];
-      while (remainingReels.length > 0) {
-        let pickIdx = 0;
-        if (diversifiedReels.length > 0) {
-          const lastAuthor = reelAuthorOf(diversifiedReels[diversifiedReels.length - 1]);
-          pickIdx = remainingReels.findIndex((r: any) => reelAuthorOf(r) !== lastAuthor);
-          if (pickIdx === -1) pickIdx = 0;
-        }
-        diversifiedReels.push(remainingReels[pickIdx]);
-        remainingReels.splice(pickIdx, 1);
-      }
-      if (!keepList) {
-        setReels(diversifiedReels);
-        // The first reel page reports whether more reels exist; a refresh
-        // resets the pagination state along with the reel list.
-        setReelsHasMore(reelPage1?.success ? !!reelPage1.data?.hasMore : true);
-      }
-      });
     } catch {
       // With keepList the remembered feed is already on screen: a failed
       // background refresh changes nothing and shows no error.
@@ -636,32 +658,65 @@ export default function HomePage({
       // (quietly, keeping the list on screen).
       const y = mem.scrollY;
       if (y > 0) {
-        // Restore exactly, retrying while images/stories/ads grow the
-        // page height and while the router's own scroll-to-top lands.
-        // Any real user gesture cancels the restore immediately.
+        // Restore exactly while the returning feed layout settles.
+        // Images, stories and ads can change the page height well
+        // after the first 1.5s, and reaching y once does not mean the
+        // layout has finished moving. Keep correcting for up to 10s,
+        // but stop after the scroll position and document height have
+        // both stayed stable for 1.5s. Any real user gesture cancels
+        // immediately, so this never fights the user.
         let cancelled = false;
-        const cancel = () => { cancelled = true; };
-        const opts = { passive: true, once: true } as const;
-        window.addEventListener('wheel', cancel, opts);
-        window.addEventListener('touchstart', cancel, opts);
-        window.addEventListener('keydown', cancel, opts);
-        const startedAt = Date.now();
-        const tryRestore = () => {
-          if (cancelled) return;
-          // Only pull down toward the target while the page is still
-          // shorter than it (images/stories growing) or the router
-          // reset to top. If the user/layout already moved past the
-          // target, stop — never fight the user back up.
-          if (window.scrollY < y - 4) window.scrollTo(0, y);
-          if (window.scrollY < y - 4 && Date.now() - startedAt < 1500) {
-            setTimeout(tryRestore, 100);
-          } else {
-            window.removeEventListener('wheel', cancel);
-            window.removeEventListener('touchstart', cancel);
-            window.removeEventListener('keydown', cancel);
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        let raf = 0;
+        const gestureEvents = ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown'] as const;
+        const cleanup = () => {
+          cancelled = true;
+          if (timer) clearTimeout(timer);
+          timer = null;
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+          for (const eventName of gestureEvents) {
+            window.removeEventListener(eventName, cleanup);
           }
         };
-        requestAnimationFrame(tryRestore);
+        const opts = { passive: true, once: true } as const;
+        for (const eventName of gestureEvents) {
+          window.addEventListener(eventName, cleanup, opts);
+        }
+        const startedAt = Date.now();
+        let stableSince: number | null = null;
+        let lastHeight = -1;
+        const tryRestore = () => {
+          if (cancelled) return;
+          const now = Date.now();
+          const height = document.documentElement.scrollHeight;
+          const heightChanged = height !== lastHeight;
+          lastHeight = height;
+
+          // Exact position, both directions: the router/browser may
+          // land above OR below the remembered offset while the page
+          // grows or shrinks. A 1px tolerance only absorbs sub-pixel
+          // scroll reporting; it does not leave a visible offset.
+          if (Math.abs(window.scrollY - y) > 1) {
+            window.scrollTo(0, y);
+            stableSince = null;
+          } else if (heightChanged) {
+            // Content below the viewport is still settling even when
+            // the current offset is already exact.
+            stableSince = null;
+          } else if (stableSince === null) {
+            stableSince = now;
+          }
+
+          const layoutSettled = stableSince !== null && now - stableSince >= 1500;
+          if (layoutSettled || now - startedAt >= 10000) {
+            cleanup();
+            return;
+          }
+          timer = setTimeout(tryRestore, 100);
+        };
+        raf = requestAnimationFrame(tryRestore);
+        return cleanup;
       }
       // No refetch on return, however old the memory is: new posts
       // only on the user's own refresh (2026-12-13).
@@ -707,18 +762,42 @@ export default function HomePage({
         userScrolledRef.current = true;
       }
       if (feedMemory && feedMemory.userId === viewerIdRef.current) {
+        // Inside the ignore window (manual refresh animation, or a
+        // card tap that just captured the exact position before
+        // navigating to a reel) scroll events are the router/
+        // animation, not the user reading — never let them overwrite
+        // the memory. The old abrupt-reset guard required the window
+        // to have EXPIRED, so a nav reset to 0 inside the window
+        // erased the position.
+        if (Date.now() <= ignoreScrollUntilRef.current) return;
         const y = window.scrollY;
         // Navigating away makes the router scroll the new page to the
         // top while this listener is still attached; that abrupt jump
         // to 0 must not erase the remembered feed position. A real
         // scroll back to the top passes through small values first,
         // and a manual refresh zeroes the memory explicitly.
-        const abruptNavReset = y === 0 && feedMemory.scrollY > 200 && Date.now() > ignoreScrollUntilRef.current;
+        const abruptNavReset = y === 0 && feedMemory.scrollY > 200;
         if (!abruptNavReset) feedMemory.scrollY = y;
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // Exact capture at tap time (Reels section card / See all opening
+    // the viewer): store this scrollY and ignore the router's
+    // scroll-to-top events that follow, so Back restores the exact
+    // position even when it was shallow (<=200, where the
+    // abrupt-reset guard above never applied).
+    const onSaveScroll = (e: Event) => {
+      const y = (e as CustomEvent<{ scrollY?: number }>).detail?.scrollY;
+      if (typeof y !== 'number' || !feedMemory) return;
+      if (feedMemory.userId !== viewerIdRef.current) return;
+      feedMemory.scrollY = y;
+      ignoreScrollUntilRef.current = Date.now() + 1000;
+    };
+    window.addEventListener('frianzo:feed-save-scroll', onSaveScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('frianzo:feed-save-scroll', onSaveScroll);
+    };
   }, []);
 
   // Keep the navigation memory in sync with what is on screen, so a
@@ -878,7 +957,13 @@ export default function HomePage({
     loadingReelsRef.current = true;
     try {
       const result = await fetchReelFeed(0, 'foryou', 30000, excludeIds);
-      if (!result.success) return;
+      if (!result.success) {
+        // A failed pagination fetch must not leave a section skeleton
+        // waiting forever: stop asking (a manual refresh resets this
+        // from the first page) so a short chunk hides instead.
+        setReelsHasMore(false);
+        return;
+      }
       const incoming = (result.data?.reels || []).filter((r: any) => r && typeof r.id === 'string');
       setReels((prev: any[]) => {
         const existingIds = new Set(prev.map((r: any) => r.id));
@@ -903,6 +988,9 @@ export default function HomePage({
       // Exclude mode reports hasMore = paged.length < total. No new reels
       // (or hasMore false) means the backend is exhausted — stop asking.
       if (!incoming.length || !result.data?.hasMore) setReelsHasMore(false);
+    } catch {
+      // Same skeleton rule as the failure branch above.
+      setReelsHasMore(false);
     } finally {
       loadingReelsRef.current = false;
     }
@@ -910,11 +998,13 @@ export default function HomePage({
 
   useEffect(() => {
     if (reels.length === 0 || !reelsHasMore) return;
-    // Reel slots rendered = floor(posts / reelEvery); the highest rendered
-    // reel index is slots - 1. Fetch when it is within 2 of the end.
-    const slots = Math.floor(posts.length / Math.max(1, reelEvery));
-    if (slots >= reels.length - 2) void loadMoreReels();
-  }, [posts.length, reels.length, reelEvery, reelsHasMore]);
+    // Reels sections rendered: one after the 4th post, then at most one
+    // per 10 posts. Each section consumes up to REELS_SECTION_CHUNK reels;
+    // fetch the next page when the rendered sections are within 2 reels
+    // of the end of the loaded set.
+    const sections = posts.length >= 4 ? 1 + Math.floor((posts.length - 4) / 10) : 0;
+    if (sections > 0 && sections * REELS_SECTION_CHUNK >= reels.length - 2) void loadMoreReels();
+  }, [posts.length, reels.length, reelsHasMore]);
 
   function handleReactionChange(postId: string, reaction: string | null, count: number) {
     setPosts((prev) => {
@@ -1013,10 +1103,16 @@ export default function HomePage({
   // page is fresher than any stored snapshot. Any snapshot problem reads
   // as "no snapshot" (readFeedSnapshot never throws) and startup
   // continues with the normal network load, exactly as before.
-  if (snapshotUserId !== viewerId && !(initialPosts && initialPosts.length > 0)) {
+  // EXACT-RETURN FIX (2026-12-14): navigation memory must paint even
+  // when SSR initialPosts exist. Guest returns carry a fresh SSR first
+  // page; skipping the memory paint for it replaced the remembered
+  // deep list with that first page, so the page was too short and the
+  // exact scroll position could never restore. The stored snapshot
+  // still yields to SSR on a cold open (no memory then).
+  if (snapshotUserId !== viewerId) {
     setSnapshotUserId(viewerId);
     const mem = feedMemory && feedMemory.userId === viewerId && feedMemory.posts.length ? feedMemory : null;
-    const snap = mem ? null : readFeedSnapshot(viewerId);
+    const snap = mem || (initialPosts && initialPosts.length > 0) ? null : readFeedSnapshot(viewerId);
     if (mem) {
       // Navigation memory is newer than the stored snapshot (it holds
       // the exact list, pagination and scroll the user left): paint it.
@@ -1024,6 +1120,7 @@ export default function HomePage({
       userScrolledRef.current = mem.scrollY > 8;
       setPosts(mem.posts);
       setReels(mem.reels);
+      setReelsSettled(true);
       setReelEvery(mem.reelEvery);
       setReelsHasMore(mem.reelsHasMore);
       setHasMore(mem.hasMore);
@@ -1067,6 +1164,25 @@ export default function HomePage({
       </div>
     </div>
   );
+
+  // Facebook-style Reels section placement (owner pick 2026-12-14): the
+  // first section sits after the 4th post, then at most one section per
+  // 10 posts. Each section shows the next chunk of reels (never a repeat
+  // of an earlier section). While the first reels fetch is in flight the
+  // first slot reserves the exact section height with a skeleton; a chunk
+  // with fewer than 3 reels hides the section (a later chunk still waiting
+  // on pagination keeps the skeleton until its reels arrive or run out).
+  function renderReelsSection(index: number) {
+    const postNo = index + 1;
+    const sectionIndex = postNo === 4 ? 0 : postNo > 4 && (postNo - 4) % 10 === 0 ? (postNo - 4) / 10 : -1;
+    if (sectionIndex < 0) return null;
+    const chunk = reels.slice(sectionIndex * REELS_SECTION_CHUNK, (sectionIndex + 1) * REELS_SECTION_CHUNK);
+    if (chunk.length >= REELS_SECTION_MIN) {
+      return <FeedReelsSection key={`reels-section-${sectionIndex}`} reels={chunk} />;
+    }
+    const waiting = (sectionIndex === 0 && !reelsSettled) || (reels.length > 0 && reelsHasMore);
+    return waiting ? <FeedReelsSectionSkeleton key={`reels-section-${sectionIndex}`} /> : null;
+  }
 
   const openPost = posts.find((p) => p.id === openComments);
 
@@ -1173,7 +1289,7 @@ export default function HomePage({
                   onAddComment={handleAddComment} onCommentsChanged={loadComments}
                   onUpdated={handlePostUpdated} onDeleted={handlePostDeleted} offline={feedOffline} />
                 {(index + 1) % 5 === 0 && <div className="my-4 px-4"><p className="mb-1 text-center text-[11px] text-slate-400">Sponsored</p><AdsterraBanner size="300x250" /></div>}
-                {(index + 1) % reelEvery === 0 && reels.length > 0 && <div className="my-4 px-4"><FeedReelCard reel={reels[Math.floor(index / reelEvery) % reels.length]} currentUser={user} /></div>}
+                {renderReelsSection(index)}
               </div>
             ))}
           </div>
