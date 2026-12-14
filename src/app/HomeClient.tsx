@@ -144,11 +144,17 @@ export default function HomePage({
   // handleManualRefresh, consumed (and cleared) by loadFeed's swap
   // branch and finally block.
   const forceSwapRef = useRef(false);
-  // RELOAD SETTLED-FEED FIX: document-reload swap is one-shot — only
-  // the first successful load after a hard reload may swap over the
-  // restored scroll position; later background loads in the same
-  // document must obey the normal don't-yank rule.
-  const reloadSwapConsumedRef = useRef(false);
+  // RELOAD SETTLED-FEED FIX + APP COLD-OPEN FIX (2026-12-14): the
+  // first successful load of a document may swap over the painted
+  // snapshot / restored scroll position. That covers a hard browser
+  // reload AND an app cold open (navigation type 'navigate', where
+  // the snapshot repainted and scroll restoration marked the user as
+  // scrolled, so the fresh rotated page never replaced it). One-shot:
+  // later background loads in the same document obey the normal
+  // don't-yank rule. SPA returns never reach loadFeed (feedMemory
+  // short-circuits the init effect, the online handler returns early
+  // on a remembered list), so the return rule is untouched.
+  const initialSwapConsumedRef = useRef(false);
   // STALE-FEED FIX (2026-11-28): ids of posts the user created or
   // edited in this session. The merge-out in loadFeed() never drops
   // these: a just-published post may not be on the server's fresh
@@ -349,11 +355,18 @@ export default function HomePage({
       const onScreenIds = [...posts, ...(cachedPosts ?? [])]
         .map((post: any) => post?.id)
         .filter((id: any) => typeof id === 'string' && id.length > 0);
+      // APP PULL-REFRESH ROTATION FIX (2026-12-14): keep the TOP
+      // on-screen ids first in the 200 cap. The old slice(-200) over
+      // [...posts, ...cachedPosts] dropped exactly the top page after
+      // deep scrolling (loadMore accumulates the full list), so a
+      // pull-to-refresh could return the same top posts it was meant
+      // to rotate past. Guest: on-screen top first, stored seen fills
+      // the rest of the cap.
       const guestSeenBefore = loadViewerId === 'guest'
-        ? [...new Set([...readGuestSeenPostIds(), ...onScreenIds])].slice(-200)
+        ? [...new Set([...onScreenIds, ...readGuestSeenPostIds()])].slice(0, 200)
         : [];
       if (loadViewerId === 'guest' && onScreenIds.length > 0) addGuestSeenPostIds(onScreenIds);
-      const excludeIds = loadViewerId === 'guest' ? guestSeenBefore : [...new Set(onScreenIds)].slice(-200);
+      const excludeIds = loadViewerId === 'guest' ? guestSeenBefore : [...new Set(onScreenIds)].slice(0, 200);
       const result = await fetchFeed(0, 15000, 0, 3, excludeIds);
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
@@ -382,19 +395,21 @@ export default function HomePage({
         // swaps in the rotated page; the signed-in return rule above
         // is untouched.
         const guestRotateSwap = loadViewerId === 'guest';
-        // RELOAD SETTLED-FEED FIX (2026-12-14): a browser reload is a
-        // manual refresh, not an in-app return. Scroll restoration set
-        // userScrolledRef, so a signed-in reload kept the painted
-        // snapshot forever even though the fresh rotated page had
-        // arrived. SPA returns never reach here (feedMemory short-
-        // circuits the init effect), so swapping on a document reload
-        // cannot break the return rule.
-        const documentReloadSwap = !reloadSwapConsumedRef.current && isDocumentReload();
-        if (!keepList && (!userScrolledRef.current || forceSwapRef.current || guestRotateSwap || documentReloadSwap)) {
+        // RELOAD SETTLED-FEED FIX + APP COLD-OPEN FIX (2026-12-14):
+        // a browser reload and an app cold open are both "show me the
+        // fresh top", not an in-app return. Scroll restoration set
+        // userScrolledRef, so the painted snapshot stayed forever even
+        // though the fresh rotated page had arrived. The first
+        // successful load of this document therefore always swaps
+        // (one-shot); SPA returns never reach here (feedMemory short-
+        // circuits the init effect), so the return rule cannot break.
+        const initialLoadSwap = !initialSwapConsumedRef.current;
+        if (!keepList && (!userScrolledRef.current || forceSwapRef.current || guestRotateSwap || initialLoadSwap)) {
           didSwap = true;
-          if (documentReloadSwap) reloadSwapConsumedRef.current = true;
-          if (documentReloadSwap && !isManualRefresh) {
-            // Reload means "show me the fresh top", like manual refresh.
+          if (initialLoadSwap) initialSwapConsumedRef.current = true;
+          if (initialLoadSwap && !isManualRefresh && (isDocumentReload() || userScrolledRef.current)) {
+            // Fresh top, like manual refresh: drop the restored
+            // scroll position that belonged to the snapshot page.
             userScrolledRef.current = false;
             try { window.scrollTo(0, 0); } catch { /* best-effort */ }
           }
@@ -724,7 +739,17 @@ export default function HomePage({
   }, [posts, reels, reelEvery, reelsHasMore, offset, hasMore, viewerId]);
 
   async function handleManualRefresh() {
-    if (refreshing || feedOffline) return;
+    if (refreshing) return;
+    // APP PULL-REFRESH FIX (2026-12-14): a stuck feedOffline flag
+    // silently swallowed every pull-to-refresh (native spinner then
+    // waited for its 60s backstop) even after the connection came
+    // back. Only a genuinely offline device blocks the refresh, and
+    // even then the native spinner is told the load is done.
+    if (feedOffline && !navigator.onLine) {
+      notifyRefreshDone();
+      return;
+    }
+    if (feedOffline) setFeedOffline(false);
     // A manual refresh is an explicit "show me fresh": allow the swap
     // again and ignore the scroll-to-top animation's scroll events.
     // forceSwapRef makes the swap win even if the user scrolls while
