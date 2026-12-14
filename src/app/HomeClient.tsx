@@ -293,19 +293,31 @@ export default function HomePage({
     }
 
     try {
-      const [result, reelPage1, mixRes] = await Promise.all([
-        fetchFeed(0), fetchReelFeed(0), fetchContentMix().catch(() => null),
-      ]);
+      // SIGNED-FEED SLOW FIX (2026-12-14): posts must paint as soon as
+      // the posts request answers. The old Promise.all also waited for
+      // the reels page (measured 7-10s guest, slower signed-in) and the
+      // content-mix call, so a healthy 2-3s posts response still left
+      // the owner on the skeleton / "Connection is slow" screen.
+      // Reels and mix now update in the background when they arrive.
+      // First page also gets a 15s timeout with NO immediate abort
+      // retry: the old 30s + instant retry meant one load could hold
+      // the screen for 60s and double the load on a struggling server;
+      // scheduleAutoRetry's 3s/8s/15s backoff is the retry path.
+      const reelPromise = fetchReelFeed(0).catch(() => ({ success: false, data: { reels: [] } } as any));
+      void fetchContentMix().then((mixRes) => {
+        if (viewerIdRef.current !== loadViewerId || keepList) return;
+        if (mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
+          const r = mixRes.data.reelRatio;
+          // User-ordered 2026-10-17: MORE reels in feed.
+          // Heavy reel watcher -> reel after every post; even low -> every 3.
+          setReelEvery(r >= 0.6 ? 1 : r >= 0.3 ? 2 : 3);
+        }
+      }).catch(() => null);
+      const result = await fetchFeed(0, 15000, 0);
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
       // under the new one.
       if (viewerIdRef.current !== loadViewerId) return;
-      if (!keepList && mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
-        const r = mixRes.data.reelRatio;
-        // User-ordered 2026-10-17: MORE reels in feed.
-        // Heavy reel watcher -> reel after every post; even low -> every 3.
-        setReelEvery(r >= 0.6 ? 1 : r >= 0.3 ? 2 : 3);
-      }
       if (result.success) {
         autoRetryCountRef.current = 0;
         setAutoRetrying(false);
@@ -378,6 +390,8 @@ export default function HomePage({
         setFeedError(true);
         scheduleAutoRetry();
       }
+      void reelPromise.then((reelPage1: any) => {
+        if (viewerIdRef.current !== loadViewerId) return;
       const reelPool = new Map<string, any>();
       for (const page of [reelPage1]) {
         if (page.success) for (const r of page.data.reels || []) reelPool.set(r.id, r);
@@ -414,6 +428,7 @@ export default function HomePage({
         // resets the pagination state along with the reel list.
         setReelsHasMore(reelPage1?.success ? !!reelPage1.data?.hasMore : true);
       }
+      });
     } catch {
       // With keepList the remembered feed is already on screen: a failed
       // background refresh changes nothing and shows no error.
