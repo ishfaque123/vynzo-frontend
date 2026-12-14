@@ -24,6 +24,7 @@ import FeedReelCard from '@/components/FeedReelCard';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
+import { readGuestSeenPostIds, addGuestSeenPostIds, resetGuestSeenPostIds } from '@/lib/guestSeen';
 
 // NAVIGATION MEMORY (2026-11-19, return rule tightened 2026-12-13):
 // the home feed keeps its loaded state in module scope, so leaving for
@@ -313,7 +314,12 @@ export default function HomePage({
           setReelEvery(r >= 0.6 ? 1 : r >= 0.3 ? 2 : 3);
         }
       }).catch(() => null);
-      const result = await fetchFeed(0, 15000, 0);
+      // GUEST SEEN ROTATION (2026-12-14): a guest has no server seen
+      // set, so reload returned the identical deterministic first
+      // page. Send the locally stored shown ids; the backend seeds
+      // its seen set with them and rotates like signed-in SEEN RULE 2.
+      const guestSeenBefore = loadViewerId === 'guest' ? readGuestSeenPostIds() : [];
+      const result = await fetchFeed(0, 15000, 0, 3, guestSeenBefore);
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
       // under the new one.
@@ -334,7 +340,14 @@ export default function HomePage({
         // cleared here and again in the finally block, so it can never
         // leak into a later background load.
         let didSwap = false;
-        if (!keepList && (!userScrolledRef.current || forceSwapRef.current)) {
+        // GUEST RELOAD ROTATION (2026-12-14): on a browser reload the
+        // restored scroll position sets userScrolledRef, which blocked
+        // this swap and left the painted snapshot (same posts) on
+        // screen forever. A guest first load / manual refresh always
+        // swaps in the rotated page; the signed-in return rule above
+        // is untouched.
+        const guestRotateSwap = loadViewerId === 'guest';
+        if (!keepList && (!userScrolledRef.current || forceSwapRef.current || guestRotateSwap)) {
           didSwap = true;
           setPosts(result.data.posts);
           setHasMore(!!result.data.hasMore);
@@ -378,6 +391,20 @@ export default function HomePage({
           return kept;
         });
         setFeedOffline(false);
+        // GUEST SEEN ROTATION: remember what the guest was just shown
+        // so the next reload/refresh rotates past it. If every post
+        // came back already-seen, the corpus is exhausted and the
+        // backend used its never-empty fallback — restart the
+        // rotation from this page instead of repeating it forever.
+        if (loadViewerId === 'guest' && freshPosts.length > 0) {
+          const freshIds = freshPosts.map((p: any) => p.id).filter(Boolean);
+          const seenBefore = new Set(guestSeenBefore);
+          if (guestSeenBefore.length > 0 && freshIds.every((id: string) => seenBefore.has(id))) {
+            resetGuestSeenPostIds(freshIds);
+          } else {
+            addGuestSeenPostIds(freshIds);
+          }
+        }
         // Only persist the fresh page when it actually reached the
         // screen (swap/manual refresh). Persisting a background page
         // would make the next open show new posts the user never
@@ -717,6 +744,10 @@ export default function HomePage({
     try {
       const result = await fetchFeed(offset);
       if (result.success) {
+        // GUEST SEEN ROTATION: scrolled-to posts count as shown too.
+        if (viewerId === 'guest') {
+          addGuestSeenPostIds((result.data.posts || []).map((p: any) => p.id).filter(Boolean));
+        }
         setPosts((prev) => {
           const existingIds = new Set(prev.map((p) => p.id));
           const fresh = result.data.posts.filter((p: any) => !existingIds.has(p.id));
@@ -1045,9 +1076,15 @@ export default function HomePage({
         </div>
       ) : posts.length > 0 ? (
         <>
-          {feedError && (
+          {/* SLOW-BANNER FIX (2026-12-14): posts are already on screen
+              here, so a failed/slow background refresh must not put a
+              red "Connection is slow" banner over a working feed.
+              Auto-retry keeps running silently behind the posts; the
+              error + Retry UI below only shows when there are no
+              posts at all. */}
+          {feedError && !autoRetrying && autoRetryCountRef.current >= 3 && (
             <div className="mx-4 mb-3 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5">
-              <p className="text-sm text-red-600">{autoRetrying ? 'Connection is slow, retrying…' : 'Could not refresh posts. Showing saved posts.'}</p>
+              <p className="text-sm text-red-600">Could not refresh posts. Showing saved posts.</p>
               <button onClick={() => { autoRetryCountRef.current = 0; void loadFeed(); }} className="shrink-0 rounded-full bg-slate-900 px-4 py-1.5 text-sm font-medium text-white">Retry</button>
             </div>
           )}

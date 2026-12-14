@@ -51,22 +51,26 @@ export async function fetchContentMix(timeoutMs = 30000) {
   }
 }
 
-export async function fetchFeed(offset = 0, timeoutMs = 30000, retries = 1, rateLimitRetries = 3) {
+export async function fetchFeed(offset = 0, timeoutMs = 30000, retries = 1, rateLimitRetries = 3, excludeIds: string[] = []) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_URL}/api/posts?offset=${offset}`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    // GUEST SEEN ROTATION (2026-12-14): guests send their locally
+    // stored shown-post ids so the backend can rotate the first page
+    // on reload/refresh, like SEEN RULE 2 does for signed-in viewers.
+    const exclude = excludeIds.length ? `&exclude=${encodeURIComponent(excludeIds.join(','))}` : '';
+    const res = await fetch(`${API_URL}/api/posts?offset=${offset}${exclude}`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
     // Auto-retry on 429 (rate limit) with backoff: 3s, 7s, 15s
     if (res.status === 429 && rateLimitRetries > 0) {
       const delay = RETRY_DELAYS[3 - rateLimitRetries] || 15000;
       await sleep(delay);
-      return fetchFeed(offset, timeoutMs, retries, rateLimitRetries - 1);
+      return fetchFeed(offset, timeoutMs, retries, rateLimitRetries - 1, excludeIds);
     }
     return readJson(res);
   } catch (err: any) {
     // Retry once on timeout/abort (common on slow mobile data)
     if (retries > 0 && (err?.name === 'AbortError' || err?.message?.includes('abort'))) {
-      return fetchFeed(offset, timeoutMs, retries - 1);
+      return fetchFeed(offset, timeoutMs, retries - 1, rateLimitRetries, excludeIds);
     }
     throw err;
   } finally {
