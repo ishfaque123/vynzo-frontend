@@ -457,10 +457,30 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
     <div ref={cardRef} className="w-full overflow-hidden border-b-[8px] border-slate-100 bg-white" onContextMenu={(e) => e.preventDefault()}>
       <div className="flex items-start justify-between p-3 pb-2">
         {post.originalPost ? (
-          <div className="flex min-w-0 flex-1 items-center gap-1 text-xs text-slate-500">
-            <RepostIcon />
-            <Link href={`/u/${post.author.username}`} className="max-w-[45%] truncate font-semibold text-slate-900">{post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
-            <span className="shrink-0 whitespace-nowrap">reposted · {timeAgo(post.createdAt)}</span>
+          // Repost header (owner report 2026-12-15): the sharer gets the
+          // same professional header as a normal post — profile photo,
+          // name and verified badge — with "reposted · time" as the
+          // small grey sub-line, Facebook-style. The old header was a
+          // tiny text-only line with NO avatar, so who shared the post
+          // was easy to miss even though the DTO already carries
+          // author.profilePictureUrl. Avatar falls back to a letter
+          // circle when the sharer has no photo.
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Link href={`/u/${post.author.username}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+              <Avatar url={post.author.profilePictureUrl} name={post.author.displayName} />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Link href={`/u/${post.author.username}`} title={post.author.displayName}
+                  className="min-w-0 truncate text-[15px] font-semibold text-slate-900"
+                >
+                  {post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
+              </div>
+              <span className="flex items-center gap-1 text-xs text-slate-500">
+                <RepostIcon />
+                <span className="whitespace-nowrap">reposted · {timeAgo(post.createdAt)}</span>
+              </span>
+            </div>
           </div>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -530,7 +550,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
       </div>
 
       {post.originalPost && (
-        <div className="mx-3 mb-2 rounded-lg border p-3">
+        <div className="mx-3 mb-2 overflow-hidden rounded-xl border p-3">
           <div className="flex min-w-0 items-center gap-1.5">
             <Link href={`/u/${post.originalPost.author.username}`}>
               <Avatar url={post.originalPost.author.profilePictureUrl} name={post.originalPost.author.displayName} />
