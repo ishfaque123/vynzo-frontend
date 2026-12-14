@@ -17,6 +17,47 @@ async function readJson(res: Response) {
   }
 }
 
+// A network-level failure (slow/dead connection, server restarting)
+// makes fetch throw a TypeError like "Failed to fetch" — that raw
+// browser text must never reach the user (owner screenshot
+// 2026-12-15). Callers show this short message instead.
+export const STRIKE_NETWORK_ERROR_MESSAGE = 'Internet is slow. Please try again.';
+
+export function isStrikeNetworkError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  return /failed to fetch|network|load failed/i.test(message);
+}
+
+// Friendly message for a thrown error: network failures get the
+// short internet message, anything else keeps its own message with
+// a plain fallback. Never returns "Failed to fetch".
+export function strikeThrownErrorMessage(error: unknown, fallback: string): string {
+  if (isStrikeNetworkError(error)) return STRIKE_NETWORK_ERROR_MESSAGE;
+  const message = error instanceof Error ? error.message : '';
+  return message && !/failed to fetch/i.test(message) ? message : fallback;
+}
+
+// One automatic retry after a short wait, ONLY when the request
+// never got a response (network throw). HTTP error responses are
+// returned as-is and never retried. Safe for the claim POSTs: the
+// server claim is idempotent per day/week, so if the first attempt
+// actually landed but its response was lost, the retry comes back
+// STRIKE_ALREADY_CLAIMED / TASK_ALREADY_CLAIMED instead of paying
+// twice, and the page refreshes to the claimed state.
+export async function retryOnceOnNetworkError<T>(
+  attempt: () => Promise<T>,
+  delayMs = 2000,
+): Promise<T> {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!isStrikeNetworkError(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+    return attempt();
+  }
+}
+
 export interface StrikeDay {
   day: number;
   coins: number;
@@ -43,8 +84,10 @@ export interface StrikeStatus {
 }
 
 export async function fetchStrikeStatus(): Promise<any> {
-  const res = await fetch(`${API_URL}/api/strike/status`, { credentials: 'include', cache: 'no-store' });
-  return readJson(res);
+  return retryOnceOnNetworkError(async () => {
+    const res = await fetch(`${API_URL}/api/strike/status`, { credentials: 'include', cache: 'no-store' });
+    return readJson(res);
+  });
 }
 
 export async function fetchCoinBalance(): Promise<any> {
@@ -53,12 +96,14 @@ export async function fetchCoinBalance(): Promise<any> {
 }
 
 export async function claimStrike(): Promise<any> {
-  const res = await fetch(`${API_URL}/api/strike/claim`, {
-    method: 'POST',
-    credentials: 'include',
-    cache: 'no-store',
+  return retryOnceOnNetworkError(async () => {
+    const res = await fetch(`${API_URL}/api/strike/claim`, {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    return readJson(res);
   });
-  return readJson(res);
 }
 
 // Spend Coins on a Boost. The boost starts immediately (approved, no
@@ -118,8 +163,13 @@ export function strikeErrorMessage(result: any): string {
       return 'Only public posts can be boosted.';
     case 'REPOST_NOT_BOOSTABLE':
       return 'Reposts cannot be boosted — boost the original post instead.';
-    default:
-      return result?.error?.message || 'Something went wrong. Please try again.';
+    default: {
+      const message = result?.error?.message;
+      if (typeof message === 'string' && /failed to fetch/i.test(message)) {
+        return STRIKE_NETWORK_ERROR_MESSAGE;
+      }
+      return message || 'Something went wrong. Please try again.';
+    }
   }
 }
 
@@ -145,15 +195,19 @@ export interface WeeklyTasksStatus {
 }
 
 export async function fetchWeeklyTasks(): Promise<any> {
-  const res = await fetch(`${API_URL}/api/strike/tasks`, { credentials: 'include', cache: 'no-store' });
-  return readJson(res);
+  return retryOnceOnNetworkError(async () => {
+    const res = await fetch(`${API_URL}/api/strike/tasks`, { credentials: 'include', cache: 'no-store' });
+    return readJson(res);
+  });
 }
 
 export async function claimWeeklyTask(key: string): Promise<any> {
-  const res = await fetch(`${API_URL}/api/strike/tasks/${encodeURIComponent(key)}/claim`, {
-    method: 'POST',
-    credentials: 'include',
-    cache: 'no-store',
+  return retryOnceOnNetworkError(async () => {
+    const res = await fetch(`${API_URL}/api/strike/tasks/${encodeURIComponent(key)}/claim`, {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    return readJson(res);
   });
-  return readJson(res);
 }

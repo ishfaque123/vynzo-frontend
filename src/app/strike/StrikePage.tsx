@@ -12,6 +12,7 @@ import {
   claimWeeklyTask,
   notifyCoinsChanged,
   strikeErrorMessage,
+  strikeThrownErrorMessage,
   type StrikeStatus,
   type WeeklyTasksStatus,
 } from '@/lib/api/strikeApi';
@@ -195,7 +196,7 @@ export default function StrikePage() {
         setError(strikeErrorMessage(r));
       }
     } catch (e: any) {
-      setError(e?.message || 'Could not load your Strike. Please try again.');
+      setError(strikeThrownErrorMessage(e, 'Could not load your Strike. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -241,11 +242,27 @@ export default function StrikePage() {
         setStatus(r.data);
         setJustEarned(typeof r.data.coinsEarned === 'number' ? r.data.coinsEarned : status.coinsForToday);
         notifyCoinsChanged();
+      } else if (r?.error?.code === 'STRIKE_ALREADY_CLAIMED') {
+        // The claim already landed (for example the first attempt
+        // succeeded but its response was lost on a slow connection
+        // and the automatic retry met the idempotent server claim).
+        // Refresh to the claimed state instead of showing an error.
+        try {
+          const fresh = await fetchStrikeStatus();
+          if (fresh.success && fresh.data) {
+            setStatus(fresh.data);
+            notifyCoinsChanged();
+          } else {
+            setError(strikeErrorMessage(r));
+          }
+        } catch {
+          setError(strikeErrorMessage(r));
+        }
       } else {
         setError(strikeErrorMessage(r));
       }
     } catch (e: any) {
-      setError(e?.message || 'Could not claim. Please try again.');
+      setError(strikeThrownErrorMessage(e, 'Could not claim. Please try again.'));
     } finally {
       setClaiming(false);
     }
@@ -266,12 +283,17 @@ export default function StrikePage() {
         setWeekly(r.data);
         setStatus((prev) => (prev ? { ...prev, coinBalance: r.data.coinBalance } : prev));
         notifyCoinsChanged();
+      } else if (r?.error?.code === 'TASK_ALREADY_CLAIMED') {
+        // Same lost-response case as the daily claim: the task claim
+        // already landed, so refresh instead of showing an error.
+        void loadWeekly();
+        notifyCoinsChanged();
       } else {
         setTaskError(strikeErrorMessage(r));
         void loadWeekly();
       }
     } catch (e: any) {
-      setTaskError(e?.message || 'Could not claim. Please try again.');
+      setTaskError(strikeThrownErrorMessage(e, 'Could not claim. Please try again.'));
     } finally {
       setClaimingTask(null);
     }
