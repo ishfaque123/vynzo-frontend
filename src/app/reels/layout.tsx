@@ -12,5 +12,13 @@ export const metadata: Metadata = {
 };
 
 export default function ReelsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // Warm the API connection while the reels shell paints, so the first
+  // feed request skips DNS/TCP/TLS setup (measured ~0.15-0.2s).
+  const apiOrigin = process.env.NEXT_PUBLIC_API_URL;
+  return (
+    <>
+      {apiOrigin ? <link rel="preconnect" href={apiOrigin} crossOrigin="use-credentials" /> : null}
+      {children}
+    </>
+  );
 }

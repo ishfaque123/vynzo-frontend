@@ -180,7 +180,6 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(true);
-  const [posterUrl, setPosterUrl] = useState<string | undefined>(undefined);
   const dataSaver = useDataSaver();
   const manualPlayRef = useRef(false);
   const [progress, setProgress] = useState(0);
@@ -228,20 +227,12 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   const captionLong = (reel.caption?.length || 0) > CAPTION_LIMIT;
   const captionShown = !captionLong || captionExpanded ? reel.caption : `${reel.caption!.slice(0, CAPTION_LIMIT)}...`;
 
-  // Poster gating: only apply the poster after the thumbnail image has
-  // fully downloaded, so it never paints progressively (a top-to-bottom
-  // reveal) on slow connections. Until then the slide stays plain black.
-  useEffect(() => {
-    setPosterUrl(undefined);
-    const url = reel.thumbnailUrl;
-    if (!url) return;
-    let cancelled = false;
-    const img = new Image();
-    img.onload = () => { if (!cancelled) setPosterUrl(url); };
-    img.src = url;
-    if (img.complete && img.naturalWidth > 0) setPosterUrl(url);
-    return () => { cancelled = true; img.onload = null; };
-  }, [reel.thumbnailUrl]);
+  // First-load speed (2026-12-14): poster applies immediately in render
+  // for the active/next slides only. The old gating waited for the full
+  // thumbnail download (plain black until then) and every mounted slide
+  // (10) downloaded its thumbnail at once, competing with the first
+  // video. A progressively painting real photo beats a black screen.
+  const posterUrl = (active || preload || preloadMeta) ? (reel.thumbnailUrl || undefined) : undefined;
   function revealControls() { setShowControls(true); if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); controlsTimerRef.current = setTimeout(() => setShowControls(false), 2500); }
   // Error-code-2 fix: adaptive stall timeout + cache-busting retry.
   // A slow link (e.g. ~2 K/s) must not be declared dead after a fixed 12s:
@@ -269,7 +260,11 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   }
   // Retry with a fresh (cache-busted) URL so a stale failed fetch is not
   // repeated verbatim. Never retries the exact same URL.
+  const mountedRef = useRef(true);
   function retryVideo(cacheBust: boolean) {
+    // A retry timer can fire after unmount/tab switch; never touch a
+    // detached video or set state on an unmounted slide.
+    if (!mountedRef.current) return;
     const v = videoRef.current;
     if (!v) return;
     setVideoStalled(false);
@@ -282,7 +277,7 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
     v.load();
     void v.play().catch(() => {});
   }
-  useEffect(() => () => { if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); if (moreOptionsTimerRef.current) clearTimeout(moreOptionsTimerRef.current); heartTimersRef.current.forEach((timer) => window.clearTimeout(timer)); }, []);
+  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); if (moreOptionsTimerRef.current) clearTimeout(moreOptionsTimerRef.current); heartTimersRef.current.forEach((timer) => window.clearTimeout(timer)); }; }, []);
   async function openComments() {
     setCommentsOpen(true);
     setCommentsLoading(true);
@@ -367,7 +362,10 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   }, [active, cacheUserId, reel]);
   const showFollow = !reel.isMine && (reel.friendStatus === 'none' || reel.friendStatus === 'follow_back' || reel.friendStatus === 'follower');
   async function handleFollow(e: React.MouseEvent) { e.preventDefault(); e.stopPropagation(); if (!requireLogin(currentUser)) return; if (following) return; setFollowing(true); const result = await toggleFollow(reel.author.id); setFollowing(false); if (result.success && result.data.following) onFollowed(reel.author.id); }
-  useEffect(() => { const video = videoRef.current; if (!video) return; if (preload) { if (video.getAttribute('src') !== reel.videoUrl) video.setAttribute('src', reel.videoUrl); } else if (video.getAttribute('src')) { video.pause(); video.removeAttribute('src'); video.load(); setIsPlaying(false); } }, [preload, reel.videoUrl]);
+  // preloadMeta (third slide) also keeps its src: preload="metadata"
+  // without a src fetches nothing, and stripping it here undid the
+  // metadata preload entirely (ChatGPT review 2026-12-14).
+  useEffect(() => { const video = videoRef.current; if (!video) return; if (preload || preloadMeta) { if (!video.getAttribute('src')) video.setAttribute('src', reel.videoUrl); } else if (video.getAttribute('src')) { video.pause(); video.removeAttribute('src'); video.load(); setIsPlaying(false); } }, [preload, preloadMeta, reel.videoUrl]);
   useEffect(() => { const video = videoRef.current; if (!video) return; if (!active) { video.pause(); setIsPlaying(false); setProgress(0); manualPlayRef.current = false; return; } if (isDataSaver() && !manualPlayRef.current) { setIsPlaying(false); setIsVideoLoading(false); return; } video.currentTime = 0; userPausedRef.current = false; setVideoError(null); setVideoStalled(false); autoRetryRef.current = false; setShowControls(false); setIsPlaying(false); setIsVideoLoading(video.readyState < 2); setProgress(0); let cancelled = false; (async () => { for (let attempt = 0; attempt < 4 && !cancelled; attempt++) { try { video.muted = true; setIsMuted(true); await video.play(); if (cancelled) return; video.muted = false; setIsMuted(false); if (video.paused) { video.muted = true; setIsMuted(true); await video.play(); } setIsPlaying(true); return; } catch { if (video.error) return; await new Promise((resolve) => setTimeout(resolve, 250)); } } })(); return () => { cancelled = true; }; }, [active, dataSaver]);
   // Stall guard: if the ACTIVE slide stays in the loading state with no
   // buffered data advancing for the adaptive timeout (12s on a fast link,
@@ -516,7 +514,7 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
   }
 
   return <div className="relative flex h-full w-full flex-shrink-0 items-center justify-center overflow-hidden bg-black">
-    <video ref={videoRef} poster={posterUrl} playsInline controls={false} muted={isMuted} preload={dataSaver && !manualPlayRef.current ? 'none' : (preload ? 'auto' : preloadMeta ? 'metadata' : 'none')} className="absolute inset-0 h-full w-full select-none object-contain" style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }} onContextMenu={(e) => e.preventDefault()} onClick={handleVideoTap} onLoadStart={() => setIsVideoLoading(true)} onLoadedData={() => setIsVideoLoading(false)} onWaiting={() => setIsVideoLoading(true)} onCanPlay={(e) => { setIsVideoLoading(false); const v = e.currentTarget; if (active && !userPausedRef.current && !forcePause && v.paused && !(isDataSaver() && !manualPlayRef.current)) void v.play().then(() => setIsPlaying(true)).catch(() => {}); }} onPlaying={() => { setIsPlaying(true); setIsVideoLoading(false); setVideoError(null); setVideoStalled(false); }} onError={(e) => { const code = e.currentTarget.error?.code || 4; if (code === 2 && active && !autoRetryRef.current) { autoRetryRef.current = true; setIsVideoLoading(true); window.setTimeout(() => { retryVideo(true); }, 1500); return; } setIsVideoLoading(false); setIsPlaying(false); setVideoError(code); }} onPause={(e) => { setIsPlaying(false); const v = e.currentTarget; if (active && !userPausedRef.current && !forcePause && !v.ended && !v.error && document.visibilityState === 'visible' && !(isDataSaver() && !manualPlayRef.current)) { v.muted = true; setIsMuted(true); void v.play().catch(() => {}); } }} onEnded={() => { setIsPlaying(false); if (active) onEnded?.(); }} onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress((v.currentTime / v.duration) * 100); if (active && !watchedEnough && (v.currentTime >= 3 || (v.duration && v.currentTime >= v.duration * 0.9))) setWatchedEnough(true); }} />
+    <video ref={videoRef} src={(preload || preloadMeta) ? reel.videoUrl : undefined} poster={posterUrl} playsInline controls={false} muted={isMuted} preload={dataSaver && !manualPlayRef.current ? 'none' : (preload ? 'auto' : preloadMeta ? 'metadata' : 'none')} className="absolute inset-0 h-full w-full select-none object-contain" style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }} onContextMenu={(e) => e.preventDefault()} onClick={handleVideoTap} onLoadStart={() => setIsVideoLoading(true)} onLoadedData={() => setIsVideoLoading(false)} onWaiting={() => setIsVideoLoading(true)} onCanPlay={(e) => { setIsVideoLoading(false); const v = e.currentTarget; if (active && !userPausedRef.current && !forcePause && v.paused && !(isDataSaver() && !manualPlayRef.current)) void v.play().then(() => setIsPlaying(true)).catch(() => {}); }} onPlaying={() => { setIsPlaying(true); setIsVideoLoading(false); setVideoError(null); setVideoStalled(false); }} onError={(e) => { const code = e.currentTarget.error?.code || 4; if (code === 2 && active && !autoRetryRef.current) { autoRetryRef.current = true; setIsVideoLoading(true); window.setTimeout(() => { retryVideo(true); }, 1500); return; } setIsVideoLoading(false); setIsPlaying(false); setVideoError(code); }} onPause={(e) => { setIsPlaying(false); const v = e.currentTarget; if (active && !userPausedRef.current && !forcePause && !v.ended && !v.error && document.visibilityState === 'visible' && !(isDataSaver() && !manualPlayRef.current)) { v.muted = true; setIsMuted(true); void v.play().catch(() => {}); } }} onEnded={() => { setIsPlaying(false); if (active) onEnded?.(); }} onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setProgress((v.currentTime / v.duration) * 100); if (active && !watchedEnough && (v.currentTime >= 3 || (v.duration && v.currentTime >= v.duration * 0.9))) setWatchedEnough(true); }} />
     {active && dataSaver && !isPlaying && !manualPlayRef.current && (
       <button type="button" onClick={handleManualPlay} aria-label="Play video" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-black/30">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/90 shadow-xl">
@@ -597,7 +595,7 @@ function ReelsPage() {
   const deepLinkId = searchParams.get('id');
   const handledDeepLinkRef = useRef<string | null>(null);
   const fetchingDeepLinkRef = useRef<string | null>(null);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const requireLogin = useRequireLogin();
   // Card-first gate for the Following tab (owner order 2026-12-01): the
   // same small Login Required card Like shows. Separate instance from
@@ -647,6 +645,51 @@ function ReelsPage() {
   const [tabSwitching, setTabSwitching] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Last first-reel poster, painted during the first load instead of a
+  // black skeleton while the reels API answers (measured 4-12s).
+  // Claude risk review 2026-12-14: the cache is scoped per account
+  // (guest vs user id in both the storage key and the payload) and
+  // carries the reel id, so one account's poster can never paint for
+  // another and a poster whose reel is no longer first is discarded.
+  // Final ChatGPT review: the state itself carries userId and render
+  // requires it to match the current posterScope, so an account change
+  // can never paint the previous account's poster before the read
+  // effect for the new scope runs.
+  // Only the https poster URL is stored — never base64 image data.
+  const [cachedPoster, setCachedPoster] = useState<{ reelId: string; url: string; userId: string } | null>(null);
+  const cachedPosterRef = useRef<{ reelId: string; url: string; userId: string } | null>(null);
+  const posterScope = user?.id ? String(user.id) : 'guest';
+  useEffect(() => {
+    // Wait for auth to settle: reading the guest entry while a signed-in
+    // session is still resolving could paint the wrong account's poster.
+    if (authLoading) return;
+    let cancelled = false;
+    try {
+      // Legacy unscoped entry (pre-review) could belong to any account.
+      localStorage.removeItem('frianzo_reels_first_poster');
+      const key = `frianzo_reels_first_poster:${posterScope}`;
+      const raw = localStorage.getItem(key);
+      const saved = raw ? JSON.parse(raw) : null;
+      const age = Date.now() - Number(saved?.at);
+      const valid = saved
+        && saved.userId === posterScope
+        && typeof saved.reelId === 'string' && saved.reelId.length > 0
+        && typeof saved.url === 'string' && saved.url.startsWith('https://') && saved.url.length < 2048
+        && Number.isFinite(age) && age >= 0 && age < 6 * 60 * 60 * 1000;
+      if (!cancelled) {
+        const next = valid ? { reelId: saved.reelId, url: saved.url, userId: posterScope } : null;
+        cachedPosterRef.current = next;
+        setCachedPoster(next);
+      }
+      if (raw && !valid) localStorage.removeItem(key);
+    } catch { /* storage unavailable or corrupt entry: skeleton only */ }
+    return () => { cancelled = true; };
+  }, [authLoading, posterScope]);
+  function discardCachedPoster() {
+    cachedPosterRef.current = null;
+    setCachedPoster(null);
+    try { localStorage.removeItem(`frianzo_reels_first_poster:${posterScope}`); } catch { /* storage unavailable */ }
+  }
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [uploadReady, setUploadReady] = useState(false);
@@ -826,8 +869,9 @@ function ReelsPage() {
       // render, so they can never delay or block the feed again.
       // Upload limits need an account: guests skip the call entirely
       // instead of collecting a silent 401 on every reels load.
-      const statusPromise = user?.id ? fetchMyReelStatus() : Promise.resolve(null);
-      const configPromise = fetchReelsConfig();
+      // Status/config fire only AFTER the feed renders (below): fired
+      // together they compete for the same backend/DB pool and slow the
+      // first reel, while only feeding the upload button.
       const [targetResult, feed] = await Promise.all([
         targetId ? fetchReelById(targetId) : Promise.resolve(null),
         fetchReelFeed(0, tab),
@@ -878,6 +922,25 @@ function ReelsPage() {
       // author/not-interested filtering above shrank the visible list.
       feedOffsetRef.current = feed.success ? (feed.data.reels || []).length : 0;
       setReels(finalReels);
+      // First reel renders now: loading/tab-switching end with the feed,
+      // never after the status/config companions below (ChatGPT review
+      // 2026-12-14 — a slow companion must not hold the first reel).
+      setLoading(false);
+      setTabSwitching(false);
+      // Wrong-poster discard: if the painted poster's reel is no longer
+      // first, drop it so it can never paint again on a later load.
+      if (cachedPosterRef.current && (cachedPosterRef.current.userId !== posterScope || cachedPosterRef.current.reelId !== finalReels[0]?.id)) {
+        cachedPosterRef.current = null;
+        setCachedPoster(null);
+      }
+      try {
+        const first = finalReels[0];
+        // Deep-link loads put the target reel first; caching that poster
+        // would paint the wrong reel on the next normal feed load.
+        if (tab === 'foryou' && !targetId && first?.id && first.thumbnailUrl?.startsWith('https://')) {
+          localStorage.setItem(`frianzo_reels_first_poster:${posterScope}`, JSON.stringify({ reelId: first.id, userId: posterScope, url: first.thumbnailUrl, at: Date.now() }));
+        }
+      } catch { /* storage unavailable */ }
       setHasMore(finalHasMore);
       // Never cache an empty page-1 result: one transient empty
       // response would otherwise lock the tab on "No reels yet" for
@@ -885,8 +948,6 @@ function ReelsPage() {
       // refetching, and the effect early-returns on a cached entry).
       if (!cancelled && finalReels.length > 0) feedCacheRef.current[tab] = { reels: finalReels, hasMore: finalHasMore, activeIndex: 0, offset: feedOffsetRef.current };
       if (!cancelled) loadedTabsRef.current[tab] = true;
-      setLoading(false);
-      setTabSwitching(false);
       setRefreshing(false);
       setPullY(0);
 
@@ -894,13 +955,20 @@ function ReelsPage() {
       // calls time out now, so this cannot dangle forever). A failure
       // here only leaves the upload button in its default state; it
       // never touches the reels already on screen.
-      const [status, config] = await Promise.all([statusPromise, configPromise]);
-      if (cancelled) return;
-      const enabled = !!(config.success && config.data?.enabled);
-      const remaining = status?.success ? Number(status.data?.remaining) : 0;
-      setReelsEnabled(enabled);
-      setUploadMaxDuration(Number(config.data?.maxDurationSec) > 0 ? Number(config.data.maxDurationSec) : 60);
-      setUploadReady(enabled && !!status?.success && Number.isFinite(remaining) && remaining > 0);
+      // Independent and non-blocking: not awaited by the feed flow, and
+      // a throw here can never surface as an unhandled rejection or
+      // touch the reels already on screen.
+      void Promise.all([user?.id ? fetchMyReelStatus() : Promise.resolve(null), fetchReelsConfig()])
+        .then(([status, config]) => {
+          if (cancelled) return;
+          const enabled = !!(config?.success && config.data?.enabled);
+          const remaining = status?.success ? Number(status.data?.remaining) : 0;
+          const maxDuration = Number(config?.data?.maxDurationSec);
+          setReelsEnabled(enabled);
+          setUploadMaxDuration(Number.isFinite(maxDuration) && maxDuration > 0 && maxDuration <= 600 ? maxDuration : 60);
+          setUploadReady(enabled && !!status?.success && Number.isFinite(remaining) && remaining > 0);
+        })
+        .catch(() => { /* upload button stays in its default state */ });
     })();
 
     return () => { cancelled = true; };
@@ -1122,7 +1190,7 @@ function ReelsPage() {
   }
   // No full-screen loading gate: the reels screen renders immediately and
   // the first slide shows an in-feed skeleton while the first batch loads.
-  return <div className="absolute inset-0 flex flex-col bg-black"><div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-center gap-6 pt-3"><button type="button" onClick={() => switchTab('following')} className={`pb-1 text-[15px] font-semibold transition ${activeTab === 'following' ? 'text-white' : 'text-white/50'}`}>Following{activeTab === 'following' && <div className="mx-auto mt-0.5 h-0.5 w-6 rounded-full bg-white" />}</button><button type="button" onClick={() => switchTab('foryou')} className={`pb-1 text-[15px] font-semibold transition ${activeTab === 'foryou' ? 'text-white' : 'text-white/50'}`}>For You{activeTab === 'foryou' && <div className="mx-auto mt-0.5 h-0.5 w-6 rounded-full bg-white" />}</button></div><div id="reels-feed" ref={feedRef} tabIndex={-1} onTouchStart={onTouchStartRefresh} onTouchMove={onTouchMoveRefresh} onTouchEnd={onTouchEndRefresh} className="mx-auto min-h-0 w-full max-w-[480px] flex-1 snap-y snap-mandatory overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y outline-none" style={{ transform: loadingMore && hasMore && activeIndex >= reels.length - 2 ? 'translateY(-64px)' : 'translateY(0px)', transition: 'transform 300ms ease' }}>{(pullY > 0) && <div className="flex items-center justify-center gap-1.5 py-3" style={{ height: Math.max(pullY, refreshing ? 48 : 0) }}><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '0ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '150ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '300ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg></div>}{loading ? (<div className="relative h-full w-full" role="status" aria-label="Loading Frianzo reels"><div className="absolute inset-0 flex items-center justify-center"><div className="flex items-center gap-2" aria-hidden="true"><svg className="h-2.5 w-2.5 animate-bounce" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg><svg className="h-2.5 w-2.5 animate-bounce [animation-delay:150ms]" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg><svg className="h-2.5 w-2.5 animate-bounce [animation-delay:300ms]" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg></div></div><div className="absolute bottom-28 right-3 flex flex-col items-center gap-5"><div className="relative"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div></div><div className="absolute bottom-24 left-3 flex max-w-[70%] flex-col gap-2.5"><div className="flex items-center gap-2"><div className="skeleton-shimmer h-8 w-8 rounded-full bg-white/15" /><div className="skeleton-shimmer h-3 w-24 rounded bg-white/15" /></div><div className="skeleton-shimmer h-3 w-48 rounded bg-white/15" /><div className="skeleton-shimmer h-3 w-36 rounded bg-white/15" /></div></div>) : reels.length ? reels.map((reel, index) => (<section key={reel.id} data-reel-index={index} className="h-full w-full snap-start overflow-hidden"><ReelItem reel={reel} index={index} active={index === activeIndex} forcePause={forcePause} preload={index === activeIndex || index === activeIndex + 1} preloadMeta={index === activeIndex + 2} feedBusy={tabSwitching} cacheUserId={user?.id} offlineMode={offlineMode} onLikeChange={updateLike} onFavoriteChange={updateFavorite} onDeleted={handleDeleted} onFollowed={handleFollowed} onCommentCountChange={updateCommentCount} onEnded={goNext} /></section>)) : feedError ? <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white"><p>Could not load reels. Check your connection.</p><button onClick={() => window.location.reload()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900">Retry</button></div> : <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-white">{activeTab === 'following' ? (<><p className="font-semibold">No reels from people you follow yet</p><p className="text-sm text-white/60">Follow creators to see their reels here.</p></>) : (<p>No reels yet. Be the first to post one.</p>)}</div>}</div>{reelsEnabled&&user&&<button onClick={handleUpload} aria-label="Create reel" title="Create reel" className="absolute right-4 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>}<input ref={fileInputRef} type="file" accept="video/*" className="hidden" onChange={(e)=>{const f=e.target.files&&e.target.files[0]; if(f) handleFilePicked(f); e.target.value="";}}/>{loadingMore && hasMore && activeIndex >= reels.length - 2 && (<div className="pointer-events-none absolute bottom-[calc(21px+var(--socialbar-height,0px))] left-1/2 z-30 h-[22px] w-[48px] -translate-x-1/2" role="status" aria-label="Loading more reels"><style>{`@keyframes reelDotHop{0%{transform:translate(0,0)}30%{transform:translate(14px,-11px)}50%{transform:translate(28px,0)}80%{transform:translate(14px,-11px)}100%{transform:translate(0,0)}}`}</style><svg className="absolute bottom-0 left-[10px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#25f4ee" /></svg><svg className="absolute bottom-0 left-[24px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#ffffff" /></svg><svg className="absolute bottom-0 left-[-4px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style={{ animation: 'reelDotHop 1.1s ease-in-out infinite' }}><circle cx="5" cy="5" r="4.5" fill="#fe2c55" /></svg></div>)}{tabSwitching&&<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70"><div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" role="status" aria-label="Loading reels" /></div>}{notice&&<div onClick={()=>setNotice(null)} className="absolute bottom-[calc(9rem+var(--socialbar-height,0px))] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-xl bg-slate-900/95 px-4 py-2.5 text-sm text-white shadow-xl">{notice}</div>}{limitCard&&<div onClick={()=>setLimitCard(false)} className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 px-6"><div className="w-full max-w-sm" onClick={(e)=>e.stopPropagation()}><LimitCompleteCard kind="reel" onClose={()=>setLimitCard(false)} /></div></div>}{loginGate}</div>;
+  return <div className="absolute inset-0 flex flex-col bg-black"><div className="absolute left-0 right-0 top-0 z-20 flex items-center justify-center gap-6 pt-3"><button type="button" onClick={() => switchTab('following')} className={`pb-1 text-[15px] font-semibold transition ${activeTab === 'following' ? 'text-white' : 'text-white/50'}`}>Following{activeTab === 'following' && <div className="mx-auto mt-0.5 h-0.5 w-6 rounded-full bg-white" />}</button><button type="button" onClick={() => switchTab('foryou')} className={`pb-1 text-[15px] font-semibold transition ${activeTab === 'foryou' ? 'text-white' : 'text-white/50'}`}>For You{activeTab === 'foryou' && <div className="mx-auto mt-0.5 h-0.5 w-6 rounded-full bg-white" />}</button></div><div id="reels-feed" ref={feedRef} tabIndex={-1} onTouchStart={onTouchStartRefresh} onTouchMove={onTouchMoveRefresh} onTouchEnd={onTouchEndRefresh} className="mx-auto min-h-0 w-full max-w-[480px] flex-1 snap-y snap-mandatory overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y outline-none" style={{ transform: loadingMore && hasMore && activeIndex >= reels.length - 2 ? 'translateY(-64px)' : 'translateY(0px)', transition: 'transform 300ms ease' }}>{(pullY > 0) && <div className="flex items-center justify-center gap-1.5 py-3" style={{ height: Math.max(pullY, refreshing ? 48 : 0) }}><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '0ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '150ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg><svg className="h-2 w-2 animate-bounce" style={{ animationDelay: '300ms' }} viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#ffffff" /></svg></div>}{loading ? (<div className="relative h-full w-full" role="status" aria-label="Loading Frianzo reels">{cachedPoster && cachedPoster.userId === posterScope && activeTab === 'foryou' && (!deepLinkId || deepLinkId === cachedPoster.reelId) && <img src={cachedPoster.url} alt="" draggable={false} onError={discardCachedPoster} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}<div className="absolute inset-0 flex items-center justify-center"><div className="flex items-center gap-2" aria-hidden="true"><svg className="h-2.5 w-2.5 animate-bounce" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg><svg className="h-2.5 w-2.5 animate-bounce [animation-delay:150ms]" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg><svg className="h-2.5 w-2.5 animate-bounce [animation-delay:300ms]" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#ffffff" /></svg></div></div><div className="absolute bottom-28 right-3 flex flex-col items-center gap-5"><div className="relative"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div><div className="flex flex-col items-center gap-1.5"><div className="skeleton-shimmer h-11 w-11 rounded-full bg-white/15" /><div className="skeleton-shimmer h-2 w-7 rounded bg-white/15" /></div></div><div className="absolute bottom-24 left-3 flex max-w-[70%] flex-col gap-2.5"><div className="flex items-center gap-2"><div className="skeleton-shimmer h-8 w-8 rounded-full bg-white/15" /><div className="skeleton-shimmer h-3 w-24 rounded bg-white/15" /></div><div className="skeleton-shimmer h-3 w-48 rounded bg-white/15" /><div className="skeleton-shimmer h-3 w-36 rounded bg-white/15" /></div></div>) : reels.length ? reels.map((reel, index) => (<section key={reel.id} data-reel-index={index} className="h-full w-full snap-start overflow-hidden"><ReelItem reel={reel} index={index} active={index === activeIndex} forcePause={forcePause} preload={index === activeIndex || index === activeIndex + 1} preloadMeta={index === activeIndex + 2} feedBusy={tabSwitching} cacheUserId={user?.id} offlineMode={offlineMode} onLikeChange={updateLike} onFavoriteChange={updateFavorite} onDeleted={handleDeleted} onFollowed={handleFollowed} onCommentCountChange={updateCommentCount} onEnded={goNext} /></section>)) : feedError ? <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white"><p>Could not load reels. Check your connection.</p><button onClick={() => window.location.reload()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900">Retry</button></div> : <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-white">{activeTab === 'following' ? (<><p className="font-semibold">No reels from people you follow yet</p><p className="text-sm text-white/60">Follow creators to see their reels here.</p></>) : (<p>No reels yet. Be the first to post one.</p>)}</div>}</div>{reelsEnabled&&user&&<button onClick={handleUpload} aria-label="Create reel" title="Create reel" className="absolute right-4 top-2.5 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 shadow-xl backdrop-blur-md transition hover:scale-105 active:scale-95"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>}<input ref={fileInputRef} type="file" accept="video/*" className="hidden" onChange={(e)=>{const f=e.target.files&&e.target.files[0]; if(f) handleFilePicked(f); e.target.value="";}}/>{loadingMore && hasMore && activeIndex >= reels.length - 2 && (<div className="pointer-events-none absolute bottom-[calc(21px+var(--socialbar-height,0px))] left-1/2 z-30 h-[22px] w-[48px] -translate-x-1/2" role="status" aria-label="Loading more reels"><style>{`@keyframes reelDotHop{0%{transform:translate(0,0)}30%{transform:translate(14px,-11px)}50%{transform:translate(28px,0)}80%{transform:translate(14px,-11px)}100%{transform:translate(0,0)}}`}</style><svg className="absolute bottom-0 left-[10px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#25f4ee" /></svg><svg className="absolute bottom-0 left-[24px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="#ffffff" /></svg><svg className="absolute bottom-0 left-[-4px]" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style={{ animation: 'reelDotHop 1.1s ease-in-out infinite' }}><circle cx="5" cy="5" r="4.5" fill="#fe2c55" /></svg></div>)}{tabSwitching&&<div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70"><div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" role="status" aria-label="Loading reels" /></div>}{notice&&<div onClick={()=>setNotice(null)} className="absolute bottom-[calc(9rem+var(--socialbar-height,0px))] left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-xl bg-slate-900/95 px-4 py-2.5 text-sm text-white shadow-xl">{notice}</div>}{limitCard&&<div onClick={()=>setLimitCard(false)} className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 px-6"><div className="w-full max-w-sm" onClick={(e)=>e.stopPropagation()}><LimitCompleteCard kind="reel" onClose={()=>setLimitCard(false)} /></div></div>}{loginGate}</div>;
 }
 
 export default function ReelsPageWithSearchParams() {
