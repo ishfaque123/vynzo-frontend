@@ -8,9 +8,12 @@ import { CoinIcon } from '@/components/CoinBalance';
 import {
   fetchStrikeStatus,
   claimStrike,
+  fetchWeeklyTasks,
+  claimWeeklyTask,
   notifyCoinsChanged,
   strikeErrorMessage,
   type StrikeStatus,
+  type WeeklyTasksStatus,
 } from '@/lib/api/strikeApi';
 
 // Daily Strike page (/strike) — owner order 2026-12-04, separate page
@@ -52,6 +55,14 @@ function ClockIcon({ size = 14 }: { size?: number }) {
     </svg>
   );
 }
+
+const TASK_TITLES: Record<string, string> = {
+  follow: 'Follow users',
+  like: 'Like posts and reels',
+  comment: 'Comment on posts and reels',
+  watch: 'Watch different reels',
+  new_followers: 'Get new followers',
+};
 
 function fmt(n: number): string {
   return n.toLocaleString('en-US');
@@ -169,6 +180,9 @@ export default function StrikePage() {
   const [error, setError] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [justEarned, setJustEarned] = useState<number | null>(null);
+  const [weekly, setWeekly] = useState<WeeklyTasksStatus | null>(null);
+  const [claimingTask, setClaimingTask] = useState<string | null>(null);
+  const [taskError, setTaskError] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -187,8 +201,20 @@ export default function StrikePage() {
     }
   }
 
+  async function loadWeekly() {
+    try {
+      const r = await fetchWeeklyTasks();
+      if (r.success && r.data) setWeekly(r.data);
+    } catch {
+      // Tasks card simply stays hidden; the streak still works.
+    }
+  }
+
   useEffect(() => {
-    if (!authLoading && user) void load();
+    if (!authLoading && user) {
+      void load();
+      void loadWeekly();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, user]);
 
@@ -223,7 +249,29 @@ export default function StrikePage() {
   // button simply flips back to claimable. If the fetch fails
   // (offline at midnight) the page keeps showing "Claimed" until
   // the next load.
+  async function handleClaimTask(key: string) {
+    if (claimingTask) return;
+    setClaimingTask(key);
+    setTaskError(null);
+    try {
+      const r = await claimWeeklyTask(key);
+      if (r.success && r.data) {
+        setWeekly(r.data);
+        setStatus((prev) => (prev ? { ...prev, coinBalance: r.data.coinBalance } : prev));
+        notifyCoinsChanged();
+      } else {
+        setTaskError(strikeErrorMessage(r));
+        void loadWeekly();
+      }
+    } catch (e: any) {
+      setTaskError(e?.message || 'Could not claim. Please try again.');
+    } finally {
+      setClaimingTask(null);
+    }
+  }
+
   async function refreshAfterMidnight() {
+    void loadWeekly();
     try {
       const r = await fetchStrikeStatus();
       if (r.success && r.data) setStatus(r.data);
@@ -412,6 +460,57 @@ export default function StrikePage() {
                 Next claim in
               </p>
               <ClaimCountdown onExpire={() => void refreshAfterMidnight()} />
+            </div>
+          )}
+
+          {/* Weekly Challenge — owner order Dec 14: weekly tasks,
+              reset every Monday, claim any day once per week. */}
+          {weekly && (
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[15px] font-bold text-slate-900">Weekly Challenge</h2>
+                <span className="text-xs font-semibold text-slate-500">Resets Monday</span>
+              </div>
+              <div className="mt-3 space-y-3">
+                {weekly.tasks.map((t) => (
+                  <div key={t.key}>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="min-w-0 text-sm font-semibold text-slate-900">
+                        {TASK_TITLES[t.key] ?? t.key}
+                      </p>
+                      {t.claimed ? (
+                        <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                          <CheckIcon size={12} /> Claimed
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void handleClaimTask(t.key)}
+                          disabled={!t.canClaim || claimingTask !== null}
+                          className="flex shrink-0 items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white disabled:bg-slate-200 disabled:text-slate-400"
+                        >
+                          <CoinIcon size={13} />
+                          {claimingTask === t.key ? 'Claiming…' : `Claim ${t.coins}`}
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-2">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${t.complete ? 'bg-emerald-500' : 'bg-gradient-to-r from-amber-400 to-orange-500'}`}
+                          style={{ width: `${Math.min(100, (t.progress / t.target) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">
+                        {fmt(t.progress)}/{fmt(t.target)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {taskError && (
+                <p className="mt-3 text-center text-[13px] text-red-600">{taskError}</p>
+              )}
             </div>
           )}
 

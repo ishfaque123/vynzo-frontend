@@ -98,6 +98,10 @@ export function strikeErrorMessage(result: any): string {
   switch (code) {
     case 'STRIKE_ALREADY_CLAIMED':
       return 'You already claimed today. Come back tomorrow.';
+    case 'TASK_NOT_COMPLETE':
+      return 'Task is not complete yet.';
+    case 'TASK_ALREADY_CLAIMED':
+      return 'You already claimed this task this week.';
     case 'INSUFFICIENT_COINS':
       return 'Not enough Coins — claim your daily Strike to earn more.';
     case 'BOOST_ALREADY_ACTIVE_OR_PENDING':
@@ -117,4 +121,39 @@ export function strikeErrorMessage(result: any): string {
     default:
       return result?.error?.message || 'Something went wrong. Please try again.';
   }
+}
+
+// Weekly Challenge tasks (owner order 2026-12-14): progress resets
+// every Monday; each completed task can be claimed on any day of the
+// week, once per week. Targets and Coins come from the server and
+// are never hardcoded in the UI.
+export interface WeeklyTask {
+  key: string;
+  target: number;
+  coins: number;
+  progress: number;
+  complete: boolean;
+  claimed: boolean;
+  canClaim: boolean;
+}
+
+export interface WeeklyTasksStatus {
+  weekStart: string;
+  weekEnd: string;
+  coinBalance: number;
+  tasks: WeeklyTask[];
+}
+
+export async function fetchWeeklyTasks(): Promise<any> {
+  const res = await fetch(`${API_URL}/api/strike/tasks`, { credentials: 'include', cache: 'no-store' });
+  return readJson(res);
+}
+
+export async function claimWeeklyTask(key: string): Promise<any> {
+  const res = await fetch(`${API_URL}/api/strike/tasks/${encodeURIComponent(key)}/claim`, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  return readJson(res);
 }
