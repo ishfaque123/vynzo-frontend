@@ -42,6 +42,24 @@ export async function fetchFriendSuggestions(page = 1) {
   }>;
 }
 
+// Daily Feed six (owner 2026-12-15): exactly 6 people, a new set
+// every day, contacts first then referrals then same city, profile
+// photo first. The server picks deterministically per user + date,
+// so refresh shows the same six all day. excludeIds are people the
+// client already showed, removed or added — the server skips them
+// and backfills the next person.
+export async function fetchDailyPeople(excludeIds: string[] = []) {
+  const params = new URLSearchParams({ daily: '1' });
+  const clean = [...new Set(excludeIds)].slice(0, 200);
+  if (clean.length > 0) params.set('exclude', clean.join(','));
+  const res = await fetch(`${API_URL}/api/suggestions/friends?${params.toString()}`, { credentials: 'include' });
+  return res.json() as Promise<{
+    success: boolean;
+    data?: { users: SuggestedUser[]; pagination: SuggestionPagination };
+    error?: { code?: string; message?: string };
+  }>;
+}
+
 // Per-user salt for hashing contact numbers. The salt is derived from a
 // server-side secret and rotates daily; it lets the client hash numbers
 // without the raw numbers ever leaving the device.
