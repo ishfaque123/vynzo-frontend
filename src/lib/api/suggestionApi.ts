@@ -2,9 +2,20 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export type SuggestedUser = {
   id: string;
+  username?: string | null;
   displayName: string | null;
   profilePictureUrl: string | null;
+  coverPhotoUrl?: string | null;
   isPrivate: boolean;
+  isVerified?: boolean;
+  reason?: string;
+  reasonLabel?: string;
+  mutualCount?: number;
+  mutualFriends?: Array<{
+    id: string;
+    displayName: string | null;
+    profilePictureUrl: string | null;
+  }>;
 };
 
 export type SuggestionPagination = {

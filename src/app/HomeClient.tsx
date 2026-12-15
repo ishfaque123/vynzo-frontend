@@ -21,6 +21,7 @@ import StatusBar from '@/components/StatusBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
 import SkeletonFeedTop from '@/components/SkeletonFeedTop';
 import FeedReelsSection, { FeedReelsSectionSkeleton, REELS_SECTION_CHUNK, REELS_SECTION_MIN } from '@/components/FeedReelsSection';
+import PeopleYouMayKnowSection from '@/components/PeopleYouMayKnowSection';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
@@ -1290,6 +1291,11 @@ export default function HomePage({
                   onUpdated={handlePostUpdated} onDeleted={handlePostDeleted} offline={feedOffline} />
                 {(index + 1) % 5 === 0 && <div className="my-4 px-4"><p className="mb-1 text-center text-[11px] text-slate-400">Sponsored</p><AdsterraBanner size="300x250" /></div>}
                 {renderReelsSection(index)}
+                {/* Signed-in only, once after the 8th post: Reels is
+                    after post 4 and Sponsored after post 5, so this
+                    section never collides with either. Guests never
+                    fetch or see people suggestions. */}
+                {user && index === 7 && <PeopleYouMayKnowSection />}
               </div>
             ))}
           </div>
