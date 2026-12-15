@@ -1291,11 +1291,16 @@ export default function HomePage({
                   onUpdated={handlePostUpdated} onDeleted={handlePostDeleted} offline={feedOffline} />
                 {(index + 1) % 5 === 0 && <div className="my-4 px-4"><p className="mb-1 text-center text-[11px] text-slate-400">Sponsored</p><AdsterraBanner size="300x250" /></div>}
                 {renderReelsSection(index)}
-                {/* Signed-in only, once after the 8th post: Reels is
-                    after post 4 and Sponsored after post 5, so this
-                    section never collides with either. Guests never
+                {/* People you may know sits directly BELOW the first
+                    Reels section (owner pick 2026-12-15), i.e. after
+                    the 4th post, signed-in only, once. If the Reels
+                    section is hidden (fewer than 3 reels) the people
+                    section still shows after the 4th post instead of
+                    disappearing; while reels load it sits below the
+                    reserved skeleton. Sponsored stays after post 5,
+                    so there is no placement collision. Guests never
                     fetch or see people suggestions. */}
-                {user && index === 7 && <PeopleYouMayKnowSection />}
+                {user && index === 3 && <PeopleYouMayKnowSection />}
               </div>
             ))}
           </div>
