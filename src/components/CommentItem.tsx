@@ -6,13 +6,10 @@ import { setCommentReaction, deleteComment, editComment, reportComment } from '@
 import Toast from './Toast';
 import ReportModal from './ReportModal';
 import VerifiedBadge from './VerifiedBadge';
-import ReactionIcon from './ReactionIcon';
 import ThumbIcon from './ThumbIcon';
 import { nextReactionState } from '@/lib/commentReaction';
 import Avatar from './Avatar';
 
-const REACTION_KEYS = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
-const REACTION_LABELS: Record<string, string> = { like: 'Like', love: 'Love', haha: 'Haha', wow: 'Wow', sad: 'Sad', angry: 'Angry' };
 
 function DotsIcon() {
   return (
@@ -43,20 +40,6 @@ function timeAgo(dateStr: string) {
 }
 
 export default function CommentItem({ comment, currentUser, postOwnerId, onReplyClick, onChanged, depth = 0, parentAuthor }: any) {
-  const [showPicker, setShowPicker] = useState(false);
-
-  useEffect(() => {
-    function onOtherOpen(e: any) {
-      if (e.detail !== comment.id) setShowPicker(false);
-    }
-    window.addEventListener('reaction-picker-open', onOtherOpen);
-    return () => window.removeEventListener('reaction-picker-open', onOtherOpen);
-  }, [comment.id]);
-
-  function openPicker() {
-    window.dispatchEvent(new CustomEvent('reaction-picker-open', { detail: comment.id }));
-    setShowPicker(true);
-  }
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(comment.content);
@@ -86,7 +69,6 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
   // reaction before the first request resolves, only the most recently
   // issued request is allowed to update state.
   async function react(type: string) {
-    setShowPicker(false);
     const prev = { myReaction: localReaction, likeCount, dislikeCount };
     const next = nextReactionState(prev, type);
     setLocalReaction(next.myReaction);
@@ -168,32 +150,27 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
       onTouchEnd={onTouchEnd}
       style={swipeX > 0 ? { transform: `translateX(${swipeX * 0.5}px)`, transition: 'none' } : { transition: 'transform 0.2s ease' }}
     >
-      <style>{`
-        @keyframes fz-reaction-pop {
-          0% { transform: scale(0) translateY(10px); opacity: 0; }
-          60% { transform: scale(1.25) translateY(-4px); opacity: 1; }
-          100% { transform: scale(1) translateY(0); opacity: 1; }
-        }
-        .fz-reaction-item {
-          animation: fz-reaction-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-          filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
-          transition: transform 0.15s ease;
-        }
-        .fz-reaction-item:hover {
-          transform: scale(1.45) translateY(-6px) !important;
-          z-index: 10;
-        }
-      `}</style>
-      <div className="flex items-start gap-2.5">
-        <Link href={`/u/${comment.author.username}`} className="shrink-0"><Avatar url={comment.author.profilePictureUrl} name={comment.author.displayName} px={isReply ? 28 : 36} /></Link>
+      <div className="flex items-start gap-2">
+        <Link href={`/u/${comment.author.username}`} className="shrink-0"><Avatar url={comment.author.profilePictureUrl} name={comment.author.displayName} px={isReply ? 24 : 32} /></Link>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <Link href={`/u/${comment.author.username}`} className="text-sm font-semibold">{comment.author.displayName}</Link>
+            <Link href={`/u/${comment.author.username}`} className="min-w-0 truncate text-[13px] font-semibold">{comment.author.displayName}</Link>
             {comment.author.isVerified && <VerifiedBadge />}
-            <span className="text-xs text-slate-400">{comment.pending ? 'Posting...' : timeAgo(comment.createdAt)}</span>
+            <span className="shrink-0 text-xs text-slate-400">{comment.pending ? 'Posting...' : timeAgo(comment.createdAt)}</span>
             {comment.updatedAt && new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 60000 && (
               <span className="text-xs italic text-slate-400">· edited</span>
             )}
+            <div className="relative ml-auto shrink-0">
+              <button aria-label="Comment options" onClick={() => setMenuOpen(!menuOpen)} className="-mr-1 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100"><DotsIcon /></button>
+              {menuOpen && (
+                <div className="absolute right-0 top-full z-10 mt-1 w-40 rounded-lg border bg-white py-1 text-sm font-normal shadow-lg" onMouseLeave={() => setMenuOpen(false)}>
+                  {isOwner && <button onClick={() => { setEditing(true); setMenuOpen(false); }} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50">Edit</button>}
+                  {canDelete && <button onClick={() => { setConfirmDelete(true); setMenuOpen(false); }} className="block w-full px-3 py-1.5 text-left text-red-600 hover:bg-slate-50">Delete</button>}
+                  <button onClick={copyComment} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50">Copy</button>
+                  <button disabled={reporting} onClick={() => { setMenuOpen(false); setShowReport(true); }} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50 disabled:opacity-50">Report</button>
+                </div>
+              )}
+            </div>
           </div>
           {editing ? (
             <div className="mt-1 flex gap-1">
@@ -215,45 +192,21 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
             </div>
           )}
 
-          <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-            <div className="relative flex items-center gap-3">
-              <button onClick={() => react('like')} aria-label="Like" aria-pressed={!!localReaction && localReaction !== 'dislike'}
-                onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) openPicker(); }}
-                className={`flex items-center gap-1 py-1 ${localReaction && localReaction !== 'dislike' ? 'font-semibold text-blue-600' : ''}`}>
-                {localReaction && localReaction !== 'dislike' && localReaction !== 'like'
-                  ? <ReactionIcon type={localReaction} size={18} />
-                  : <ThumbIcon filled={localReaction === 'like'} />}
-                {likeCount > 0 && <span>{formatCount(likeCount)}</span>}
-              </button>
-              <button onClick={() => react('dislike')} aria-label="Dislike" aria-pressed={localReaction === 'dislike'}
-                className={`flex items-center gap-1 py-1 ${localReaction === 'dislike' ? 'font-semibold text-slate-800' : ''}`}>
-                <ThumbIcon down filled={localReaction === 'dislike'} />
-                {dislikeCount > 0 && <span>{formatCount(dislikeCount)}</span>}
-              </button>
-              {showPicker && (
-                <div className="absolute bottom-full left-0 z-50 mb-1 flex gap-1 rounded-full border border-black/5 bg-white p-1.5 shadow-xl" onMouseLeave={() => setShowPicker(false)}>
-                  {REACTION_KEYS.map((key, idx) => (
-                    <button key={key} onClick={() => react(key)} aria-label={REACTION_LABELS[key]}
-                      className="fz-reaction-item" style={{ animationDelay: `${idx * 45}ms` }}>
-                      <ReactionIcon type={key} size={32} />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button onClick={() => onReplyClick(comment.id, comment.author.username)}>Reply</button>
-
-            <div className="relative ml-auto">
-              <button onClick={() => setMenuOpen(!menuOpen)}><DotsIcon /></button>
-              {menuOpen && (
-                <div className="absolute right-0 top-full z-10 mt-1 w-40 rounded-lg border bg-white py-1 text-sm shadow-lg" onMouseLeave={() => setMenuOpen(false)}>
-                  {isOwner && <button onClick={() => { setEditing(true); setMenuOpen(false); }} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50">Edit</button>}
-                  {canDelete && <button onClick={() => { setConfirmDelete(true); setMenuOpen(false); }} className="block w-full px-3 py-1.5 text-left text-red-600 hover:bg-slate-50">Delete</button>}
-                  <button onClick={copyComment} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50">Copy</button>
-                  <button disabled={reporting} onClick={() => { setMenuOpen(false); setShowReport(true); }} className="block w-full px-3 py-1.5 text-left hover:bg-slate-50 disabled:opacity-50">Report</button>
-                </div>
-              )}
-            </div>
+          {/* Final comment action row (owner 2026-12-15): Like + Dislike
+              thumb icons with counts and Reply — one place only, no
+              emoji reactions here, no Share button in comments. */}
+          <div className="flex items-center gap-4 text-[13px] font-semibold text-slate-500">
+            <button onClick={() => react('like')} aria-label="Like" aria-pressed={localReaction === 'like'}
+              className={`-ml-1 flex min-h-[36px] items-center gap-1 px-1 ${localReaction === 'like' ? 'text-blue-600' : ''}`}>
+              <ThumbIcon size={18} filled={localReaction === 'like'} />
+              {likeCount > 0 && <span>{formatCount(likeCount)}</span>}
+            </button>
+            <button onClick={() => react('dislike')} aria-label="Dislike" aria-pressed={localReaction === 'dislike'}
+              className={`-ml-2 flex min-h-[36px] items-center gap-1 px-1 ${localReaction === 'dislike' ? 'text-slate-800' : ''}`}>
+              <ThumbIcon size={18} down filled={localReaction === 'dislike'} />
+              {dislikeCount > 0 && <span>{formatCount(dislikeCount)}</span>}
+            </button>
+            <button onClick={() => onReplyClick(comment.id, comment.author.username)} className="-ml-2 min-h-[36px] px-1">Reply</button>
           </div>
         </div>
       </div>

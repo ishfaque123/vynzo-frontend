@@ -318,7 +318,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
                     }} depth={0} />
 
                   {flatReplies.length > 0 && (
-                    <div className="ml-9 mt-1 border-l-2 border-slate-200/60 pl-3">
+                    <div className="ml-[52px] mt-1">
                       {!isExpanded ? (
                         <button onClick={() => toggleExpand(c.id)} className="text-xs font-semibold text-slate-500 hover:underline">
                           View {flatReplies.length} {flatReplies.length === 1 ? 'reply' : 'replies'}
@@ -425,7 +425,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
                     <EmojiToggleButton open={emojiOpen} onToggle={toggleEmojiPanel} />
                   </div>
                 </div>
-                <button onClick={handleSend} disabled={posting || !commentText.trim()} aria-label="Send comment" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition disabled:opacity-50">
+                <button onClick={handleSend} disabled={posting || !commentText.trim()} aria-label="Send comment" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition disabled:opacity-50">
                   {posting ? (
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                   ) : (
