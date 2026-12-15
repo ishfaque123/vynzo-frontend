@@ -227,7 +227,8 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
         onMouseUp={endPress}
         onMouseLeave={endPress}
         style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' }}
-        className={`flex w-full select-none items-center justify-center rounded-lg py-3 transition-transform duration-100 active:scale-90 ${current ? current.color : 'text-slate-600'}`}
+        aria-label={current ? current.label : 'Like'}
+        className={`flex w-full select-none items-center justify-center gap-1.5 rounded-lg py-3 transition-transform duration-100 active:scale-90 ${current ? current.color : 'text-slate-600'}`}
       >
         {current ? (
           myReaction === 'like' ? (
@@ -246,6 +247,7 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
         ) : (
           <ThumbIcon />
         )}
+        <span className="text-sm font-medium">{current ? current.label : 'Like'}</span>
       </button>
       {loginGate}
     </div>

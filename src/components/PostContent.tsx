@@ -45,7 +45,9 @@ export default function PostContent({ text, className }: { text: string; classNa
     ? text.slice(0, SEE_MORE_LIMIT).replace(/\s+\S*$/, '') + '\u2026'
     : text;
   const displayText = expanded || !isLong ? text : truncated;
-  const parts = displayText.split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[a-zA-Z0-9_]+|@[a-zA-Z0-9_]+)/g);
+  // Hashtags accept any language's letters (Urdu #ٹag included), not
+  // just ASCII. Mentions stay username-shaped.
+  const parts = displayText.split(/(https?:\/\/[^\s]+|www\.[^\s]+|#[\p{L}\p{N}_]+|@[a-zA-Z0-9_]+)/gu);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const copiedRef = useRef(false);
 
@@ -128,12 +130,12 @@ export default function PostContent({ text, className }: { text: string; classNa
               </span>
             );
           }
-          if (/^#[a-zA-Z0-9_]+$/.test(part)) {
+          if (/^#[\p{L}\p{N}_]+$/u.test(part)) {
             const tag = part.slice(1);
             return (
               <Link
                 key={i}
-                href={`/tag/${tag}`}
+                href={`/tag/${encodeURIComponent(tag)}`}
                 className="font-medium text-blue-600"
                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
               >
@@ -141,9 +143,20 @@ export default function PostContent({ text, className }: { text: string; classNa
               </Link>
             );
           }
-          return /^[#@][a-zA-Z0-9_]+$/.test(part)
-            ? <span key={i} className="font-medium text-blue-600">{part}</span>
-            : <span key={i}>{part}</span>;
+          if (/^@[a-zA-Z0-9_]+$/.test(part)) {
+            // Mention opens that profile (was blue text that did nothing).
+            return (
+              <Link
+                key={i}
+                href={`/u/${part.slice(1)}`}
+                className="font-medium text-blue-600"
+                onClick={(e: React.MouseEvent) => e.stopPropagation()}
+              >
+                {part}
+              </Link>
+            );
+          }
+          return <span key={i}>{part}</span>;
         })}
       </span>
       {showToggle && (

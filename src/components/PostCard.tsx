@@ -518,7 +518,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         )}
         {!offline && (
           <div className="flex shrink-0 items-center gap-0.5">
-            <PostMenu postId={post.id} authorId={post.author.id} isOwner={isOwner} content={post.content} commentAudience={post.commentAudience} friendStatus={post.friendStatus} isPinned={post.isPinned} currentUser={currentUser}
+            <PostMenu postId={post.id} authorId={post.author.id} isOwner={isOwner} content={post.content} commentAudience={post.commentAudience} friendStatus={post.friendStatus} isPinned={post.isPinned} isSaved={!!post.isSaved} currentUser={currentUser}
               onUpdated={(content: string, commentAudience: string) => onUpdated(post.id, content, commentAudience)}
               onDeleted={() => onDeleted(post.id)}
               onPinToggle={(pinned: boolean) => onUpdated(post.id, post.content, post.commentAudience, pinned)} />
@@ -588,11 +588,13 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
 
       <div className={`flex items-center border-t border-slate-100 px-2 py-1 ${offline ? 'pointer-events-none opacity-50' : ''}`}>
         <ReactionButton postId={post.id} myReaction={post.myReaction} likeCount={post.likeCount} currentUser={currentUser} onChange={(reaction: string | null, count: number) => onReactionChange(post.id, reaction, count)} />
-        <button onClick={() => onToggleComments(post.id)} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
+        <button onClick={() => onToggleComments(post.id)} aria-label="Comment" className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
           <CommentIcon />
+          <span className="text-sm font-medium">Comment</span>
         </button>
-        <button onClick={handleShareClick} className="flex flex-1 items-center justify-center rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
+        <button onClick={handleShareClick} aria-label="Share" className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
           <ShareIcon />
+          <span className="text-sm font-medium">Share</span>
         </button>
       </div>
       {loginGate}

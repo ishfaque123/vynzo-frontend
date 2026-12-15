@@ -156,7 +156,7 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
 
   return (
     <div
-      className={isReply ? 'relative mt-2' : 'mb-4'}
+      className={`${isReply ? 'relative mt-2' : 'mb-4'}${comment.pending ? ' opacity-60' : ''}`}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
@@ -184,7 +184,7 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
           <div className="flex items-center gap-1.5">
             <Link href={`/u/${comment.author.username}`} className="text-sm font-semibold">{comment.author.displayName}</Link>
             {comment.author.isVerified && <VerifiedBadge />}
-            <span className="text-xs text-slate-400">{timeAgo(comment.createdAt)}</span>
+            <span className="text-xs text-slate-400">{comment.pending ? 'Posting...' : timeAgo(comment.createdAt)}</span>
             {comment.updatedAt && new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 60000 && (
               <span className="text-xs italic text-slate-400">· edited</span>
             )}

@@ -165,8 +165,17 @@ function PowerIcon() {
   );
 }
 
+function SavedIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+    </svg>
+  );
+}
+
 const drawerLinks = [
   { label: 'Settings', href: '/settings-menu', Icon: SettingsIcon },
+  { label: 'Saved posts', href: '/saved', Icon: SavedIcon },
   { label: 'Your Activity', href: '/settings-menu/activity', Icon: ActivityIcon },
   // Daily Strike (owner order 2026-12-04): the 7-day streak page.
   // It sits here in the main navigation (ChatGPT's recommendation:

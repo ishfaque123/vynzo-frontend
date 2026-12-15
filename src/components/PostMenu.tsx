@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { updatePost, deletePost, reportPost, hidePost, togglePinPost } from '@/lib/api/postApi';
+import { updatePost, deletePost, reportPost, hidePost, togglePinPost, toggleSavePost } from '@/lib/api/postApi';
 import { toggleFollow } from '@/lib/api/userApi';
 import { createShareLink } from '@/lib/api/shareApi';
 import Toast from './Toast';
@@ -64,6 +64,13 @@ function NotInterestedIcon() {
     </svg>
   );
 }
+function SaveIcon({ filled }: { filled?: boolean }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+    </svg>
+  );
+}
 function PinIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -82,6 +89,7 @@ export default function PostMenu({
   commentAudience,
   friendStatus,
   isPinned,
+  isSaved,
   onUpdated,
   onDeleted,
   onPinToggle,
@@ -94,6 +102,7 @@ export default function PostMenu({
   commentAudience: string;
   friendStatus?: string;
   isPinned?: boolean;
+  isSaved?: boolean;
   onUpdated: (content: string, commentAudience: string) => void;
   onDeleted: () => void;
   onPinToggle?: (pinned: boolean) => void;
@@ -106,6 +115,7 @@ export default function PostMenu({
   const [audienceOpen, setAudienceOpen] = useState(false);
   const [editText, setEditText] = useState(content);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(!!isSaved);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -161,6 +171,30 @@ export default function PostMenu({
     const result = await updatePost(postId, { commentAudience: value });
     if (result.success) {
       onUpdated(result.data.post.content, result.data.post.commentAudience);
+      closeMenu();
+    }
+  }
+
+  async function handleSave() {
+    if (!requireLogin(currentUser)) return;
+    if (busy) return;
+    setBusy(true);
+    const next = !saved;
+    setSaved(next);
+    try {
+      const result = await toggleSavePost(postId);
+      if (result.success) {
+        setSaved(!!result.data.favorited);
+        setToast({ message: result.data.favorited ? 'Post saved.' : 'Removed from saved.', type: 'success' });
+      } else {
+        setSaved(!next);
+        setToast({ message: result.error?.message || 'Could not save this post.', type: 'error' });
+      }
+    } catch {
+      setSaved(!next);
+      setToast({ message: 'Could not save this post. Please try again.', type: 'error' });
+    } finally {
+      setBusy(false);
       closeMenu();
     }
   }
@@ -286,6 +320,9 @@ export default function PostMenu({
                 <button onClick={() => { setEditing(true); closeMenu(); }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50">
                   <EditIcon /> Edit
                 </button>
+                <button disabled={busy} onClick={handleSave} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
+                  <SaveIcon filled={saved} /> {saved ? 'Remove from saved' : 'Save post'}
+                </button>
                 <button onClick={copyLink} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50">
                   <LinkIcon /> Copy link
                 </button>
@@ -314,6 +351,9 @@ export default function PostMenu({
               </>
             ) : (
               <>
+                <button disabled={busy} onClick={handleSave} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50 disabled:opacity-50">
+                  <SaveIcon filled={saved} /> {saved ? 'Remove from saved' : 'Save post'}
+                </button>
                 <button onClick={copyLink} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-slate-50">
                   <LinkIcon /> Copy link
                 </button>

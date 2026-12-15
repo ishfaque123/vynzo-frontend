@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import CommentItem from './CommentItem';
 import Avatar from './Avatar';
 import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
-import { addComment } from '@/lib/api/commentApi';
 import { useLoginGate } from '@/components/LoginGateOverlay';
-import { playCommentSound } from '@/lib/sounds';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -29,7 +27,7 @@ const CLOSE_THRESHOLD_PX = 100;
 // quick row in ReelCommentsModal.
 const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
-export default function CommentsModal({ post, currentUser, comments, commentText, setCommentText, replyTo, setReplyTo, onAddComment, onCommentsChanged, onClose }: any) {
+export default function CommentsModal({ post, currentUser, comments, commentText, setCommentText, replyTo, setReplyTo, onAddComment, onCommentsChanged, onClose, inline = false }: any) {
   const { showLoginGate, loginGate } = useLoginGate();
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [dragY, setDragY] = useState(0);
@@ -121,12 +119,16 @@ export default function CommentsModal({ post, currentUser, comments, commentText
     postingRef.current = true;
     setPosting(true);
     setSubmitError(null);
+    // Replying: open that thread so the instant reply is visible.
+    if (replyTo?.postId === post.id) {
+      setExpandedIds((prev) => new Set(prev).add(replyTo.commentId));
+    }
     try {
       const r = await onAddComment(post.id);
       if (r && !r.success) setSubmitError(r.error?.message || 'Could not post your comment.');
       else {
         setReplyTo(null);
-        window.dispatchEvent(new CustomEvent('frianzo-comment-count', { detail: { postId: post.id, delta: 1 } }));
+        // Count: parent increments commentCount; an event here double-counts.
         if (inputRef.current) (inputRef.current as any).style.height = 'auto';
       }
     } finally {
@@ -149,18 +151,16 @@ export default function CommentsModal({ post, currentUser, comments, commentText
     setPosting(true);
     setSubmitError(null);
     try {
-      // Same parent-comment rule as the parent's handleAddComment: a reply
-      // only counts when replyTo belongs to this post.
-      const parentCommentId = replyTo?.postId === post.id ? replyTo.commentId : undefined;
-      const result = await addComment(post.id, emoji, parentCommentId);
-      if (!result.success) {
+      // Through the parent handler with a text override, so the emoji
+      // comment also appears instantly (optimistic) and the typed
+      // draft stays untouched.
+      const result = await onAddComment(post.id, emoji);
+      if (result && !result.success) {
         setSubmitError(result.error?.message || 'Could not post your comment.');
         return;
       }
-      playCommentSound();
-      await onCommentsChanged(post.id);
       setReplyTo(null);
-      window.dispatchEvent(new CustomEvent('frianzo-comment-count', { detail: { postId: post.id, delta: 1 } }));
+        // Count: parent increments commentCount; an event here double-counts.
     } finally {
       postingRef.current = false;
       setPosting(false);
@@ -168,6 +168,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   }
 
   useEffect(() => {
+    if (inline) return;
     const prevBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -190,6 +191,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
   }, []);
 
   useEffect(() => {
+    if (inline) return;
     const t = setTimeout(() => inputRef.current?.focus(), 300);
     return () => clearTimeout(t);
   }, []);
@@ -269,10 +271,10 @@ export default function CommentsModal({ post, currentUser, comments, commentText
 
   return (
     <>
-    <div className="z-50 flex items-end justify-center bg-black/40" style={wrapperStyle} onClick={onClose}>
+    <div className={inline ? '' : 'z-50 flex items-end justify-center bg-black/40'} style={inline ? undefined : wrapperStyle} onClick={inline ? undefined : onClose}>
       <div
-        className="flex w-full max-w-xl flex-col rounded-t-2xl bg-white"
-        style={{
+        className={inline ? 'flex w-full flex-col rounded-2xl border border-slate-200 bg-white' : 'flex w-full max-w-xl flex-col rounded-t-2xl bg-white'}
+        style={inline ? undefined : {
           height: modalHeight ? `${modalHeight}px` : '85vh',
           maxHeight: '100%',
           transform: `translateY(${dragY}px)`,
@@ -280,6 +282,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
         }}
         onClick={(e) => e.stopPropagation()}
       >
+        {!inline && (
         <div
           className="flex cursor-grab flex-col items-center pt-2 pb-1 active:cursor-grabbing"
           onTouchStart={(e) => dragStart(e.touches[0].clientY)}
@@ -292,6 +295,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
         >
           <span className="h-1 w-10 rounded-full bg-slate-300" />
         </div>
+        )}
         <div className="relative flex items-center justify-center border-b px-4 py-2">
           <p className="font-semibold">Comments</p>
           <div className="absolute left-3 flex rounded-full bg-slate-100 p-0.5 text-xs">
@@ -304,14 +308,14 @@ export default function CommentsModal({ post, currentUser, comments, commentText
               className={`rounded-full px-2.5 py-1 font-medium transition-colors ${sortBy === 'newest' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
             >Newest</button>
           </div>
-          <button onClick={onClose} aria-label="Close comments" className="absolute right-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+          {!inline && <button onClick={onClose} aria-label="Close comments" className="absolute right-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
+          </button>}
         </div>
 
         <div
           ref={listRef}
-          className="flex-1 overflow-y-auto overscroll-contain px-4 py-3"
+          className={inline ? 'px-4 py-3' : 'flex-1 overflow-y-auto overscroll-contain px-4 py-3'}
           onTouchStart={listTouchStart}
           onTouchMove={listTouchMove}
           onTouchEnd={listTouchEnd}

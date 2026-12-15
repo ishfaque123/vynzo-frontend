@@ -176,3 +176,18 @@ export async function togglePinPost(postId: string) {
   });
   return readJson(res);
 }
+
+// Save post (2026-12-15): backend PostFavorite already existed
+// (POST /api/posts/:id/favorite toggles, GET /api/posts/me/favorites
+// lists, post DTO carries isSaved) — only the UI was missing.
+export async function toggleSavePost(postId: string) {
+  const res = await fetch(`${API_URL}/api/posts/${postId}/favorite`, {
+    method: 'POST', credentials: 'include',
+  });
+  return readJson(res);
+}
+
+export async function fetchSavedPosts() {
+  const res = await fetch(`${API_URL}/api/posts/me/favorites`, { credentials: 'include' });
+  return readJson(res);
+}

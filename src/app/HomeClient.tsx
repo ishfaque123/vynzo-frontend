@@ -9,6 +9,7 @@ import { fetchReelsConfig, fetchReelFeed } from '@/lib/api/reelApi';
 import { getOfflineFeed, saveOfflineFeed } from '@/lib/offline/feedCache';
 import { readFeedSnapshot, saveFeedSnapshot } from '@/lib/offline/feedSnapshot';
 import { fetchComments, addComment } from '@/lib/api/commentApi';
+import { makeOptimisticComment, insertOptimisticComment, replaceOptimisticComment, removeOptimisticComment } from '@/lib/optimisticComment';
 import { playCommentSound } from '@/lib/sounds';
 import ShareModal from '@/components/ShareModal';
 import CommentsModal from '@/components/CommentsModal';
@@ -1059,23 +1060,35 @@ export default function HomePage({
     if (!comments[postId]) await loadComments(postId);
   }
 
-  async function handleAddComment(postId: string) {
+  async function handleAddComment(postId: string, textOverride?: string) {
     // Comment writing needs an account; reading comments stays open.
     // Redirect BEFORE any typing is submitted, so a guest never types
     // a comment that then fails. Returns to this page after sign-in.
     if (!requireLogin(user)) return;
-    if (!commentText.trim()) return;
+    const text = (textOverride ?? commentText).trim();
+    if (!text) return;
     const parentCommentId = replyTo?.postId === postId ? replyTo.commentId : undefined;
-    const result = await addComment(postId, commentText, parentCommentId);
+    // Optimistic (2026-12-15): show the comment instantly, swap in the
+    // server row on success, remove it on failure. No full refetch.
+    const temp = makeOptimisticComment(user, text, parentCommentId);
+    setComments((prev) => ({ ...prev, [postId]: insertOptimisticComment(prev[postId] || [], temp) }));
+    if (!textOverride) setCommentText('');
+    setReplyTo(null);
+    let result: any;
+    try {
+      result = await addComment(postId, text, parentCommentId);
+    } catch {
+      result = { success: false, error: { message: 'Could not post your comment.' } };
+    }
     if (result.success) {
       playCommentSound();
-      await loadComments(postId);
-      setCommentText('');
-      setReplyTo(null);
+      setComments((prev) => ({ ...prev, [postId]: replaceOptimisticComment(prev[postId] || [], temp.id, result.data.comment) }));
       if (!parentCommentId) {
         setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, commentCount: (p.commentCount || 0) + 1 } : p)));
       }
     } else {
+      setComments((prev) => ({ ...prev, [postId]: removeOptimisticComment(prev[postId] || [], temp.id) }));
+      if (!textOverride) setCommentText(text);
       return result;
     }
   }
