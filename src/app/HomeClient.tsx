@@ -1300,7 +1300,7 @@ export default function HomePage({
                     reserved skeleton. Sponsored stays after post 5,
                     so there is no placement collision. Guests never
                     fetch or see people suggestions. */}
-                {user && index === 3 && <PeopleYouMayKnowSection />}
+                {user && index === 3 && <PeopleYouMayKnowSection userId={user.id} />}
               </div>
             ))}
           </div>

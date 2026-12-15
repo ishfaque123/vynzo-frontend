@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Avatar from './Avatar';
 import VerifiedBadge from './VerifiedBadge';
 import Toast from './Toast';
-import { fetchFriendSuggestions, type SuggestedUser } from '@/lib/api/suggestionApi';
+import { fetchFriendSuggestions, syncContactsAutomatically, type SuggestedUser } from '@/lib/api/suggestionApi';
 import { sendFriendRequest } from '@/lib/api/friendRequestApi';
 
 export const PEOPLE_SECTION_MIN = 3;
@@ -129,23 +129,36 @@ export function usePeopleActions() {
   return { states, busyIds, toast, setToast, addFriend };
 }
 
-export default function PeopleYouMayKnowSection() {
+export default function PeopleYouMayKnowSection({ userId }: { userId: string }) {
   const [users, setUsers] = useState<SuggestedUser[]>([]);
   const [settled, setSettled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { states, busyIds, toast, setToast, addFriend } = usePeopleActions();
 
-  useEffect(() => {
-    let alive = true;
-    fetchFriendSuggestions(1)
-      .then((result) => {
-        if (!alive) return;
-        if (result.success && result.data) setUsers(result.data.users);
-      })
-      .catch(() => { /* hide the section on failure */ })
-      .finally(() => { if (alive) setSettled(true); });
-    return () => { alive = false; };
+  const loadUsers = useCallback(async () => {
+    try {
+      const result = await fetchFriendSuggestions(1);
+      if (result.success && result.data) setUsers(result.data.users);
+    } catch { /* hide the section on failure */ }
+    setSettled(true);
   }, []);
+
+  useEffect(() => {
+    void loadUsers();
+    // Owner order 2026-12-15: contacts sync WITHOUT a button. First
+    // signed-in Feed visit in the Android app triggers the one-time
+    // automatic sync (Android shows its system permission dialog that
+    // once; a denial is remembered and never re-asked). On the web
+    // this is a no-op — Chrome's picker needs a tap. Silent either
+    // way: no toast, contacts simply appear first after a match.
+    let alive = true;
+    syncContactsAutomatically(userId)
+      .then((result) => {
+        if (alive && result.status === 'matched') void loadUsers();
+      })
+      .catch(() => { /* auto-sync must never break the Feed */ });
+    return () => { alive = false; };
+  }, [userId, loadUsers]);
 
   if (hidden || (settled && users.length < PEOPLE_SECTION_MIN)) return null;
   if (!settled) {

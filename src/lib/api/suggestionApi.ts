@@ -142,3 +142,148 @@ export async function pickContactNumbers(): Promise<string[]> {
   }
   return [...new Set(numbers)];
 }
+
+// Automatic contacts sync for People you may know (owner order
+// 2026-12-15: sync WITHOUT a button). The section only read saved
+// UserContact rows, but sync only existed in the onboarding Find
+// Friends step, so existing app users never populated contacts and
+// referral/city people showed while contacts never did.
+//
+// How the no-button flow works, honestly:
+// - Android app: on the first signed-in Feed visit the native bridge
+//   is called automatically. Android itself still shows the system
+//   READ_CONTACTS permission dialog that first time — no app can read
+//   contacts without it. Allow: numbers are hashed on-device, only
+//   hashes are sent, contacts then rank first. Deny: the denial is
+//   remembered per account on this device and the dialog is NEVER
+//   shown again automatically (no nagging).
+// - Chrome web: the Contact Picker API cannot open without a user
+//   tap, and there is no silent address-book access on the web. With
+//   no button, web auto-sync is impossible; this function returns
+//   'unavailable' there and previously saved contacts still show.
+//   (Onboarding Find Friends keeps its explicit picker tap.)
+type NativeContactsBridge = {
+  requestContacts?: () => void;
+  hasContactsPermission?: () => boolean;
+};
+const nativeBridge = (): NativeContactsBridge | undefined =>
+  (typeof window === 'undefined'
+    ? undefined
+    : (window as unknown as { FrianzoNative?: NativeContactsBridge }).FrianzoNative);
+
+export type ContactsAutoSyncState = 'attempted' | 'denied' | 'done';
+export type ContactsAutoSyncDecision = 'request' | 'skip' | 'unavailable';
+
+// Pure decision, unit-tested: request only when the native bridge
+// exists and this account has not already finished or denied. An
+// 'attempted' state with permission already granted means the dialog
+// was allowed but the network step failed, so a silent retry is safe
+// (no dialog). 'attempted' without permission means the dialog was
+// already shown once — never show it again automatically.
+export function contactsAutoSyncDecision(input: {
+  nativeAvailable: boolean;
+  stored: ContactsAutoSyncState | null;
+  permissionGranted: boolean;
+}): ContactsAutoSyncDecision {
+  if (!input.nativeAvailable) return 'unavailable';
+  if (input.stored === 'denied' || input.stored === 'done') return 'skip';
+  if (input.stored === 'attempted' && !input.permissionGranted) return 'skip';
+  return 'request';
+}
+
+const autoSyncKey = (userId: string) => `frianzo:contacts-auto-sync:v1:${userId}`;
+// Session guard so a remount can never double-fire within one visit,
+// even if localStorage is unavailable.
+const autoSyncStarted = new Set<string>();
+
+function readAutoSyncState(userId: string): ContactsAutoSyncState | null {
+  try {
+    const value = window.localStorage.getItem(autoSyncKey(userId));
+    return value === 'attempted' || value === 'denied' || value === 'done' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeAutoSyncState(userId: string, state: ContactsAutoSyncState) {
+  try {
+    window.localStorage.setItem(autoSyncKey(userId), state);
+  } catch { /* storage unavailable: session guard still applies */ }
+}
+
+function requestNativeContactNumbers(): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => { cleanup(); reject(new Error('contacts timeout')); }, 120000);
+    const onContacts = (event: Event) => {
+      cleanup();
+      const detail = (event as CustomEvent<{ numbers?: string[]; denied?: boolean }>).detail;
+      if (detail?.denied) reject(new Error('contacts denied'));
+      else resolve(detail?.numbers ?? []);
+    };
+    const cleanup = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('frianzo-contacts', onContacts);
+    };
+    window.addEventListener('frianzo-contacts', onContacts);
+    nativeBridge()!.requestContacts!();
+  });
+}
+
+export type ContactsSyncResult =
+  | { status: 'matched'; count: number }
+  | { status: 'none' }
+  | { status: 'unavailable' }
+  | { status: 'skipped' }
+  | { status: 'denied' }
+  | { status: 'error' };
+
+// One automatic attempt per account on this device. Raw numbers never
+// leave the device; only HMAC hashes are sent (same flow as onboarding).
+export async function syncContactsAutomatically(userId: string): Promise<ContactsSyncResult> {
+  const bridge = nativeBridge();
+  const nativeAvailable = typeof bridge?.requestContacts === 'function';
+  let permissionGranted = false;
+  try {
+    permissionGranted = bridge?.hasContactsPermission?.() === true;
+  } catch { permissionGranted = false; }
+  const decision = contactsAutoSyncDecision({
+    nativeAvailable,
+    stored: readAutoSyncState(userId),
+    permissionGranted,
+  });
+  if (decision === 'unavailable') return { status: 'unavailable' };
+  if (decision === 'skip' || autoSyncStarted.has(userId)) return { status: 'skipped' };
+  autoSyncStarted.add(userId);
+  // Mark before the dialog: if the app is killed mid-dialog, the next
+  // visit sees 'attempted' without permission and does not re-ask.
+  writeAutoSyncState(userId, 'attempted');
+  try {
+    const numbers = await requestNativeContactNumbers();
+    if (numbers.length === 0) {
+      writeAutoSyncState(userId, 'done');
+      return { status: 'none' };
+    }
+    const saltResult = await fetchContactSalt();
+    if (!saltResult.success || !saltResult.data?.salt) return { status: 'error' };
+    const hashes = await hashContactNumbers(numbers.slice(0, 1000), saltResult.data.salt);
+    if (hashes.length === 0) {
+      writeAutoSyncState(userId, 'done');
+      return { status: 'none' };
+    }
+    const result = await matchContacts(hashes);
+    if (!result.success || !result.data) return { status: 'error' };
+    writeAutoSyncState(userId, 'done');
+    return result.data.users.length > 0
+      ? { status: 'matched', count: result.data.users.length }
+      : { status: 'none' };
+  } catch (error) {
+    if (error instanceof Error && error.message === 'contacts denied') {
+      writeAutoSyncState(userId, 'denied');
+      return { status: 'denied' };
+    }
+    // Network/timeout after permission was granted: state stays
+    // 'attempted' with permission granted, so the next Feed visit
+    // retries silently with no dialog.
+    return { status: 'error' };
+  }
+}
