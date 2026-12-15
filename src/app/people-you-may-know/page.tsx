@@ -46,7 +46,7 @@ export default function PeopleYouMayKnowPage() {
   }, [hasNext, loading, load, page]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6">
+    <main className="mx-auto w-full max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-bold text-slate-900 dark:text-white">People you may know</h1>
       {error && users.length === 0 ? (
         <div className="py-10 text-center">
@@ -56,7 +56,7 @@ export default function PeopleYouMayKnowPage() {
       ) : users.length === 0 && !loading ? (
         <p className="py-10 text-center text-slate-500">No people found yet.</p>
       ) : (
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-2 flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
           {users.map((user) => (
             <PeopleCard key={user.id} user={user} state={states[user.id]} busy={busyIds.has(user.id)}
               onAdd={addFriend} onRemove={(item) => setUsers((prev) => prev.filter((u) => u.id !== item.id))} />

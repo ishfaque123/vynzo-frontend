@@ -29,7 +29,7 @@ function PeopleIcon() {
 
 function AddFriendIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
       <circle cx="10" cy="8" r="3.5" /><path d="M3.5 20c.8-3.2 3.2-5 6.5-5 1.4 0 2.7.3 3.8 1" />
       <path d="M18 14v6M15 17h6" />
     </svg>
@@ -53,38 +53,30 @@ export function PeopleCard({
   const photo = user.profilePictureUrl || user.coverPhotoUrl;
   const profileHref = user.username ? `/u/${encodeURIComponent(user.username)}` : '#';
   return (
-    <article className="w-[240px] shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-[220px]">
-      <Link href={profileHref} onClick={saveFeedScroll} aria-label={`View ${name}`} className="relative block aspect-[4/5] bg-slate-200 dark:bg-slate-800">
-        {photo ? (
-          <img src={photo} alt="" loading="lazy" draggable={false}
-            onError={(e) => { e.currentTarget.style.display = 'none'; }}
-            className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <span className="absolute inset-0 flex items-center justify-center">
-            <Avatar url={null} name={name} px={96} />
-          </span>
-        )}
+    <article className="flex w-full items-start gap-3 py-3">
+      <Link href={profileHref} onClick={saveFeedScroll} aria-label={`View ${name}`} className="shrink-0">
+        <Avatar url={photo} name={name} px={72} />
       </Link>
-      <div className="p-3">
-        <Link href={profileHref} onClick={saveFeedScroll} className="flex min-w-0 items-center gap-1 text-[17px] font-bold leading-tight text-slate-900 hover:underline dark:text-white">
+      <div className="min-w-0 flex-1">
+        <Link href={profileHref} onClick={saveFeedScroll} className="flex min-w-0 items-center gap-1 text-base font-bold leading-5 text-slate-900 hover:underline dark:text-white">
           <span className="truncate">{name}</span>
           {user.isVerified && <VerifiedBadge size="sm" />}
         </Link>
-        <p className="mt-1 flex min-h-5 items-center gap-1.5 truncate text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 flex min-h-5 items-center gap-1.5 truncate text-sm leading-5 text-slate-500 dark:text-slate-400">
           {user.mutualFriends?.[0] && (
             <Avatar url={user.mutualFriends[0].profilePictureUrl} name={user.mutualFriends[0].displayName} px={18} />
           )}
           <span className="truncate">{user.reasonLabel || 'Suggested for you'}</span>
         </p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-2 flex gap-2">
           <button type="button" disabled={!!state || busy} onClick={() => onAdd(user)}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1877F2] px-2 text-[15px] font-semibold text-white disabled:bg-slate-200 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-300">
+            className="flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1877F2] px-3 text-sm font-semibold text-white disabled:bg-slate-200 disabled:text-slate-600 dark:disabled:bg-slate-700 dark:disabled:text-slate-300">
             {!state && <AddFriendIcon />}
             {state === 'requested' ? 'Requested' : state === 'friends' ? 'Friends' : 'Add friend'}
           </button>
           {onRemove && !state && (
             <button type="button" onClick={() => onRemove(user)}
-              className="h-10 flex-1 rounded-lg bg-slate-200 px-2 text-[15px] font-semibold text-slate-800 dark:bg-slate-700 dark:text-white">
+              className="h-9 min-w-0 flex-1 whitespace-nowrap rounded-lg bg-slate-200 px-3 text-sm font-semibold text-slate-800 dark:bg-slate-700 dark:text-white">
               Remove
             </button>
           )}
@@ -167,8 +159,8 @@ export default function PeopleYouMayKnowSection({ userId }: { userId: string }) 
         <div className="flex items-center gap-2 px-4 text-slate-900 dark:text-white">
           <PeopleIcon /><h2 className="text-lg font-bold">People you may know</h2>
         </div>
-        <div className="mt-3 flex gap-3 overflow-hidden px-4">
-          {[0, 1, 2].map((i) => <div key={i} className="h-[390px] w-[240px] shrink-0 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800 lg:w-[220px]" />)}
+        <div className="mt-1 flex flex-col px-4">
+          {[0, 1, 2].map((i) => <div key={i} className="my-3 h-[72px] w-full animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />)}
         </div>
       </section>
     );
@@ -183,8 +175,8 @@ export default function PeopleYouMayKnowSection({ userId }: { userId: string }) 
         <button type="button" aria-label="Hide people you may know" onClick={() => setHidden(true)}
           className="flex h-9 w-9 items-center justify-center rounded-full text-2xl leading-none text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">×</button>
       </div>
-      <div className="mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {users.map((user) => (
+      <div className="mt-1 flex flex-col divide-y divide-slate-100 px-4 dark:divide-slate-800">
+        {users.slice(0, 5).map((user) => (
           <PeopleCard key={user.id} user={user} state={states[user.id]} busy={busyIds.has(user.id)}
             onAdd={addFriend} onRemove={(item) => setUsers((prev) => prev.filter((u) => u.id !== item.id))} />
         ))}
