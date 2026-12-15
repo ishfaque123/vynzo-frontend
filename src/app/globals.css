@@ -240,3 +240,22 @@ img {
 .font-manrope {
   font-family: 'Manrope', ui-sans-system, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* Quick emoji row (comment box): gentle bounce/wiggle so the row feels
+   alive. Transform-only (GPU-cheap, no layout/paint), staggered per
+   emoji via inline animation-delay, and fully off for users who prefer
+   reduced motion. */
+@keyframes quick-emoji-bounce {
+  0%, 60%, 100% { transform: translateY(0) rotate(0deg); }
+  70% { transform: translateY(-4px) rotate(-6deg); }
+  80% { transform: translateY(0) rotate(5deg); }
+  90% { transform: translateY(-2px) rotate(-3deg); }
+}
+.quick-emoji-btn {
+  animation: quick-emoji-bounce 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-emoji-btn {
+    animation: none;
+  }
+}

@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { setCommentReaction, deleteComment, editComment, reportComment } from '@/lib/api/commentApi';
-import FollowButton from './FollowButton';
 import Toast from './Toast';
 import ReportModal from './ReportModal';
 import VerifiedBadge from './VerifiedBadge';
 import ReactionIcon from './ReactionIcon';
+import ThumbIcon from './ThumbIcon';
+import { nextReactionState } from '@/lib/commentReaction';
 import Avatar from './Avatar';
 
 const REACTION_KEYS = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
@@ -60,7 +61,8 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(comment.content);
   const [localReaction, setLocalReaction] = useState<string | null>(comment.myReaction ?? null);
-  const [localCount, setLocalCount] = useState<number>(comment.reactionCount || 0);
+  const [likeCount, setLikeCount] = useState<number>(comment.likeCount ?? comment.reactionCount ?? 0);
+  const [dislikeCount, setDislikeCount] = useState<number>(comment.dislikeCount ?? 0);
   const [reporting, setReporting] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -76,27 +78,31 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
 
   useEffect(() => {
     setLocalReaction(comment.myReaction ?? null);
-    setLocalCount(comment.reactionCount || 0);
-  }, [comment.myReaction, comment.reactionCount]);
+    setLikeCount(comment.likeCount ?? comment.reactionCount ?? 0);
+    setDislikeCount(comment.dislikeCount ?? 0);
+  }, [comment.myReaction, comment.likeCount, comment.reactionCount, comment.dislikeCount]);
 
   // Guarded against out-of-order responses: if the user taps a second
   // reaction before the first request resolves, only the most recently
   // issued request is allowed to update state.
   async function react(type: string) {
     setShowPicker(false);
-    const prevReaction = localReaction;
-    const prevCount = localCount;
-    const removing = prevReaction === type;
-
-    setLocalReaction(removing ? null : type);
-    setLocalCount(prevCount + (removing ? -1 : prevReaction ? 0 : 1));
+    const prev = { myReaction: localReaction, likeCount, dislikeCount };
+    const next = nextReactionState(prev, type);
+    setLocalReaction(next.myReaction);
+    setLikeCount(next.likeCount);
+    setDislikeCount(next.dislikeCount);
 
     const seq = ++reactSeqRef.current;
     const result = await setCommentReaction(comment.id, type);
     if (seq !== reactSeqRef.current) return;
     if (!result.success) {
-      setLocalReaction(prevReaction);
-      setLocalCount(prevCount);
+      setLocalReaction(prev.myReaction);
+      setLikeCount(prev.likeCount);
+      setDislikeCount(prev.dislikeCount);
+    } else if (result.data) {
+      if (typeof result.data.likeCount === 'number') setLikeCount(result.data.likeCount);
+      if (typeof result.data.dislikeCount === 'number') setDislikeCount(result.data.dislikeCount);
     }
   }
   async function handleDelete() {
@@ -188,7 +194,6 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
             {comment.updatedAt && new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 60000 && (
               <span className="text-xs italic text-slate-400">· edited</span>
             )}
-            {!isOwner && <FollowButton userId={comment.author.id} status={comment.friendStatus} compact />}
           </div>
           {editing ? (
             <div className="mt-1 flex gap-1">
@@ -211,9 +216,19 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
           )}
 
           <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-            <div className="relative">
-              <button onClick={() => (showPicker ? setShowPicker(false) : openPicker())} className={`flex items-center gap-1 ${localReaction ? 'font-semibold text-blue-600' : ''}`}>
-                {localReaction ? <ReactionIcon type={localReaction} size={18} /> : 'Like'}
+            <div className="relative flex items-center gap-3">
+              <button onClick={() => react('like')} aria-label="Like" aria-pressed={!!localReaction && localReaction !== 'dislike'}
+                onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) openPicker(); }}
+                className={`flex items-center gap-1 py-1 ${localReaction && localReaction !== 'dislike' ? 'font-semibold text-blue-600' : ''}`}>
+                {localReaction && localReaction !== 'dislike' && localReaction !== 'like'
+                  ? <ReactionIcon type={localReaction} size={18} />
+                  : <ThumbIcon filled={localReaction === 'like'} />}
+                {likeCount > 0 && <span>{formatCount(likeCount)}</span>}
+              </button>
+              <button onClick={() => react('dislike')} aria-label="Dislike" aria-pressed={localReaction === 'dislike'}
+                className={`flex items-center gap-1 py-1 ${localReaction === 'dislike' ? 'font-semibold text-slate-800' : ''}`}>
+                <ThumbIcon down filled={localReaction === 'dislike'} />
+                {dislikeCount > 0 && <span>{formatCount(dislikeCount)}</span>}
               </button>
               {showPicker && (
                 <div className="absolute bottom-full left-0 z-50 mb-1 flex gap-1 rounded-full border border-black/5 bg-white p-1.5 shadow-xl" onMouseLeave={() => setShowPicker(false)}>
@@ -227,12 +242,6 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
               )}
             </div>
             <button onClick={() => onReplyClick(comment.id, comment.author.username)}>Reply</button>
-            {localCount > 0 && (
-              <span className="flex items-center gap-1">
-                <ReactionIcon type={localReaction ?? 'like'} size={14} />
-                {formatCount(localCount)}
-              </span>
-            )}
 
             <div className="relative ml-auto">
               <button onClick={() => setMenuOpen(!menuOpen)}><DotsIcon /></button>

@@ -9,6 +9,8 @@ import { playCommentSound } from '@/lib/sounds';
 import Avatar from '@/components/Avatar';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import ReactionIcon from './ReactionIcon';
+import ThumbIcon from './ThumbIcon';
+import { nextReactionState } from '@/lib/commentReaction';
 import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
 import ReportModal from './ReportModal';
 import { useLoginGate } from '@/components/LoginGateOverlay';
@@ -18,12 +20,13 @@ const REACTIONS: Record<string, string> = { like: '👍', love: '❤️', haha: 
 const CLOSE_THRESHOLD = 100;
 const COMMENT_MAX_LENGTH = 500;
 
-// One-tap emoji comments: tapping one posts it as the comment text (this is
-// not a reaction — reactions live on each comment row). Same set and order as
-// the quick row in CommentsModal.
+// Quick emoji row: tapping one inserts the emoji into the comment box
+// (owner order 2026-12-15 — it must NOT post by itself; the comment is
+// posted only when the user taps Send). Same set and order as the quick
+// row in CommentsModal.
 const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
-type CommentNode = { id: string; content: string; createdAt: string; reactionCount: number; myReaction: string | null; author: { id: string; username?: string | null; displayName?: string | null; profilePictureUrl?: string | null; isVerified?: boolean }; replies?: CommentNode[] };
+type CommentNode = { id: string; content: string; createdAt: string; reactionCount: number; likeCount?: number; dislikeCount?: number; myReaction: string | null; author: { id: string; username?: string | null; displayName?: string | null; profilePictureUrl?: string | null; isVerified?: boolean }; replies?: CommentNode[] };
 
 function timeAgo(date: string) { const seconds = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 1000)); if (seconds < 60) return 'now'; const minutes = Math.floor(seconds / 60); if (minutes < 60) return `${minutes}m`; const hours = Math.floor(minutes / 60); if (hours < 24) return `${hours}h`; const days = Math.floor(hours / 24); if (days < 7) return `${days}d`; const weeks = Math.floor(days / 7); if (weeks < 4) return `${weeks}w`; const months = Math.floor(days / 30); if (months < 12) return `${months}mo`; return `${Math.floor(days / 365)}y`; }
 function DotsIcon() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>; }
@@ -35,7 +38,8 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(comment.content);
   const [reaction, setReaction] = useState<string | null>(comment.myReaction);
-  const [count, setCount] = useState(comment.reactionCount || 0);
+  const [likeCount, setLikeCount] = useState(comment.likeCount ?? comment.reactionCount ?? 0);
+  const [dislikeCount, setDislikeCount] = useState(comment.dislikeCount ?? 0);
   const [busy, setBusy] = useState(false);
   const [showReplies, setShowReplies] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -51,9 +55,10 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
 
   useEffect(() => {
     setReaction(comment.myReaction);
-    setCount(comment.reactionCount || 0);
+    setLikeCount(comment.likeCount ?? comment.reactionCount ?? 0);
+    setDislikeCount(comment.dislikeCount ?? 0);
     setEditText(comment.content);
-  }, [comment.myReaction, comment.reactionCount, comment.content]);
+  }, [comment.myReaction, comment.likeCount, comment.reactionCount, comment.dislikeCount, comment.content]);
 
   useEffect(() => {
     const closeOther = (e: Event) => {
@@ -90,19 +95,22 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
     if (!currentUserId) { showLoginGate('like'); return; }
     if (busy) return;
     setPicker(false);
-    const previous = reaction;
-    const previousCount = count;
-    const next = previous === type ? null : type;
-    setReaction(next);
-    setCount(Math.max(0, previousCount + (previous === type ? -1 : previous ? 0 : 1)));
+    const prev = { myReaction: reaction, likeCount, dislikeCount };
+    const next = nextReactionState(prev, type);
+    setReaction(next.myReaction);
+    setLikeCount(next.likeCount);
+    setDislikeCount(next.dislikeCount);
     setBusy(true);
     const result = await setReelCommentReaction(comment.id, type);
     setBusy(false);
     if (!result.success) {
-      setReaction(previous);
-      setCount(previousCount);
+      setReaction(prev.myReaction);
+      setLikeCount(prev.likeCount);
+      setDislikeCount(prev.dislikeCount);
     } else {
       setReaction(result.data?.reaction ?? null);
+      if (typeof result.data?.likeCount === 'number') setLikeCount(result.data.likeCount);
+      if (typeof result.data?.dislikeCount === 'number') setDislikeCount(result.data.dislikeCount);
     }
   }
 
@@ -189,9 +197,19 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
             </div>
 
             <div className="mt-1 flex items-center gap-4 text-xs text-slate-500">
-              <div className="relative">
-                <button onClick={openPicker} className={`flex items-center gap-1 ${reaction ? 'font-semibold text-blue-600' : ''}`}>
-                  {reaction ? <ReactionIcon type={reaction} size={18} /> : 'Like'}
+              <div className="relative flex items-center gap-4">
+                <button onClick={() => react('like')} aria-label="Like" aria-pressed={!!reaction && reaction !== 'dislike'}
+                  onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches && !picker) openPicker(); }}
+                  className={`flex items-center gap-1 py-1 ${reaction && reaction !== 'dislike' ? 'font-semibold text-blue-600' : ''}`}>
+                  {reaction && reaction !== 'dislike' && reaction !== 'like'
+                    ? <ReactionIcon type={reaction} size={18} />
+                    : <ThumbIcon filled={reaction === 'like'} />}
+                  {likeCount > 0 && <span>{likeCount}</span>}
+                </button>
+                <button onClick={() => react('dislike')} aria-label="Dislike" aria-pressed={reaction === 'dislike'}
+                  className={`flex items-center gap-1 py-1 ${reaction === 'dislike' ? 'font-semibold text-slate-800' : ''}`}>
+                  <ThumbIcon down filled={reaction === 'dislike'} />
+                  {dislikeCount > 0 && <span>{dislikeCount}</span>}
                 </button>
                 {picker && (
                   <div className="absolute bottom-full left-0 z-30 mb-2 flex gap-1 rounded-full border border-slate-200 bg-white p-1.5 shadow-xl">
@@ -201,12 +219,6 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
                   </div>
                 )}
               </div>
-              {count > 0 && (
-                <span className="flex items-center gap-1">
-                  <ReactionIcon type={reaction ?? 'like'} size={14} />
-                  {count}
-                </span>
-              )}
               <button onClick={() => onReply(comment)}>Reply</button>
               <div className="relative ml-auto">
                 <button aria-label="Comment options" onClick={openMenu} className="rounded-full p-1 hover:bg-slate-200">
@@ -379,11 +391,9 @@ export default function ReelCommentsModal({ reelId, reelOwner, currentUserId, cu
     });
   }
   async function send() { await postComment(text.trim(), true); }
-  // Post one emoji as a comment with a single tap. Calls the API directly
-  // with the emoji as the content — never via setText + send(), because that
-  // state update is async and would post stale/empty text. The typed draft
-  // is left untouched: only the reply context is consumed.
-  async function sendQuickEmoji(emoji: string) { await postComment(emoji, false); }
+  // Quick emoji tap: insert into the comment box at the cursor and focus
+  // it, so the user can keep typing or tap Send. Never posts by itself.
+  function addQuickEmoji(emoji: string) { insertEmoji(emoji); inputRef.current?.focus(); }
   function changed(delta: number) { if (delta !== 0) onCountChange(delta); window.dispatchEvent(new CustomEvent('reel-comments-refresh', { detail: reelId })); }
   if (!mounted) return null;
   // N2 fix: the header must show the reel's TRUE total comment count
@@ -405,7 +415,7 @@ export default function ReelCommentsModal({ reelId, reelOwner, currentUserId, cu
         <div ref={commentsRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3" onScroll={(e) => { if (loading || loadingMore || !hasMore) return; const el = e.currentTarget; if (el.scrollHeight - el.scrollTop - el.clientHeight < 180) void onLoadMore(); }} style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', overscrollBehaviorY: 'contain' }} onTouchStart={(e) => { e.stopPropagation(); beginPullClose(e); }} onTouchMove={(e) => { e.stopPropagation(); movePullClose(e); }} onTouchEnd={(e) => { e.stopPropagation(); endPullClose(); }} onTouchCancel={(e) => { e.stopPropagation(); pullStartY.current = 0; pullStartX.current = 0; setPullClosing(false); setDragY(0); }} onPointerDown={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
           {loading ? <CommentSkeleton /> : items.length === 0 ? <div className="flex min-h-full flex-col items-center justify-center px-6 text-center"><div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.5-4.5A7.5 7.5 0 1 1 20 11.5Z" /><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" /></svg></div><p className="text-sm font-semibold text-slate-800">No comments yet</p><p className="mt-1 text-xs text-slate-400">Be the first to start the conversation.</p></div> : <>{items.map((comment) => <CommentRow key={comment.id} comment={comment} currentUserId={currentUserId} reelOwner={reelOwner} onReply={startReply} onChanged={changed} showLoginGate={showLoginGate} requireLogin={requireLogin} />)}{loadingMore && <div className="pt-3"><CommentSkeleton count={2} /></div>}</>}
         </div>
-        <div className="border-t border-slate-200 bg-white px-3 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>{replyTo && <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><span>Replying to <span className="font-semibold text-slate-700">@{replyTo.author.username || replyTo.author.displayName || 'user'}</span></span><button type="button" onClick={() => { setReplyTo(null); setText(''); }} className="font-semibold text-slate-500 hover:text-slate-900">Cancel</button></div>}<div className="mb-2 flex w-full items-center justify-between" role="group" aria-label="Quick emoji comments">{QUICK_EMOJIS.map((emoji) => (<button key={emoji} type="button" onClick={() => sendQuickEmoji(emoji)} disabled={sending} aria-label={`Comment ${emoji}`} className="text-2xl leading-none transition-transform hover:scale-125 disabled:opacity-40">{emoji}</button>))}</div><div className="flex items-end gap-2"><Avatar url={currentUserAvatar} name={currentUserName} px={32} /><div className="relative flex-1"><input ref={inputRef} value={text} maxLength={COMMENT_MAX_LENGTH} onChange={(e) => setText(e.target.value)} onFocus={(e) => { setEmojiOpen(false); window.setTimeout(() => e.currentTarget.scrollIntoView({ block: 'center', inline: 'nearest' }), 0); }} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={replyTo ? 'Write a reply...' : 'Write a comment...'} className="w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-4 pr-12 text-sm outline-none transition focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100" /><div className="absolute bottom-0.5 right-1"><EmojiToggleButton open={emojiOpen} onToggle={toggleEmojiPanel} /></div>{text.length > COMMENT_MAX_LENGTH - 60 && <p className="mt-1 px-2 text-right text-[11px] text-slate-400">{text.length}/{COMMENT_MAX_LENGTH}</p>}</div><button onClick={send} disabled={sending || !text.trim()} aria-label="Send comment" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition disabled:cursor-not-allowed disabled:opacity-40">{sending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" /></svg>}</button></div>{emojiOpen && <CommentEmojiPanel onInsert={insertEmoji} onKeyboard={() => { setEmojiOpen(false); inputRef.current?.focus(); }} />}</div>
+        <div className="border-t border-slate-200 bg-white px-3 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>{replyTo && <div className="mb-2 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-500"><span>Replying to <span className="font-semibold text-slate-700">@{replyTo.author.username || replyTo.author.displayName || 'user'}</span></span><button type="button" onClick={() => { setReplyTo(null); setText(''); }} className="font-semibold text-slate-500 hover:text-slate-900">Cancel</button></div>}<div className="mb-2 flex w-full items-center justify-between" role="group" aria-label="Quick emojis">{QUICK_EMOJIS.map((emoji, i) => (<button key={emoji} type="button" onClick={() => addQuickEmoji(emoji)} disabled={sending} aria-label={`Add ${emoji} to comment`} style={{ animationDelay: `${i * 0.18}s` }} className="quick-emoji-btn text-2xl leading-none disabled:opacity-40">{emoji}</button>))}</div><div className="flex items-end gap-2"><Avatar url={currentUserAvatar} name={currentUserName} px={32} /><div className="relative flex-1"><input ref={inputRef} value={text} maxLength={COMMENT_MAX_LENGTH} onChange={(e) => setText(e.target.value)} onFocus={(e) => { setEmojiOpen(false); window.setTimeout(() => e.currentTarget.scrollIntoView({ block: 'center', inline: 'nearest' }), 0); }} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={replyTo ? 'Write a reply...' : 'Write a comment...'} className="w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-4 pr-12 text-sm outline-none transition focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-100" /><div className="absolute bottom-0.5 right-1"><EmojiToggleButton open={emojiOpen} onToggle={toggleEmojiPanel} /></div>{text.length > COMMENT_MAX_LENGTH - 60 && <p className="mt-1 px-2 text-right text-[11px] text-slate-400">{text.length}/{COMMENT_MAX_LENGTH}</p>}</div><button onClick={send} disabled={sending || !text.trim()} aria-label="Send comment" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white transition disabled:cursor-not-allowed disabled:opacity-40">{sending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z" /></svg>}</button></div>{emojiOpen && <CommentEmojiPanel onInsert={insertEmoji} onKeyboard={() => { setEmojiOpen(false); inputRef.current?.focus(); }} />}</div>
       </div>
     </div>
     {loginGate}

@@ -22,9 +22,10 @@ function flattenReplies(replies: any[] | undefined, parentAuthor: any): any[] {
 
 const CLOSE_THRESHOLD_PX = 100;
 
-// One-tap emoji comments: tapping one posts it as the comment text (this is
-// not a reaction — reactions live on each comment). Same set and order as the
-// quick row in ReelCommentsModal.
+// Quick emoji row: tapping one inserts the emoji into the comment box
+// (owner order 2026-12-15 — it must NOT post by itself; the comment is
+// posted only when the user taps Send). Same set and order as the quick
+// row in ReelCommentsModal.
 const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
 export default function CommentsModal({ post, currentUser, comments, commentText, setCommentText, replyTo, setReplyTo, onAddComment, onCommentsChanged, onClose, inline = false }: any) {
@@ -137,34 +138,11 @@ export default function CommentsModal({ post, currentUser, comments, commentText
     }
   }
 
-  // Post one emoji as a comment with a single tap. Calls the API directly
-  // with the emoji as the content — never via setCommentText + handleSend,
-  // because that state update is async and would post stale/empty text.
-  // The typed draft is left untouched: only the reply context is consumed.
-  async function sendQuickEmoji(emoji: string) {
-    // Quick-emoji comments call the API directly (not via the parent
-    // handler), so they need their own guest gate: the Login Required
-    // card first, before anything is posted.
-    if (!currentUser) { showLoginGate('comment'); return; }
-    if (postingRef.current) return;
-    postingRef.current = true;
-    setPosting(true);
-    setSubmitError(null);
-    try {
-      // Through the parent handler with a text override, so the emoji
-      // comment also appears instantly (optimistic) and the typed
-      // draft stays untouched.
-      const result = await onAddComment(post.id, emoji);
-      if (result && !result.success) {
-        setSubmitError(result.error?.message || 'Could not post your comment.');
-        return;
-      }
-      setReplyTo(null);
-        // Count: parent increments commentCount; an event here double-counts.
-    } finally {
-      postingRef.current = false;
-      setPosting(false);
-    }
+  // Quick emoji tap: insert into the comment box at the cursor and focus
+  // it, so the user can keep typing or tap Send. Never posts by itself.
+  function addQuickEmoji(emoji: string) {
+    insertEmoji(emoji);
+    inputRef.current?.focus();
   }
 
   useEffect(() => {
@@ -402,15 +380,16 @@ export default function CommentsModal({ post, currentUser, comments, commentText
                   ))}
                 </div>
               )}
-              <div className="mb-2 flex w-full items-center justify-between" role="group" aria-label="Quick emoji comments">
-                {QUICK_EMOJIS.map((emoji) => (
+              <div className="mb-2 flex w-full items-center justify-between" role="group" aria-label="Quick emojis">
+                {QUICK_EMOJIS.map((emoji, i) => (
                   <button
                     key={emoji}
                     type="button"
-                    onClick={() => sendQuickEmoji(emoji)}
+                    onClick={() => addQuickEmoji(emoji)}
                     disabled={posting}
-                    aria-label={`Comment ${emoji}`}
-                    className="text-2xl leading-none transition-transform hover:scale-125 disabled:opacity-40"
+                    aria-label={`Add ${emoji} to comment`}
+                    style={{ animationDelay: `${i * 0.18}s` }}
+                    className="quick-emoji-btn text-2xl leading-none disabled:opacity-40"
                   >
                     {emoji}
                   </button>
