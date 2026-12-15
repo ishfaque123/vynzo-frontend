@@ -53,6 +53,95 @@ export async function fetchContactSalt() {
 // Send ONLY hashes to the server. Raw phone numbers are never sent,
 // logged or stored — the server matches the hashes against its users and
 // returns the matched users' public profile fields.
+export type ContactGroupHashes = {
+  phoneHashes: string[];
+  emailHashes: string[];
+  nameHashes: string[];
+};
+
+// v2: grouped per-contact hashes so one contact's email can never
+// combine with another contact's name. Raw names/emails/numbers never
+// leave the device.
+export async function matchContactsV2(contacts: ContactGroupHashes[]) {
+  const res = await fetch(`${API_URL}/api/suggestions/contacts`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ version: 2, contacts }),
+  });
+  return res.json() as Promise<{ success: boolean; data?: { users: SuggestedUser[] }; error?: { code?: string; message?: string } }>;
+}
+
+const GENERIC_NAME_TOKENS = new Set([
+  'mr', 'mrs', 'miss', 'dr', 'sir', 'madam', 'bhai', 'brother', 'friend',
+  'home', 'office', 'shop', 'store', 'mobile', 'phone', 'unknown',
+  'contact', 'customer', 'service', 'services',
+]);
+
+// MUST stay identical to the backend normalizeContactName.
+export function normalizeContactName(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token && !GENERIC_NAME_TOKENS.has(token))
+    .join(' ');
+}
+
+export function contactNameVariants(raw: string): string[] {
+  const tokens = normalizeContactName(raw).split(' ').filter(Boolean);
+  if (tokens.length < 2) return [];
+  const variants = new Set<string>([tokens.join(' '), [...tokens].sort().join(' ')]);
+  if (tokens.length > 2) variants.add(`${tokens[0]} ${tokens[tokens.length - 1]}`);
+  return [...variants];
+}
+
+// MUST stay identical to the backend normalizeContactEmail.
+export function normalizeContactEmail(raw: string): string {
+  const email = raw.trim().toLowerCase();
+  const at = email.lastIndexOf('@');
+  if (at < 1 || at === email.length - 1) return '';
+  let local = email.slice(0, at);
+  let domain = email.slice(at + 1);
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    domain = 'gmail.com';
+    local = local.split('+')[0].replace(/\./g, '');
+  }
+  return local ? `${local}@${domain}` : '';
+}
+
+export type RawDeviceContact = { name?: string; emails?: string[]; numbers?: string[] };
+
+export async function hashDeviceContacts(
+  contacts: RawDeviceContact[],
+  salt: string,
+): Promise<ContactGroupHashes[]> {
+  const groups: ContactGroupHashes[] = [];
+  for (const contact of contacts.slice(0, 1000)) {
+    const phoneHashes: string[] = [];
+    for (const raw of (contact.numbers ?? []).slice(0, 3)) {
+      const value = normalizePhoneNumber(raw);
+      if (value.length >= 7) phoneHashes.push(await hmacSha256Hex(salt, value));
+    }
+    const emailHashes: string[] = [];
+    for (const raw of (contact.emails ?? []).slice(0, 3)) {
+      const value = normalizeContactEmail(raw);
+      if (value) emailHashes.push(await hmacSha256Hex(salt, `email:v1:${value}`));
+    }
+    const nameHashes: string[] = [];
+    for (const variant of contactNameVariants(contact.name ?? '')) {
+      nameHashes.push(await hmacSha256Hex(salt, `name:v1:${variant}`));
+    }
+    if (phoneHashes.length || emailHashes.length || nameHashes.length) {
+      groups.push({ phoneHashes, emailHashes, nameHashes });
+    }
+  }
+  return groups;
+}
+
 export async function matchContacts(hashes: string[]) {
   const res = await fetch(`${API_URL}/api/suggestions/contacts`, {
     method: 'POST',
@@ -191,7 +280,9 @@ export function contactsAutoSyncDecision(input: {
   return 'request';
 }
 
-const autoSyncKey = (userId: string) => `frianzo:contacts-auto-sync:v1:${userId}`;
+// v2: name/email matching added 2026-12-15 — accounts whose phone-only
+// sync already finished get exactly one new grouped sync.
+const autoSyncKey = (userId: string) => `frianzo:contacts-auto-sync:v2:${userId}`;
 // Session guard so a remount can never double-fire within one visit,
 // even if localStorage is unavailable.
 const autoSyncStarted = new Set<string>();
@@ -211,14 +302,21 @@ function writeAutoSyncState(userId: string, state: ContactsAutoSyncState) {
   } catch { /* storage unavailable: session guard still applies */ }
 }
 
-function requestNativeContactNumbers(): Promise<string[]> {
+function requestNativeContacts(): Promise<RawDeviceContact[]> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => { cleanup(); reject(new Error('contacts timeout')); }, 120000);
     const onContacts = (event: Event) => {
       cleanup();
-      const detail = (event as CustomEvent<{ numbers?: string[]; denied?: boolean }>).detail;
+      const detail = (event as CustomEvent<{
+        numbers?: string[];
+        contacts?: RawDeviceContact[];
+        denied?: boolean;
+      }>).detail;
       if (detail?.denied) reject(new Error('contacts denied'));
-      else resolve(detail?.numbers ?? []);
+      // Older APKs return flat numbers only; group them as nameless
+      // contacts so phone matching keeps working until the update.
+      else if (detail?.contacts?.length) resolve(detail.contacts);
+      else resolve((detail?.numbers ?? []).map((number) => ({ numbers: [number] })));
     };
     const cleanup = () => {
       window.clearTimeout(timer);
@@ -258,19 +356,19 @@ export async function syncContactsAutomatically(userId: string): Promise<Contact
   // visit sees 'attempted' without permission and does not re-ask.
   writeAutoSyncState(userId, 'attempted');
   try {
-    const numbers = await requestNativeContactNumbers();
-    if (numbers.length === 0) {
+    const deviceContacts = await requestNativeContacts();
+    if (deviceContacts.length === 0) {
       writeAutoSyncState(userId, 'done');
       return { status: 'none' };
     }
     const saltResult = await fetchContactSalt();
     if (!saltResult.success || !saltResult.data?.salt) return { status: 'error' };
-    const hashes = await hashContactNumbers(numbers.slice(0, 1000), saltResult.data.salt);
-    if (hashes.length === 0) {
+    const groups = await hashDeviceContacts(deviceContacts, saltResult.data.salt);
+    if (groups.length === 0) {
       writeAutoSyncState(userId, 'done');
       return { status: 'none' };
     }
-    const result = await matchContacts(hashes);
+    const result = await matchContactsV2(groups);
     if (!result.success || !result.data) return { status: 'error' };
     writeAutoSyncState(userId, 'done');
     return result.data.users.length > 0
@@ -286,4 +384,26 @@ export async function syncContactsAutomatically(userId: string): Promise<Contact
     // retries silently with no dialog.
     return { status: 'error' };
   }
+}
+
+export type ContactsPrivacy = { contactDiscoverable: boolean; findByEmail: boolean };
+
+export async function getContactsPrivacy(): Promise<ContactsPrivacy | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/suggestions/contacts/privacy`, { credentials: 'include' });
+    const json = await res.json();
+    return json?.success ? (json.data as ContactsPrivacy) : null;
+  } catch { return null; }
+}
+
+export async function updateContactsPrivacy(patch: Partial<ContactsPrivacy>): Promise<ContactsPrivacy | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/suggestions/contacts/privacy`, {
+      method: 'PATCH', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    const json = await res.json();
+    return json?.success ? (json.data as ContactsPrivacy) : null;
+  } catch { return null; }
 }

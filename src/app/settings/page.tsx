@@ -8,6 +8,7 @@ import { compressImageFile } from '@/lib/compressImage';
 import { useRouter } from 'next/navigation';
 import { COUNTRIES } from '@/lib/countries';
 import Toast from '@/components/Toast';
+import { getContactsPrivacy, updateContactsPrivacy } from '@/lib/api/suggestionApi';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const COOLDOWN_DAYS = 30;
@@ -118,6 +119,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [contactsPrivacy, setContactsPrivacy] = useState<{ contactDiscoverable: boolean; findByEmail: boolean } | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
@@ -142,6 +144,23 @@ export default function SettingsPage() {
       setCoverUrl(user.coverPhotoUrl || '');
     }
   }, [user]);
+
+  useEffect(() => {
+    if (user) getContactsPrivacy().then((p) => { if (p) setContactsPrivacy(p); });
+  }, [user]);
+
+  async function toggleContactsPrivacy(key: 'contactDiscoverable' | 'findByEmail') {
+    if (!contactsPrivacy) return;
+    const next = { ...contactsPrivacy, [key]: !contactsPrivacy[key] };
+    setContactsPrivacy(next);
+    const saved = await updateContactsPrivacy({ [key]: next[key] });
+    if (!saved) {
+      setContactsPrivacy(contactsPrivacy);
+      setToast({ message: 'Could not save. Please try again.', type: 'error' });
+    } else {
+      setContactsPrivacy(saved);
+    }
+  }
 
   const usernameLock = cooldownInfo(user?.usernameChangedAt);
   const nameLock = cooldownInfo(user?.displayNameChangedAt);
@@ -270,6 +289,20 @@ export default function SettingsPage() {
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
       </form>
+
+      {contactsPrivacy && (
+        <div className="mt-8 space-y-4">
+          <h2 className="text-lg font-semibold">Contacts</h2>
+          <label className="flex items-center justify-between gap-4">
+            <span className="text-sm">Let contacts find me by name</span>
+            <input type="checkbox" checked={contactsPrivacy.contactDiscoverable} onChange={() => toggleContactsPrivacy('contactDiscoverable')} className="h-5 w-5" />
+          </label>
+          <label className="flex items-center justify-between gap-4">
+            <span className="text-sm">Let contacts find me by email</span>
+            <input type="checkbox" checked={contactsPrivacy.findByEmail} onChange={() => toggleContactsPrivacy('findByEmail')} className="h-5 w-5" />
+          </label>
+        </div>
+      )}
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
