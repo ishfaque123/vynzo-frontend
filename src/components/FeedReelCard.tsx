@@ -151,6 +151,20 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
   const [likeCount, setLikeCount] = useState(Number(reel.likeCount || 0));
   const [liking, setLiking] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [posterBroken, setPosterBroken] = useState(false);
+  // Owner order 2026-12-15: until the poster image (or, when there is
+  // no thumbnail, the video frame) is actually ready, the video area
+  // is a plain black screen — no oversized native play overlay and
+  // not even our small play button. The small play appears only
+  // after the image is ready.
+  const [imageReady, setImageReady] = useState(false);
+
+  useEffect(() => {
+    setPosterBroken(false);
+    setImageReady(false);
+    setIsPlaying(false);
+  }, [reel.id]);
   const { showLoginGate, loginGate } = useLoginGate();
 
   useEffect(() => {
@@ -257,25 +271,63 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
       <div ref={containerRef} className="relative h-[420px] w-full bg-black">
         <video
           ref={videoRef}
-          src={`${reel.videoUrl}#t=0.1`}
+          src={`${reel.videoUrl}#t=0.5`}
           poster={reel.thumbnailUrl || undefined}
           muted={isMuted}
           loop
           playsInline
           preload="metadata"
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+          onLoadedData={() => { if (!reel.thumbnailUrl || posterBroken) setImageReady(true); }}
           className="h-full w-full object-contain"
         />
-        <div className="absolute right-3 top-2">
-          <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">Reel</span>
-        </div>
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={isMuted ? 'Unmute' : 'Mute'}
-          className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60"
-        >
-          {isMuted ? <MuteIcon /> : <UnmuteIcon />}
-        </button>
+        {/* Poster layer: the real thumbnail stays visible until playback
+            starts. Until that image is ready (or, with no thumbnail,
+            until the video frame at 0.5s is ready) a plain black layer
+            covers the whole video area, so Android WebView's native
+            oversized play overlay can never show. Our small play
+            button appears only after the image is ready. */}
+        {!isPlaying && reel.thumbnailUrl && !posterBroken && (
+          <img
+            ref={(el) => { if (el && el.complete && el.naturalWidth > 0 && !imageReady) setImageReady(true); }}
+            src={reel.thumbnailUrl}
+            alt=""
+            loading="lazy"
+            draggable={false}
+            onLoad={() => setImageReady(true)}
+            onError={() => setPosterBroken(true)}
+            className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+          />
+        )}
+        {!isPlaying && !imageReady && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black" />
+        )}
+        {!isPlaying && imageReady && (
+          <button
+            type="button"
+            aria-label="Play reel"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); videoRef.current?.play().catch(() => {}); }}
+            className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4" /></svg>
+          </button>
+        )}
+        {(imageReady || isPlaying) && (
+          <>
+            <div className="absolute right-3 top-2">
+              <span className="rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">Reel</span>
+            </div>
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Unmute' : 'Mute'}
+              className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60"
+            >
+              {isMuted ? <MuteIcon /> : <UnmuteIcon />}
+            </button>
+          </>
+        )}
       </div>
       {reel.isBoosted && inApp && reel.boostButton && !isMine && (
         <div className="border-t border-slate-100 pt-2.5">

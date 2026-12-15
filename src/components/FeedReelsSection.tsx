@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import Avatar from './Avatar';
 
@@ -48,38 +49,66 @@ function saveFeedScroll() {
 }
 
 function ReelCard({ reel }: { reel: any }) {
+  const [posterBroken, setPosterBroken] = useState(false);
+  // Owner order 2026-12-15: until the poster image (or the fallback
+  // video frame) is ready, the card is a plain black screen — no
+  // native oversized play overlay, and the small play icon in the
+  // views row appears only after the image is ready.
+  const [imageReady, setImageReady] = useState(false);
   const name = reel.author?.displayName || reel.author?.username || 'Frianzo user';
   return (
     <Link
       href={`/reels?id=${encodeURIComponent(reel.id)}`}
       onClick={saveFeedScroll}
       aria-label={`Watch reel by ${name}`}
-      className={`relative block shrink-0 overflow-hidden rounded-xl bg-slate-900 ${CARD_SIZE}`}
+      className={`relative block shrink-0 overflow-hidden rounded-xl bg-black ${CARD_SIZE}`}
     >
-      {reel.thumbnailUrl ? (
+      {reel.thumbnailUrl && !posterBroken ? (
         // Poster only. Plain img (not next/image) matches the rest of the
         // feed and keeps the fixed card box, so there is no layout shift
-        // while posters load. A failed poster leaves the dark card with
-        // the name/views overlay, never a broken-image icon.
+        // while posters load.
         <img
+          ref={(el) => { if (el && el.complete && el.naturalWidth > 0 && !imageReady) setImageReady(true); }}
           src={reel.thumbnailUrl}
           alt=""
           loading="lazy"
           draggable={false}
-          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+          onLoad={() => setImageReady(true)}
+          onError={() => setPosterBroken(true)}
           className="absolute inset-0 h-full w-full object-cover"
         />
+      ) : reel.videoUrl ? (
+        // Missing/broken thumbnail: show the actual video frame at 0.5s
+        // as the poster. Metadata-only, muted, never plays. Until that
+        // frame is ready the black layer below covers the card, so no
+        // native oversized play overlay can show.
+        <video
+          src={`${reel.videoUrl}#t=0.5`}
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          onLoadedData={() => setImageReady(true)}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
       ) : null}
-      <div className="absolute left-2 top-2 rounded-full ring-2 ring-white">
-        <Avatar url={reel.author?.profilePictureUrl} name={name} px={36} />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2.5 pt-10">
-        <p className="truncate text-[15px] font-semibold leading-tight text-white">{name}</p>
-        <p className="mt-0.5 flex items-center gap-1 text-sm leading-tight text-white">
-          <PlayIcon />
-          <span>{formatViews(reel.viewCount)}</span>
-        </p>
-      </div>
+      {!imageReady && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black" />
+      )}
+      {imageReady && (
+        <>
+          <div className="absolute left-2 top-2 rounded-full ring-2 ring-white">
+            <Avatar url={reel.author?.profilePictureUrl} name={name} px={36} />
+          </div>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-2.5 pb-2.5 pt-10">
+            <p className="truncate text-[15px] font-semibold leading-tight text-white">{name}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-sm leading-tight text-white">
+              <PlayIcon />
+              <span>{formatViews(reel.viewCount)}</span>
+            </p>
+          </div>
+        </>
+      )}
     </Link>
   );
 }
