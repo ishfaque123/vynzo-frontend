@@ -101,9 +101,19 @@ function cooldownInfo(lastChanged?: string | null) {
 }
 
 function Avatar({ url, name }: { url?: string; name?: string }) {
+  // Gated reveal (2026-12-15): a CSS background of the full-size photo
+  // painted top-to-bottom on slow connections. Letter shows while the
+  // photo downloads; the whole photo fades in at once when ready.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { setLoaded(false); }, [url]);
   return (
-    <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-slate-200 bg-cover bg-center text-2xl font-semibold text-slate-600" style={url ? { backgroundImage: `url(${url})` } : {}}>
-      {!url && (name?.[0]?.toUpperCase() || '?')}
+    <div className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-slate-200 text-2xl font-semibold text-slate-600">
+      {name?.[0]?.toUpperCase() || '?'}
+      {url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt="" draggable={false} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true); }} onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`} />
+      )}
     </div>
   );
 }
@@ -116,6 +126,8 @@ export default function SettingsPage() {
   });
   const [avatarUrl, setAvatarUrl] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  useEffect(() => { setCoverLoaded(false); }, [coverUrl]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -192,10 +204,16 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-md px-4 pb-8">
       <div
-        className="relative -mx-4 h-32 cursor-pointer bg-slate-200 bg-cover bg-center"
-        style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : {}}
+        className="relative -mx-4 h-32 cursor-pointer overflow-hidden bg-slate-200"
         onClick={() => coverInputRef.current?.click()}
       >
+        {/* Gated reveal: a CSS background paints top-to-bottom while
+            downloading; this img stays hidden until fully loaded. */}
+        {coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={coverUrl} alt="" draggable={false} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setCoverLoaded(true); }} onLoad={() => setCoverLoaded(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${coverLoaded ? 'opacity-100' : 'opacity-0'}`} />
+        )}
         <div className="absolute inset-0 flex items-center justify-center bg-black/20 text-sm text-white">
           {uploading ? 'Uploading...' : 'Tap to change cover photo'}
         </div>

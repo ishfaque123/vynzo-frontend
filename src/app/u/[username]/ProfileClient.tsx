@@ -77,10 +77,12 @@ function HighlightCover({ highlight }: { highlight: any }) {
   const firstItemUrl = highlight.items?.find((i: any) => i?.mediaUrl)?.mediaUrl;
   const candidates = [highlight.coverUrl, firstItemUrl].filter(Boolean).filter((url, i, arr) => arr.indexOf(url) === i);
   const src = candidates[failedCount];
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { setLoaded(false); }, [src]);
   return (
     <span className="h-16 w-16 overflow-hidden rounded-full border-2 border-slate-200 bg-slate-100">
       {src ? (
-        <img src={src} alt="" className="h-full w-full object-cover" onError={() => setFailedCount((n) => n + 1)} />
+        <img src={src} alt="" ref={(el) => { if (el?.complete && el.naturalWidth > 0) setLoaded(true); }} onLoad={() => setLoaded(true)} className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`} onError={() => setFailedCount((n) => n + 1)} />
       ) : (
         <span className="flex h-full w-full items-center justify-center text-lg text-slate-400">✦</span>
       )}
@@ -142,8 +144,15 @@ function GatedCoverImage({ src, alt }: { src: string; alt: string }) {
     const timer = setTimeout(() => {
       const el = imgRef.current;
       if (!el) return;
-      if (el.complete && el.naturalWidth === 0) setFailed(true);
-      else setLoaded(true);
+      // Only settle a COMPLETE image. Revealing a still-downloading
+      // cover showed it painting top-to-bottom on slow connections
+      // (owner report 2026-12-15) — same fix Avatar.tsx got 2026-12-02.
+      // While it downloads the grey placeholder stays; onLoad reveals
+      // the whole cover at once.
+      if (el.complete) {
+        if (el.naturalWidth > 0) setLoaded(true);
+        else setFailed(true);
+      }
     }, 1500);
     return () => clearTimeout(timer);
   }, [src]);

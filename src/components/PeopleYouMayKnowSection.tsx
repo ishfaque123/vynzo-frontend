@@ -106,14 +106,19 @@ export function PeopleFeedCard({
   const photo = user.profilePictureUrl || user.coverPhotoUrl;
   const profileHref = user.username ? `/u/${encodeURIComponent(user.username)}` : '#';
   const [photoFailed, setPhotoFailed] = useState(false);
-  useEffect(() => { setPhotoFailed(false); }, [photo]);
+  const [photoLoaded, setPhotoLoaded] = useState(false);
+  useEffect(() => { setPhotoFailed(false); setPhotoLoaded(false); }, [photo]);
   return (
     <article className="flex w-[148px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
       <Link href={profileHref} onClick={saveFeedScroll} aria-label={`View ${name}`} className="block">
         {photo && !photoFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" draggable={false} onError={() => setPhotoFailed(true)}
-            className="h-[148px] w-full object-cover" />
+          // Gated reveal: grey box while downloading, whole photo at
+          // once on load — never top-to-bottom on slow connections.
+          <span className="block h-[148px] w-full bg-slate-200 dark:bg-slate-700">
+            <img src={photo} alt="" draggable={false} ref={(el) => { if (el?.complete && el.naturalWidth > 0) setPhotoLoaded(true); }} onLoad={() => setPhotoLoaded(true)} onError={() => setPhotoFailed(true)}
+              className={`h-[148px] w-full object-cover transition-opacity duration-300 ${photoLoaded ? 'opacity-100' : 'opacity-0'}`} />
+          </span>
         ) : (
           <div className="flex h-[148px] w-full items-center justify-center bg-slate-200 text-5xl font-bold text-slate-500 dark:bg-slate-700 dark:text-slate-300" aria-hidden="true">
             {(name.trim()[0] || '?').toUpperCase()}
