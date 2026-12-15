@@ -378,10 +378,10 @@ export default function PostMenu({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-md rounded-lg bg-white p-4">
             <h3 className="mb-2 font-semibold">Edit Post</h3>
-            <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={4} className="w-full rounded-lg border p-2" />
+            <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={4} className="w-full rounded-lg border p-2" /><p className={`mt-1 text-right text-xs ${editText.length > 200 ? "font-semibold text-red-600" : "text-slate-400"}`}>{editText.length}/200{editText.length > 200 ? " · Maximum 200 characters" : ""}</p>
             <div className="mt-3 flex justify-end gap-2">
               <button onClick={() => setEditing(false)} className="rounded-lg border px-4 py-1.5 text-sm">Cancel</button>
-              <button onClick={saveEdit} className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm text-white">Save</button>
+              <button onClick={saveEdit} disabled={editText.length > 200} className="rounded-lg bg-slate-900 px-4 py-1.5 text-sm text-white disabled:opacity-40">Save</button>
             </div>
           </div>
         </div>

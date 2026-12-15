@@ -12,7 +12,7 @@ import LimitCompleteCard from '@/components/LimitCompleteCard';
 import { compressImageFile } from '@/lib/compressImage';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const MAX_LENGTH = 2000;
+const MAX_LENGTH = 200;
 const MAX_TAGS = 2;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
@@ -618,7 +618,7 @@ function ComposeForm() {
             {locatingGps ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" /> : <LocationIcon />}
           </button>
         </div>
-        <span className="text-xs text-slate-400">{content.length}/{MAX_LENGTH}</span>
+        <span className={`text-xs ${content.length >= MAX_LENGTH ? "font-semibold text-red-600" : "text-slate-400"}`}>{content.length}/{MAX_LENGTH}{content.length >= MAX_LENGTH ? " · Maximum 200 characters" : ""}</span>
       </div>
 
       {videoNotice && <VideoNotice message={videoNotice} onClose={() => setVideoNotice(null)} />}

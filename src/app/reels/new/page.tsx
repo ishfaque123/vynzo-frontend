@@ -922,12 +922,13 @@ export default function NewReelPage() {
         )}
         <textarea
           value={caption}
-          onChange={(e) => setCaption(e.target.value)}
+          onChange={(e) => setCaption(e.target.value.slice(0, 200))}
           placeholder="Write a caption"
           rows={2}
-          maxLength={500}
+          maxLength={200}
           className="w-full resize-none rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder-white/50 outline-none"
         />
+        <p className={`text-right text-xs ${caption.length >= 200 ? "font-semibold text-red-300" : "text-white/50"}`}>{caption.length}/200{caption.length >= 200 ? " · Maximum 200 characters" : ""}</p>
 
         {detectingCategory && (
           <p className="text-xs text-white/50">AI video dekh raha hai...</p>
