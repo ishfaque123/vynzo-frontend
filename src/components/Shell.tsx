@@ -6,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
 import { BellIcon } from '@/components/icons/UiIcons';
 import { fetchUnreadCount } from '@/lib/api/notificationApi';
-import { fetchPendingRequestCount } from '@/lib/api/friendRequestApi';
 import { fetchConversations } from '@/lib/api/messageApi';
 import { logoutRequest } from '@/lib/api/authApi';
 import { fetchDashboard, fetchFollowCounts } from '@/lib/api/userApi';
@@ -139,15 +138,6 @@ function FriendsIcon() {
   );
 }
 
-function FriendRequestsIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="9" cy="8" r="4" />
-      <path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5" />
-      <path d="M18 8v6M15 11h6" />
-    </svg>
-  );
-}
 
 function IsaiIcon() {
   return (
@@ -185,12 +175,6 @@ const drawerLinks = [
   { label: 'Daily Strike', href: '/strike', Icon: FlameIcon },
   { label: 'Professional Dashboard', href: '/settings-menu/dashboard', Icon: DashboardIcon },
   { label: 'Close Friends', href: '/settings-menu/close-friends', Icon: FriendsIcon },
-  // Friend Requests (2026-12-02): the page where incoming friend
-  // requests are accepted or declined. It sits next to Close Friends —
-  // the other friends feature — in the drawer, not in the bottom nav
-  // (the icon row is already full with Home / Reels / Notifications /
-  // Profile). The badge shows the pending incoming count.
-  { label: 'Friend Requests', href: '/friend-requests', Icon: FriendRequestsIcon },
   { label: 'ISAI Assistant', href: '/ai-assistant', Icon: IsaiIcon },
 ];
 
@@ -201,7 +185,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const { user, loading, isAuthenticated, offline, suspended } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
-  const [pendingRequests, setPendingRequests] = useState(0);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // Instant profile skeleton (2026-12-13 follow-up): a profile tap
@@ -235,11 +218,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       fetchUnreadCount().then((res) => {
         if (res.success) setUnreadCount(res.data.count);
       });
-      // Pending friend requests badge for the drawer entry (same
-      // 30-second poll as the notification count).
-      fetchPendingRequestCount().then((res) => {
-        if (res.success && res.data) setPendingRequests(res.data.count);
-      }).catch(() => {});
     }
     loadCount();
     const interval = setInterval(loadCount, 30000);
@@ -587,11 +565,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               >
                 <span className="text-slate-600"><item.Icon /></span>
                 <span className="flex-1 text-slate-800">{item.label}</span>
-                {item.href === '/friend-requests' && pendingRequests > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-semibold leading-none text-white">
-                    {pendingRequests > 99 ? '99+' : pendingRequests}
-                  </span>
-                )}
               </Link>
             ))}
             <button
