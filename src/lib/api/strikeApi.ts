@@ -211,3 +211,24 @@ export async function claimWeeklyTask(key: string): Promise<any> {
     return readJson(res);
   });
 }
+
+// Welcome Back 100 Coins (owner order 2026-12-16): one-time gift for
+// users inactive 7+ days. Availability and amount come from the
+// server; the claim is lifetime-once and atomic server-side, so the
+// network retry below can never pay twice (a landed-but-lost claim
+// returns WELCOME_BACK_NOT_AVAILABLE on the retry).
+export async function fetchWelcomeBackStatus(): Promise<any> {
+  const res = await fetch(`${API_URL}/api/strike/welcome-back`, { credentials: 'include', cache: 'no-store' });
+  return readJson(res);
+}
+
+export async function claimWelcomeBack(): Promise<any> {
+  return retryOnceOnNetworkError(async () => {
+    const res = await fetch(`${API_URL}/api/strike/welcome-back/claim`, {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+    });
+    return readJson(res);
+  });
+}
