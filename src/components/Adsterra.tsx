@@ -109,7 +109,6 @@ function AdsterraSlot({
  */
 const BANNERS = {
   '728x90': { placementId: '31872375', atOptions: ADSTERRA_AT_OPTIONS['31872375'] },
-  '300x250': { placementId: '31872376', atOptions: ADSTERRA_AT_OPTIONS['31872376'] },
   '320x50': { placementId: '31872377', atOptions: ADSTERRA_AT_OPTIONS['31872377'] },
 } as const;
 

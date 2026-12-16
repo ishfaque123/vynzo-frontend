@@ -22,7 +22,6 @@
  *   Native Banner   placement 31872373 -> nativeBanner   (blog article pages)
  *   Social Bar      placement 31872374 -> socialBar      (root layout; public routes + home feed + /reels)
  *   Banner 728x90   placement 31872375 -> banner728x90   (landing + blog index, desktop >=768px only)
- *   Banner 300x250  placement 31872376 -> banner300x250  (blog article + about + home feed + profile pages)
  *   Banner 320x50   placement 31872377 -> banner320x50   (help page + reels page + profile pages between posts + landing/blog index below 768px)
  *   Popunder        placement 32631302 -> popunder       (Popunder_1, website-only — see below)
  *   Interstitial    placement 32753911 -> interstitial   (root layout; signed-in content pages, same routes as Popunder)
@@ -134,9 +133,6 @@ export const ADSTERRA_SNIPPETS = {
   /** Banner 728x90 — placement 31872375. */
   banner728x90: `<script src="https://bicea.org/22/d15ff7f4f39d0e5fcc7c764763540f4d"></script>`,
 
-  /** Banner 300x250 — placement 31872376. */
-  banner300x250: `<script src="https://bicea.org/22/0f8a8ecafd2aea2a640608284746f1df"></script>`,
-
   /** Banner 320x50 — placement 31872377. */
   banner320x50: `<script src="https://bicea.org/22/102a0e7a9a62c8ec91979d4b1c6d88e9"></script>`,
 
@@ -174,13 +170,6 @@ export const ADSTERRA_AT_OPTIONS = {
     format: 'iframe',
     height: 90,
     width: 728,
-    params: {},
-  },
-  '31872376': {
-    key: '0f8a8ecafd2aea2a640608284746f1df',
-    format: 'iframe',
-    height: 250,
-    width: 300,
     params: {},
   },
   '31872377': {

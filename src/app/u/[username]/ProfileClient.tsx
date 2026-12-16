@@ -21,7 +21,6 @@ import FeedReelCard from '@/components/FeedReelCard';
 import CommentsModal from '@/components/CommentsModal';
 import PostCard from '@/components/PostCard';
 import Avatar, { avatarThumbUrl } from '@/components/Avatar';
-import { AdsterraBanner } from '@/components/Adsterra';
 import Skeleton from '@/components/Skeleton';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
@@ -1367,12 +1366,6 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
                         onUpdated={handlePostUpdated} onDeleted={handlePostDeleted} />
                     ) : (
                       <div className="mx-4 mb-4"><FeedReelCard reel={entry.item} currentUser={currentUser} /></div>
-                    )}
-                    {(index + 1) % 6 === 3 && (
-                      <div className="my-4 px-4">
-                        <p className="mb-1 text-center text-[11px] text-slate-400">Sponsored</p>
-                        <AdsterraBanner size="300x250" />
-                      </div>
                     )}
                   </Fragment>
                 );
