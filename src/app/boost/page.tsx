@@ -383,10 +383,7 @@ function BoostPage() {
           </span>
           <p className="mt-4 text-base font-semibold text-slate-900">Your boost is live for {coinsHours} {coinsHours === 1 ? 'hour' : 'hours'}</p>
           <p className="mt-1 text-sm text-slate-500">{coinsCost} Coins used — it started right away, no waiting.</p>
-          <Link href="/boost/my" className="mt-6 flex h-12 items-center rounded-full bg-blue-600 px-6 text-sm font-semibold text-white">
-            My Boosts
-          </Link>
-          <Link href="/" className="mt-2 px-4 py-2 text-sm font-medium text-blue-600">
+          <Link href="/" className="mt-6 flex h-12 items-center rounded-full bg-blue-600 px-6 text-sm font-semibold text-white">
             Done
           </Link>
         </div>

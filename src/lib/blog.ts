@@ -1447,7 +1447,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-boost-works-frianzo',
     title: 'How Boost works on Frianzo: promote a post or reel',
     description:
-      'Frianzo Boost explained plainly: Boost costs 200 Coins for 1 hour — no cash payment. How to earn Coins with the daily Strike, how to boost a post, where boosted posts appear with their Sponsored label, and how to track results in My Boosts.',
+      'Frianzo Boost explained plainly: Boost costs 200 Coins for 1 hour — no cash payment. How to earn Coins with the daily Strike, how to boost a post, and where boosted posts appear with their Sponsored label.',
     date: '2026-12-07',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'grow-first-1000-followers', 'frianzo-dashboard-for-creators'],
     sections: [
@@ -1486,10 +1486,9 @@ export const articles: BlogArticle[] = [
         ],
       },
       {
-        heading: '4. Where boosted posts appear, and how you track them',
+        heading: '4. Where boosted posts appear',
         paragraphs: [
           'A boosted post appears inside the normal Frianzo feeds, mixed with regular posts and reels, and it carries a Sponsored label so viewers can tell it is promoted. That honesty is deliberate: people trust a platform that labels its advertising. While the boost is active, the post keeps rotating through the feeds.',
-          'You can follow everything under My Boosts, which lists your boosts and their status, and shows the results each one produced — the views it gathered and the new followers it brought in. When a boost ends, its numbers stay there, so over time you build a real record of what a boost actually does for your posts — far more useful than any estimate.',
         ],
       },
       {
@@ -1505,7 +1504,7 @@ export const articles: BlogArticle[] = [
           'Can I boost someone else\'s post?',
           'No. Boost is only for your own posts and reels. You will see the Boost button on your own posts; other people\'s posts do not have it.',
           'What happens when the hour ends?',
-          'The boost stops on its own and the post goes back to normal. Its results stay in My Boosts, so you can see what the hour bought you.',
+          'The boost stops on its own and the post goes back to normal. Nothing else changes — your post, likes and comments stay exactly as they were.',
           'I have 150 Coins. Can I boost?',
           'Not yet — one boost costs 200 Coins. Claim your daily Strike reward for a few more days first. Two days at the top of the streak (120 + 140) is already more than enough.',
           'Did Boost used to cost money?',
@@ -1515,7 +1514,7 @@ export const articles: BlogArticle[] = [
       {
         heading: 'The bottom line',
         paragraphs: [
-          'Boost is simple now: earn Coins from the daily Strike, spend 200 of them for one hour of extra reach on your best post, and check My Boosts to see what it did. Keep your streak alive, boost the posts that already earned real replies, and never pay anyone for Coins. That is the whole system — and it costs you nothing but a daily tap.',
+          'Boost is simple now: earn Coins from the daily Strike, spend 200 of them for one hour of extra reach on your best post. Keep your streak alive, boost the posts that already earned real replies, and never pay anyone for Coins. That is the whole system — and it costs you nothing but a daily tap.',
         ],
       },
     ],

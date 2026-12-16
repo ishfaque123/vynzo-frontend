@@ -25,7 +25,6 @@ import Skeleton from '@/components/Skeleton';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
 import VerifiedBadge from '@/components/VerifiedBadge';
 import Toast from '@/components/Toast';
-import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { fetchCoinBalance } from '@/lib/api/strikeApi';
 import { CoinIcon } from '@/components/CoinBalance';
 import { useFollowStatus } from '@/contexts/FollowContext';
@@ -305,13 +304,6 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
   // and the load effect below waits instead of fetching profile data.
   const isGuest = authVerified && !currentUser;
   const authResolved = !!currentUser || authVerified;
-  // Boost (app-only): the My Boosts entry shows only inside the
-  // frianzo-app WebView, on the user's OWN profile. The Coins Boost
-  // is for ALL countries (owner Dec 5 00:10), so there is NO
-  // Pakistan (PK) gate — the old isBoostCountryPk gate was removed
-  // with the 1-hour Coins Boost.
-  const inApp = useInFrianzoApp();
-  const showBoostEntry = inApp;
   const cachedEntry = profileCache.get(username);
   // G26 (cached-profile paint): the cached profile/counts/posts/reels
   // below paint ONLY once auth has resolved (a cached user exists, or
@@ -1194,9 +1186,6 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
               <Link href="/edit-profile" className="flex-1 rounded-lg bg-slate-900 py-2 text-center text-sm font-semibold text-white">Edit Profile</Link>
               <Link href="/settings-menu/dashboard" className="flex-1 rounded-lg border py-2 text-center text-sm font-medium text-slate-700">Dashboard</Link>
             </div>
-            {showBoostEntry && (
-              <Link href="/boost/my" className="mt-2 flex items-center justify-center rounded-lg border border-blue-600 py-2 text-sm font-semibold text-blue-600">My Boosts</Link>
-            )}
           </>
         ) : blockedByOther ? (
           <p className="mt-4 rounded-lg bg-slate-100 py-2.5 text-center text-sm text-slate-500">This user is unavailable.</p>

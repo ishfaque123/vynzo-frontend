@@ -631,7 +631,7 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
             <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
               <span className="text-sm text-slate-600">Boost</span>
               {post.isBoosted ? (
-                <Link href="/boost/my" onClick={() => setShowAnalysis(false)} className="text-sm font-semibold text-blue-600">Boosted — live now</Link>
+                <span className="text-sm font-semibold text-blue-600">Boosted — live now</span>
               ) : (
                 <Link href={boostHref('post', post.id)} onClick={() => setShowAnalysis(false)} className="text-sm font-semibold text-blue-600">Not boosted — Boost now</Link>
               )}

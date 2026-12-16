@@ -35,12 +35,6 @@ export default function ToolsPage() {
       </div>
 
       <div className="mt-3 space-y-2">
-        <ToolRow href="/boost/my" label="Ads Manager">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none" />
-          </svg>
-        </ToolRow>
         <ToolRow href="/settings-menu/monetization" label="Monetization">
           <span className="text-lg font-bold">$</span>
         </ToolRow>
