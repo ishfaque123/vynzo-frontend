@@ -388,6 +388,15 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
   const pressStartRef = useRef(0);
   // Guard: skip posts with missing author (prevents crash)
   if (!post?.author) return null;
+  // Repost-of-repost rows created before the backend root fix point at
+  // an intermediate repost with empty content, so the inner card looked
+  // blank and the real post was lost. Unwrap to the root original for
+  // display; the header still shows who reposted. Depth-capped so a
+  // malformed cycle can never loop.
+  let rootOriginal = post.originalPost || null;
+  for (let depth = 0; depth < 10 && rootOriginal?.originalPost; depth++) {
+    rootOriginal = rootOriginal.originalPost;
+  }
 
   // Live comment count updates (add/delete) without parent refetch
   useEffect(() => {
@@ -549,33 +558,33 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
         {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} imageWidth={post.imageWidth} imageHeight={post.imageHeight} priority={priority} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
       </div>
 
-      {post.originalPost && (
+      {rootOriginal && (
         <div className="mx-3 mb-2 overflow-hidden rounded-xl border p-3">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Link href={`/u/${post.originalPost.author.username}`}>
-              <Avatar url={post.originalPost.author.profilePictureUrl} name={post.originalPost.author.displayName} />
+            <Link href={`/u/${rootOriginal.author.username}`}>
+              <Avatar url={rootOriginal.author.profilePictureUrl} name={rootOriginal.author.displayName} />
             </Link>
             <div className="min-w-0 flex-1 leading-tight">
               <div className="flex min-w-0 items-center gap-1">
-                <Link href={`/u/${post.originalPost.author.username}`} className="min-w-0 truncate text-[15px] font-semibold text-slate-900">{post.originalPost.author.displayName}</Link>
-                {post.originalPost.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
+                <Link href={`/u/${rootOriginal.author.username}`} className="min-w-0 truncate text-[15px] font-semibold text-slate-900">{rootOriginal.author.displayName}</Link>
+                {rootOriginal.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
               </div>
-              <span className="text-xs text-slate-500">{timeAgo(post.originalPost.createdAt)}</span>
+              <span className="text-xs text-slate-500">{timeAgo(rootOriginal.createdAt)}</span>
             </div>
           </div>
           <div
             onPointerDown={() => { pressStartRef.current = Date.now(); }}
-            onClick={() => { if (Date.now() - pressStartRef.current < 500) router.push(`/post/${post.originalPost.id}`); }}
+            onClick={() => { if (Date.now() - pressStartRef.current < 500) router.push(`/post/${rootOriginal.id}`); }}
             className="cursor-pointer"
           >
-            {post.originalPost.content && (post.originalPost.backgroundStyle && !post.originalPost.imageUrl ? (
-              <div className={`mt-2 flex min-h-40 items-center justify-center rounded-lg p-5 text-center ${POST_BACKGROUND_CLASSES[post.originalPost.backgroundStyle] || ''}`}>
-                <PostContent text={post.originalPost.content} className="whitespace-pre-wrap text-xl font-bold text-white" />
+            {rootOriginal.content && (rootOriginal.backgroundStyle && !rootOriginal.imageUrl ? (
+              <div className={`mt-2 flex min-h-40 items-center justify-center rounded-lg p-5 text-center ${POST_BACKGROUND_CLASSES[rootOriginal.backgroundStyle] || ''}`}>
+                <PostContent text={rootOriginal.content} className="whitespace-pre-wrap text-xl font-bold text-white" />
               </div>
             ) : (
-              <PostContent text={post.originalPost.content} className="mt-2 whitespace-pre-wrap text-sm text-slate-800" />
+              <PostContent text={rootOriginal.content} className="mt-2 whitespace-pre-wrap text-sm text-slate-800" />
             ))}
-            {post.originalPost.imageUrl && <SmartImage src={post.originalPost.imageUrl} mediumSrc={post.originalPost.imageMediumUrl} thumbSrc={post.originalPost.imageThumbUrl} imageWidth={post.originalPost.imageWidth} imageHeight={post.originalPost.imageHeight} alt={post.originalPost.content ? post.originalPost.content.slice(0, 120) : `Photo by ${post.originalPost.author.displayName}`} className="mt-2 rounded-lg" />}
+            {rootOriginal.imageUrl && <SmartImage src={rootOriginal.imageUrl} mediumSrc={rootOriginal.imageMediumUrl} thumbSrc={rootOriginal.imageThumbUrl} imageWidth={rootOriginal.imageWidth} imageHeight={rootOriginal.imageHeight} alt={rootOriginal.content ? rootOriginal.content.slice(0, 120) : `Photo by ${rootOriginal.author.displayName}`} className="mt-2 rounded-lg" />}
           </div>
         </div>
       )}
