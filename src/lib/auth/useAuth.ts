@@ -225,5 +225,41 @@ export function useAuth() {
     return () => window.removeEventListener('frianzo-account-switched', onAccountSwitched);
   }, []);
 
+  // Profile setup can replace the auto-generated username while Shell
+  // stays mounted. Reload the current user in place, without a loading
+  // state, so the profile link immediately uses the new username.
+  useEffect(() => {
+    let cancelled = false;
+    let updateSequence = 0;
+    function onAuthUserUpdated(event: Event) {
+      const update = (event as CustomEvent<{ username?: string }>).detail;
+      if (update?.username) {
+        setUser((current: any) => current ? { ...current, ...update } : current);
+      }
+      updateSequence += 1;
+      const sequence = updateSequence;
+      fetchMe()
+        .then((result) => {
+          if (cancelled || sequence !== updateSequence) return;
+          if (result.success && result.data?.user) {
+            setUser(result.data.user);
+            setOffline(false);
+            setSuspended(false);
+            setVerified(true);
+            saveOfflineUser(result.data.user).catch(() => {});
+          }
+          // A failed refresh leaves the optimistic username in place.
+          // Session-ending states remain owned by the initial auth
+          // check and the account-switch handler above.
+        })
+        .catch(() => {});
+    }
+    window.addEventListener('frianzo-auth-user-updated', onAuthUserUpdated);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('frianzo-auth-user-updated', onAuthUserUpdated);
+    };
+  }, []);
+
   return { user, loading, isAuthenticated: !!user, offline, verified, suspended };
 }

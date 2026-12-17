@@ -1,6 +1,7 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 import { compressImageFile } from '../compressImage';
+import { notifyAuthUserUpdated } from './authApi';
 
 export async function fetchUserProfile(username: string, timeoutMs = 30000) {
   // 30s timeout (profile-loading fixes, 2026-12-01): a stalled profile
@@ -9,7 +10,7 @@ export async function fetchUserProfile(username: string, timeoutMs = 30000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_URL}/api/users/${username}`, { credentials: 'include', signal: controller.signal });
+    const res = await fetch(`${API_URL}/api/users/${encodeURIComponent(username)}`, { credentials: 'include', signal: controller.signal });
     return res.json();
   } finally {
     clearTimeout(timer);
@@ -32,7 +33,11 @@ export async function updateProfile(data: {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  return res.json();
+  const result = await res.json();
+  if (result?.success) {
+    notifyAuthUserUpdated(data.username ? { username: data.username } : undefined);
+  }
+  return result;
 }
 
 export async function fetchFollowCounts(userId: string, timeoutMs = 30000) {
@@ -139,7 +144,9 @@ export async function updateAvatar(file: File) {
     credentials: 'include',
     body: formData,
   });
-  return res.json();
+  const result = await res.json();
+  if (result?.success) notifyAuthUserUpdated();
+  return result;
 }
 
 export async function updateCover(file: File) {
@@ -150,7 +157,9 @@ export async function updateCover(file: File) {
     credentials: 'include',
     body: formData,
   });
-  return res.json();
+  const result = await res.json();
+  if (result?.success) notifyAuthUserUpdated();
+  return result;
 }
 
 export async function fetchMyVerificationRequest() {

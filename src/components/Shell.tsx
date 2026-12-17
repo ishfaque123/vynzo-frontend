@@ -470,7 +470,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const profileHref = user?.username ? `/u/${user.username}` : '/settings';
+  const profileHref = user?.username ? `/u/${encodeURIComponent(user.username)}` : '/settings';
   const isInSettingsMenu = currentPath.startsWith('/settings-menu');
 
   return (

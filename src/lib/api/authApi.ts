@@ -86,6 +86,18 @@ function notifyAccountSwitched() {
   }
 }
 
+/**
+ * Broadcast that the current user's profile changed. Every mounted
+ * useAuth instance reloads the current user without entering its
+ * loading state, so navigation built from the username cannot keep
+ * pointing at a username that profile setup just replaced.
+ */
+export function notifyAuthUserUpdated(update?: { username?: string }) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('frianzo-auth-user-updated', { detail: update }));
+  }
+}
+
 async function readJson(res: Response) {
   if (res.status === 204 || res.status === 304) return { success: false, error: { message: `Empty server response (HTTP ${res.status}).` } };
   const text = await res.text();
@@ -229,7 +241,11 @@ export async function submitProfileSetup(data: {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  return readJson(res);
+  const result = await readJson(res);
+  if (result.success) {
+    notifyAuthUserUpdated({ username: data.username });
+  }
+  return result;
 }
 
 export async function checkUsernameAvailability(username: string): Promise<boolean> {
