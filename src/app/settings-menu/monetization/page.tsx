@@ -297,7 +297,6 @@ export default function MonetizationPage() {
           <span>${WITHDRAWAL_TARGET}</span>
         </div>
         <p className="mt-2 text-[13px] text-slate-700">At $25, your earnings are sent to your bank automatically.</p>
-        <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[12px] leading-relaxed text-slate-600">Viewing ads does not earn anything. Earnings are for views of your content only.</p>
         {!eligible && (
           <div className="mt-3">
             <div className="mb-1.5 flex items-center justify-between text-xs text-slate-500">
@@ -392,7 +391,6 @@ export default function MonetizationPage() {
         )}
       </div>
 
-      <p className="mb-6 rounded-lg bg-slate-50 px-3 py-2 text-[12px] leading-relaxed text-slate-600">Viewing ads does not earn anything. Earnings are for views of your content only.</p>
       {/* Payout history */}
       <div className="mb-6">
         <p className="text-base font-semibold text-slate-900">Payout history</p>
