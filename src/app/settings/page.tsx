@@ -91,6 +91,26 @@ const PROVINCES_BY_COUNTRY: Record<string, Record<string, string[]>> = {
     Alberta: ['Calgary', 'Edmonton'],
     Manitoba: ['Winnipeg'],
   },
+  Bangladesh: {
+    Dhaka: ['Dhaka', 'Gazipur', 'Narayanganj', 'Tangail'],
+    Chattogram: ['Chattogram', 'Cox\'s Bazar', 'Cumilla', 'Feni'],
+    Khulna: ['Khulna', 'Jashore', 'Kushtia'],
+    Rajshahi: ['Rajshahi', 'Bogura', 'Pabna'],
+    Barishal: ['Barishal', 'Patuakhali'],
+    Sylhet: ['Sylhet', 'Moulvibazar', 'Habiganj'],
+    Rangpur: ['Rangpur', 'Dinajpur'],
+    Mymensingh: ['Mymensingh', 'Jamalpur'],
+  },
+  Germany: {
+    Berlin: ['Berlin'],
+    Bavaria: ['Munich', 'Nuremberg', 'Augsburg'],
+    Hamburg: ['Hamburg'],
+    'North Rhine-Westphalia': ['Cologne', 'Dusseldorf', 'Dortmund', 'Essen'],
+    'Baden-Wurttemberg': ['Stuttgart', 'Mannheim', 'Karlsruhe'],
+    Hesse: ['Frankfurt', 'Wiesbaden', 'Kassel'],
+    Saxony: ['Dresden', 'Leipzig'],
+    'Lower Saxony': ['Hanover', 'Braunschweig'],
+  },
 };
 
 function cooldownInfo(lastChanged?: string | null) {
@@ -174,6 +194,10 @@ export default function SettingsPage() {
     }
   }
 
+  const countryName = COUNTRIES.find((c) => c.code === form.country)?.name || form.country;
+  const provinceMap = PROVINCES_BY_COUNTRY[countryName];
+  const provinceOptions = provinceMap ? Object.keys(provinceMap) : [];
+  const cityOptions = provinceMap?.[form.province] || [];
   const usernameLock = cooldownInfo(user?.usernameChangedAt);
   const nameLock = cooldownInfo(user?.displayNameChangedAt);
 
@@ -278,18 +302,28 @@ export default function SettingsPage() {
         </div>
         <div>
           <label className="mb-1 block text-sm text-slate-600">Province</label>
-          <select value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value, city: '' })} className="w-full rounded-lg border px-4 py-2">
-            <option value="">Select</option>
-            {Object.keys(PROVINCES_BY_COUNTRY[COUNTRIES.find((c) => c.code === form.country)?.name || form.country] || {}).map((p) => (<option key={p} value={p}>{p}</option>))}
-          </select>
+          {provinceOptions.length > 0 ? (
+            <select value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value, city: '' })} className="w-full rounded-lg border px-4 py-2">
+              <option value="">Select</option>
+              {form.province && !provinceOptions.includes(form.province) && (<option value={form.province}>{form.province}</option>)}
+              {provinceOptions.map((p) => (<option key={p} value={p}>{p}</option>))}
+            </select>
+          ) : (
+            <input value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value })} placeholder="Province / State" className="w-full rounded-lg border px-4 py-2" />
+          )}
         </div>
-        {form.province && (
+        {(form.province || provinceOptions.length === 0) && (
           <div>
             <label className="mb-1 block text-sm text-slate-600">City</label>
-            <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full rounded-lg border px-4 py-2">
-              <option value="">Select</option>
-              {(PROVINCES_BY_COUNTRY[COUNTRIES.find((c) => c.code === form.country)?.name || form.country]?.[form.province] || []).map((c) => (<option key={c} value={c}>{c}</option>))}
-            </select>
+            {cityOptions.length > 0 ? (
+              <select value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full rounded-lg border px-4 py-2">
+                <option value="">Select</option>
+                {form.city && !cityOptions.includes(form.city) && (<option value={form.city}>{form.city}</option>)}
+                {cityOptions.map((c) => (<option key={c} value={c}>{c}</option>))}
+              </select>
+            ) : (
+              <input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City" className="w-full rounded-lg border px-4 py-2" />
+            )}
           </div>
         )}
         <div>
