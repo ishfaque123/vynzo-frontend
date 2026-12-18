@@ -28,27 +28,26 @@ export function avatarThumbUrl(url?: string | null): string | null {
 export default function Avatar({ url, name, px = 40 }: { url?: string | null; name?: string | null; px?: number }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [useFull, setUseFull] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   // `src` is derived from `url` below, so reset `loaded` on `url`
   // (not on `src` itself — it is declared after this effect).
-  useEffect(() => { setFailed(false); setLoaded(false); }, [url]);
+  useEffect(() => { setFailed(false); setLoaded(false); setUseFull(false); }, [url]);
   const label = (name || '?').trim();
   const initial = (label[0] || '?').toUpperCase();
   let hash = 0;
   for (let i = 0; i < label.length; i++) hash = (hash * 31 + label.charCodeAt(i)) >>> 0;
   const bg = COLORS[hash % COLORS.length];
-  // Speed fix (2026-12-06, step 3a): small circles load the thumbnail.
-  // If the thumbnail does not exist (404), show the letter — NEVER fall
-  // back to the full-size original. A 40px circle was downloading a
-  // 78–247 KB original per missing thumb (4 confirmed missing thumbs,
-  // Dec 6: 04537cd5, e91366ce, 43512c80, d24c29e3). The missing files
-  // themselves are backfilled separately (see the backfill note in the
-  // push package); the letter keeps the circle the same size, same
-  // border radius and same aria behaviour, so layout and CLS do not
-  // change. Non-R2 URLs (e.g. Google photos) have no thumbnail
-  // candidate, so they load directly as before.
+  // Small circles load the thumbnail first. If the thumbnail file is
+  // missing (old avatars uploaded before thumbnails existed, or thumb
+  // generation failed), fall back to the full profile photo once, and
+  // only show the letter if that also fails. Showing the letter while
+  // a real photo exists looked broken in the composer (2026-12-18);
+  // the browser caches the full photo, so the extra download happens
+  // once per missing-thumb user. Non-R2 URLs (e.g. Google photos) have
+  // no thumbnail candidate, so they load directly as before.
   const thumb = avatarThumbUrl(url);
-  const src = thumb || url;
+  const src = useFull ? url : (thumb || url);
   // Reveal guard (2026-12-01): a cached image can fire `load` before React
   // attaches `onLoad`, so `loaded` would stay false forever and the letter
   // would show instead of the photo. The same instant-failure race can
@@ -65,9 +64,12 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
   useEffect(() => {
     const img = imgRef.current;
     if (!img) return;
-    // Same fallback as onError below: a failed thumbnail shows the
-    // letter (no full-size fallback — see the 3a note above).
-    const fail = () => setFailed(true);
+    // Same fallback as onError below: a failed thumbnail retries the
+    // full photo once; only a failed full photo shows the letter.
+    const fail = () => {
+      if (thumb && !useFull && url) { setLoaded(false); setUseFull(true); }
+      else setFailed(true);
+    };
     if (img.complete) {
       if (img.naturalWidth > 0) setLoaded(true);
       else fail();
@@ -85,7 +87,7 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
       }
     }, 1500);
     return () => clearTimeout(timer);
-  }, [src]);
+  }, [src, thumb, useFull, url]);
   return (
     <div
       className="relative flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-semibold text-white"
@@ -101,9 +103,10 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
           draggable={false}
           onLoad={() => setLoaded(true)}
           onError={() => {
-            // Speed fix (2026-12-06, step 3a): a failed thumbnail shows
-            // the letter — never the full-size original.
-            setFailed(true);
+            // Missing thumbnail: try the full profile photo once.
+            // Only if that also fails does the letter show.
+            if (thumb && !useFull && url) { setLoaded(false); setUseFull(true); }
+            else setFailed(true);
           }}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
