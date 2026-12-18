@@ -378,7 +378,7 @@ export default function FindFriendsStep({ onFinish }: { onFinish: () => void }) 
                     aria-label={added === 'requested' ? 'Friend request sent' : 'Already friends'}
                     className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-[#e4e6eb] px-4 py-1.5 text-[13px] font-semibold text-[#1e2530] disabled:opacity-50"
                   >
-                    {added === 'requested' ? 'Requested' : 'Friends ✓'}
+                    {added === 'requested' ? 'Requested' : 'Added'}
                   </button>
                 ) : (
                   <button
