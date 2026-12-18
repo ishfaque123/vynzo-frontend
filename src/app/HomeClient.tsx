@@ -888,7 +888,17 @@ export default function HomePage({
   // observer on every render.
   const loadMore = useCallback(async (fromRetry = false) => {
     if (loadMoreInFlightRef.current) return;
-    if (loadingMore || !hasMore || offline || feedOffline) return;
+    if (loadingMore || !hasMore) return;
+    // FEED PAGINATION FIX (2026-12-18): a stale offline flag from one
+    // slow auth/feed check silently blocked every next page for the
+    // whole session, leaving a blank bottom with no loading dots even
+    // though the device was back online. Same guard as pull-to-refresh
+    // above: only a genuinely offline device blocks pagination. When
+    // the device is online, clear the stale feed flag and let the
+    // existing loading dots show while the next page loads. The
+    // sentinel design itself is unchanged.
+    if ((offline || feedOffline) && !navigator.onLine) return;
+    if (feedOffline) setFeedOffline(false);
     // After a failed page fetch, only the sentinel's Retry button may
     // re-attempt — the observer must not spin on a dead request.
     if (loadMoreError && !fromRetry) return;

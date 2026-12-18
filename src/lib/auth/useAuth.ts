@@ -166,6 +166,20 @@ export function useAuth() {
     return () => window.removeEventListener('frianzo-logout', onLoggedOut);
   }, []);
 
+  // FEED PAGINATION FIX (2026-12-18): `offline` can be set by one slow
+  // auth check timing out, and nothing cleared it afterwards, so feed
+  // pagination stayed blocked for the whole session on slow networks.
+  // When the device reports it is back online, drop the stale flag.
+  // This only clears the offline marker; it does not mark the cached
+  // user as verified.
+  useEffect(() => {
+    function onOnline() {
+      setOffline(false);
+    }
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
+
   // A suspended session is settled the same way in every mounted
   // instance: the user is suspended everywhere at once, never logged
   // in on one screen and suspended on another.
