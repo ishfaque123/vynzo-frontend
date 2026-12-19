@@ -349,10 +349,10 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
         {topReactions.map((type, i) => (
           <span
             key={type}
-            className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white shadow-sm"
+            className="flex h-6 w-6 items-center justify-center rounded-full shadow-sm"
             style={{ marginLeft: i === 0 ? 0 : -7, zIndex: topReactions.length - i }}
           >
-            <ReactionIcon type={type} size={22} />
+            <ReactionIcon type={type} size={24} />
           </span>
         ))}
         {post.likeCount > 0 && <span className="ml-1.5">{post.likeCount}</span>}

@@ -12,7 +12,7 @@ function Face({ children, id, from, to }: { children: React.ReactNode; id: strin
           <stop offset="100%" stopColor={to} />
         </radialGradient>
       </defs>
-      <circle cx="18" cy="18" r="17" fill={`url(#${id})`} />
+      <circle cx="18" cy="18" r="18" fill={`url(#${id})`} />
       {children}
     </svg>
   );
@@ -31,7 +31,7 @@ export default function ReactionIcon({ type, size = 24 }: { type: string; size?:
                 <stop offset="100%" stopColor="#1668DC" />
               </radialGradient>
             </defs>
-            <circle cx="18" cy="18" r="17" fill="url(#fz-r-like)" />
+            <circle cx="18" cy="18" r="18" fill="url(#fz-r-like)" />
             <path
               d="M15 26.5v-9.2c0-.5-.4-.9-.9-.9H11v11h3.1c.5 0 .9-.4.9-.9zM16.8 16l2.5-6.3c.2-.5.7-.8 1.2-.7.6.1 1 .6 1 1.2v4.3h5.2c.8 0 1.4.7 1.3 1.5l-1.2 6.5c-.1.7-.7 1.2-1.4 1.2h-8.6V16z"
               fill="#fff"
@@ -49,7 +49,7 @@ export default function ReactionIcon({ type, size = 24 }: { type: string; size?:
                 <stop offset="100%" stopColor="#E0245E" />
               </radialGradient>
             </defs>
-            <circle cx="18" cy="18" r="17" fill="url(#fz-r-love)" />
+            <circle cx="18" cy="18" r="18" fill="url(#fz-r-love)" />
             <path
               d="M18 27.5S9 21.6 9 15.7C9 12.6 11.4 10.5 14 10.5c1.7 0 3.2.9 4 2.3.8-1.4 2.3-2.3 4-2.3 2.6 0 5 2.1 5 5.2 0 5.9-9 11.8-9 11.8z"
               fill="#fff"
