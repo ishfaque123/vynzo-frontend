@@ -49,6 +49,9 @@ export function useDraggableStickers() {
     const sy = (st.posY / 100) * rect.height;
     dragRef.current = { id, dx: cx - rect.left - sx, dy: cy - rect.top - sy };
     setSelectedId(id);
+    // Mouse only: stop text selection / native drag while moving the chip.
+    // Touch scrolling is already blocked by touch-action: none on the chip.
+    if (!('touches' in e)) e.preventDefault();
   }
 
   function onDrag(e: React.TouchEvent | React.MouseEvent) {
@@ -101,9 +104,10 @@ export function DraggableStickerLayer({ api }: { api: StickerApi }) {
               e.stopPropagation();
               api.setSelectedId(s.localId);
             }}
-            onTouchStart={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-            className={`flex max-w-[180px] items-center gap-1.5 truncate rounded-full px-3 py-1.5 text-xs font-semibold shadow-lg ${
+            // No stopPropagation on touch/mouse start: the press must bubble
+            // to the wrapper so startDrag runs. Tap still selects via
+            // startDrag + onClick. touch-none stops scroll fighting the drag.
+            className={`flex max-w-[180px] cursor-grab touch-none select-none items-center gap-1.5 truncate rounded-full px-3 py-1.5 text-xs font-semibold shadow-lg active:cursor-grabbing ${
               api.selectedId === s.localId ? 'bg-slate-900 text-white ring-2 ring-white' : 'bg-white/95 text-slate-900'
             }`}
           >
