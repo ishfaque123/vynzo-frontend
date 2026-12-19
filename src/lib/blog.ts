@@ -3318,6 +3318,855 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: 'social-media-marketing-for-small-businesses',
+    title: 'Social Media Marketing for Small Businesses: A Beginner Guide',
+    description:
+      'A simple social media marketing guide for small businesses. Learn what to post, how often, how to turn followers into customers, and the mistakes that waste time and money.',
+    date: '2026-12-13',
+    relatedSlugs: ['how-to-write-social-media-bio', 'how-to-create-a-social-media-content-calendar', 'grow-first-1000-followers'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'If you run a small shop, a home business, a repair service, a bakery, a salon or any local service, you have probably heard the same advice: post on social media every day and customers will come. Then you post for two weeks, get a few likes from friends, and nothing changes. The problem is usually not effort. The problem is that posting without a simple plan is like opening a shop with no sign, no prices and no opening hours.',
+          'This guide is a plain, practical plan for small businesses anywhere in the world. You do not need a big budget, a camera team or ten different apps. You need a clear profile, posts that answer real customer questions, a rhythm you can keep, and a simple way to turn viewers into messages, calls and orders.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Pick one or two apps where your customers already spend time. Make your profile say clearly what you sell, where you are and how to order. Post three useful things again and again: proof of your work, answers to common questions, and clear offers with prices. Reply to every comment and message quickly. Once a week, check which posts brought real enquiries, and do more of that.',
+        ],
+      },
+      {
+        heading: '1. Start with one clear goal',
+        paragraphs: [
+          'Before your first post, decide what social media must do for your business. For most small businesses the goal is not fame. It is one of three things: more orders, more bookings, or more people walking into the shop. Write that goal down in one sentence, for example, "Get ten message enquiries a week for cake orders" or "Fill the empty morning slots at the salon".',
+          'A clear goal changes every decision. If your goal is orders, every post should make ordering easy. If your goal is bookings, every post should show available times and how to book. Likes feel good, but a post with twenty likes and three orders beats a post with two hundred likes and no orders. Judge your work by enquiries, not by applause.',
+        ],
+      },
+      {
+        heading: '2. Choose fewer apps and use them well',
+        paragraphs: [
+          'New businesses often open accounts everywhere and then abandon all of them. A dead account hurts more than no account, because customers check the last post date and assume you closed. Start with one main app where your customers are, and add a second only when the first one runs smoothly every week.',
+          'Ask your real customers where they found you or where they spend time online. A bakery selling to local families needs a different app from a designer selling to clients in other countries. Your customers\' habits matter more than any trend. One active account with fresh posts, real photos and fast replies will always beat five silent accounts.',
+        ],
+      },
+      {
+        heading: '3. Make your profile do the selling',
+        paragraphs: [
+          'Your profile is your shop sign. In five seconds a visitor should learn what you sell, who it is for, where you deliver or work, and how to contact you. Put your business name first, then your topic, for example, "Fresh Bakery | Cakes and Daily Bread". In the bio, write your city or delivery area, your opening hours, and one clear next step such as "Message us to order".',
+          'Use a clear profile photo. A clean logo works if it stays readable at small size. For personal services, a clear face photo often builds more trust than a logo. Keep the same name and photo on every app so customers who saw you in one place can recognise you in another. Small details like this decide whether a visitor messages you or keeps scrolling.',
+        ],
+      },
+      {
+        heading: '4. Post three types of content on repeat',
+        paragraphs: [
+          'You do not need endless new ideas. Most small businesses grow with three post types repeated well. The first is proof: photos and short videos of your real work, finished orders, happy customers with permission, and before-and-after results. Proof answers the customer\'s silent question: can I trust this business?',
+          'The second type is help: short answers to the questions customers ask every day. How much does it cost? How long does it take? Do you deliver? What sizes do you have? Each answer is a post. Helpful posts get saved and shared, and they quietly remove the doubts that stop people from ordering.',
+          'The third type is a clear offer: what is available now, the price, and how to get it. "Chocolate cake, 1 kg, ready today, message to order" is a stronger post than a beautiful photo with no price and no next step. People cannot buy what they cannot understand. Rotate proof, help and offer posts, and you will never stare at a blank screen wondering what to post.',
+        ],
+      },
+      {
+        heading: '5. Show prices and make ordering easy',
+        paragraphs: [
+          'Many small businesses hide prices because they fear competitors or want people to message first. In practice, hidden prices lose more customers than they gain. Most people will not message just to ask a price. They will move to the next shop that shows it. If your prices change by size or job, show a starting price and explain what changes it.',
+          'Then remove every step between interest and order. Pin a post that explains how to order, how payment works and how long delivery or the job takes. Repeat the ordering step in your captions. When a customer comments, reply with the next step, not only "thanks". Every extra question you force a customer to ask is a chance for them to give up.',
+        ],
+      },
+      {
+        heading: '6. A weekly rhythm you can actually keep',
+        paragraphs: [
+          'Consistency beats intensity. Posting ten times in one excited week and then disappearing for a month teaches customers and algorithms the same lesson: this account is not reliable. A rhythm you can keep for six months is worth more than a burst you quit in three weeks.',
+          'A simple starting rhythm is four posts a week. Two proof posts showing real work, one helpful answer, and one offer. Film several short clips in one session when you are already working, and post them across the week. Ten honest minutes of filming your real day gives you better content than an hour of copying trends that have nothing to do with your customers.',
+        ],
+      },
+      {
+        heading: '7. Turn comments and messages into customers',
+        paragraphs: [
+          'Social media marketing is not only posting. The sale often happens in the replies. Answer comments quickly and warmly, and always end with a helpful next step. If someone asks about delivery, answer the question and add how to order. If someone praises your work, thank them and mention what is available today.',
+          'Speed matters. A customer who messages three shops usually buys from the first clear reply. If you cannot reply all day, set two fixed reply times, morning and evening, and say so in your profile. A promised reply time that you keep builds more trust than silence followed by a perfect answer two days later.',
+        ],
+      },
+      {
+        heading: '8. Use local words so nearby customers find you',
+        paragraphs: [
+          'If your customers are nearby, say so in plain words. Put your city, your area and your service in your profile and captions, the same words a customer would type when searching. "Phone repair in your city" style phrases, written naturally, help both people and search tools match you with nearby buyers.',
+          'Add your location to posts when the app allows it, and ask happy customers to mention your area when they share your work. Local trust travels fast. One real customer in the same neighbourhood saying your name is worth more than a hundred strangers liking a photo from another continent, unless you sell online to the whole world.',
+        ],
+      },
+      {
+        heading: '9. Mistakes that waste time and money',
+        paragraphs: [
+          'The first mistake is copying big brands. Their goals, budgets and teams are nothing like yours. Copy the clarity of good small businesses instead: clear offers, real photos, fast replies. The second mistake is posting only offers. A feed that is one long advertisement trains people to ignore you. Proof and help posts earn the attention that offer posts then use.',
+          'The third mistake is buying followers. Bought followers do not order, do not book and do not walk into your shop. They make your numbers look bigger while your real reach and trust get weaker, and they can put your account at risk. The fourth mistake is judging too early. Give a steady rhythm at least eight to twelve weeks, track enquiries each week, and improve one thing at a time. Social media is a slow compounding asset, not a lottery ticket.',
+        ],
+      },
+      {
+        heading: '10. Measure enquiries, not just likes',
+        paragraphs: [
+          'Once a week, spend ten minutes on simple numbers. How many message enquiries came in? Which post brought them? How many became orders or bookings? Write the answers in a notebook or a phone note. After a month you will see a pattern: certain topics, photos or offers bring buyers, while others only bring likes.',
+          'Do more of what brings enquiries and less of what does not, even if the like counts say the opposite. This one habit separates businesses that grow on social media from businesses that only stay busy on social media. Busy is not the goal. Customers are the goal.',
+        ],
+      },
+      {
+        heading: '11. How a small business can use Frianzo',
+        paragraphs: [
+          'The same plan works on Frianzo. Set up a complete profile with your business name, a clear photo and what you sell. Post proof of your work as photos and reels, answer common customer questions, and share clear offers with prices and an ordering step. Reply to comments and messages quickly, and keep a weekly rhythm you can hold.',
+          'Frianzo is still a growing app, with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings. On a smaller platform, a consistent local business can stand out faster, because fewer accounts compete for the same customers. If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned in the app. Creators can also work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. None of this guarantees sales or earnings. It gives a clear, active business profile a fair chance to be seen by real people.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Social media marketing for a small business is not magic and it is not luck. It is a clear profile, three kinds of posts on repeat, visible prices, an easy ordering step, fast replies and a weekly check of what brought real enquiries. Start smaller than you think, keep the rhythm longer than feels exciting, and judge every post by one question: did this help a customer decide to contact us?',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'How often should a small business post on social media? Start with about four posts a week that you can keep for months. Two proof posts, one helpful answer and one clear offer is a strong beginner rhythm. A steady schedule beats short bursts followed by silence.',
+          'Should a small business show prices in posts? Yes, in most cases. Show the price or a clear starting price and explain what changes it. Hidden prices force customers to message just to ask, and most people will choose the next shop instead.',
+          'Do I need to be on every social media app? No. Start with one app where your customers already spend time, and add a second only when the first runs well every week. One active account with fast replies beats several abandoned accounts.',
+          'How long before social media brings customers? It varies, and no honest person can promise a date. With a clear profile, steady posting and fast replies, many small businesses see enquiries build over eight to twelve weeks. Track enquiries weekly so you can see real progress instead of guessing.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-increase-social-media-reach',
+    title: 'How to Increase Your Social Media Reach Without Ads',
+    description:
+      'Learn how to increase your social media reach without ads. Simple steps for better hooks, watch time, shares, posting rhythm and profile visits that turn viewers into followers.',
+    date: '2026-12-14',
+    relatedSlugs: ['video-hooks-first-3-seconds', 'how-to-use-hashtags-2026', 'grow-0-to-10000-followers'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You post a good photo or a short video, wait an hour, and only a small number of people have seen it. It feels unfair, especially when weaker posts from bigger accounts travel far. The truth is simpler than most people think. Reach is not a prize for being famous. Reach is what happens when a platform tests your post on a small group, those people respond well, and the platform shows it to a bigger group.',
+          'That test is where you have real control. You cannot force an app to push a post, and no honest person can promise viral views. But you can make every post easier to understand, easier to finish, and easier to share. This guide shows how, step by step, for creators and small businesses anywhere in the world.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Reach grows when three things happen in the first minutes and hours. People stop instead of scrolling past. People stay, watch, read or look instead of leaving at once. People react, comment, save or share instead of doing nothing. Improve those three moments with a clear first line or first frame, one simple idea per post, a caption that adds something new, and replies that keep the conversation alive. Then repeat what worked, on a steady schedule, for weeks.',
+        ],
+      },
+      {
+        heading: '1. Understand what reach really measures',
+        paragraphs: [
+          'Reach means the number of different people who saw your post. It is not the same as views, because one person can view a reel more than once. It is also not the same as followers. A post can reach many people who do not follow you yet, and that is exactly how accounts grow.',
+          'Most platforms show a new post to a small test group first. That group may include your followers and some people who like similar topics. If that group stops, stays and interacts, the post is shown to more people. If that group scrolls past quickly, distribution slows. So your real job is not to please a mysterious algorithm. Your job is to please the first real people who see the post.',
+        ],
+      },
+      {
+        heading: '2. Win the first second',
+        paragraphs: [
+          'People decide very fast. On a reel, the first frame and first line of text must say what the video is about and why it matters. On a photo post, the image and the first line of the caption must do the same work. Vague openings lose. Clear openings win.',
+          'Compare two openings. "My day today" tells a stranger nothing. "Three mistakes that make phone photos look blurry" tells a stranger exactly what they will get. The second post has a reason to stop. Use plain words, name the problem or the result, and put the most interesting part first instead of saving it for the end.',
+        ],
+      },
+      {
+        heading: '3. Make one post carry one idea',
+        paragraphs: [
+          'Posts that try to say five things usually say none of them well. One clear idea is easier to finish, easier to remember and easier to share. If you have five tips, that is five posts, not one long post that people abandon halfway.',
+          'This also helps your reach over time. Five focused posts give the platform five chances to find the right audience for you. One crowded post gives it one chance, with a confused signal about who the post is for. Clear topics help the right people find you, and the right people are the ones who stay.',
+        ],
+      },
+      {
+        heading: '4. Keep people until the end',
+        paragraphs: [
+          'Watch time and reading time matter because they show real interest. For short videos, remove slow starts, long pauses and parts that repeat the same point. Show the result early, then explain how you got it. If people know where the video is going, more of them stay to see it happen.',
+          'For photo and text posts, the same rule applies in a different form. A caption should add a story, a reason or a useful detail that the image does not show. When a caption rewards reading, people spend more time on the post, and time spent is a strong sign that the post deserved a wider audience.',
+        ],
+      },
+      {
+        heading: '5. Give people a reason to save and share',
+        paragraphs: [
+          'Likes are easy and weak. Saves and shares are stronger because they cost a little effort and they say the post has value beyond the moment. People save checklists, prices, steps, sizes, dates and guides they want to use later. People share posts that make them look helpful, express something they feel, or solve a problem a friend has.',
+          'So build save and share value on purpose. Turn advice into a short list. Put the key steps in the caption as well as the video. End with a line worth sending to a friend, such as a simple rule or a clear warning. Do not beg for shares. Earn them by being useful.',
+        ],
+      },
+      {
+        heading: '6. Ask questions people can actually answer',
+        paragraphs: [
+          'Comments help reach because a conversation keeps a post active and shows that real people care. But most creators ask weak questions. "What do you think" is too open, so people skip it. A specific question with easy choices works far better.',
+          'Ask, "Which one would you try first, morning or evening" or "Has this happened to you too" or "What should I test next, option A or option B". Then reply to every early comment with more than thanks. Add a detail, ask a follow-up, or agree with a reason. Your replies are part of the post, and a lively comment section makes new viewers more likely to join in.',
+        ],
+      },
+      {
+        heading: '7. Post when your audience is awake',
+        paragraphs: [
+          'Timing will not save a weak post, but good timing gives a good post a stronger first test group. If your followers are mostly in one country or one time zone, post when they are likely to be on their phones, such as morning breaks, lunch time or the evening. If your audience is worldwide, test two or three different times across the week.',
+          'Do not copy another creator\'s posting time and assume it fits you. Check your own numbers for a few weeks. The best time is the time when your posts regularly get their fastest early response, not the time a generic chart recommends.',
+        ],
+      },
+      {
+        heading: '8. Be consistent without burning out',
+        paragraphs: [
+          'Reach rewards accounts that show up steadily, because each post teaches the platform who your audience is and teaches your audience when to expect you. Daily posting helps some creators, but a rhythm you quit after two weeks helps nobody. Three to five strong posts a week, kept for months, beats a burst followed by silence.',
+          'Plan in batches. Film several short clips in one session. Write captions for the week in one sitting. Keep a simple list of ideas so you never start from a blank screen. Consistency is a system, not a mood.',
+        ],
+      },
+      {
+        heading: '9. Make your profile convert viewers into followers',
+        paragraphs: [
+          'Reach brings strangers to your profile. Your profile decides whether they stay. A clear photo, a name that says your topic, and a bio that says who you help and what you post will turn more viewers into followers than any trick. Pin your best post so a new visitor sees your strongest work first.',
+          'This matters for future reach too. Every new follower who truly likes your topic improves the first test group for your next post. Growth compounds when reach and profile work together.',
+        ],
+      },
+      {
+        heading: '10. Study your own best posts and repeat the pattern',
+        paragraphs: [
+          'Once a week, look at your recent posts and find the ones that reached the most people. Do not only look at likes. Compare reach, saves, shares, comments and new followers. Then ask what those posts had in common. Was it the topic, the opening line, the length, the time, or the format?',
+          'Repeat the pattern with fresh examples. This is not copying yourself. It is giving your audience more of what they already proved they want. Most accounts grow not from one lucky post, but from finding one format that works and improving it week after week.',
+        ],
+      },
+      {
+        heading: '11. Mistakes that quietly kill reach',
+        paragraphs: [
+          'The first mistake is deleting a post because the first hour was slow. Some posts grow later when a different audience comes online. Give a post at least a day or two before you judge it. The second mistake is changing topic every week. If your audience cannot predict what you post, they stop caring, and the platform cannot tell who to show you to.',
+          'The third mistake is buying views or followers. Bought numbers do not watch, comment or buy, and they can put your account at risk. The fourth mistake is posting and leaving. If you never reply, never visit similar accounts and never join conversations in your topic, you are asking for attention without giving any. Reach is social. Act social.',
+        ],
+      },
+      {
+        heading: '12. How reach works on Frianzo',
+        paragraphs: [
+          'The same principles work on Frianzo. Post clear photos and reels with a strong first frame, one idea per post, captions that add value, and replies that keep conversations going. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a consistent creator can stand out without competing against millions of accounts in the same niche.',
+          'If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. None of this guarantees views or earnings. Boost can put a good post in front of more people, but the post still has to earn their attention in the first second.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Reach without ads is not luck and it is not a secret setting. It is a clear opening, one idea per post, content people finish, value worth saving and sharing, real conversation, steady posting and a profile that turns viewers into followers. Improve one of these each week, measure the result, and keep what works. Small gains repeated for months are how real accounts grow.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why is my reach suddenly low? Reach moves up and down for many normal reasons, including posting time, topic, competition that day and how the first viewers responded. Judge your reach across several posts and a few weeks, not from one slow post, and check whether your openings and topics stayed clear.',
+          'Does posting every day increase reach? It can, if the quality stays high and you can keep the rhythm. But three to five strong posts a week that you sustain will usually beat daily posting that burns you out or lowers quality. Consistency you can hold matters more than maximum frequency.',
+          'Do hashtags increase reach? A few accurate hashtags can help a platform understand your topic and help interested people find the post. They will not rescue a weak opening or a confusing post. Use a small number of relevant tags and spend most of your effort on the content itself.',
+          'How long does it take to grow reach without ads? It varies by topic, quality and consistency, and no honest person can promise a date. Many creators see a clear pattern after several weeks of steady posting and weekly review, because they learn which topics and openings their audience responds to.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-get-more-comments-on-social-media',
+    title: 'How to Get More Comments on Your Social Media Posts',
+    description:
+      'Learn how to get more comments on your social media posts with specific questions, easy choices, honest opinions and replies that keep real conversations going.',
+    date: '2026-12-15',
+    relatedSlugs: ['write-captions-people-read', 'how-to-calculate-social-media-engagement-rate', 'grow-0-to-10000-followers'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You post a photo or a reel, people tap like, and then silence. No comments, no conversation, and the post stops travelling. It is a common problem for creators and small businesses everywhere, and it usually has a simple cause. Most posts give people nothing easy to say.',
+          'A like takes one tap and no thought. A comment takes effort, so your post has to earn it. The good news is that comments are not luck. They come from clear questions, honest opinions, and replies that make people feel heard. This guide shows how to build all three into every post.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Ask one specific question that is easy to answer, and put it where people will see it. Give choices instead of asking for long opinions. Share your own view first so people have something to agree or disagree with. Then reply to every early comment with a real answer, not just thanks. Do this on every post for a few weeks and comments become a habit for your audience, not a rare event.',
+        ],
+      },
+      {
+        heading: '1. Stop asking weak questions',
+        paragraphs: [
+          'The most common reason for zero comments is a weak question. "What do you think" sounds friendly, but it asks the reader to do all the work. They have to invent an opinion, find the words, and risk looking foolish in public. Most people simply scroll on.',
+          'A strong question does the work for them. It names the topic, limits the answer, and makes replying feel safe. Compare "What do you think of my shop" with "Which colour should I stock next, blue or green". The second question can be answered in one word, and one-word answers are where conversations start.',
+        ],
+      },
+      {
+        heading: '2. Give people choices',
+        paragraphs: [
+          'Choices are the easiest comment trigger of all. Morning or evening. City or village. Photo or video. Option A or option B. When you offer two or three clear options, people only have to pick one, and picking feels like playing rather than writing an essay.',
+          'Choices also create friendly disagreement. One person picks blue, another defends green, and now your comment section has a real conversation. You do not need arguments or drama. You need a small, safe difference of taste that people enjoy defending.',
+        ],
+      },
+      {
+        heading: '3. Share your opinion first',
+        paragraphs: [
+          'People rarely comment on neutral posts. If you only announce facts, there is nothing to respond to. If you share a clear opinion, people can agree, disagree, or add their own experience. Opinion is an invitation.',
+          'You do not need to be controversial. Simple honest views work well. "I think short captions beat long ones." "Morning posts work better for my shop than evening posts." "This phone takes better night photos than my old one." Each line gives your audience a position to react to, and reaction is the raw material of comments.',
+        ],
+      },
+      {
+        heading: '4. Ask about their experience, not your post',
+        paragraphs: [
+          'Questions about your post put you at the centre. Questions about their life put them at the centre, and people love talking about their own experience. Instead of "Do you like this recipe", ask "What does your family add to this dish". Instead of "Is my workout good", ask "How many days a week do you train".',
+          'Experience questions also bring better comments. People share stories, tips and local knowledge that other readers enjoy. Those longer comments keep new visitors reading, and a busy comment section makes the next person more likely to join in.',
+        ],
+      },
+      {
+        heading: '5. Put the question where eyes actually go',
+        paragraphs: [
+          'Many creators hide their question at the end of a long caption that nobody finishes. If the question matters, make it impossible to miss. Put it in the first line of the caption, say it out loud in the video, or write it on the photo itself.',
+          'For reels, ask the question in the first seconds and again at the end. For photo posts, the image should hint at the question before the caption is even opened. A side-by-side photo of two options asks "which one" without a single word.',
+        ],
+      },
+      {
+        heading: '6. Reply like a person, not a machine',
+        paragraphs: [
+          'Getting the first comment is only half the work. How you reply decides whether that person ever comments again, and whether others join. A reply of "thanks" closes the conversation. A reply that adds something keeps it alive.',
+          'Answer the point they made. Ask a small follow-up. Agree with a reason, or politely explain your different view. When people see that the creator actually reads and responds, commenting feels worthwhile. When they see silence or copy-paste replies, they stop bothering.',
+        ],
+      },
+      {
+        heading: '7. Be present in the first hour',
+        paragraphs: [
+          'Early comments matter most, because a post with conversation looks alive to everyone who sees it later. If you post and disappear for six hours, the first commenters talk to an empty room and the moment passes.',
+          'You do not need to sit on your phone all day. Post at a time when you can check in for the first hour, reply to early comments quickly, and then return later for the rest. Even fifteen focused minutes after posting can change how a post performs.',
+        ],
+      },
+      {
+        heading: '8. Visit other accounts in your topic',
+        paragraphs: [
+          'Comments are social. If you never comment on anyone else, you are asking for attention you do not give. Spend a few minutes each day leaving real comments on accounts in your topic, especially smaller ones where your words will be noticed.',
+          'Do not spam "nice post" everywhere. Say something specific about their photo, answer their question, or share a short experience of your own. Real comments bring profile visits, and profile visits bring people who comment on your posts in return.',
+        ],
+      },
+      {
+        heading: '9. Use formats that naturally invite replies',
+        paragraphs: [
+          'Some formats pull comments almost by design. Before-and-after photos invite judgement. "Rate my setup" posts invite scores. Fill-in-the-blank lines invite completion. Guessing games, such as the price, the place or the year, invite people to test themselves in public.',
+          'Rotate these formats into your normal content. A creator who posts only finished results gives people nothing to do. A creator who sometimes asks for help choosing, guessing or rating gives people a role to play, and people return to accounts where they have a role.',
+        ],
+      },
+      {
+        heading: '10. Pin and highlight the best comments',
+        paragraphs: [
+          'When a comment is funny, helpful or sparks discussion, highlight it. Pin it if the app allows, reply to it warmly, or mention it in your next post. Public appreciation teaches your audience that good comments get noticed here.',
+          'This also sets the tone. New visitors read the top comments before deciding whether to join. If the visible comments are friendly and interesting, joining feels safe. If the section looks empty or hostile, people keep their thoughts to themselves.',
+        ],
+      },
+      {
+        heading: '11. Mistakes that kill comments',
+        paragraphs: [
+          'The first mistake is begging. "Please comment, please share, please follow" makes a post feel desperate and gives people no actual thing to say. Ask a real question instead of asking for engagement itself.',
+          'The second mistake is arguing with commenters. You can disagree politely, but mocking or attacking someone who commented will silence ten quiet readers who were about to join. The third mistake is deleting slow posts too quickly. Some posts collect comments hours later when a different audience comes online. Give a post time before you judge it.',
+          'The fourth mistake is buying comments. Bought comments are generic, obvious, and can put your account at risk. Ten real comments from real people are worth more than a thousand fake ones, because real commenters come back.',
+        ],
+      },
+      {
+        heading: '12. How comments work on Frianzo',
+        paragraphs: [
+          'The same habits work on Frianzo. Ask one clear question, offer choices, share your view, and reply to early comments like a person. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a new creator can build a real comment habit without shouting into a crowd of millions.',
+          'If a post deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees comments or earnings. Boost can show a post to more people, but the question in your caption is what turns viewers into commenters.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Comments come from posts that make replying easy. Ask specific questions, give choices, share your opinion first, ask about their experience, and reply with real answers in the first hour. Visit other accounts, use formats that invite replies, and highlight the best comments you receive. Repeat that pattern for a few weeks and your comment section will start to feel like a conversation instead of an empty room.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why do I get likes but no comments? A like is effortless, while a comment needs a reason and an easy way to start. Most posts that get likes but no comments never ask a specific question, or ask one that is too open. Add one clear question with easy choices and reply to the first comments quickly.',
+          'What is the best question to ask in a caption? The best caption question is specific, easy and about the reader. Choice questions work very well, such as morning or evening, or option A or option B. Experience questions also work, because people enjoy sharing what happened to them.',
+          'Should I reply to every comment? Reply to as many as you honestly can, especially early comments and real questions. A short real answer beats a copy-paste thanks. As your account grows you may not reach everyone, but visible effort in the first hour matters most.',
+          'How long does it take to get more comments? It varies by topic and consistency, and no honest person can promise a date. Many creators see a clear change after a few weeks of asking one good question on every post and replying properly, because their audience learns that commenting here gets a real response.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'why-social-media-posts-get-no-views',
+    title: 'Why Your Social Media Posts Get No Views (And How to Fix It)',
+    description:
+      'Your posts get no views for a few clear reasons. Learn how to check your hook, topic, timing, hashtags and account health, then fix one problem at a time.',
+    date: '2026-12-16',
+    relatedSlugs: ['how-to-increase-social-media-reach', 'how-to-get-more-comments-on-social-media', 'video-hooks-first-3-seconds'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'You spent time on a photo or a reel, you posted it, and almost nobody saw it. Not low views. No views. It feels personal, and many creators quietly give up at exactly this point. The truth is less dramatic and more useful. Posts get no views for a small number of clear reasons, and most of them can be checked and fixed.',
+          'This guide walks through those reasons in the order you should check them. Start with the account itself, then the first seconds of the post, then the topic, timing and habits around it. Fix one problem at a time, because changing everything at once teaches you nothing about what actually worked.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Most no-view posts fail for one of five reasons. The account has a restriction or a privacy setting hiding the post. The opening seconds give people no reason to stop. The topic is too broad or unclear, so the app does not know who to show it to. The post went out when your audience was asleep. Or the account posts so rarely, or so irregularly, that neither people nor the app expect anything from it. Check those five first before you blame the algorithm.',
+        ],
+      },
+      {
+        heading: '1. Check the account before the content',
+        paragraphs: [
+          'Before you remake the video, check the boring things. Is your account public? A private account can only be seen by approved followers, so a new private account will naturally get almost no views. Is the post actually published, or sitting in drafts? Did the upload finish, or did a weak connection leave it half sent?',
+          'Then check for restrictions. Most apps tell you in settings if your account has a warning, a removed post, or a limit on who can see your content. Repeated rule breaks, spam behaviour, or posting other people\'s videos as your own can quietly reduce your reach. If there is a warning, fix the behaviour and wait for the restriction to lift. No caption trick can outrun an account restriction.',
+        ],
+      },
+      {
+        heading: '2. Your first seconds decide everything',
+        paragraphs: [
+          'For reels and short videos, the opening is the whole game. Viewers decide almost instantly whether to stay or scroll. If your video starts with a slow intro, a logo, a long hello, or a blurry shot of nothing happening, most people leave before your real content begins. A post that everyone skips in the first seconds will not be shown to many more people.',
+          'Start with the result, the question, or the most interesting moment. Show the finished dish before the cooking. Say the surprising line first, then explain it. Put clear text on screen so a silent viewer understands the point at a glance. You are not tricking anyone. You are respecting how fast people scroll and giving them a fair reason to stop.',
+        ],
+      },
+      {
+        heading: '3. Nobody knows who the post is for',
+        paragraphs: [
+          'Apps match posts to people by topic. If today you post cooking, tomorrow football, then phone reviews, then motivational quotes, the app cannot tell who your audience is. Your followers also cannot tell what they followed you for. Every post starts from zero, and many of them land nowhere.',
+          'Pick one main topic and stay with it long enough to be understood. You can still show your personality inside that topic. A cooking creator can be funny, a fitness creator can talk about daily life, and a small business can show the people behind the shop. But the subject should be recognisable within seconds, in the image, the first line of the caption, and the words you say out loud.',
+        ],
+      },
+      {
+        heading: '4. The topic is clear but the post says nothing new',
+        paragraphs: [
+          'Sometimes the account is fine and the topic is clear, yet views stay near zero. The problem is that the post gives people nothing they have not seen many times. A plain photo with a caption like nice day or new post asks for attention without offering a reason. People scroll past, and the app learns that your posts are easy to skip.',
+          'Give every post one clear job. Teach one small thing. Show one before and after. Answer one real question your audience asks. Share one honest opinion or one useful mistake you made. A specific post is easier to stop for, easier to comment on, and easier for the app to match with the right people than a general one.',
+        ],
+      },
+      {
+        heading: '5. You posted when your audience was asleep',
+        paragraphs: [
+          'Timing does not fix a weak post, but bad timing can bury a decent one. If your followers are mostly in one country and you post in the middle of their night, the first hours are quiet. Early response matters, because a post that gets quick likes, comments and shares looks alive and gets shown further.',
+          'Check your own numbers instead of copying someone else\'s schedule. Look at when your past posts did best, and test two or three posting times over a few weeks. Remember that a worldwide audience has no single perfect hour. In that case, consistency matters more than the exact minute. Pick times you can actually keep.',
+        ],
+      },
+      {
+        heading: '6. Hashtags and captions are not doing their job',
+        paragraphs: [
+          'Hashtags do not create views by themselves, but they help the right people find a post. Using thirty random tags, copying tags from a huge account, or using tags that do not match the content sends your post to the wrong audience, who skip it quickly. A few accurate tags beat a wall of popular ones.',
+          'Your caption has the same job. The first line should say what the post is about in plain words, because that line is what people and search tools read first. Write captions the way people actually search and speak. If your video shows how to fix a leaking tap, say exactly that, instead of writing only a clever quote that could mean anything.',
+        ],
+      },
+      {
+        heading: '7. You post too rarely, or in bursts',
+        paragraphs: [
+          'An account that posts once, disappears for two weeks, then posts five times in one day is hard to grow. Followers forget you between posts. The app has little recent behaviour to learn from. Each return feels like starting again, and early views stay low.',
+          'A steady rhythm beats a heroic burst. Three good posts a week, every week, will teach you more and build more trust than twenty posts in one weekend followed by silence. Plan simple content ahead so a busy day does not break the rhythm. Consistency is not glamorous, but it is the base that every other fix stands on.',
+        ],
+      },
+      {
+        heading: '8. Your profile gives visitors no reason to stay',
+        paragraphs: [
+          'Views and followers are connected. When a post does reach new people, some of them tap your profile. If your photo is unclear, your bio says nothing, and your recent posts look random, they leave without following. The next post then starts with the same small audience as the last one.',
+          'Make the profile answer three questions in seconds. Who are you? What do you post? Why should I follow? Use a clear photo, one honest bio line about your topic, and keep your best and most typical posts easy to find. A clear profile turns the few views you get into an audience that makes the next post stronger.',
+        ],
+      },
+      {
+        heading: '9. You never talk to anyone',
+        paragraphs: [
+          'Social apps are social. If you only post and never comment, reply or join conversations in your topic, you are invisible between your own posts. Other creators\' audiences never see your name, and your own followers feel no connection worth returning for.',
+          'Spend a few minutes a day leaving real comments on accounts in your topic, especially smaller ones. Reply to every comment you receive with a real answer. Ask one clear question in your captions. This does not buy views, and it should never be spam. It simply makes you a known person in a community instead of a stranger dropping posts into silence.',
+        ],
+      },
+      {
+        heading: '10. A simple seven-day fix plan',
+        paragraphs: [
+          'Day one, check your account settings, privacy and any warnings. Day two, look at your last ten posts and write down which ones got the most views and why. Day three, fix your profile photo and bio so your topic is clear in seconds. Day four, make one post that starts with the result or the question, not an intro.',
+          'Day five, post at the time your audience is most likely awake, and stay for the first hour to reply. Day six, comment genuinely on five accounts in your topic. Day seven, compare the numbers with your older posts and note what changed. Then repeat the pattern for a few weeks. One week will not rebuild an account, but it will show you which problem was actually yours.',
+        ],
+      },
+      {
+        heading: '11. Mistakes that keep views at zero',
+        paragraphs: [
+          'The first mistake is deleting every slow post. Some posts pick up hours or days later when a different audience comes online, and deleted posts teach you nothing. The second mistake is buying views or followers. Fake numbers do not watch, comment or buy, and they can put your account at risk. The third mistake is copying a viral video exactly. Viewers can tell, apps can tell, and a copy gives people no reason to follow you instead of the original creator.',
+          'The fourth mistake is changing topic every week because one post did badly. Growth needs enough similar posts for people and the app to understand you. Judge a topic after a fair run of consistent posts, not after two quiet days.',
+        ],
+      },
+      {
+        heading: '12. How this works on Frianzo',
+        paragraphs: [
+          'The same checks apply on Frianzo. Keep your account public if you want new people to find you, start reels with the interesting moment, stay on one clear topic, and reply to early comments. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a new creator is building in a smaller room where steady posting can be noticed.',
+          'If a post deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can show a post to more people, but the opening seconds and the topic are what make those people stay.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Posts get no views for checkable reasons. Confirm your account is public and unrestricted, open with the interesting moment, make your topic obvious, post when your audience is awake, use honest hashtags and captions, and keep a steady rhythm. Fix your profile, talk to people in your topic, and judge results over weeks, not hours. Do that, and quiet posts become useful information instead of a reason to quit.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why did my views suddenly drop to almost zero? A sudden drop usually has a specific cause. Check for an account warning or restriction first, then check whether you changed topic, posting time, or format at the same moment. One quiet post is normal. A week of near-zero views after a change tells you the change is the first thing to undo.',
+          'How many views should a new account expect? There is no honest fixed number, because it depends on topic, country, posting rhythm and the post itself. New accounts often start very small. Judge yourself by the trend over a few weeks of consistent posting, not by comparing your first posts with a large creator\'s numbers.',
+          'Should I delete posts that got no views? Usually no. A slow post can still be found later through your profile, search, or shares, and it shows new visitors what you post. Delete a post if it breaks rules or no longer represents you, not simply because its first day was quiet.',
+          'Do hashtags still matter for getting views? Yes, but less than the post itself. A few accurate hashtags help the right audience find you and help the app understand your topic. Random or copied hashtags send your post to people who will skip it, which teaches the app the wrong lesson about your content.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-get-more-shares-on-social-media',
+    title: 'How to Get More Shares on Social Media (Without Begging)',
+    description:
+      'Shares bring your posts to new people for free. Learn what makes people share, how to make posts worth sending, and the mistakes that stop shares before they start.',
+    date: '2026-12-17',
+    relatedSlugs: ['how-to-increase-social-media-reach', 'how-to-get-more-comments-on-social-media', 'why-social-media-posts-get-no-views'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'A like is a nod. A comment is a conversation. A share is something else entirely. When someone shares your post, they put their own name next to it and carry it into a room you cannot enter. That is why shares bring new followers faster than almost anything else, and why posts with many shares keep travelling for days.',
+          'You cannot force people to share, and begging rarely works. But people share for clear reasons, and you can build those reasons into your posts on purpose. This guide explains what makes a post worth sending, and how to make more of them.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'People share posts that make them look helpful, smart or caring to a specific person, or that say something they feel but could not say themselves. Make one clear point, make it useful or emotional enough to send to a friend, make it easy to understand without context, and give people a natural reason to pass it on. Shares follow value, not volume.',
+        ],
+      },
+      {
+        heading: '1. Understand why people actually share',
+        paragraphs: [
+          'Nobody shares to help your account grow. They share because the post does something for them. It helps a friend solve a problem, so the sharer looks helpful. It explains something cleverly, so the sharer looks smart. It says what they believe, so the sharer feels understood. Or it is funny in a way that fits one exact friend, so sharing it is a small gift.',
+          'Before you post, ask one question. Who would send this, and to whom? If you cannot picture a real person sending it to a real friend, the post is probably not shareable yet, however good it looks. That single question improves more posts than any trick.',
+        ],
+      },
+      {
+        heading: '2. Make one clear point per post',
+        paragraphs: [
+          'Shareable posts are easy to describe. A friend can say, this explains why your phone battery dies fast, or this is the recipe with only three ingredients. If your post tries to teach five things, tell a long story and sell a product at the same time, nobody can sum it up, so nobody sends it.',
+          'Pick one point and build the whole post around it. One tip, one warning, one before and after, one honest opinion. You can always make the next post about the next point. A series of clear posts gets shared more than one crowded post, and it gives people a reason to follow you for the rest.',
+        ],
+      },
+      {
+        heading: '3. Be useful enough to save and send',
+        paragraphs: [
+          'Useful content travels because it keeps working after the first view. A checklist, a simple formula, a mistake to avoid, a price comparison, a step-by-step fix. People send these to friends with a short message like, this will help you. They also save them, and saves and shares together tell an app that a post deserves a wider audience.',
+          'Usefulness does not mean long or complicated. The most shared tips are often the smallest ones that solve an annoying everyday problem. Think about the questions your audience asks again and again, and answer one of them so clearly that a stranger could follow it without asking you anything.',
+        ],
+      },
+      {
+        heading: '4. Say what your audience feels',
+        paragraphs: [
+          'Not every share is practical. Some posts travel because they name a feeling exactly. The tired parent, the small shop owner, the student before an exam, the creator whose posts get no views. When a post says the true thing in plain words, people share it to say, this is me, without writing the words themselves.',
+          'This works only when it is honest. Borrowed quotes and copied emotions are easy to spot and rarely travel far. Write from what you actually know about your audience and your own experience. One true sentence from real life beats ten polished lines that could belong to anyone.',
+        ],
+      },
+      {
+        heading: '5. Make it understandable without context',
+        paragraphs: [
+          'A shared post arrives in a new place with no introduction. The person receiving it does not know you, your series or your inside jokes. If the post only makes sense to your existing followers, the share dies on arrival and the sharer feels they sent something confusing.',
+          'Put the point inside the post itself. Clear text on the image or video, a first line that states the topic, and no missing beginning. A stranger should understand what it is and why it matters within seconds. That clarity is also what makes the next person share it again.',
+        ],
+      },
+      {
+        heading: '6. Give people a natural reason to pass it on',
+        paragraphs: [
+          'Sometimes a gentle prompt helps, if it is specific. Send this to someone learning to cook. Tag a friend who keeps losing their keys. Save this for your next trip. A specific prompt works because it helps the viewer picture the exact person, which is the moment a share happens.',
+          'What does not work is begging. Share this please, help me reach ten thousand followers, share or bad luck. Those ask people to do you a favour with nothing in it for them or their friend. Offer the reason inside the content first, then one honest line pointing at who it would help.',
+        ],
+      },
+      {
+        heading: '7. Design for the share, not just the feed',
+        paragraphs: [
+          'Small design choices decide whether a post survives being shared. Text must stay readable on a small phone screen. Important words should not sit at the very edge where apps crop or cover them. Your name or handle on the image helps new viewers find you, but a huge watermark makes people reluctant to send it.',
+          'For reels, the opening seconds carry the share decision. A viewer who understands the point quickly can decide who needs it. A slow, unclear opening gets scrolled past before that thought forms. Clear, bright and readable beats fancy every time.',
+        ],
+      },
+      {
+        heading: '8. Timing and community still matter',
+        paragraphs: [
+          'Even a shareable post needs the right first audience. Post when your followers are awake and able to respond, and stay present in the first hour to reply. Early shares from real followers are the spark. Without them, a good post can sit quietly simply because nobody saw it at the right moment.',
+          'Your community is part of the engine. People share more from creators they know and trust. Reply to comments, remember regulars, and share other people\'s good work in your topic. Generosity comes back. An account that only takes attention rarely receives the gift of a share.',
+        ],
+      },
+      {
+        heading: '9. Learn from your own most-shared posts',
+        paragraphs: [
+          'Your analytics already contain your best lesson. Find your five most-shared posts and study them side by side. What topic were they on? What did the first line promise? Was the point practical, emotional or funny? How long were they, and when did you post them?',
+          'Then make more posts in that family, with new examples and fresh angles. Do not copy your own hit word for word, because your audience has seen it. Repeat the reason it travelled, not the exact post. Over a few months, this habit builds a library of content your audience naturally passes around.',
+        ],
+      },
+      {
+        heading: '10. Mistakes that kill shares',
+        paragraphs: [
+          'The first mistake is making every post about yourself. Announcements, selfies and celebrations matter to existing followers, but strangers rarely share them. Mix in posts built for the friend of your follower. The second mistake is hiding the point until the end. Many viewers never reach the end, and nobody shares a post whose point they never saw.',
+          'The third mistake is buying shares or joining share-for-share groups. Fake shares come from accounts that do not care, they bring no real audience, and they can put your account at risk. The fourth mistake is copying a viral post exactly. Viewers share the original, not the copy, and apps are good at telling them apart.',
+        ],
+      },
+      {
+        heading: '11. A simple weekly share plan',
+        paragraphs: [
+          'Each week, plan at least two posts built to be sent. One useful post that answers a common question with a checklist or a clear fix. One honest post that names something your audience feels, in your own words. Give each a specific, gentle prompt about who it would help.',
+          'After a month, compare those posts with your regular ones. Look at shares first, then saves, comments and new followers. Keep the formats that travel, drop the ones that do not, and let your own numbers shape the next month. Steady testing beats chasing one viral moment.',
+        ],
+      },
+      {
+        heading: '12. How this works on Frianzo',
+        paragraphs: [
+          'The same habits work on Frianzo. Make one clear point, make it useful or true enough to send to a friend, keep the text readable, and reply early when people respond. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a post that travels from person to person can reach a real share of the community while it is still small.',
+          'If a post is already being shared and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people only share what helps them or says something true.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Shares are earned, not begged for. People send posts that make them look helpful, smart or caring, or that say what they feel. Make one clear point, make it useful or honest, make it understandable to a stranger, and point gently at the person it would help. Do that every week, study what travels, and your audience will carry your best posts further than you ever could alone.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why do my posts get likes but no shares? A like costs nothing and says little. A share puts the sharer\'s name beside your post in front of their friends. If people like but never share, your posts are probably pleasant but not useful, emotional or specific enough to send to one exact person.',
+          'How many shares should a small account expect? There is no honest fixed number, because it depends on topic, audience size and the post itself. Judge the trend over a month of posts built to be shared, and compare shares against your own past posts rather than against large creators.',
+          'Should I ask people to share my posts? A specific, honest prompt can help, such as naming who the post would help. Begging for shares to grow your account usually fails, because it offers the sharer and their friend nothing. Put the reason inside the content first.',
+          'Do shares matter more than likes for growth? For reaching new people, usually yes. A like stays between the viewer and the app. A share carries your post to people who have never seen you, and some of them become followers. Comments build loyalty, shares build reach, and a healthy account needs both.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-get-more-saves-on-social-media',
+    title: 'How to Get More Saves on Social Media (And Why Saves Matter)',
+    description:
+      'A save means someone wants your post again later. Learn what makes people save posts, how to build save-worthy content, and the mistakes that stop saves.',
+    date: '2026-12-18',
+    relatedSlugs: ['how-to-get-more-shares-on-social-media', 'how-to-get-more-comments-on-social-media', 'how-to-increase-social-media-reach'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'A like takes one second and is forgotten in two. A save is different. When someone saves your post, they are saying, I will need this again. That small decision is one of the strongest signals a creator can earn, because it means your content has value beyond the moment it appeared in a feed.',
+          'Saves will not happen by accident for most posts, and asking people to save everything does not work either. People save for clear reasons. This guide explains those reasons and how to build posts that earn a place in someone\'s saved folder.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'People save posts they expect to use again: checklists, step-by-step guides, prices, recipes, settings, mistakes to avoid and clear explanations they cannot memorise in one view. Make one useful point, organise it so it is easy to return to, show the full value early, and remind people honestly why it is worth keeping. Saves follow usefulness, not decoration.',
+        ],
+      },
+      {
+        heading: '1. Understand why people actually save',
+        paragraphs: [
+          'Nobody saves a post to be polite. They save because future them will thank present them. A workout they want to try on Monday. A list of settings before changing a phone. A recipe for the weekend. A price guide before buying. The post promises help at a later moment, so they keep it where they can find it.',
+          'Before you post, ask one question. When would someone need this again? If you can name a real future moment, the post can earn saves. If the post only works right now, it may earn likes, but it is unlikely to be kept.',
+        ],
+      },
+      {
+        heading: '2. Teach one complete thing',
+        paragraphs: [
+          'Save-worthy posts feel complete. A checklist with every step. A before and after with the settings shown. A short guide that answers the whole question instead of teasing half of it. When people sense they will need the details again, they save rather than screenshot or search later.',
+          'Incomplete posts rarely get saved. If the key step is missing, or the answer is only in a comment, or the post says part two tomorrow, people move on. One complete, honest answer beats three unfinished teasers, and it keeps working for months.',
+        ],
+      },
+      {
+        heading: '3. Make it easy to return to',
+        paragraphs: [
+          'A saved post must be useful the second time, often weeks later, without your caption or your other posts around it. Put the main steps inside the image, video or post itself. Use a clear title that states the topic. Number the steps. Keep text large enough to read on a small phone screen.',
+          'Think of your saved folder as a small library. A post with a clear title and clear steps is easy to find and easy to use. A post that only makes sense inside a trend or an inside joke will sit forgotten, even if it was saved once.',
+        ],
+      },
+      {
+        heading: '4. Show the value in the first seconds',
+        paragraphs: [
+          'People decide to save quickly, usually before they finish watching or reading. The opening line should promise the exact help. Five settings to change before you travel. Three mistakes that ruin phone photos. The full cost of starting a small shop, item by item. Specific promises earn attention and saves.',
+          'Vague openings lose both. Watch till the end, you will not believe this, nobody talks about this. Those lines ask for trust without giving a reason. Say what the post gives, then give it well. Clarity is what turns a viewer into a saver.',
+        ],
+      },
+      {
+        heading: '5. Use lists, steps and comparisons',
+        paragraphs: [
+          'Formats that organise information naturally earn saves. Checklists people can tick off. Step-by-step guides in the right order. Comparisons that put two options side by side. Price lists, size guides, timelines and simple formulas. These formats save people effort later, which is exactly why they keep them.',
+          'You do not need fancy design. A clean list in plain words often beats a crowded graphic. What matters is that a stranger can follow it without asking you anything, and can find the one line they need in seconds when they return.',
+        ],
+      },
+      {
+        heading: '6. Solve a repeated problem',
+        paragraphs: [
+          'The most saved posts solve problems that come back again and again. How to write a bio. How to price a product. How to fix blurry photos. How to plan a week of content. When a problem repeats, people keep the answer close instead of searching every time.',
+          'Listen to the questions your audience asks repeatedly in comments and messages. Each repeated question is a save-worthy post waiting to be made. Answer it once, clearly and completely, and that post can keep earning saves long after newer posts fade.',
+        ],
+      },
+      {
+        heading: '7. Give an honest reason to keep it',
+        paragraphs: [
+          'A gentle prompt can help when it is specific. Save this for your next trip. Keep this list before you buy. Save the settings so you do not lose them. A specific prompt helps the viewer picture the future moment, which is when the save happens.',
+          'Begging does not help. Save this please, help my reach, save or miss out forever. Those ask for a favour without giving value first. Earn the save inside the content, then one honest line can point to when it will be useful.',
+        ],
+      },
+      {
+        heading: '8. Make series people collect',
+        paragraphs: [
+          'A series gives people a reason to save more than one post. Part one, part two and part three of a clear topic, each complete on its own but stronger together. Viewers save the set the way they keep chapters of a small book.',
+          'Keep each part honest and useful by itself. A series that withholds the real answer until the final part teaches people not to trust the first parts. Complete parts build trust, and trust is what makes someone save the next one before even finishing it.',
+        ],
+      },
+      {
+        heading: '9. Learn from your own most-saved posts',
+        paragraphs: [
+          'Your analytics already show what your audience keeps. Find your five most-saved posts and study them together. What problem did each solve? How was the opening line written? Was it a list, a guide or a comparison? How long was it, and when did you post it?',
+          'Then make more posts in that family with new examples. Do not copy your own hit word for word. Repeat the reason people kept it, not the exact post. Over a few months, this habit builds a library your audience returns to, and returning viewers become loyal followers.',
+        ],
+      },
+      {
+        heading: '10. Mistakes that kill saves',
+        paragraphs: [
+          'The first mistake is hiding the useful part until the very end. Many viewers leave before the end, and nobody saves a post whose value they never saw. The second mistake is making text too small or too crowded to read later. A saved post that hurts to read gets deleted, not used.',
+          'The third mistake is copying a viral checklist exactly. Viewers save the original, not the copy, and apps are good at telling them apart. The fourth mistake is buying saves or joining save-for-save groups. Fake saves bring no real audience, teach you nothing about what works, and can put your account at risk.',
+        ],
+      },
+      {
+        heading: '11. A simple weekly saves plan',
+        paragraphs: [
+          'Each week, plan at least two posts built to be kept. One checklist or step-by-step guide that answers a repeated question completely. One comparison, price list or settings guide that people will need before a decision. Give each a clear title, numbered steps and one specific, honest prompt about when to use it.',
+          'After a month, compare those posts with your regular ones. Look at saves first, then shares, comments and new followers. Keep the formats people keep, drop the ones they ignore, and let your own numbers shape the next month. Steady testing beats chasing one viral moment.',
+        ],
+      },
+      {
+        heading: '12. How this works on Frianzo',
+        paragraphs: [
+          'The same habits work on Frianzo. Teach one complete thing, organise it as a clear list or guide, show the value early, and make it easy to return to. Frianzo is a growing app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, so a useful post that people keep can keep bringing viewers back while the community is still small.',
+          'If a post is already being saved and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people only save what they expect to need again.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'Saves are earned by usefulness. People keep posts they expect to need again: complete checklists, clear steps, honest comparisons and answers to repeated problems. Show the value early, organise it so it is easy to return to, and point gently to the future moment it will help. Do that every week, study what people keep, and your best posts will keep working long after the feed moves on.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Why do my posts get likes but no saves? A like means someone enjoyed the moment. A save means they expect to need the post again. If people like but never save, your posts are probably pleasant but not complete, organised or useful enough to keep for later.',
+          'Do saves matter more than likes for growth? For showing an app that a post has lasting value, usually yes. A like is a quick reaction. A save says the content is worth returning to, and posts people return to often keep reaching new viewers for longer.',
+          'Should I ask people to save my posts? A specific, honest prompt can help, such as naming when the post will be useful. Begging for saves to grow your account usually fails, because it offers the viewer nothing. Put the reason inside the content first.',
+          'How many saves should a small account expect? There is no honest fixed number, because it depends on topic, audience size and the post itself. Judge the trend over a month of posts built to be kept, and compare saves against your own past posts rather than against large creators.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'how-to-grow-on-social-media-without-showing-your-face',
+    title: 'How to Grow on Social Media Without Showing Your Face',
+    description:
+      'You do not need to be on camera to grow. Learn faceless content ideas, formats that build trust, and the mistakes that keep faceless accounts stuck.',
+    date: '2026-12-19',
+    relatedSlugs: ['grow-0-to-10000-followers', 'how-to-get-more-saves-on-social-media', 'how-to-write-social-media-bio'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          'Many people want to create content but do not want their face on the internet. They may be shy. They may have a job, a family or a private life they want to protect. They may simply dislike being on camera. None of that has to stop them from growing.',
+          'Faceless accounts grow every day in every country. The secret is not hiding. The secret is replacing your face with something else people can remember: a clear topic, a recognisable style, a useful voice and posts that help again and again. This guide shows how to build that, step by step.',
+        ],
+      },
+      {
+        heading: 'The short answer',
+        paragraphs: [
+          'Pick one clear topic, choose a format that does not need your face, and make your style recognisable through colours, text, voice or structure. Teach, show, list or tell stories that solve real problems. Post consistently, reply to comments like a real person, and let usefulness build the trust that a face usually builds. Growth is never guaranteed, but faceless is not a disadvantage when the content is clear.',
+        ],
+      },
+      {
+        heading: '1. Choose one clear topic first',
+        paragraphs: [
+          'A face gives an account a personality. Without a face, your topic must do that job. One clear topic tells viewers why they should follow: phone tips, study notes, recipes, money basics, language lessons, product reviews, local places or short stories. When someone sees three of your posts and understands what you do, they can decide to stay.',
+          'A mixed account is much harder to grow without a face. Random jokes today, a recipe tomorrow and a quote next week give people nothing to remember. Choose one main topic for at least the first few months. You can widen later, once people know you for something.',
+        ],
+      },
+      {
+        heading: '2. Pick a format that fits your comfort',
+        paragraphs: [
+          'Faceless does not mean one format. You can film your hands while cooking, repairing or drawing. You can record your screen while teaching an app or a study topic. You can use text on a clean background, photos with a clear caption, or a voiceover over simple clips you recorded yourself.',
+          'Voice helps a lot, because a real voice builds trust quickly. If you do not want your own voice either, clear text and good structure can still work, but you must be even clearer. Choose the format you can repeat every week without stress. A format you hate will stop in ten days, and consistency matters more than perfection.',
+        ],
+      },
+      {
+        heading: '3. Make your style recognisable',
+        paragraphs: [
+          'When viewers cannot recognise your face, they should recognise your posts. Use the same two or three colours. Use the same text style and placement. Open every post the same way, with a clear title line. End with the same honest line. Small repeated choices become your identity.',
+          'Think of a shop sign. People remember the colour and the words before they remember the owner. Your posts need that sign. A viewer scrolling fast should think, this is that account, before reading your name. That recognition is what turns single views into followers.',
+        ],
+      },
+      {
+        heading: '4. Teach complete, useful things',
+        paragraphs: [
+          'Faceless accounts grow fastest when they teach. A checklist, a step-by-step guide, a price list, a settings guide or a mistake list gives people a reason to save and share. The value is in the information, not in who presented it, so a clear faceless guide can beat a famous face with a vague post.',
+          'Make each post complete. Answer the whole question, show every step and keep the text large enough to read on a phone. Incomplete teasers depend on personality to hold attention. A complete answer holds attention by itself and keeps working for months.',
+        ],
+      },
+      {
+        heading: '5. Show real hands, real places, real proof',
+        paragraphs: [
+          'Trust is the main problem for faceless accounts, and proof solves it. Show your hands doing the work. Show the real screen, the real receipt with private details hidden, the real place, the before and the after. Real details tell viewers a real person made this, even when the face stays private.',
+          'Avoid copying other people\'s videos and removing their name. Viewers and apps can tell, copied content earns no loyal audience, and it can put your account at risk. Your own simple clip, honestly made, builds more trust than a polished copy.',
+        ],
+      },
+      {
+        heading: '6. Write captions like a person',
+        paragraphs: [
+          'Without a face, your words carry your personality. Write captions the way a helpful person talks. Say who the post is for, what problem it solves and what to do next. Ask one real question at the end, and reply to comments with care, not copy-paste lines.',
+          'Replies matter more for faceless accounts, not less. Every thoughtful reply tells viewers there is a real, kind person behind the account. Over time, that feeling is what makes people follow, return and recommend you to friends.',
+        ],
+      },
+      {
+        heading: '7. Use series people can collect',
+        paragraphs: [
+          'A series gives a faceless account a shape. Seven days of phone settings. One study tip every morning. A weekly price check. Each part should be complete on its own, but together they give people a reason to follow so they do not miss the next part.',
+          'Number your parts clearly and keep the same style across the series. When a viewer finds part four first, the title and style should make them look for parts one to three. That small journey through your posts is one of the strongest growth habits a faceless account can build.',
+        ],
+      },
+      {
+        heading: '8. Protect your privacy properly',
+        paragraphs: [
+          'Faceless only works if you stay careful. Check reflections in mirrors, windows and shiny screens. Remove location details from photos when you do not want them shared. Hide names, numbers and addresses in screenshots. Use a separate account name and email for creating if that helps you feel safe.',
+          'Decide your boundaries before you grow, not after. What will you never show? Which questions will you never answer? A clear rule protects you on the days when a post grows fast and strangers arrive with questions you never expected.',
+        ],
+      },
+      {
+        heading: '9. Mistakes that keep faceless accounts stuck',
+        paragraphs: [
+          'The first mistake is copying viral faceless videos exactly. The original earns the saves, and the copy teaches viewers nothing about you. The second mistake is dark, shaky, silent clips with tiny text. If people must work hard to understand, they leave.',
+          'The third mistake is buying followers or joining follow-for-follow groups. Fake numbers bring no real viewers, teach you nothing about your content and can put the account at risk. The fourth mistake is changing topic every week. Without a face, topic changes erase the little recognition you built. Steady, clear and honest beats fast and fake.',
+        ],
+      },
+      {
+        heading: '10. A simple weekly faceless plan',
+        paragraphs: [
+          'Each week, plan three posts in your one topic. One complete guide or checklist people can save. One short demonstration with your hands, screen or photos. One honest answer to a question your viewers actually asked. Keep the same colours, title style and opening line on all three.',
+          'After a month, look at saves, shares, comments and new followers together. Keep the format people return to, drop the one they ignore, and make the next month a little clearer. Growth without a face is built from repeated usefulness, and a month of honest numbers tells you more than any trend.',
+        ],
+      },
+      {
+        heading: '11. How this works on Frianzo',
+        paragraphs: [
+          'The same habits work on Frianzo. Pick one topic, use hands, screen, photos or text instead of your face, keep a recognisable style and teach complete things. Frianzo is a growing app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, so a clear faceless account can stand out while the community is still small.',
+          'If a post is already helping people and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people follow the account that keeps helping them, with or without a face.',
+        ],
+      },
+      {
+        heading: 'The bottom line',
+        paragraphs: [
+          'You do not need your face to grow. You need one clear topic, a format you can repeat, a recognisable style, complete useful posts and real proof that a real person is behind the account. Protect your privacy, reply like a person, avoid copies and fake followers, and let steady usefulness build trust. A face is one way to be remembered. It is not the only way.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Can a faceless account really grow? Yes, when the topic is clear and the posts are useful. People follow accounts that help them repeatedly. A recognisable style, complete guides and honest replies can build that trust without a face, though no growth is ever guaranteed.',
+          'Do I need my own voice for faceless content? A real voice helps trust, but it is not required. Hands, screen recordings, photos and clear text can work well. If you skip voice, make titles, steps and captions even clearer so nothing depends on guessing.',
+          'What topics work best without a face? Teaching topics work well: phone and app tips, study help, recipes, repairs, language lessons, money basics and product comparisons. Any topic where the information matters more than the presenter can grow faceless.',
+          'How do I stay private while growing? Check reflections, hide personal details in screenshots, remove location data you do not want shared, and decide your boundaries before you grow. Never share private information just because viewers ask for it.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
