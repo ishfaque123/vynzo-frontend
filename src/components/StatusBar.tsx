@@ -10,7 +10,7 @@ import { StickerFaceIcon } from './StickerIcons';
 import Toast from './Toast';
 import Skeleton from './Skeleton';
 import VerifiedBadge from './VerifiedBadge';
-import { avatarThumbUrl } from './Avatar';
+import Avatar from './Avatar';
 
 const BG_COLORS = ['#1e293b', '#7c3aed', '#be185d', '#0369a1', '#15803d', '#b45309'];
 
@@ -181,15 +181,14 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
                 myGroup && myGroup.items.length > 0 ? 'bg-slate-300' : ''
               }`}
             >
-              <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-white bg-slate-200">
-                {user.profilePictureUrl && (
-                  <img
-                    src={avatarThumbUrl(user.profilePictureUrl) || user.profilePictureUrl}
-                    alt=""
-                    onError={(e) => { const img = e.currentTarget; const full = user.profilePictureUrl; if (full && img.src !== full) img.src = full; }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
+              {/* Shared Avatar hides the photo until it has fully
+                  downloaded, then fades the whole photo in at once.
+                  A raw img here rendered top-to-bottom on slow
+                  networks, leaving a black half-circle (2026-12-19).
+                  originalOnly: owner wants the original photo itself
+                  in the Status circle, no thumbnail copy request. */}
+              <span className="relative block overflow-hidden rounded-full border-2 border-white bg-slate-200">
+                <Avatar url={user.profilePictureUrl} name={user.displayName || user.username} px={48} originalOnly />
               </span>
             </span>
             <PlusBadge />
@@ -204,15 +203,8 @@ export default function StatusBar({ user, offline = false }: { user: any; offlin
                 g.hasUnseen ? 'bg-gradient-to-tr from-amber-400 to-pink-600' : 'bg-slate-300'
               }`}
             >
-              <span className="relative block h-full w-full overflow-hidden rounded-full border-2 border-white bg-slate-200">
-                {g.user?.profilePictureUrl && (
-                  <img
-                    src={avatarThumbUrl(g.user.profilePictureUrl) || g.user.profilePictureUrl}
-                    alt=""
-                    onError={(e) => { const img = e.currentTarget; const full = g.user?.profilePictureUrl; if (full && img.src !== full) img.src = full; }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
+              <span className="relative block overflow-hidden rounded-full border-2 border-white bg-slate-200">
+                <Avatar url={g.user?.profilePictureUrl} name={g.user?.displayName || g.user?.username} px={48} originalOnly />
               </span>
             </span>
             <span className="flex max-w-[68px] items-center gap-0.5">

@@ -25,14 +25,14 @@ export function avatarThumbUrl(url?: string | null): string | null {
   return `${url.slice(0, idx + marker.length + dot)}-thumb${ext}`;
 }
 
-export default function Avatar({ url, name, px = 40 }: { url?: string | null; name?: string | null; px?: number }) {
+export default function Avatar({ url, name, px = 40, originalOnly = false }: { url?: string | null; name?: string | null; px?: number; originalOnly?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [useFull, setUseFull] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
   // `src` is derived from `url` below, so reset `loaded` on `url`
   // (not on `src` itself — it is declared after this effect).
-  useEffect(() => { setFailed(false); setLoaded(false); setUseFull(false); }, [url]);
+  useEffect(() => { setFailed(false); setLoaded(false); setUseFull(false); }, [url, originalOnly]);
   const label = (name || '?').trim();
   const initial = (label[0] || '?').toUpperCase();
   let hash = 0;
@@ -46,7 +46,11 @@ export default function Avatar({ url, name, px = 40 }: { url?: string | null; na
   // the browser caches the full photo, so the extra download happens
   // once per missing-thumb user. Non-R2 URLs (e.g. Google photos) have
   // no thumbnail candidate, so they load directly as before.
-  const thumb = avatarThumbUrl(url);
+  // originalOnly (owner order 2026-12-19, Status circles): show the
+  // original photo itself, never request the thumbnail copy. The letter
+  // shows until the original has fully downloaded, then the whole photo
+  // appears at once; a failed original falls back to the letter.
+  const thumb = originalOnly ? null : avatarThumbUrl(url);
   const src = useFull ? url : (thumb || url);
   // Reveal guard (2026-12-01): a cached image can fire `load` before React
   // attaches `onLoad`, so `loaded` would stay false forever and the letter

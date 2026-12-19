@@ -1640,17 +1640,7 @@ export default function ChatPage() {
         )}
         {!loading && otherUser && (
           <div className="flex flex-col items-center gap-2 py-6">
-            {otherUser.profilePictureUrl ? (
-              <img
-                src={otherUser.profilePictureUrl}
-                alt={displayName}
-                className="h-20 w-20 rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-slate-200 text-2xl font-semibold text-slate-600">
-                {displayName.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <Avatar url={otherUser.profilePictureUrl} name={displayName} px={80} originalOnly />
             <p className="text-lg font-semibold text-slate-900">{displayName}</p>
             <Link
               href={`/u/${otherUser.username}`}
