@@ -25,6 +25,14 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
     title: 'Getting Started',
     items: [
       {
+        q: 'What is Frianzo?',
+        a: 'Frianzo is a free worldwide social app for posts, reels, stories, and chat with friends.',
+      },
+      {
+        q: 'Which countries can use Frianzo?',
+        a: 'Frianzo is worldwide. Anyone can join from any country.',
+      },
+      {
         q: 'How do I create a Frianzo account?',
         a: 'Go to frianzo.online and choose Sign Up. You can register with your email address or with Google. Pick a unique username, add a profile photo and bio, and you are ready to start sharing.',
       },
@@ -132,6 +140,23 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
     ],
   },
   {
+    title: 'Creator Monetization, Coins & Boost',
+    items: [
+      {
+        q: 'What are the Frianzo monetization requirements?',
+        a: 'Creator monetization opens on 21 December 2026 for eligible creators with 25 referrals, 500 followers, and 10K views. Earnings are not guaranteed. Terms apply.',
+      },
+      {
+        q: 'What are Strike Coins?',
+        a: 'Strike Coins are free daily reward Coins you claim in the app each day.',
+      },
+      {
+        q: 'What is Boost on Frianzo?',
+        a: 'Boost shows your post or reel to more people for a set time. Views are not guaranteed.',
+      },
+    ],
+  },
+  {
     title: 'Troubleshooting',
     items: [
       {
@@ -150,9 +175,25 @@ const SECTIONS: { title: string; items: { q: string; a: string }[] }[] = [
   },
 ];
 
+const FAQ_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: SECTIONS.flatMap((section) =>
+    section.items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  ),
+};
+
 export default function HelpPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 text-slate-700">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
+      />
       <h1 className="mb-2 text-2xl font-bold text-slate-900">Help Center</h1>
       <p className="mb-2 text-sm text-slate-500">Last updated: November 10, 2026</p>
       <p className="mb-8">
