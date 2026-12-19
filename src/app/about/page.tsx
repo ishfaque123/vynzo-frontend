@@ -2,20 +2,20 @@ const SITE_URL = 'https://www.frianzo.online';
 
 export const metadata = {
   title: 'About Frianzo | Social Network',
-  description: 'Learn about Frianzo — a social network for sharing posts, photos, stories and reels, discovering people, and connecting with friends. Our mission, features, and community values.',
+  description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/about`,
     title: 'About Frianzo | Social Network',
-    description: 'Learn about Frianzo — a social network for sharing posts, photos, stories and reels, discovering people, and connecting with friends. Our mission, features, and community values.',
+    description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
     siteName: 'Frianzo',
     images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
   },
   twitter: {
     card: 'summary',
     title: 'About Frianzo | Social Network',
-    description: 'Learn about Frianzo — a social network for sharing posts, photos, stories and reels, discovering people, and connecting with friends. Our mission, features, and community values.',
+    description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
     images: ['/logo.png'],
   },
 };
@@ -23,14 +23,37 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 text-slate-700">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@id': 'https://www.frianzo.online/about',
+                '@type': 'AboutPage',
+                about: { '@id': 'https://www.frianzo.online/#organization' },
+                description: 'Frianzo is a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
+                name: 'About Frianzo',
+                url: 'https://www.frianzo.online/about',
+              },
+              {
+                '@id': 'https://www.frianzo.online/#organization',
+                '@type': 'Organization',
+                email: 'support@frianzo.online',
+                name: 'Frianzo',
+                sameAs: ['https://play.google.com/store/apps/details?id=com.frianzo.app'],
+                url: 'https://www.frianzo.online',
+              },
+            ],
+          }),
+        }}
+      />
       <h1 className="mb-4 text-2xl font-bold text-slate-900">About Frianzo</h1>
 
       <p className="mb-4">
-        Frianzo is a social platform built for real connection. We bring together posts, photos,
-        short-form video (reels), stories, profiles, comments, reactions, and real-time messaging
-        in one fast, accessible web platform — no app install required. Whether you want to share
-        everyday moments, discover creators, or stay in touch with friends and family, Frianzo
-        gives you the tools to do it your way.
+        Frianzo is a free worldwide social app. People share posts and reels, chat with
+        friends, follow creators, and earn Coins — on the web and on Android.
       </p>
 
       <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Our Mission</h2>
@@ -76,6 +99,13 @@ export default function AboutPage() {
           badge that confirms a profile is the genuine person or brand it claims to be.
         </li>
         <li>
+          <strong>Earn Coins</strong> — Daily Strike Coins, Weekly Challenge Coins and
+          Welcome Back Coins for returning users.
+        </li>
+        <li>
+          <strong>Boost a post</strong> — reach more people with your post or reel.
+        </li>
+        <li>
           <strong>Save your data</strong> — Data Saver mode keeps Frianzo usable on slow
           connections and small data packages, because we build for real networks, not ideal
           ones.
@@ -86,15 +116,11 @@ export default function AboutPage() {
         </li>
       </ul>
 
-      <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Built in Pakistan, for Pakistan — and open to everyone</h2>
+      <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Worldwide, free for everyone</h2>
       <p className="mb-4">
-        Frianzo was created in Pakistan, for the way people here actually live online: in Urdu,
-        Punjabi, Sindhi, Pashto and English; on phones of every budget; on connections that are
-        not always fast or unlimited. That is why the feed is designed to surface local creators
-        in your own languages, why Data Saver mode exists, and why our blog publishes practical
-        guides for Pakistani creators — from growing a first audience to spotting the online
-        earning scams that target hopeful beginners. The app is available on Google Play in
-        countries around the world, but its home, its team and its first community are here.
+        Frianzo is open to people in every country. Joining and using Frianzo is free.
+        Share in your own language, follow creators worldwide, and connect with friends
+        wherever they are.
       </p>
 
       <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Referrals &amp; Verification</h2>
@@ -126,6 +152,12 @@ export default function AboutPage() {
         <a href="/privacy" className="text-blue-600 underline">Privacy Policy</a> for the full
         details on how the platform and your data are handled.
       </p>
+
+      <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Official Links</h2>
+      <ul className="mb-4 list-disc pl-5 space-y-2">
+        <li>Website: <a href="https://www.frianzo.online" className="text-blue-600 underline">www.frianzo.online</a></li>
+        <li>Android app: <a href="https://play.google.com/store/apps/details?id=com.frianzo.app" className="text-blue-600 underline">Frianzo on Google Play</a></li>
+      </ul>
 
       <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Contact Us</h2>
       <p className="mb-4">
