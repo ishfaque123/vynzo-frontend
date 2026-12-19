@@ -40,7 +40,7 @@ import { BoostCtaButton, boostHref } from './BoostBits';
  * failed FULL image shows the error state.
  *
  * Loading placeholder (2026-12-19): until the thumb itself has loaded
- * (or there is no thumb), an animated shimmer with a photo icon fills
+ * (or there is no thumb), an animated shimmer (no icon, owner Dec 19) fills
  * the box — never a spinner and never a flat empty dark box. Before
  * this, a thumb URL that existed but was still downloading on slow
  * internet suppressed the placeholder, so the box read as an empty
@@ -250,21 +250,25 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
       role="button"
       aria-label="View full photo"
     >
-      {/* Animated shimmer + photo icon until the thumb or the full photo
+      {/* Animated whole-box shimmer, no icon, until the thumb or the full photo
           is actually on screen (2026-12-19) — no spinner, and never a
           flat empty dark box while a slow thumb is still downloading.
           The shimmer animation only runs near the viewport (visible);
           offscreen boxes keep the same colours without animating. */}
       {showPlaceholder && (
-        <div
-          aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center ${visible ? 'skeleton-shimmer' : 'bg-slate-200 dark:bg-[#3d4759]'}`}
-        >
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400 dark:text-slate-500">
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <circle cx="8.5" cy="8.5" r="1.5" />
-            <path d="M21 15l-5-5L5 21" />
-          </svg>
+        // Two layers on purpose (2026-12-19 strip bug): the outer div
+        // is the absolute full-box layer, the inner div carries
+        // .skeleton-shimmer. Putting both classes on ONE div broke it —
+        // .skeleton-shimmer sets position:relative in globals.css AFTER
+        // the Tailwind utilities, so relative beat absolute, inset-0
+        // did nothing, and the placeholder collapsed to a thin strip
+        // at the top of the box with the rest blank dark (owner
+        // screenshot). Inner h-full/w-full makes the shimmer fill the
+        // whole photo box. No icon inside (owner correction).
+        <div aria-hidden="true" className="absolute inset-0 h-full w-full">
+          <div
+            className={`h-full w-full ${visible ? 'skeleton-shimmer' : 'bg-slate-200 dark:bg-[#3d4759]'}`}
+          />
         </div>
       )}
       {/* Tiny blurred thumb next — it reveals whole on its own onLoad,
