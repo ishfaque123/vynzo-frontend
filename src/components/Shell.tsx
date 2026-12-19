@@ -532,9 +532,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <main className={isReels ? 'relative min-h-0 flex-1' : 'flex-1 pb-[var(--socialbar-height,0px)]'}>{/* Stable wrapper (blocker fix): children always sit in the same tree position, display:contents normally, hidden while pending — toggling never remounts the feed. */}<div className={pendingProfile ? 'hidden' : 'contents'}>{children}</div>{pendingProfile ? <ProfileSkeleton /> : null}</main>
 
-      {/* Background post upload progress (composer hands off and goes
-          straight to the feed; this bar is the posting feedback). */}
-      <PostingBar />
+      {/* Background post upload progress. On the Feed ('/') the bar
+          renders inline below the stories (Facebook style, in
+          HomeClient); everywhere else this bottom bar keeps it
+          visible. Only one placement mounts at a time. */}
+      {currentPath !== '/' && <PostingBar />}
       <ReelUploadBar />
 
       {/* Professional side-drawer menu (replaces the old full-page hamburger menu) */}

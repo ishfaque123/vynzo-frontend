@@ -17,13 +17,15 @@ function CheckIcon() {
   );
 }
 
-// Slim bottom bar for the background post upload held in
-// lib/pendingPostUpload. Rendered by Shell, so it stays on screen
-// across client-side navigation after the composer has closed:
-// progress while posting, a short confirmation once published, and
-// Retry / Discard after a failure (the composed text and photo are
-// still held in memory, so Retry loses nothing).
-export default function PostingBar() {
+// Background post upload held in lib/pendingPostUpload.
+// Owner order 2026-12-19 (Facebook screenshot): in the Feed it sits
+// inline below the stories row — thumbnail left, "Posting... /
+// Keep Frianzo open.", spinner ring right. On every other page
+// Shell renders the original slim bottom bar, so the upload state
+// stays visible across client-side navigation. Card UI only: the
+// upload logic in lib/pendingPostUpload is unchanged.
+export default function PostingBar({ variant = 'overlay' }: { variant?: 'overlay' | 'feed' }) {
+  const inFeed = variant === 'feed';
   const upload = useSyncExternalStore(
     subscribePendingPostUpload,
     getPendingPostUpload,
@@ -44,17 +46,25 @@ export default function PostingBar() {
   if (!upload) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[var(--socialbar-height,0px)] z-30 px-4 pb-4">
-      <div className="pointer-events-auto mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xl">
+    <div className={inFeed ? 'px-0' : 'pointer-events-none fixed inset-x-0 bottom-[var(--socialbar-height,0px)] z-30 px-4 pb-4'}>
+      <div className={inFeed
+        ? 'relative flex items-center gap-3 overflow-hidden border-y border-slate-200 bg-white px-4 py-3'
+        : 'pointer-events-auto relative mx-auto flex max-w-xl items-center gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xl'}>
         {upload.imagePreviewUrl && (
-          <img src={upload.imagePreviewUrl} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+          <img src={upload.imagePreviewUrl} alt="" className={`${inFeed ? 'h-12 w-12 rounded-md' : 'h-10 w-10 rounded-lg'} shrink-0 object-cover`} />
         )}
         {upload.status === 'posting' && (
           <>
-            <div className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" role="status" aria-label="Posting" />
-            <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">Posting...</p>
-            <span className="shrink-0 text-sm font-medium text-slate-500">{upload.progress}%</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-medium text-slate-800">Posting...</p>
+              <p className="truncate text-sm text-slate-500">Keep Frianzo open.</p>
+            </div>
+            {!inFeed && <span className="shrink-0 text-sm font-medium text-slate-500">{upload.progress}%</span>}
+            <div className={`${inFeed ? 'h-7 w-7 border-[3px]' : 'h-5 w-5 border-2'} shrink-0 animate-spin rounded-full border-slate-300 border-t-slate-700`} role="status" aria-label="Posting" />
           </>
+        )}
+        {upload.status === 'posting' && (
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-blue-600 transition-all" style={{ width: `${upload.progress}%` }} />
         )}
         {upload.status === 'published' && (
           <>

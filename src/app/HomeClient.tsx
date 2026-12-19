@@ -18,6 +18,7 @@ import { setPendingComposeImage } from '@/lib/pendingComposeImage';
 import { takePendingNewPost } from '@/lib/pendingNewPost';
 import { setPendingReelVideo } from '@/lib/pendingReelVideo';
 import StatusBar from '@/components/StatusBar';
+import PostingBar from '@/components/PostingBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
 import SkeletonFeedTop from '@/components/SkeletonFeedTop';
 import FeedReelsSection, { FeedReelsSectionSkeleton, REELS_SECTION_CHUNK, REELS_SECTION_MIN } from '@/components/FeedReelsSection';
@@ -1282,6 +1283,12 @@ export default function HomePage({
       )}
 
       <div className="px-4"><StatusBar user={user} offline={feedOffline} /></div>
+
+      {/* Facebook-style posting row (owner order 2026-12-19): below
+          the stories, thumbnail left, "Posting... / Keep Frianzo
+          open.", spinner right. Renders nothing when no upload is
+          pending, so the feed layout is unchanged otherwise. */}
+      <PostingBar variant="feed" />
 
       {feedLoading && posts.length === 0 ? (
         <div className="flex flex-col gap-3 px-4" role="status" aria-label="Loading feed">
