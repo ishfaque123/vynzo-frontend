@@ -102,13 +102,22 @@ export async function createPost(content: string, image?: File | null, visibilit
   return readJson(res);
 }
 
-export async function setReaction(postId: string, type: string) {
-  const res = await fetch(`${API_URL}/api/posts/${postId}/reaction`, {
-    method: 'POST', credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type }),
-  });
-  return readJson(res);
+export async function setReaction(postId: string, type: string, timeoutMs = 15000) {
+  // 15s timeout: on slow net a stalled reaction request must not lock
+  // the picker or swallow later choices forever.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_URL}/api/posts/${postId}/reaction`, {
+      method: 'POST', credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type }),
+      signal: controller.signal,
+    });
+    return readJson(res);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function sharePost(postId: string, content: string) {

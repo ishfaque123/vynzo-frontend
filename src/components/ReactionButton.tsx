@@ -34,7 +34,20 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
   const pressTimer = useRef<any>(null);
   const openedByHold = useRef(false);
   const touchHandled = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // True once the finger actually dragged after the picker opened, so a
+  // plain hold-and-release keeps the picker open for a second tap while
+  // a drag released outside every emoji cancels and closes it.
+  const dragMoved = useRef(false);
+  const suppressEmojiClick = useRef(false);
+  // Slow-net queue: only one request in flight, but a choice made while
+  // it runs is never ignored — the latest desired reaction is kept and
+  // sent when the current request finishes (last choice wins).
   const requestInFlight = useRef(false);
+  const queuedDesired = useRef<{ reaction: string | null } | null>(null);
+  const optimisticRef = useRef<{ reaction: string | null; count: number }>({ reaction: myReaction, count: likeCount });
+  const confirmedRef = useRef<{ reaction: string | null; count: number }>({ reaction: myReaction, count: likeCount });
   // Scroll fix: remember where the touch started so a drag/scroll that
   // ends on the button is NOT counted as a tap (prevents auto-like).
   const touchStartPos = useRef<{ x: number; y: number } | null>(null);
@@ -42,11 +55,55 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
 
   useEffect(() => {
     function onOtherOpen(e: any) {
-      if (e.detail !== postId) setShowPicker(false);
+      if (e.detail !== postId) { setShowPicker(false); setHovered(null); }
     }
     window.addEventListener('reaction-picker-open', onOtherOpen);
     return () => window.removeEventListener('reaction-picker-open', onOtherOpen);
   }, [postId]);
+
+  // Keep local refs in sync with props only while idle: during a slow
+  // request the optimistic state is ahead of the server and must not be
+  // overwritten by a stale prop or an older response.
+  useEffect(() => {
+    if (!requestInFlight.current && !queuedDesired.current) {
+      optimisticRef.current = { reaction: myReaction, count: likeCount };
+      confirmedRef.current = { reaction: myReaction, count: likeCount };
+    }
+  }, [myReaction, likeCount]);
+
+  function closePicker() {
+    setShowPicker(false);
+    setHovered(null);
+  }
+
+  // Outside tap closes the picker and must not trigger whatever was
+  // tapped underneath (a post, a link, another button).
+  useEffect(() => {
+    if (!showPicker) return;
+    let suppressNextClick = false;
+    let clearTimer: any = null;
+    function onPointerDown(e: PointerEvent) {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        closePicker();
+        suppressNextClick = true;
+        clearTimer = setTimeout(() => { suppressNextClick = false; }, 600);
+      }
+    }
+    function onClickCapture(e: MouseEvent) {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onClickCapture, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onClickCapture, true);
+      clearTimeout(clearTimer);
+    };
+  }, [showPicker]);
 
   // Selection bounce animation trigger
   useEffect(() => {
@@ -65,70 +122,139 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
     setShowPicker(true);
   }
 
-  async function apply(type: string) {
+  // Send the desired final reaction, then any newer choice queued while
+  // waiting. The server toggles by type, so reaching "no reaction" means
+  // sending the currently confirmed type once more.
+  async function sendDesired(firstDesired: string | null) {
+    requestInFlight.current = true;
+    let target: string | null = firstDesired;
+    for (;;) {
+      const confirmed = confirmedRef.current;
+      if (confirmed.reaction === target) {
+        if (queuedDesired.current) {
+          target = queuedDesired.current.reaction;
+          queuedDesired.current = null;
+          continue;
+        }
+        optimisticRef.current = confirmed;
+        onChange(confirmed.reaction, confirmed.count);
+        break;
+      }
+      const typeToSend = target ?? confirmed.reaction!;
+      let failed = false;
+      try {
+        const result = await setReaction(postId, typeToSend);
+        if (result.success) {
+          confirmedRef.current = { reaction: result.data.reaction, count: result.data.likeCount };
+        } else {
+          failed = true;
+        }
+      } catch {
+        failed = true;
+      }
+      if (queuedDesired.current) {
+        // A newer choice arrived while this request was in flight; it
+        // wins over this response, success or failure.
+        target = queuedDesired.current.reaction;
+        queuedDesired.current = null;
+        continue;
+      }
+      if (failed) {
+        // Revert to the last server-confirmed state.
+        optimisticRef.current = confirmedRef.current;
+        onChange(confirmedRef.current.reaction, confirmedRef.current.count);
+      } else {
+        optimisticRef.current = confirmedRef.current;
+        onChange(confirmedRef.current.reaction, confirmedRef.current.count);
+      }
+      break;
+    }
+    requestInFlight.current = false;
+  }
+
+  function apply(type: string) {
     // Guest gate: show the Login Required card BEFORE the optimistic
     // UI update, so a guest never sees a like flash on and then
     // silently revert. No redirect happens here.
-    if (!currentUser) { setShowPicker(false); showLoginGate('like'); return; }
-    // Debounce: ignore rapid clicks while a request is in flight
-    // UI already updated optimistically, so user sees instant feedback
-    if (requestInFlight.current) return;
-    requestInFlight.current = true;
+    if (!currentUser) { closePicker(); showLoginGate('like'); return; }
 
+    // Never ignore a choice on slow net: close the picker and update
+    // the UI at once, even while an earlier request is still running.
     playReactionSound();
-    setShowPicker(false);
+    closePicker();
     setJustReacted(true);
 
-    // Optimistic UI: update immediately, sync with server in background
-    const prevReaction = myReaction;
-    const prevCount = likeCount;
-    const newReaction = prevReaction === type ? null : type;
-    const newCount = newReaction ? (prevReaction ? prevCount : prevCount + 1) : prevCount - 1;
-    onChange(newReaction, newCount);
+    const cur = optimisticRef.current;
+    const desired = cur.reaction === type ? null : type;
+    const count = desired
+      ? (cur.reaction ? cur.count : cur.count + 1)
+      : Math.max(0, cur.count - 1);
+    optimisticRef.current = { reaction: desired, count };
+    onChange(desired, count);
 
-    try {
-      const result = await setReaction(postId, type);
-      if (result.success) {
-        // Sync with server's authoritative values
-        onChange(result.data.reaction, result.data.likeCount);
-      } else {
-        // Revert on failure
-        onChange(prevReaction, prevCount);
-      }
-    } catch {
-      // Revert on network error
-      onChange(prevReaction, prevCount);
-    } finally {
-      requestInFlight.current = false;
+    if (requestInFlight.current) {
+      queuedDesired.current = { reaction: desired };
+      return;
     }
+    void sendDesired(desired);
   }
 
   function handleTap() {
     if (openedByHold.current) { openedByHold.current = false; return; }
     // Skip if touch already handled this tap (prevents double-trigger)
     if (touchHandled.current) { touchHandled.current = false; return; }
-    apply(myReaction ? myReaction : 'like');
+    const cur = optimisticRef.current.reaction;
+    apply(cur ? cur : 'like');
+  }
+  // Which emoji is under this point, if any. Rects are padded a little
+  // so a finger between two emojis still lands on the nearest one.
+  function emojiAtPoint(x: number, y: number): string | null {
+    const PAD = 6;
+    for (const key of Object.keys(REACTIONS)) {
+      const el = itemRefs.current[key];
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (x >= r.left - PAD && x <= r.right + PAD && y >= r.top - PAD && y <= r.bottom + PAD) return key;
+    }
+    return null;
   }
   function handleTouchEnd(e: React.TouchEvent) {
     endPress();
-    // Scroll fix: a release that drifted beyond tap-slop is a scroll/drag,
-    // not a tap — never fire a reaction for it.
     const start = touchStartPos.current;
     touchStartPos.current = null;
-    if (start) {
-      const t = e.changedTouches?.[0];
-      if (t) {
-        const dx = t.clientX - start.x;
-        const dy = t.clientY - start.y;
-        if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) return;
+    const t = e.changedTouches?.[0];
+
+    if (openedByHold.current) {
+      // Drag-select: release over an emoji selects it, release outside
+      // after a real drag cancels and closes. A plain hold-and-release
+      // (no drag) keeps the picker open for a second tap.
+      openedByHold.current = false;
+      touchHandled.current = true;
+      const key = t ? emojiAtPoint(t.clientX, t.clientY) : null;
+      if (key) {
+        suppressEmojiClick.current = true;
+        apply(key);
+      } else if (dragMoved.current) {
+        closePicker();
       }
+      dragMoved.current = false;
+      return;
+    }
+
+    // Scroll fix: a release that drifted beyond tap-slop is a scroll/drag,
+    // not a tap — never fire a reaction for it.
+    if (start && t) {
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) return;
     }
     // If it was a tap (not a hold to open picker), handle immediately
     // This is faster than waiting for onClick on mobile
-    if (!openedByHold.current && !showPicker) {
+    if (!showPicker) {
       touchHandled.current = true;
       // Call apply directly (not via handleTap, which would see touchHandled and skip)
-      apply(myReaction ? myReaction : 'like');
+      const cur = optimisticRef.current.reaction;
+      apply(cur ? cur : 'like');
     }
   }
   function pointFrom(e: any): { x: number; y: number } | null {
@@ -139,20 +265,39 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
   }
   function startPress(e?: React.TouchEvent | React.MouseEvent) {
     openedByHold.current = false;
+    dragMoved.current = false;
     touchStartPos.current = pointFrom(e);
     pressTimer.current = setTimeout(() => { openPicker(); openedByHold.current = true; }, HOLD_TO_OPEN_MS);
   }
   function endPress() { clearTimeout(pressTimer.current); }
-  function cancelPress() { endPress(); touchStartPos.current = null; }
+  function cancelPress() {
+    endPress();
+    touchStartPos.current = null;
+    if (openedByHold.current) closePicker();
+    openedByHold.current = false;
+    dragMoved.current = false;
+  }
   function handleMove(e: React.TouchEvent | React.MouseEvent) {
+    const point = pointFrom(e);
+    if (!point) return;
+    if (openedByHold.current) {
+      // Picker is open and the finger is dragging: enlarge only the
+      // emoji under the finger, cleared on release/close.
+      const start = touchStartPos.current;
+      if (start) {
+        const dx = point.x - start.x;
+        const dy = point.y - start.y;
+        if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) dragMoved.current = true;
+      }
+      setHovered(emojiAtPoint(point.x, point.y));
+      return;
+    }
     // Hold-to-open must survive tiny finger jitter: only a real drag
     // (beyond tap slop) cancels the picker timer. Previously ANY
     // touchmove killed it, so the picker opened only when the finger
     // was perfectly still — otherwise a plain like applied instead.
     const start = touchStartPos.current;
     if (!start) return;
-    const point = pointFrom(e);
-    if (!point) return;
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) endPress();
@@ -162,7 +307,7 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
   const reactionKeys = Object.keys(REACTIONS);
 
   return (
-    <div className="relative flex-1">
+    <div ref={rootRef} className="relative flex-1">
       <style>{`
         @keyframes fz-reaction-pop {
           0% { transform: scale(0) translateY(10px); opacity: 0; }
@@ -184,14 +329,14 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
           filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
           transition: transform 0.15s ease;
         }
-        .fz-reaction-item:hover {
+        .fz-reaction-item.is-hovered {
           transform: scale(1.45) translateY(-6px) !important;
           filter: drop-shadow(0 6px 10px rgba(0,0,0,0.3));
           z-index: 10;
         }
       `}</style>
       {showPicker && (
-        <div className="absolute bottom-full left-0 z-50 mb-2 flex gap-1.5 rounded-full border border-black/5 bg-white px-2.5 py-2 shadow-xl" onMouseLeave={() => { setShowPicker(false); setHovered(null); }}>
+        <div className="absolute bottom-full left-0 z-50 mb-2 flex gap-1.5 rounded-full border border-black/5 bg-white px-2.5 py-2 shadow-xl" onMouseLeave={() => { if (!openedByHold.current) closePicker(); else setHovered(null); }}>
           {reactionKeys.map((key, idx) => {
             const r = REACTIONS[key];
             return (
@@ -202,11 +347,25 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
                   </span>
                 )}
                 <button
-                  onClick={() => apply(key)}
+                  ref={(el) => { itemRefs.current[key] = el; }}
+                  onClick={() => {
+                    if (suppressEmojiClick.current) { suppressEmojiClick.current = false; return; }
+                    apply(key);
+                  }}
+                  onMouseUp={() => {
+                    // Mouse drag-select: press started on Like, released
+                    // over this emoji. The following click is suppressed
+                    // so the reaction is not toggled twice.
+                    if (openedByHold.current) {
+                      openedByHold.current = false;
+                      suppressEmojiClick.current = true;
+                      apply(key);
+                    }
+                  }}
                   onMouseEnter={() => setHovered(key)}
                   onMouseLeave={() => setHovered(null)}
                   aria-label={r.label}
-                  className="fz-reaction-item"
+                  className={`fz-reaction-item${hovered === key ? ' is-hovered' : ''}`}
                   style={{ animationDelay: `${idx * 45}ms` }}
                 >
                   <ReactionIcon type={key} size={40} />
@@ -225,8 +384,9 @@ export default function ReactionButton({ postId, myReaction, likeCount, onChange
         onContextMenu={(e) => e.preventDefault()}
         onMouseDown={startPress}
         onMouseUp={endPress}
+        onMouseMove={handleMove}
         onMouseLeave={endPress}
-        style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' }}
+        style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none', touchAction: 'none' }}
         aria-label={current ? current.label : 'Like'}
         className={`flex w-full select-none items-center justify-center gap-1.5 rounded-lg py-3 transition-transform duration-100 active:scale-90 ${current ? current.color : 'text-slate-600'}`}
       >
