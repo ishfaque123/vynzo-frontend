@@ -35,10 +35,17 @@ import { BoostCtaButton, boostHref } from './BoostBits';
  * (only loads when visible).
  *
  * Blur-up (2026-11-11): when a ~320px thumb URL is passed, the tiny
- * blurred thumb shows instantly (FB/Instagram style) and the full photo
- * sharpens in on top of it. A missing thumb (old photos) keeps the
- * previous grey-box + spinner behaviour; a thumb that 404s is ignored
- * silently — only a failed FULL image shows the error state.
+ * blurred thumb shows (FB/Instagram style) and the full photo sharpens
+ * in on top of it. A thumb that 404s is ignored silently — only a
+ * failed FULL image shows the error state.
+ *
+ * Loading placeholder (2026-12-19): until the thumb itself has loaded
+ * (or there is no thumb), an animated shimmer with a photo icon fills
+ * the box — never a spinner and never a flat empty dark box. Before
+ * this, a thumb URL that existed but was still downloading on slow
+ * internet suppressed the placeholder, so the box read as an empty
+ * hole (owner screenshot Dec 19). The thumb now reveals whole on its
+ * own onLoad, then the full photo reveals whole on top of it.
  *
  * Medium feed image (2026-11-19): when the DTO provides a ~720px medium
  * variant (mediumSrc), the feed box loads THAT instead of the full
@@ -77,8 +84,10 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
+  const [thumbLoaded, setThumbLoaded] = useState(false);
   const [mediumFailed, setMediumFailed] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
+  const thumbRef = useRef<HTMLImageElement>(null);
   // Speed fix (2026-12-06, step 2a): `priority` is ONLY for the first
   // post's photo — the LCP element (verified live Dec 6: the first
   // post's medium image was the final LCP entry on Slow 4G). A priority
@@ -102,9 +111,17 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
     setLoaded(false);
     setFailed(false);
     setThumbFailed(false);
+    setThumbLoaded(false);
     setMediumFailed(false);
     setRetryCount((c) => c + 1);
   }
+
+  // A new thumb URL starts unloaded again — the shimmer placeholder
+  // shows until THIS thumb arrives, never the previous post's state.
+  useEffect(() => {
+    setThumbLoaded(false);
+    setThumbFailed(false);
+  }, [thumbSrc]);
 
   // FB-style: when the internet comes back, a failed image retries on its
   // own — the user does not have to tap Retry.
@@ -144,6 +161,10 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
   // the blurred thumb stays as the placeholder until onLoad, and this
   // error state is only reached on a genuine onError.
   const showThumb = visible && !!thumbSrc && !thumbFailed;
+  // The shimmer placeholder stays until something real is on screen:
+  // the loaded blur thumb, or the loaded full photo. A thumb URL that
+  // exists but has not arrived yet must NOT suppress it (Dec 19 bug).
+  const showPlaceholder = !loaded && !(showThumb && thumbLoaded);
 
   // Feed source: the 720px medium when the DTO provides one and it has
   // not failed; otherwise the full original (see header comment). The
@@ -173,6 +194,16 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedSrc]);
 
+  // Same hydration guard for the blur thumb: a cached thumb can finish
+  // before React attaches onLoad, which would leave thumbLoaded false
+  // and the shimmer running under the thumb forever.
+  useEffect(() => {
+    const el = thumbRef.current;
+    if (!el || !el.complete) return;
+    if (el.naturalWidth > 0) setThumbLoaded(true);
+    else setThumbFailed(true);
+  }, [thumbSrc, visible, retryCount, failed]);
+
   if (failed) {
     // FB-style: tapping ANYWHERE on the box retries (not just the button).
     // The blurred thumb stays visible behind the Retry UI — on a genuine
@@ -188,11 +219,14 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
       >
         {showThumb && (
           <img
+            ref={thumbRef}
+            key={`${retryCount}:${thumbSrc}`}
             src={thumbSrc}
             alt=""
             aria-hidden="true"
             draggable={false}
-            className="absolute inset-0 h-full w-full scale-105 object-cover blur-md"
+            className={`absolute inset-0 h-full w-full scale-105 object-cover blur-md transition-opacity duration-300 ${thumbLoaded ? 'opacity-100' : 'opacity-0'}`}
+            onLoad={() => setThumbLoaded(true)}
             onError={() => setThumbFailed(true)}
           />
         )}
@@ -216,28 +250,42 @@ export function SmartImage({ src, mediumSrc, thumbSrc, alt, className = '', imag
       role="button"
       aria-label="View full photo"
     >
-      {/* Tiny blurred thumb first (instant) — the grey shimmer/spinner only
-          shows when there is no thumb to show (old photos).
-          BLUR FIX (2026-11-11): the thumb MUST unmount once the full photo
-          loads. The thumb is absolutely positioned, so by CSS painting order
-          it always paints ABOVE the in-flow full photo — without this
-          !loaded guard the sharp full photo stayed hidden under the blurred
-          thumb forever (live-verified 13:16–13:23 PKT). */}
+      {/* Animated shimmer + photo icon until the thumb or the full photo
+          is actually on screen (2026-12-19) — no spinner, and never a
+          flat empty dark box while a slow thumb is still downloading.
+          The shimmer animation only runs near the viewport (visible);
+          offscreen boxes keep the same colours without animating. */}
+      {showPlaceholder && (
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 flex items-center justify-center ${visible ? 'skeleton-shimmer' : 'bg-slate-200 dark:bg-[#3d4759]'}`}
+        >
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400 dark:text-slate-500">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+      )}
+      {/* Tiny blurred thumb next — it reveals whole on its own onLoad,
+          covering the shimmer. BLUR FIX (2026-11-11): the thumb MUST
+          unmount once the full photo loads. The thumb is absolutely
+          positioned, so by CSS painting order it always paints ABOVE
+          the in-flow full photo — without this !loaded guard the sharp
+          full photo stayed hidden under the blurred thumb forever
+          (live-verified 13:16–13:23 PKT). */}
       {showThumb && !loaded && (
         <img
+          ref={thumbRef}
+          key={`${retryCount}:${thumbSrc}`}
           src={thumbSrc}
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="absolute inset-0 h-full w-full scale-105 object-cover blur-md"
+          className={`absolute inset-0 h-full w-full scale-105 object-cover blur-md transition-opacity duration-300 ${thumbLoaded ? 'opacity-100' : 'opacity-0'}`}
+          onLoad={() => setThumbLoaded(true)}
           onError={() => setThumbFailed(true)}
         />
-      )}
-      {/* Shimmer placeholder */}
-      {!loaded && !failed && !showThumb && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-600 border-t-blue-500" />
-        </div>
       )}
       {/* Only load image when visible (smart lazy loading) */}
       {visible && !failed && (
