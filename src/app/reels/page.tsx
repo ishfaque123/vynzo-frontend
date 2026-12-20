@@ -486,7 +486,7 @@ function ReelItem({ reel, index, active, forcePause, preload, preloadMeta, feedB
     if (feedbackValue) {
       const feedbackType = !interested
         ? (reel.category ? 'category' : 'creator')
-        : (reel.category ? 'interested_category' : 'interested_category');
+        : (reel.category ? 'interested_category' : 'interested_creator');
       fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/me/not-interested`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

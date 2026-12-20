@@ -16,6 +16,7 @@ import Avatar from './Avatar';
 import PhotoViewer from './PhotoViewer';
 import { useInFrianzoApp } from '@/lib/useInFrianzoApp';
 import { BoostCtaButton, boostHref } from './BoostBits';
+import { readAnsweredInterestPosts, rememberInterestAnswer, sendInterestFeedback } from '@/lib/interestFeedback';
 
 /**
  * Facebook-style image with shimmer placeholder and fade-in.
@@ -417,7 +418,40 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
   );
 }
 
-export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false, priority = false }: any) {
+/** Facebook-style interest box (owner order 2026-12-20): inside the
+ * post, below the media, above the like counts. HomeClient decides
+ * WHICH post carries it (every 20th stranger post, signed-in only);
+ * this component only renders it and sends the answer. Answering or
+ * closing it is remembered per post on this device. */
+function InterestBox({ post }: { post: any }) {
+  const [hidden, setHidden] = useState(() => !!readAnsweredInterestPosts()[post.id]);
+  if (hidden) return null;
+  function answer(interested: boolean) {
+    rememberInterestAnswer(post.id, interested ? 'interested' : 'not_interested');
+    sendInterestFeedback(post, interested);
+    setHidden(true);
+  }
+  function dismiss() {
+    rememberInterestAnswer(post.id, 'dismissed');
+    setHidden(true);
+  }
+  return (
+    <div className="mx-3 mb-2 rounded-2xl bg-slate-100 p-3 dark:bg-[#2a2d36]">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[15px] font-semibold text-slate-900 dark:text-white">Are you interested in this post?</p>
+        <button type="button" onClick={dismiss} aria-label="Close" className="shrink-0 rounded-full bg-slate-200 p-1.5 text-slate-600 active:bg-slate-300 dark:bg-[#3a3f4a]">
+          <CloseIcon />
+        </button>
+      </div>
+      <div className="mt-2.5 flex gap-2">
+        <button type="button" onClick={() => answer(true)} className="flex-1 rounded-xl bg-slate-200 py-2.5 text-sm font-semibold text-slate-900 active:bg-slate-300 dark:bg-[#3a3f4a] dark:text-white">Interested</button>
+        <button type="button" onClick={() => answer(false)} className="flex-1 rounded-xl bg-slate-200 py-2.5 text-sm font-semibold text-slate-900 active:bg-slate-300 dark:bg-[#3a3f4a] dark:text-white">Not interested</button>
+      </div>
+    </div>
+  );
+}
+
+export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false, priority = false, showInterestBox = false }: any) {
   const requireLogin = useRequireLogin();
   const { showLoginGate, loginGate } = useLoginGate();
   const isOwner = currentUser?.username === post?.author?.username;
@@ -644,6 +678,8 @@ export default function PostCard({ post, currentUser, onReactionChange, onToggle
       {post.isBoosted && inApp && post.boostButton && !isOwner && (
         <BoostCtaButton button={post.boostButton} />
       )}
+
+      {showInterestBox && !offline && currentUser && <InterestBox post={post} />}
 
       <ReactionSummary post={post} countDelta={countDelta} />
 

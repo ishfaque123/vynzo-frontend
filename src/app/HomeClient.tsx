@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchFeed, fetchContentMix } from '@/lib/api/postApi';
 import { fetchReelsConfig, fetchReelFeed } from '@/lib/api/reelApi';
@@ -27,6 +27,7 @@ import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
 import { readGuestSeenPostIds, addGuestSeenPostIds, resetGuestSeenPostIds } from '@/lib/guestSeen';
+import { pickInterestBoxPostIds } from '@/lib/interestFeedback';
 
 // NAVIGATION MEMORY (2026-11-19, return rule tightened 2026-12-13):
 // the home feed keeps its loaded state in module scope, so leaving for
@@ -98,6 +99,13 @@ export default function HomePage({
   const viewerIdRef = useRef(viewerId);
   viewerIdRef.current = viewerId;
   const [posts, setPosts] = useState<any[]>(initialPosts ?? []);
+  // Interest box placement (owner order 2026-12-20): every 20th
+  // stranger post carries it; guests, friends and followed authors
+  // never do. Recomputed only when the post list or viewer changes.
+  const interestBoxPostIds = useMemo(
+    () => pickInterestBoxPostIds(posts, user?.username),
+    [posts, user?.username],
+  );
   const [reels, setReels] = useState<any[]>([]);
   // Adaptive feed mix: how often reels are injected among posts, based on the
   // user's actual consumption (reelRatio 0..1 from /api/posts/content-mix).
@@ -1310,8 +1318,10 @@ export default function HomePage({
           )}
           <div className="flex flex-col">
             {posts.map((post, index) => (
+              // Interest box: every 20th stranger post only (owner
+              // order 2026-12-20), never every post, never friends.
               <div key={post.id}>
-                <PostCard post={post} currentUser={user} priority={index === 0}
+                <PostCard post={post} currentUser={user} priority={index === 0} showInterestBox={interestBoxPostIds.has(post.id)}
                   onReactionChange={handleReactionChange} onToggleComments={handleToggleComments} onShare={setShareModalPost}
                   isOpen={false} comments={comments[post.id]}
                   commentText={commentText} setCommentText={setCommentText}
