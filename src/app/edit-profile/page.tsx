@@ -298,15 +298,12 @@ export default function EditProfilePage() {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="mb-2 flex items-center justify-between">
-              <label className="text-sm font-medium text-slate-700">City</label>
-              <PrivacyToggle isPublic={!!privacy.location} onChange={togglePrivacy('location')} />
-            </div>
-            <input value={form.city} onChange={set('city')} maxLength={50} placeholder="City" className={inputCls} />
-          </div>
-          <div>
             <label className={labelCls}>Province</label>
             <input value={form.province} onChange={set('province')} maxLength={50} placeholder="Province" className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>City</label>
+            <input value={form.city} onChange={set('city')} maxLength={50} placeholder="City" className={inputCls} />
           </div>
         </div>
 
