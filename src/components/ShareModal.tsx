@@ -3,8 +3,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { sharePost } from '@/lib/api/postApi';
 import { createShareLink, recordShare } from '@/lib/api/shareApi';
+import { fetchConversations } from '@/lib/api/messageApi';
+import { fetchFollowUsers } from '@/lib/api/userApi';
+import { createStatus } from '@/lib/api/statusApi';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
+import Avatar from '@/components/Avatar';
 
 function LinkIcon() {
   return (
@@ -29,12 +33,20 @@ function MessageIcon() {
   );
 }
 
-function GridTile({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+function GridTile({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-1.5">
+    <button onClick={onClick} disabled={disabled} className="flex flex-col items-center gap-1.5 disabled:opacity-50">
       <span className="flex h-14 w-14 items-center justify-center rounded-full shadow-sm">{children}</span>
-      <span className="max-w-[70px] text-center text-[11px] leading-tight text-slate-600">{label}</span>
+      <span className="max-w-[76px] text-center text-[11px] leading-tight text-slate-200">{label}</span>
     </button>
+  );
+}
+
+function CircleTile({ bg, children }: { bg: string; children: React.ReactNode }) {
+  return (
+    <span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ backgroundColor: bg }}>
+      {children}
+    </span>
   );
 }
 
@@ -86,6 +98,24 @@ function SmsLogo() {
     </svg>
   );
 }
+
+function TelegramLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#229ED9" />
+      <path fill="white" d="M42.5 16.5 16 26.7c-1 .4-1 1.7.1 2l6.7 2.1 2.6 8c.3.9 1.4 1.1 2.1.4l3.7-3.6 6.9 5.1c.8.6 2 .2 2.2-.8l4.2-21.2c.2-1.2-.9-2.1-2-1.7zM24.6 30l14.8-9.3c.3-.2.6.2.3.5l-12.6 11.4-.5 5.1-2-7.7z" />
+    </svg>
+  );
+}
+function ThreadsLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#000000" />
+      <text x="28" y="38" textAnchor="middle" fontSize="28" fontWeight="700" fill="white" fontFamily="sans-serif">@</text>
+    </svg>
+  );
+}
+
 function VynzoLogo() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56">
@@ -117,6 +147,9 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   const [shareCode, setShareCode] = useState<string | null>(initialShareCode ?? null);
   const [generating, setGenerating] = useState(!initialShareCode);
   const [dragY, setDragY] = useState(0);
+  const [caption, setCaption] = useState('');
+  const [friends, setFriends] = useState<{ id: string; username?: string; displayName?: string; profilePictureUrl?: string | null }[]>([]);
+  const [storySharing, setStorySharing] = useState(false);
   const draggingRef = useRef(false);
   const startYRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -124,6 +157,41 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
+
+  // Friends row (FB-style): recent chats first, then people you follow.
+  // Tapping a friend opens the existing send screen with the link ready.
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      const [conversationsResult, followingResult] = await Promise.all([
+        fetchConversations().catch(() => null),
+        fetchFollowUsers(user.id, 'following', 1, 12).catch(() => null),
+      ]);
+      if (cancelled) return;
+      const merged: typeof friends = [];
+      const seen = new Set<string>();
+      const add = (u: any) => {
+        if (!u?.id || u.id === user.id || seen.has(u.id)) return;
+        seen.add(u.id);
+        merged.push({ id: u.id, username: u.username, displayName: u.displayName, profilePictureUrl: u.profilePictureUrl });
+      };
+      if (conversationsResult?.success) {
+        for (const conversation of conversationsResult.data || []) {
+          if (conversation.isGroup === false) add(conversation.otherUser);
+        }
+      }
+      if (followingResult?.success) {
+        const data = followingResult.data;
+        const list = Array.isArray(data) ? data : data?.users || data?.items || [];
+        for (const item of list) add(item.user || item);
+      }
+      setFriends(merged.slice(0, 12));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     const prevBodyOverflow = document.body.style.overflow;
@@ -219,6 +287,14 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
     record('messenger');
     openAndClose(`fb-messenger://share?link=${encodeURIComponent(url)}`);
   }
+  function shareTelegram() {
+    record('telegram');
+    openAndClose(`https://t.me/share/url?url=${encodeURIComponent(url)}`);
+  }
+  function shareThreads() {
+    record('threads');
+    openAndClose(`https://www.threads.net/intent/post?text=${encodeURIComponent(url)}`);
+  }
   function shareSms() {
     record('sms');
     openAndClose(`sms:?body=${encodeURIComponent(url)}`);
@@ -234,13 +310,38 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
 
   async function handleRepost() {
     if (!requireLogin(user)) return;
-    if (!postId) return;
+    if (!postId || sharing) return;
     setSharing(true);
-    const result = await sharePost(postId, '');
+    const result = await sharePost(postId, caption.trim());
     setSharing(false);
+    if (result.success) {
+      onClose();
+      window.location.reload();
+    } else {
+      alert(result.error.message);
+    }
+  }
+
+  async function shareToStory() {
+    if (!requireLogin(user)) return;
+    if (storySharing) return;
+    setStorySharing(true);
+    const text = caption.trim() ? `${caption.trim()}\n${url}` : url;
+    const result = await createStatus({ textContent: text, visibility: 'everyone' });
+    setStorySharing(false);
+    if (result.success) {
+      record('story');
+      onClose();
+    } else {
+      alert(result.error?.message || 'Could not share to your story.');
+    }
+  }
+
+  function shareToFriend(friendId: string) {
+    if (!requireLogin(user)) return;
+    record('dm');
     onClose();
-    if (result.success) window.location.reload();
-    else alert(result.error.message);
+    window.location.href = `/messages/new?text=${encodeURIComponent(url)}&to=${encodeURIComponent(friendId)}`;
   }
 
   function dragStart(clientY: number) {
@@ -288,14 +389,14 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div
-        className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-t-2xl bg-white"
+        className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-t-3xl bg-[#1c1e24] text-white"
         style={{ transform: `translateY(${dragY}px)`, transition: dragY === 0 ? 'transform 0.2s ease' : 'none' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex cursor-grab flex-col items-center pt-2 pb-1 active:cursor-grabbing"
+          className="flex cursor-grab flex-col items-center pt-2.5 pb-1 active:cursor-grabbing"
           onTouchStart={(e) => dragStart(e.touches[0].clientY)}
           onTouchMove={(e) => dragMove(e.touches[0].clientY)}
           onTouchEnd={dragEnd}
@@ -304,7 +405,7 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
           onMouseUp={dragEnd}
           onMouseLeave={dragEnd}
         >
-          <span className="h-1 w-10 rounded-full bg-slate-300" />
+          <span className="h-1 w-10 rounded-full bg-slate-500" />
         </div>
 
         <div
@@ -314,27 +415,76 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
           onTouchMove={listTouchMove}
           onTouchEnd={listTouchEnd}
         >
-          <p className="px-1 py-2 font-semibold">{profileUsername ? 'Share profile' : 'Share'}</p>
+          {postId && user ? (
+            <div className="mb-4 rounded-2xl bg-[#2a2d36] p-3.5">
+              <div className="flex items-center gap-3">
+                <Avatar url={user.profilePictureUrl} name={user.displayName || user.username} px={44} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{user.displayName || user.username}</p>
+                  <div className="mt-1 flex gap-2">
+                    <span className="rounded-md bg-[#3a3e4a] px-2.5 py-0.5 text-xs font-medium text-slate-200">Feed</span>
+                    <span className="rounded-md bg-[#3a3e4a] px-2.5 py-0.5 text-xs font-medium text-slate-200">Public</span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  value={caption}
+                  onChange={(e) => setCaption(e.target.value)}
+                  placeholder="Say something..."
+                  maxLength={500}
+                  className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-slate-400 focus:outline-none"
+                />
+                <button
+                  onClick={handleRepost}
+                  disabled={sharing}
+                  className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  {sharing ? 'Sharing…' : 'Share now'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p className="px-1 py-2 font-semibold">{profileUsername ? 'Share profile' : 'Share'}</p>
+          )}
 
-          <button onClick={copyLink} disabled={generating} className="mb-4 flex w-full items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">
-            <LinkIcon /> {copied ? 'Copied!' : 'Copy link'}
-          </button>
+          {friends.length > 0 && (
+            <div className="mb-4 flex gap-4 overflow-x-auto pb-1">
+              {friends.map((friend) => (
+                <button key={friend.id} onClick={() => shareToFriend(friend.id)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+                  <Avatar url={friend.profilePictureUrl} name={friend.displayName || friend.username} px={56} />
+                  <span className="w-full truncate text-center text-[11px] leading-tight text-slate-200">
+                    {friend.displayName || friend.username}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="mb-4 grid grid-cols-4 gap-y-4">
-            <GridTile label="Frianzo DM" onClick={shareInternally}><VynzoLogo /></GridTile>
+          <div className="grid grid-cols-4 gap-y-4">
+            <GridTile label={storySharing ? 'Sharing…' : 'Your story'} onClick={shareToStory} disabled={storySharing || generating}>
+              <CircleTile bg="#2a2d36"><span className="text-2xl font-light">+</span></CircleTile>
+            </GridTile>
+            <GridTile label="Messenger" onClick={shareMessenger}><MessengerLogo /></GridTile>
             <GridTile label="WhatsApp" onClick={shareWhatsApp}><WhatsAppLogo /></GridTile>
             <GridTile label="WhatsApp Status" onClick={shareWhatsAppStatus}><WhatsAppLogo /></GridTile>
-            <GridTile label="Messenger" onClick={shareMessenger}><MessengerLogo /></GridTile>
+            <GridTile label="Telegram" onClick={shareTelegram}><TelegramLogo /></GridTile>
+            <GridTile label="Threads" onClick={shareThreads}><ThreadsLogo /></GridTile>
+            <GridTile label={copied ? 'Copied!' : 'Copy link'} onClick={copyLink} disabled={generating}>
+              <CircleTile bg="#2a2d36"><LinkIcon /></CircleTile>
+            </GridTile>
+            {postId ? (
+              <GridTile label="Repost" onClick={handleRepost} disabled={sharing}>
+                <CircleTile bg="#2a2d36"><RepostIcon /></CircleTile>
+              </GridTile>
+            ) : (
+              <GridTile label="Frianzo DM" onClick={shareInternally}><VynzoLogo /></GridTile>
+            )}
             <GridTile label="Facebook" onClick={shareFacebook}><FacebookLogo /></GridTile>
             <GridTile label="Facebook Story" onClick={shareFacebookStatus}><FacebookLogo /></GridTile>
             <GridTile label="Text message" onClick={shareSms}><SmsLogo /></GridTile>
+            {postId && <GridTile label="Frianzo DM" onClick={shareInternally}><VynzoLogo /></GridTile>}
           </div>
-
-          {postId && (
-            <button onClick={handleRepost} disabled={sharing} className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50">
-              <RepostIcon /> {sharing ? 'Sharing…' : 'Repost to your feed'}
-            </button>
-          )}
         </div>
       </div>
     </div>
