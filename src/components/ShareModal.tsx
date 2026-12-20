@@ -35,7 +35,7 @@ function MessageIcon() {
 
 function GridTile({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="flex flex-col items-center gap-1.5 disabled:opacity-50">
+    <button onClick={onClick} disabled={disabled} className="flex w-1/4 shrink-0 snap-start flex-col items-center gap-1.5 px-1 disabled:opacity-50">
       <span className="flex h-14 w-14 items-center justify-center rounded-full shadow-sm">{children}</span>
       <span className="max-w-[76px] text-center text-[11px] leading-tight text-slate-200">{label}</span>
     </button>
@@ -150,6 +150,7 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   const [caption, setCaption] = useState('');
   const [friends, setFriends] = useState<{ id: string; username?: string; displayName?: string; profilePictureUrl?: string | null }[]>([]);
   const [storySharing, setStorySharing] = useState(false);
+  const [appsPage, setAppsPage] = useState(0);
   const draggingRef = useRef(false);
   const startYRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -433,7 +434,7 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
                   onChange={(e) => setCaption(e.target.value)}
                   placeholder="Say something..."
                   maxLength={500}
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-white placeholder:text-slate-400 focus:outline-none"
+                  className="min-w-0 flex-1 border-none !bg-transparent p-0 text-[15px] text-white shadow-none outline-none placeholder:text-slate-400 focus:!bg-transparent focus:outline-none"
                 />
                 <button
                   onClick={handleRepost}
@@ -449,9 +450,11 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
           )}
 
           {friends.length > 0 && (
-            <div className="mb-4 flex gap-4 overflow-x-auto pb-1">
+            <div
+              className="mb-4 flex snap-x snap-mandatory overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
               {friends.map((friend) => (
-                <button key={friend.id} onClick={() => shareToFriend(friend.id)} className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+                <button key={friend.id} onClick={() => shareToFriend(friend.id)} className="flex w-1/4 shrink-0 snap-start flex-col items-center gap-1.5 px-1">
                   <Avatar url={friend.profilePictureUrl} name={friend.displayName || friend.username} px={56} />
                   <span className="w-full truncate text-center text-[11px] leading-tight text-slate-200">
                     {friend.displayName || friend.username}
@@ -461,7 +464,13 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
             </div>
           )}
 
-          <div className="grid grid-cols-4 gap-y-4">
+          <div
+            className="flex snap-x snap-mandatory overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              if (el.clientWidth > 0) setAppsPage(Math.round(el.scrollLeft / el.clientWidth));
+            }}
+          >
             <GridTile label={storySharing ? 'Sharing…' : 'Your story'} onClick={shareToStory} disabled={storySharing || generating}>
               <CircleTile bg="#2a2d36"><span className="text-2xl font-light">+</span></CircleTile>
             </GridTile>
@@ -484,6 +493,11 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
             <GridTile label="Facebook Story" onClick={shareFacebookStatus}><FacebookLogo /></GridTile>
             <GridTile label="Text message" onClick={shareSms}><SmsLogo /></GridTile>
             {postId && <GridTile label="Frianzo DM" onClick={shareInternally}><VynzoLogo /></GridTile>}
+          </div>
+          <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2].map((page) => (
+              <span key={page} className={`h-1.5 rounded-full transition-all ${appsPage === page ? 'w-4 bg-blue-500' : 'w-1.5 bg-slate-600'}`} />
+            ))}
           </div>
         </div>
       </div>
