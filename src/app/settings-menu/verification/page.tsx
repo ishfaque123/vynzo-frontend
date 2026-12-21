@@ -16,6 +16,7 @@ type Eligibility = {
   displayName?: string | null;
   country?: string | null;
   freeMonthClaimed?: boolean;
+  freeMonthAvailable?: boolean;
   requirements: {
     referrals: Requirement;
     followers: Requirement;
@@ -353,7 +354,7 @@ export default function VerificationPage() {
   const pending = request?.status === 'pending';
 
   if (step === 'plan') {
-    const freeAvailable = !eligibility.freeMonthClaimed;
+    const freeAvailable = eligibility.freeMonthAvailable ?? !eligibility.freeMonthClaimed;
     const planPrice = PLAN_PRICE_BY_COUNTRY[(eligibility.country || 'PK').toUpperCase()] || PLAN_PRICE_BY_COUNTRY.PK;
     return (
       <div className="mx-auto w-full max-w-xl px-3 py-5 sm:px-4 sm:py-6">
