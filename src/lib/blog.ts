@@ -51,9 +51,9 @@ export function readingMinutesFor(article: BlogArticle): number {
 export const articles: BlogArticle[] = [
   {
     slug: 'how-creators-earn-online-pakistan',
-    title: 'How creators in Pakistan actually earn online: the legitimate routes',
+    title: 'How Creators in Pakistan Earn Online',
     description:
-      'No hype and no shortcuts: the real ways Pakistani creators and freelancers earn money online — platform programs, brand deals, client work, products and teaching — and how the payments actually reach a Pakistani bank account.',
+      'The real ways creators in Pakistan earn money online: platform programs, brand deals, client work and products, and how payments reach a bank account.',
     date: '2026-10-23',
     relatedSlugs: ['online-earning-scams-pakistan', 'frianzo-monetization-how-it-works', 'grow-first-1000-followers'],
     sections: [
@@ -117,7 +117,7 @@ export const articles: BlogArticle[] = [
     slug: 'online-earning-scams-pakistan',
     title: 'Online Earning Scams: Red Flags and How to Stay Safe',
     description:
-      'Fake investment apps, jobs that charge a joining fee, WhatsApp task scams and OTP phishing steal money from hopeful people every day. Learn exactly how each one works, the red flags they all share, and what to do if you have already sent money.',
+      'Fake investment apps, joining-fee jobs, WhatsApp task scams and OTP phishing steal money daily. Learn the red flags and what to do if you sent money.',
     date: '2026-10-23',
     updated: '2026-12-10',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'protect-accounts-passwords-two-factor-phishing', 'spot-misinformation-before-you-share'],
@@ -181,9 +181,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'social-media-privacy-safety-settings-guide',
-    title: 'Your social media privacy checklist: the settings to change today',
+    title: 'Social Media Privacy Checklist: Settings to Change',
     description:
-      'Most account hacks and privacy disasters come from default settings nobody ever opened. This plain-language checklist walks through the logins, sessions, audience, contact, location and permission settings worth fifteen minutes on every social app you use.',
+      'Most account hacks come from default settings nobody opened. This checklist covers logins, sessions, audience, location and permissions on every app.',
     date: '2026-10-22',
     relatedSlugs: ['frianzo-privacy-controls', 'protect-accounts-passwords-two-factor-phishing', 'parents-guide-teen-safety-social-media'],
     sections: [
@@ -247,7 +247,7 @@ export const articles: BlogArticle[] = [
     slug: 'grow-social-media-safely-pakistan',
     title: 'How to Grow a Social Media Account Safely',
     description:
-      'Bought followers, password-hungry "growth apps" and engagement tricks promise fast growth and deliver banned, stolen or hollow accounts. This guide covers the safe road: security first, real content, honest engagement, and growth that is still yours next year.',
+      'Bought followers and growth apps promise fast growth and deliver banned or stolen accounts. Learn the safe road: security, real content, honest engagement.',
     date: '2026-10-22',
     updated: '2026-12-09',
     relatedSlugs: ['grow-first-1000-followers', 'how-creators-earn-online-pakistan', 'healthy-social-media-habits'],
@@ -316,9 +316,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'make-better-reels-with-your-phone',
-    title: 'Better reels with just your phone: a beginner\u2019s filming guide',
+    title: 'Better Reels With Just Your Phone: Beginner Guide',
     description:
-      'Expensive cameras are not what separate dull reels from magnetic ones. Light, sound, steadiness and the first two seconds are. A practical filming guide for beginners shooting on the phone they already own.',
+      'Expensive cameras do not make reels magnetic. Light, sound, steadiness and the first two seconds do. A practical filming guide for phone beginners.',
     date: '2026-10-21',
     relatedSlugs: ['video-editing-basics-beginners', 'first-reel-starter-guide', 'write-captions-people-read'],
     sections: [
@@ -374,9 +374,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'video-editing-basics-beginners',
-    title: 'Video editing basics: turning raw phone clips into reels people finish',
+    title: 'Video Editing Basics for Beginners',
     description:
-      'You filmed the clips — now what? Trimming dead air, adding captions, balancing music under your voice, simple colour fixes, the right export settings, and a repeatable workflow that turns editing from an evening\u2019s struggle into twenty calm minutes.',
+      'Trim dead air, add captions, balance music under your voice and export right. A repeatable beginner workflow that turns raw clips into finished reels.',
     date: '2026-10-21',
     relatedSlugs: ['make-better-reels-with-your-phone', 'first-reel-starter-guide', 'write-captions-people-read'],
     sections: [
@@ -446,7 +446,7 @@ export const articles: BlogArticle[] = [
     slug: 'grow-first-1000-followers',
     title: 'How to grow your first 1,000 followers on Frianzo',
     description:
-      'A practical, honest plan for new creators: profile setup, daily posting, reels, timing, comments and hashtags that actually move a new Frianzo account to its first 1,000 followers.',
+      'A practical, honest plan for new creators: profile setup, daily posting, reels, timing, comments and hashtags to reach your first 1,000 followers.',
     date: '2026-10-21',
     relatedSlugs: ['first-reel-starter-guide', 'blue-tick-verification', 'frianzo-monetization-how-it-works'],
     sections: [
@@ -527,9 +527,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'frianzo-vs-tiktok',
-    title: "Frianzo vs TikTok: what makes Pakistan's own social app different",
+    title: 'Frianzo vs TikTok: What Makes Them Different',
     description:
-      'Both apps do short video and social feeds — but they are built for different audiences. An honest comparison of reach, language, data usage, monetization and community for Pakistani creators.',
+      'Both apps do short video and social feeds, but for different audiences. An honest comparison of reach, language, data use, monetization and community.',
     date: '2026-10-20',
     relatedSlugs: ['how-for-you-feed-works', 'frianzo-monetization-how-it-works', 'getting-started-with-frianzo', 'grow-first-1000-followers'],
     sections: [
@@ -587,7 +587,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-for-you-feed-works',
     title: 'How the Frianzo For You feed actually works',
     description:
-      'No mystery, no paid boosts for ranking: here is how Frianzo decides what appears in your feed — freshness, engagement, watch time, your interests, and why you rarely see the same post twice.',
+      'How Frianzo decides what appears in your feed: freshness, engagement, watch time and your interests, and why you rarely see the same post twice.',
     date: '2026-10-19',
     relatedSlugs: ['getting-started-with-frianzo', 'frianzo-dashboard-for-creators', 'grow-first-1000-followers', 'frianzo-vs-tiktok'],
     sections: [
@@ -639,7 +639,7 @@ export const articles: BlogArticle[] = [
     slug: 'first-reel-starter-guide',
     title: 'Your first reel on Frianzo: a 5-minute starter guide',
     description:
-      'Everything a beginner needs to record, edit and publish a first reel on Frianzo — the in-app camera, durations, covers, captions, categories and the mistakes to avoid.',
+      'Everything a beginner needs to record, edit and publish a first reel on Frianzo: camera, durations, covers, captions, categories and mistakes to avoid.',
     date: '2026-10-18',
     relatedSlugs: ['make-better-reels-with-your-phone', 'video-editing-basics-beginners', 'write-captions-people-read'],
     sections: [
@@ -695,9 +695,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'frianzo-referrals-explained',
-    title: 'Frianzo referrals explained: how invites count toward monetization',
+    title: 'Frianzo Referrals Explained: How Invites Count',
     description:
-      'How the Frianzo referral program works: your personal link, what counts as a referral, and the 25-referral gate that unlocks monetization. Referrals themselves do not earn cash.',
+      'How the Frianzo referral program works: your personal link, what counts as a referral, and the 25-referral gate that unlocks monetization for you.',
     date: '2026-10-17',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'how-boost-works-frianzo', 'getting-started-with-frianzo'],
     sections: [
@@ -749,7 +749,7 @@ export const articles: BlogArticle[] = [
     slug: 'data-saver-mode',
     title: 'Data Saver mode: using Frianzo without a data package',
     description:
-      'Mobile data is expensive in Pakistan and many people rely on limited bundles. Here is how Frianzo\'s Data Saver mode works, what changes when it is on, and more tips to cut your data use.',
+      'Mobile data is expensive and many people rely on limited bundles. How Frianzo Data Saver mode works, what changes, and more tips to cut data use.',
     date: '2026-10-16',
     relatedSlugs: ['getting-started-with-frianzo', 'free-phone-storage-without-losing-photos', 'how-for-you-feed-works'],
     sections: [
@@ -793,9 +793,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'blue-tick-verification',
-    title: 'Blue tick on Frianzo: what verification means and how it works',
+    title: 'Blue Tick on Frianzo: How Verification Works',
     description:
-      'What the blue tick on a Frianzo profile actually signals, the perks verified accounts receive, and who is eligible for the free route — plus the paid route (Rs 400 per month, first month free).',
+      'What the blue tick on a Frianzo profile signals, the perks verified accounts receive, and who is eligible for the free route and the paid route.',
     date: '2026-10-15',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'grow-first-1000-followers', 'how-frianzo-moderation-works'],
     sections: [
@@ -847,7 +847,7 @@ export const articles: BlogArticle[] = [
     slug: 'content-ideas-pakistani-creators',
     title: '10 content ideas for Pakistani creators this month',
     description:
-      'Stuck on what to post? Ten proven content ideas tailored to Pakistani audiences — comedy, food, cricket, study, street stories and more — with a practical twist for each.',
+      'Stuck on what to post? Ten proven content ideas for Pakistani audiences: comedy, food, cricket, study and street stories, with a twist for each one.',
     date: '2026-10-14',
     relatedSlugs: ['make-better-reels-with-your-phone', 'write-captions-people-read', 'grow-first-1000-followers'],
     sections: [
@@ -927,9 +927,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'staying-safe-community-guidelines',
-    title: 'Staying safe on Frianzo: our community guidelines in plain words',
+    title: 'Staying Safe on Frianzo: Community Guidelines',
     description:
-      'What is allowed on Frianzo, what gets removed, how automated moderation and the strike system work, and how to report problems — the community guidelines without the legal language.',
+      'What is allowed on Frianzo, what gets removed, how moderation and strikes work, and how to report problems, in plain words without legal language.',
     date: '2026-10-13',
     relatedSlugs: ['how-frianzo-moderation-works', 'parents-guide-teen-safety-social-media', 'spot-misinformation-before-you-share'],
     sections: [
@@ -979,9 +979,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'frianzo-messenger-guide',
-    title: 'Frianzo Messenger: chats, voice notes and privacy controls',
+    title: 'Frianzo Messenger: Chats and Privacy Controls',
     description:
-      'A complete tour of messaging on Frianzo: starting chats, voice notes, reactions, group conversations, who can message you, and how to keep your inbox calm and private.',
+      'A complete tour of messaging on Frianzo: starting chats, voice notes, reactions, group conversations, who can message you, and inbox privacy.',
     date: '2026-10-12',
     relatedSlugs: ['frianzo-privacy-controls', 'getting-started-with-frianzo', 'staying-safe-community-guidelines'],
     sections: [
@@ -1082,7 +1082,7 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'free-phone-storage-without-losing-photos',
-    title: 'Phone storage full? Free space without losing your photos',
+    title: 'Phone Storage Full? Free Space, Keep Your Photos',
     description:
       'A careful, step-by-step way to free space on an Android phone: find what is actually using storage, clean up safely, and keep your photos and chats intact.',
     date: '2026-11-01',
@@ -1139,9 +1139,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'protect-accounts-passwords-two-factor-phishing',
-    title: 'Protect your accounts: passwords, two-factor checks, and phishing messages',
+    title: 'Protect Your Accounts: Passwords and Phishing',
     description:
-      'Plain-language account security: unique passwords, two-factor verification, how to recognise phishing messages, and what to do if you clicked or shared something by mistake.',
+      'Plain-language account security: unique passwords, two-factor verification, how to recognise phishing, and what to do if you clicked by mistake.',
     date: '2026-11-01',
     relatedSlugs: ['online-earning-scams-pakistan', 'social-media-privacy-safety-settings-guide', 'spot-misinformation-before-you-share'],
     sections: [
@@ -1196,9 +1196,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'how-frianzo-moderation-works',
-    title: 'How moderation works on Frianzo: keeping a social platform safe',
+    title: 'How Moderation Works on Frianzo',
     description:
-      'A social platform is only as good as its safety work. Here is exactly how Frianzo handles reports, reviews content, applies warnings and strikes, removes posts, suspends accounts, and lets people appeal — explained plainly.',
+      'How Frianzo handles reports, reviews content, applies warnings and strikes, removes posts, suspends accounts and lets people appeal, explained plainly.',
     date: '2026-11-22',
     relatedSlugs: ['staying-safe-community-guidelines', 'blue-tick-verification', 'spot-misinformation-before-you-share'],
     sections: [
@@ -1251,7 +1251,7 @@ export const articles: BlogArticle[] = [
     slug: 'spot-misinformation-before-you-share',
     title: 'How to spot misinformation before you share it',
     description:
-      'Forwarded messages and viral posts are wrong more often than most people realise. These simple checks — source, date, evidence, emotion — take under a minute and stop false stories travelling through your family and friends.',
+      'Forwarded messages and viral posts are often wrong. Simple checks for source, date, evidence and emotion take under a minute and stop false stories.',
     date: '2026-11-22',
     relatedSlugs: ['online-earning-scams-pakistan', 'protect-accounts-passwords-two-factor-phishing', 'healthy-social-media-habits'],
     sections: [
@@ -1295,9 +1295,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'parents-guide-teen-safety-social-media',
-    title: 'A parent\u2019s guide to keeping teenagers safe on social media',
+    title: 'A Parent\'s Guide to Teen Safety on Social Media',
     description:
-      'Teenagers will use social media — the realistic goal is not banning it but making it safer. Practical steps for parents: privacy settings, conversations that work, warning signs, and what to do when something goes wrong.',
+      'Teenagers will use social media, so make it safer, not banned. Practical steps for parents: privacy settings, conversations and warning signs.',
     date: '2026-11-22',
     relatedSlugs: ['healthy-social-media-habits', 'social-media-privacy-safety-settings-guide', 'staying-safe-community-guidelines'],
     sections: [
@@ -1347,9 +1347,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'healthy-social-media-habits',
-    title: 'Healthy social media habits: use the apps without losing your day',
+    title: 'Healthy Social Media Habits for Every Day',
     description:
-      'Social apps are designed to hold attention. These practical habits — notifications, sessions, feed choices and phone-free times — put you back in charge of how much of your day they get.',
+      'Social apps are designed to hold attention. These habits for notifications, sessions and phone-free times put you back in charge of your day.',
     date: '2026-11-22',
     relatedSlugs: ['parents-guide-teen-safety-social-media', 'grow-social-media-safely-pakistan', 'how-for-you-feed-works'],
     sections: [
@@ -1393,9 +1393,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'getting-started-with-frianzo',
-    title: 'Getting started on Frianzo: set up your account and make your first post',
+    title: 'Getting Started on Frianzo: Your First Post',
     description:
-      'A calm, step-by-step start on Frianzo: create your account, complete your profile with the details you choose to share, follow people, understand the Home feed and Reels, and make your first post and reel.',
+      'A calm, step-by-step start on Frianzo: create your account, complete your profile, follow people, learn Home and Reels, and make your first post.',
     date: '2026-11-22',
     relatedSlugs: ['first-reel-starter-guide', 'frianzo-messenger-guide', 'frianzo-privacy-controls', 'frianzo-vs-tiktok'],
     sections: [
@@ -1523,7 +1523,7 @@ export const articles: BlogArticle[] = [
     slug: 'frianzo-monetization-how-it-works',
     title: 'Frianzo monetization: how earning works, in plain words',
     description:
-      'How Frianzo monetization works today, without hype: the 25-referral requirement, what the Monetization page shows, the $25 minimum payout, how the team pays you, and the payout methods available in Pakistan, India and the United States.',
+      'How Frianzo monetization works, without hype: the 25-referral requirement, the $25 minimum payout, how the team pays you, and payout methods.',
     date: '2026-11-22',
     relatedSlugs: ['frianzo-referrals-explained', 'how-boost-works-frianzo', 'frianzo-dashboard-for-creators'],
     sections: [
@@ -1570,9 +1570,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'frianzo-privacy-controls',
-    title: 'Your privacy controls on Frianzo: what you can lock, block and control',
+    title: 'Your Privacy Controls on Frianzo Explained',
     description:
-      'A plain tour of Frianzo\u2019s privacy controls: locking individual profile details, why phone and email start locked, blocking and managing blocked users, reporting content and accounts, and disappearing messages in chats.',
+      'A plain tour of Frianzo privacy controls: locking profile details, why phone and email start locked, blocking, reporting and disappearing messages.',
     date: '2026-11-22',
     relatedSlugs: ['social-media-privacy-safety-settings-guide', 'frianzo-messenger-guide', 'protect-accounts-passwords-two-factor-phishing'],
     sections: [
@@ -1620,12 +1620,13 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'frianzo-dashboard-for-creators',
-    title: 'The Frianzo Dashboard: understand your views, engagement and growth',
+    title: 'Frianzo Dashboard: Views, Engagement, Growth',
     description:
-      'The Frianzo Dashboard in plain words: the Analytics cards for Views, Earnings, Engagement and Follows, the daily views chart, your top performing content, and the Other tools section — plus how a creator actually uses these numbers.',
+      'The Frianzo Dashboard in plain words: Views, Earnings, Engagement and Follows cards, the daily chart, top content, and how creators use them.',
     date: '2026-11-22',
     updated: '2026-12-08',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'how-boost-works-frianzo', 'frianzo-referrals-explained'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -1718,7 +1719,7 @@ export const articles: BlogArticle[] = [
     slug: 'best-free-social-media-apps-2026',
     title: 'Best free social media apps in 2026',
     description:
-      'Compare the best free social media apps in 2026, including Instagram, TikTok, Facebook, YouTube, WhatsApp and Frianzo. What each one is best at, what it costs you, and how to pick the right one.',
+      'Compare the best free social media apps in 2026: Instagram, TikTok, Facebook, YouTube, WhatsApp and Frianzo. What each is best at and how to pick.',
     date: '2026-12-03',
     updated: '2026-12-08',
     tableOfContents: true,
@@ -1868,6 +1869,7 @@ export const articles: BlogArticle[] = [
     date: '2026-12-04',
     updated: '2026-12-08',
     relatedSlugs: ['grow-first-1000-followers', 'getting-started-with-frianzo', 'frianzo-dashboard-for-creators'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2025,6 +2027,7 @@ export const articles: BlogArticle[] = [
     date: '2026-12-05',
     updated: '2026-12-08',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'frianzo-monetization-how-it-works', 'how-boost-works-frianzo'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2173,9 +2176,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: "best-time-to-post-on-frianzo",
-    title: "The best time to post on Frianzo (and how to find your own)",
+    title: 'Best Time to Post on Frianzo',
     description:
-      "When should you post on Frianzo? Simple timing rules for Pakistani creators, why the first hours after posting matter, and how to find the best time for your own followers.",
+      'When should you post on Frianzo? Simple timing rules, why the first hours after posting matter, and how to find the best time for your followers.',
     date: "2026-12-04",
     updated: "2026-12-08",
     relatedSlugs: ['how-for-you-feed-works', 'grow-first-1000-followers', 'make-better-reels-with-your-phone'],
@@ -2184,6 +2187,7 @@ export const articles: BlogArticle[] = [
       alt: "A hand holding a smartphone and scrolling in the evening with city lights behind",
       credit: "Photo: Pexels",
     },
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2304,11 +2308,12 @@ export const articles: BlogArticle[] = [
   },
 {
     slug: 'frianzo-vs-instagram-vs-tiktok',
-    title: 'Frianzo vs Instagram vs TikTok: which app is right for you?',
+    title: 'Frianzo vs Instagram vs TikTok Compared',
     description:
       'Frianzo vs Instagram vs TikTok — audience size, discovery, formats, earning and safety compared honestly, so you can pick the app that fits your goals.',
     date: '2026-12-05',
     relatedSlugs: ['best-free-social-media-apps-2026', 'frianzo-vs-tiktok', 'getting-started-with-frianzo'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2431,11 +2436,12 @@ export const articles: BlogArticle[] = [
   },
 {
     slug: 'how-to-create-a-social-media-content-calendar',
-    title: 'How to Create a Social Media Content Calendar (With Examples)',
+    title: 'How to Create a Social Media Content Calendar',
     description:
-      'How to create a social media content calendar that actually works: pick your pillars, plan a realistic week, batch your content, and review what worked — with a full 7-day example.',
+      'How to create a social media content calendar that works: pick pillars, plan a realistic week, batch content, and review results, with a 7-day example.',
     date: '2026-12-06',
     relatedSlugs: ['content-ideas-pakistani-creators', 'best-time-to-post-on-frianzo', 'how-to-turn-one-video-into-multiple-social-media-posts'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2554,11 +2560,12 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'how-to-calculate-social-media-engagement-rate',
-    title: 'How to Calculate Social Media Engagement Rate (With Examples)',
+    title: 'How to Calculate Social Media Engagement Rate',
     description:
-      'How to calculate social media engagement rate: the three formulas, worked examples with real numbers, what a good rate looks like, and how to raise yours without buying fake likes.',
+      'How to calculate social media engagement rate: the three formulas, worked examples, what a good rate looks like, and how to raise yours honestly.',
     date: '2026-12-07',
     relatedSlugs: ['frianzo-dashboard-for-creators', 'grow-0-to-10000-followers', 'how-to-create-a-social-media-content-calendar'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2685,9 +2692,10 @@ export const articles: BlogArticle[] = [
     slug: 'how-to-turn-one-video-into-multiple-social-media-posts',
     title: 'How to Turn One Video Into Multiple Social Media Posts',
     description:
-      'How to turn one video into multiple social media posts: cut one good video into reels, clips, text posts and quote cards for every platform, without filming anything twice.',
+      'How to turn one video into multiple social media posts: cut one good video into reels, clips, text posts and quote cards for every platform.',
     date: '2026-12-08',
     relatedSlugs: ['how-to-create-a-social-media-content-calendar', 'video-editing-basics-beginners', 'write-captions-people-read'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2818,9 +2826,10 @@ export const articles: BlogArticle[] = [
     slug: 'social-media-image-and-video-sizes-guide',
     title: 'Social Media Image and Video Sizes: A Practical Guide',
     description:
-      'Social media image and video sizes for 2026: the exact pixels for Instagram, TikTok, Facebook, YouTube, X and LinkedIn — plus the three sizes that cover almost everything.',
+      'Social media image and video sizes for 2026: exact pixels for Instagram, TikTok, Facebook, YouTube, X and LinkedIn, plus three sizes for almost all.',
     date: '2026-12-09',
     relatedSlugs: ['make-better-reels-with-your-phone', 'how-to-write-social-media-bio', 'first-reel-starter-guide'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -2959,6 +2968,7 @@ export const articles: BlogArticle[] = [
       'Hashtags in 2026: how many to use on Instagram, TikTok, X and LinkedIn, which tags help and which ones waste space — plus a 10-minute method for picking yours.',
     date: '2026-12-10',
     relatedSlugs: ['write-captions-people-read', 'grow-first-1000-followers', 'how-to-write-social-media-bio'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -3083,6 +3093,7 @@ export const articles: BlogArticle[] = [
       'Most viewers decide in the first 3 seconds. Learn 7 honest video hook types, exact opening lines you can copy, and the mistakes that make people scroll away.',
     date: '2026-12-11',
     relatedSlugs: ['make-better-reels-with-your-phone', 'first-reel-starter-guide', 'how-to-use-hashtags-2026'],
+    tableOfContents: true,
     sections: [
       {
         heading: null,
@@ -3216,7 +3227,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-to-write-social-media-bio',
     title: 'How to Write a Social Media Bio That Gets Followers',
     description:
-      'Your bio decides in seconds whether a visitor follows you. Learn the simple 4-line bio formula, real examples for creators and small businesses, and the mistakes to avoid.',
+      'Your bio decides in seconds whether a visitor follows you. Learn the simple 4-line bio formula, real examples, and the mistakes to avoid today.',
     date: '2026-12-12',
     relatedSlugs: ['grow-0-to-10000-followers', 'grow-first-1000-followers', 'how-to-use-hashtags-2026'],
     tableOfContents: true,
@@ -3320,9 +3331,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'social-media-marketing-for-small-businesses',
-    title: 'Social Media Marketing for Small Businesses: A Beginner Guide',
+    title: 'Social Media Marketing for Small Businesses',
     description:
-      'A simple social media marketing guide for small businesses. Learn what to post, how often, how to turn followers into customers, and the mistakes that waste time and money.',
+      'A simple social media marketing guide for small businesses: what to post, how often, how to turn followers into customers, and costly mistakes.',
     date: '2026-12-13',
     relatedSlugs: ['how-to-write-social-media-bio', 'how-to-create-a-social-media-content-calendar', 'grow-first-1000-followers'],
     tableOfContents: true,
@@ -3439,7 +3450,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-to-increase-social-media-reach',
     title: 'How to Increase Your Social Media Reach Without Ads',
     description:
-      'Learn how to increase your social media reach without ads. Simple steps for better hooks, watch time, shares, posting rhythm and profile visits that turn viewers into followers.',
+      'Learn how to increase your social media reach without ads: better hooks, watch time, shares, posting rhythm and profile visits that bring followers.',
     date: '2026-12-14',
     relatedSlugs: ['video-hooks-first-3-seconds', 'how-to-use-hashtags-2026', 'grow-0-to-10000-followers'],
     tableOfContents: true,
@@ -3684,7 +3695,7 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'why-social-media-posts-get-no-views',
-    title: 'Why Your Social Media Posts Get No Views (And How to Fix It)',
+    title: 'Why Your Social Media Posts Get No Views',
     description:
       'Your posts get no views for a few clear reasons. Learn how to check your hook, topic, timing, hashtags and account health, then fix one problem at a time.',
     date: '2026-12-16',
@@ -3807,9 +3818,9 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'how-to-get-more-shares-on-social-media',
-    title: 'How to Get More Shares on Social Media (Without Begging)',
+    title: 'How to Get More Shares on Social Media',
     description:
-      'Shares bring your posts to new people for free. Learn what makes people share, how to make posts worth sending, and the mistakes that stop shares before they start.',
+      'Shares bring your posts to new people for free. Learn what makes people share, how to make posts worth sending, and mistakes that stop shares.',
     date: '2026-12-17',
     relatedSlugs: ['how-to-increase-social-media-reach', 'how-to-get-more-comments-on-social-media', 'why-social-media-posts-get-no-views'],
     tableOfContents: true,
@@ -3930,7 +3941,7 @@ export const articles: BlogArticle[] = [
   },
   {
     slug: 'how-to-get-more-saves-on-social-media',
-    title: 'How to Get More Saves on Social Media (And Why Saves Matter)',
+    title: 'How to Get More Saves on Social Media',
     description:
       'A save means someone wants your post again later. Learn what makes people save posts, how to build save-worthy content, and the mistakes that stop saves.',
     date: '2026-12-18',
@@ -4171,7 +4182,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-to-make-a-video-go-viral',
     title: 'How to Make a Video Go Viral: What Actually Helps',
     description:
-      'Nobody can promise a viral video. Learn what actually helps: a strong idea, a fast hook, watch time, shares and steady honest attempts.',
+      'Nobody can promise a viral video. Learn what actually helps a video go viral: a strong idea, fast hook, watch time, shares and steady attempts.',
     date: '2026-12-20',
     relatedSlugs: ['video-hooks-first-3-seconds', 'why-social-media-posts-get-no-views', 'how-to-get-more-shares-on-social-media'],
     tableOfContents: true,
