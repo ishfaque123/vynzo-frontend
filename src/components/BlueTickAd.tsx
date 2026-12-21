@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 // House sponsored card (Blue Tick offer) shown in the home feed.
 // Tapping the card opens the verification page in Settings, where the
@@ -28,7 +29,7 @@ export default function BlueTickAd() {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center gap-2.5 px-3 pb-2 pt-3">
-        <img
+        <WholeImage
           src={FAZEELA_AVATAR}
           alt=""
           className="h-10 w-10 shrink-0 rounded-full object-cover"

@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -33,7 +34,7 @@ export default function GuestGate({
       }`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="Frianzo" className="h-16 w-16 object-contain" />
+      <WholeImage src="/logo.png" alt="Frianzo" className="h-16 w-16 object-contain" />
       <h1 className="text-xl font-bold">{title}</h1>
       <p className={`max-w-sm text-sm ${dark ? 'text-white/70' : 'text-slate-500'}`}>{message}</p>
       <Link

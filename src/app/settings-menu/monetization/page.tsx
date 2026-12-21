@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import { fetchDashboard } from '@/lib/api/userApi';
@@ -337,7 +338,7 @@ export default function MonetizationPage() {
             {contentEarnings.map((item) => (
               <a key={item.id} href={item.kind === 'reel' ? `/reels?id=${item.id}` : `/post/${item.id}`} className="flex items-center gap-3">
                 {item.thumbnail ? (
-                  <img src={item.thumbnail} alt="" loading="lazy" className="h-[54px] w-[86px] shrink-0 rounded-lg bg-slate-200 object-cover" />
+                  <WholeImage src={item.thumbnail} alt="" loading="lazy" className="h-[54px] w-[86px] shrink-0 rounded-lg bg-slate-200 object-cover" />
                 ) : (
                   <span className="flex h-[54px] w-[86px] shrink-0 items-center justify-center rounded-lg bg-slate-200">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>

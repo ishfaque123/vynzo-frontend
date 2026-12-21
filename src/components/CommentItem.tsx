@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -188,7 +189,7 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
           )}
           {comment.mediaUrl && (
             <div className="mt-2">
-              <img src={comment.mediaUrl} alt="Comment image" className="max-h-48 max-w-[220px] rounded-lg border bg-slate-200 object-cover cursor-pointer hover:opacity-95" onClick={() => window.open(comment.mediaUrl, '_blank')} />
+              <WholeImage src={comment.mediaUrl} alt="Comment image" className="max-h-48 max-w-[220px] rounded-lg border bg-slate-200 object-cover cursor-pointer hover:opacity-95" onClick={() => window.open(comment.mediaUrl, '_blank')} />
             </div>
           )}
 

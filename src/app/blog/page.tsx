@@ -1,3 +1,4 @@
+import WholeImage from '@/components/WholeImage';
 import Link from 'next/link';
 import { articles, readingMinutesFor, type BlogArticle } from '@/lib/blog';
 
@@ -112,7 +113,7 @@ function Cover({
   const category = categoryFor(article);
   const aspect = large ? 'aspect-[16/9] sm:aspect-[21/9]' : 'aspect-[16/9]';
   if (article.cover) {
-    // Plain <img>: blog photos are hotlinked from images.pexels.com
+    // Plain img: blog photos are hotlinked from images.pexels.com
     // (allowed in img-src in src/middleware.ts). Same as BlogFigure
     // on the article page. The gradient + F sit behind the photo, so
     // the card still looks finished if the photo is ever slow or
@@ -127,7 +128,7 @@ function Cover({
           F
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <WholeImage
           src={article.cover.src}
           alt=""
           loading={large ? 'eager' : 'lazy'}

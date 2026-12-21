@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useState } from 'react';
 
@@ -61,7 +62,7 @@ export default function HighlightViewer({
         {isVideo ? (
           <video key={item.id} src={item.mediaUrl} poster={item.thumbnailUrl || undefined} controls autoPlay playsInline className="max-h-full max-w-full" />
         ) : (
-          <img key={item.id} src={item.mediaUrl} alt="" className="max-h-full max-w-full object-contain" />
+          <WholeImage key={item.id} src={item.mediaUrl} alt="" className="max-h-full max-w-full object-contain" />
         )}
         {index > 0 && (
           <button onClick={() => setIndex((i) => i - 1)} aria-label="Previous" className="absolute left-2 rounded-full bg-black/40 p-2 text-white">

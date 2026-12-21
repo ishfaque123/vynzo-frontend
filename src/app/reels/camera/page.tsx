@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -368,7 +369,7 @@ export default function ReelCameraPage() {
                     effectId === ef.id ? 'ring-[3px] ring-white' : 'ring-1 ring-white/30'
                   }`}
                 >
-                  <img
+                  <WholeImage
                     src="/images/effect-preview-face.webp"
                     alt={ef.name}
                     className="h-full w-full object-cover"
@@ -545,7 +546,7 @@ export default function ReelCameraPage() {
                       effectId === ef.id ? 'ring-[3px] ring-white' : ''
                     }`}
                   >
-                    <img
+                    <WholeImage
                       src="/images/effect-preview-face.webp"
                       alt={ef.name}
                       className="h-full w-full object-cover"

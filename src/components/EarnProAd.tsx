@@ -1,3 +1,4 @@
+import WholeImage from '@/components/WholeImage';
 import React from 'react';
 
 // House ad: EarnPro (earnpro.site) — image creative hosted on the media bucket.
@@ -18,7 +19,7 @@ export default function EarnProAd() {
           </div>
           <span className="text-gray-400 text-lg leading-none px-1" aria-hidden="true">•••</span>
         </div>
-        <img
+        <WholeImage
           src={AD_IMAGE}
           alt="EarnPro — Earn Money From Mobile"
           className="w-full h-auto block"

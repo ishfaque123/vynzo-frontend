@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useState } from 'react';
 import { fetchAdminVerificationRequests, reviewAdminVerificationRequest } from '@/lib/api/adminApi';
@@ -109,7 +110,7 @@ export default function VerificationPage() {
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="flex gap-3">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-slate-200">
-                    {item.user.profilePictureUrl ? <img src={item.user.profilePictureUrl} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center font-semibold text-slate-500">{(item.user.displayName || item.user.username || '?')[0].toUpperCase()}</div>}
+                    {item.user.profilePictureUrl ? <WholeImage src={item.user.profilePictureUrl} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center font-semibold text-slate-500">{(item.user.displayName || item.user.username || '?')[0].toUpperCase()}</div>}
                   </div>
                   <div>
                     <p className="font-semibold">{item.user.displayName || item.user.username || 'Unknown user'}</p>

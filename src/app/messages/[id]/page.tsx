@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -511,6 +512,16 @@ export default function ChatPage() {
   useEffect(() => { setViewingImageLoaded(false); setViewingImageFailed(false); }, [viewingImage]);
   const [wallpaper, setWallpaper] = useState<string>('default');
   const [wallpaperOpen, setWallpaperOpen] = useState(false);
+  const [readyWallpaper, setReadyWallpaper] = useState<string>('default');
+  useEffect(() => {
+    if (!wallpaper.startsWith('http')) { setReadyWallpaper(wallpaper); return; }
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => { if (!cancelled) setReadyWallpaper(wallpaper); };
+    img.onerror = () => { if (!cancelled) setReadyWallpaper('default'); };
+    img.src = wallpaper;
+    return () => { cancelled = true; };
+  }, [wallpaper]);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
@@ -1613,7 +1624,7 @@ export default function ChatPage() {
       <div
         ref={scrollContainerRef}
         className="flex-1 overflow-y-auto px-3 py-3"
-        style={{ overscrollBehaviorX: 'none', touchAction: 'pan-y', ...chatWallpaperStyle(wallpaper, isDarkTheme) }}
+        style={{ overscrollBehaviorX: 'none', touchAction: 'pan-y', ...chatWallpaperStyle(readyWallpaper, isDarkTheme) }}
       >
         {activePinnedMessage && (
           <button
@@ -1740,7 +1751,7 @@ export default function ChatPage() {
                         <div className="mb-1 flex items-center gap-1 text-[11px] font-medium italic text-slate-500">Forwarded</div>
                       )}
                       {isImage && (
-                        <img
+                        <WholeImage
                           src={m.mediaUrl!}
                           alt=""
                           onClick={(e) => {
@@ -2162,7 +2173,7 @@ export default function ChatPage() {
           ) : (
             <div className="relative flex items-center justify-center">
               {!viewingImageLoaded && (
-                <img
+                <WholeImage
                   src={viewingImage}
                   alt=""
                   aria-hidden="true"

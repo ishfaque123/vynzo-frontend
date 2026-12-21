@@ -1,3 +1,4 @@
+import WholeImage from '@/components/WholeImage';
 import Link from 'next/link';
 import { SmartImage } from './PostCard';
 
@@ -160,7 +161,7 @@ export default async function CommunityPosts() {
             <div className="flex items-center gap-3">
               {post.authorAvatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <WholeImage
                   src={post.authorAvatar}
                   alt=""
                   className="h-10 w-10 rounded-full bg-slate-200 object-cover"

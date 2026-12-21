@@ -369,9 +369,7 @@ export default function CommentsModal({ post, currentUser, comments, commentText
                       onMouseEnter={() => setMentionIndex(i)}
                       className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50 ${i === mentionIndex ? 'bg-blue-50' : ''}`}
                     >
-                      <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-slate-200 bg-cover bg-center text-xs font-semibold text-slate-600" style={u.profilePictureUrl ? { backgroundImage: `url(${u.profilePictureUrl})` } : {}}>
-                        {!u.profilePictureUrl && (u.displayName?.[0]?.toUpperCase() || '?')}
-                      </div>
+                      <Avatar url={u.profilePictureUrl} name={u.displayName || u.username} px={28} />
                       <div>
                         <p className="font-semibold leading-tight">{u.displayName}</p>
                         <p className="text-xs text-slate-500 leading-tight">@{u.username}</p>

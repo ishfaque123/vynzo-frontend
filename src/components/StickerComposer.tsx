@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useState } from 'react';
 import { useDraggableStickers, DraggableStickerLayer, DraftSticker } from './useDraggableStickers';
@@ -54,7 +55,7 @@ export default function StickerComposer({
           {mediaType === 'video' ? (
             <video src={mediaUrl} muted playsInline loop autoPlay className="h-full w-full object-cover" />
           ) : (
-            <img src={mediaUrl} alt="" className="h-full w-full object-cover" />
+            <WholeImage src={mediaUrl} alt="" className="h-full w-full object-cover" />
           )}
           <DraggableStickerLayer api={api} />
           {api.stickers.length === 0 && (

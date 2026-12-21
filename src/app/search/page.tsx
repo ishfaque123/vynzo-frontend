@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -456,7 +457,7 @@ export default function SearchPage() {
         </div>
         {thumb && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
+          <WholeImage src={thumb} alt="" className="h-20 w-20 shrink-0 rounded-lg object-cover" loading="lazy" />
         )}
       </Link>
     );
@@ -467,7 +468,7 @@ export default function SearchPage() {
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-slate-200">
         {r.thumbnailUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={r.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+          <WholeImage src={r.thumbnailUrl} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         )}
         <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/55">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>

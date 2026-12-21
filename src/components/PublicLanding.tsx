@@ -1,3 +1,4 @@
+import WholeImage from '@/components/WholeImage';
 import Link from 'next/link';
 import GooglePlayButton from './GooglePlayButton';
 
@@ -38,7 +39,7 @@ export default function PublicLanding() {
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-blue-600 shadow-sm">
-              <img src="/logo.png" alt="Frianzo" className="h-full w-full object-cover" />
+              <WholeImage src="/logo.png" alt="Frianzo" className="h-full w-full object-cover" />
             </span>
             <span className="text-2xl font-extrabold tracking-tight text-blue-600">Frianzo</span>
           </Link>

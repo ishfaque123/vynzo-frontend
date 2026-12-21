@@ -1,3 +1,4 @@
+import WholeImage from '@/components/WholeImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -96,10 +97,10 @@ export async function generateMetadata({
 function BlogFigure({ image, eager = false }: { image: BlogImage; eager?: boolean }) {
   return (
     <figure className="mb-6 mt-2">
-      {/* Plain <img>: blog photos are hotlinked from images.pexels.com
+      {/* Plain img: blog photos are hotlinked from images.pexels.com
           (allowed in img-src in src/middleware.ts). */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <WholeImage
         src={image.src}
         alt={image.alt}
         loading={eager ? 'eager' : 'lazy'}

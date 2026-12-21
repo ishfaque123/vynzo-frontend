@@ -1,4 +1,5 @@
 'use client';
+import SharedAvatar from '@/components/Avatar';
 
 import { useEffect, useRef, useState } from 'react';
 import { fetchBlockedUsers, unblockUser, hideBlockedEntries } from '@/lib/api/userApi';
@@ -15,14 +16,7 @@ interface BlockedEntry {
 }
 
 function Avatar({ url, name }: { url?: string; name?: string }) {
-  return (
-    <div
-      className="flex h-11 w-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-200 bg-cover bg-center font-semibold text-slate-600"
-      style={url ? { backgroundImage: `url(${url})` } : {}}
-    >
-      {!url && (name?.[0]?.toUpperCase() || '?')}
-    </div>
-  );
+  return <SharedAvatar url={url} name={name} px={44} />;
 }
 function CheckIcon() {
   return (

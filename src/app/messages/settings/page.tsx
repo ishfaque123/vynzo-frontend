@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth/useAuth';
 import { uploadChatMedia } from '@/lib/api/messageApi';
 import { CHAT_WALLPAPERS, chatWallpaperSwatchStyle } from '@/lib/chatWallpapers';
+import WholeImage from '@/components/WholeImage';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -188,10 +189,7 @@ export default function MessageSettingsPage() {
             className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-2 disabled:opacity-50 ${wallpaperIsPhoto ? 'border-green-500' : 'border-transparent'}`}
           >
             {wallpaperIsPhoto ? (
-              <span
-                className="h-16 w-full rounded-lg border border-slate-200"
-                style={{ backgroundImage: `url("${wallpaper}")`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-              />
+              <WholeImage src={wallpaper} alt="" className="h-16 w-full rounded-lg border border-slate-200 bg-slate-100 object-cover" />
             ) : (
               <span className="flex h-16 w-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-2xl text-slate-400">+</span>
             )}

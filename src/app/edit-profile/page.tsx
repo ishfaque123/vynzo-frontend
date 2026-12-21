@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -368,7 +369,7 @@ function PhotoCropper({ target, file, uploading, onCancel, onDone }: {
         {/* Whole photo, not clipped to the frame: the part outside
             the frame stays visible under the dim layer below. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <WholeImage
           src={url}
           alt=""
           draggable={false}
@@ -593,7 +594,7 @@ export default function EditProfilePage() {
           <div className="relative h-36 overflow-hidden rounded-2xl bg-slate-200">
             {coverUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={coverUrl} alt="Cover photo" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+              <WholeImage src={coverUrl} alt="Cover photo" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
             ) : (
               <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: 'url(/images/default-cover.svg)' }} />
             )}

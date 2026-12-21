@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -133,7 +134,7 @@ function CheckIcon({ size = 20 }: { size?: number }) {
 function SmallPreviewCard({ item }: { item: ChosenItem }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-      {item.imageUrl && <img src={item.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />}
+      {item.imageUrl && <WholeImage src={item.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />}
       <div className="min-w-0 flex-1">
         <span className="text-[11px] font-bold tracking-wide text-blue-600">{item.contentType === 'reel' ? 'REEL' : 'POST'}</span>
         <p className="mt-0.5 line-clamp-3 text-sm text-slate-900">
@@ -171,14 +172,14 @@ function FullPreview({ item }: { item: ChosenItem }) {
       {item.contentType === 'reel' ? (
         <div className="relative mt-2.5 overflow-hidden rounded-lg bg-black">
           {item.imageUrl ? (
-            <img src={item.imageUrl} alt="" className="h-56 w-full object-cover" />
+            <WholeImage src={item.imageUrl} alt="" className="h-56 w-full object-cover" />
           ) : (
             <div className="flex h-56 w-full items-center justify-center text-sm text-white">Your reel</div>
           )}
           <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">Reel</span>
         </div>
       ) : item.imageUrl ? (
-        <img src={item.imageUrl} alt="" className="mt-2.5 max-h-80 w-full rounded-lg object-cover" />
+        <WholeImage src={item.imageUrl} alt="" className="mt-2.5 max-h-80 w-full rounded-lg object-cover" />
       ) : item.backgroundStyle && item.text ? (
         <div className={`mt-2.5 flex min-h-[130px] items-center justify-center rounded-lg p-5 text-center ${POST_BACKGROUND_CLASSES[item.backgroundStyle] || 'bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600'}`}>
           <span className="whitespace-pre-wrap text-[22px] font-bold leading-snug text-white">{item.text}</span>

@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { Fragment, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -1313,7 +1314,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
               {reels.map((r) => (
                 <Link key={r.id} href={`/reels?id=${r.id}`} className="relative aspect-[9/16] w-full overflow-hidden bg-slate-200">
                   {r.thumbnailUrl ? (
-                    <img src={r.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <WholeImage src={r.thumbnailUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
                     <video src={`${r.videoUrl}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                   )}
@@ -1444,7 +1445,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
                       s.mediaType?.startsWith('video') ? (
                         <video src={s.mediaUrl} poster={s.thumbnailUrl || undefined} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                       ) : (
-                        <img src={s.mediaUrl} alt="" className="h-full w-full object-cover" />
+                        <WholeImage src={s.mediaUrl} alt="" className="h-full w-full object-cover" />
                       )
                     ) : (
                       <span className="flex h-full w-full items-center justify-center p-2 text-xs text-slate-600" style={{ background: s.bgColor || '#eee' }}>{s.textContent}</span>
@@ -1479,7 +1480,7 @@ export default function ProfileClient({ initialProfile, initialPosts, initialRee
           ) : (
             <div className="relative flex items-center justify-center">
               {!photoLoaded && (
-                <img
+                <WholeImage
                   src={photoViewer.thumb && !photoThumbFailed ? photoViewer.thumb : photoViewer.url}
                   alt=""
                   aria-hidden="true"

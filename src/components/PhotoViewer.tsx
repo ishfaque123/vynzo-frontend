@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -57,7 +58,7 @@ export default function PhotoViewer({ src, thumbSrc, alt, onClose }: { src: stri
               the same image blurred. A failed thumb falls back to the
               blurred full image. Unmounts once the sharp image loads. */}
           {!loaded && (
-            <img
+            <WholeImage
               src={thumbSrc && !thumbFailed ? thumbSrc : src}
               alt=""
               aria-hidden="true"

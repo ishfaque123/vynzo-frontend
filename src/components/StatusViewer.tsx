@@ -1,4 +1,6 @@
 'use client';
+import Avatar from './Avatar';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -130,7 +132,7 @@ function VideoStatusPlayer({
     <div className="absolute inset-0 bg-black">
       {!ready &&
         (poster ? (
-          <img src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
+          <WholeImage src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -204,7 +206,7 @@ function PhotoStatusImage({
     <div className="absolute inset-0 bg-black">
       {!ready &&
         (thumb ? (
-          <img src={thumb} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
+          <WholeImage src={thumb} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -425,10 +427,7 @@ export default function StatusViewer({
 
         <div className="absolute left-0 right-0 top-4 z-10 flex items-center justify-between px-3 pt-2">
           <div className="flex items-center gap-2">
-            <span
-              className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full bg-slate-600 bg-cover bg-center"
-              style={group.user?.profilePictureUrl ? { backgroundImage: `url(${group.user.profilePictureUrl})` } : {}}
-            />
+            <Avatar url={group.user?.profilePictureUrl} name={group.user?.displayName || group.user?.username} px={32} originalOnly />
             <span className="flex items-center gap-1 text-sm font-medium text-white">{isMine ? 'Your status' : group.user?.displayName}{!isMine && group.user?.isVerified && <VerifiedBadge size="sm" />}</span>
             <span className="text-xs text-white/60">{timeAgo(item.createdAt)}</span>
           </div>
@@ -567,10 +566,7 @@ export default function StatusViewer({
                 <div className="divide-y">
                   {viewers.map((v: any) => (
                     <div key={v.id} className="flex items-center gap-3 py-2.5">
-                      <span
-                        className="h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-slate-200 bg-cover bg-center"
-                        style={v.profilePictureUrl ? { backgroundImage: `url(${v.profilePictureUrl})` } : {}}
-                      />
+                      <Avatar url={v.profilePictureUrl} name={v.displayName || v.username} px={36} originalOnly />
                       <span className="flex flex-1 items-center gap-1 text-sm text-slate-800">{v.displayName || v.username}{v.isVerified && <VerifiedBadge size="xs" />}</span>
                       {v.liked && <HeartIcon filled />}
                     </div>

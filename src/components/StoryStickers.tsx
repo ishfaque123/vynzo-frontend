@@ -1,4 +1,5 @@
 'use client';
+import Avatar from './Avatar';
 
 import { useEffect, useState } from 'react';
 import { votePoll, answerQuestion } from '@/lib/api/statusApi';
@@ -255,10 +256,7 @@ export default function StoryStickers({
                 )}
                 {(resultsFor.answers || []).map((a: any) => (
                   <div key={a.id} className="flex items-start gap-2 rounded-lg bg-slate-50 p-2.5">
-                    <span
-                      className="h-7 w-7 flex-shrink-0 rounded-full bg-slate-200 bg-cover bg-center"
-                      style={a.user?.profilePictureUrl ? { backgroundImage: `url(${a.user.profilePictureUrl})` } : {}}
-                    />
+                    <Avatar url={a.user?.profilePictureUrl} name={a.user?.displayName || a.user?.username} px={28} originalOnly />
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold text-slate-700">{a.user?.displayName || a.user?.username}</p>
                       <p className="break-words text-sm text-slate-900">{a.text}</p>

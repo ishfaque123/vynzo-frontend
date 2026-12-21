@@ -1,4 +1,5 @@
 'use client';
+import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -685,7 +686,7 @@ export default function DashboardPage() {
         {stats?.topPerforming && topLink ? (
           <Link href={topLink} className="mt-3 flex items-center gap-3 rounded-2xl bg-[#f0f2f5] p-3 dark:bg-[#333436]">
             {stats.topPerforming.mediaUrl ? (
-              <img
+              <WholeImage
                 src={stats.topPerforming.mediaUrl}
                 alt=""
                 className="h-14 w-14 shrink-0 rounded-lg object-cover"
@@ -745,7 +746,7 @@ export default function DashboardPage() {
           {stats?.topPerforming && topLink ? (
             <Link href={topLink} className="mt-3 flex items-center gap-3 rounded-2xl bg-[#f0f2f5] p-3 dark:bg-[#333436]">
               {stats.topPerforming.mediaUrl ? (
-                <img
+                <WholeImage
                   src={stats.topPerforming.mediaUrl}
                   alt=""
                   className="h-14 w-14 shrink-0 rounded-lg object-cover"

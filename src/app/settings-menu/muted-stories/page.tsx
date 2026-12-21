@@ -1,4 +1,5 @@
 'use client';
+import Avatar from '@/components/Avatar';
 
 import { useEffect, useState } from 'react';
 import { getMutedStories, unmuteStories } from '@/lib/api/statusApi';
@@ -54,10 +55,7 @@ export default function MutedStoriesPage() {
         <div className="divide-y rounded-2xl border bg-white">
           {users.map((u) => (
             <div key={u.id} className="flex items-center gap-3 px-4 py-3">
-              <span
-                className="h-11 w-11 flex-shrink-0 rounded-full bg-slate-200 bg-cover bg-center"
-                style={u.profilePictureUrl ? { backgroundImage: `url(${u.profilePictureUrl})` } : {}}
-              />
+              <Avatar url={u.profilePictureUrl} name={u.displayName || u.username} px={44} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-900">{u.displayName || u.username}</p>
                 <p className="truncate text-xs text-slate-500">@{u.username}</p>
