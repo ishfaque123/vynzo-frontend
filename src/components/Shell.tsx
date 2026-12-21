@@ -14,6 +14,7 @@ import UsageTracker from '@/components/UsageTracker';
 import PushRegistrar from '@/components/PushRegistrar';
 import ReviewPrompter from '@/components/ReviewPrompter';
 import WelcomeBackCard from '@/components/WelcomeBackCard';
+import BlueTickExpiredPopup from '@/components/BlueTickExpiredPopup';
 import SuspendedScreen from '@/components/SuspendedScreen';
 import PostingBar from '@/components/PostingBar';
 import ReelUploadBar from '@/components/ReelUploadBar';
@@ -479,6 +480,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <PushRegistrar />
       <ReviewPrompter />
       {user?.id ? <WelcomeBackCard userId={user.id} /> : null}
+      {user?.id ? <BlueTickExpiredPopup userId={user.id} /> : null}
       {!hideHeader && <header className={`sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 transition-transform duration-300 ${headerHidden ? '-translate-y-full' : 'translate-y-0'}`}>
         <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
         <div className="flex items-center gap-1">
