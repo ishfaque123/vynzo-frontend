@@ -14,6 +14,7 @@ export const metadata = {
     'Share posts, watch short reels, and chat with friends on Frianzo. Explore creator guides on frianzo.online and download the free social app for Android.',
   keywords:
     'Frianzo, Frianzo app, free social media app, share reels, share photos, chat app, download Frianzo, social network',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'Frianzo – Posts, Reels & Chat Social App',
     description:
@@ -128,6 +129,39 @@ export default async function Page() {
         <link rel="preload" as="image" href={firstImageUrl} fetchPriority="high" />
       )}
       <HomeClient initialPosts={guestFeed?.posts} initialHasMore={guestFeed?.hasMore} />
+      {/* Guest intro (SEO refresh, 2026-12-21): server-rendered text and
+          internal links below the feed so crawlers and new visitors can
+          reach About, Help, Reels and the creator guides from the
+          homepage. Signed-in users never see this section. */}
+      <section className="mx-auto w-full max-w-xl px-4 pb-10 md:max-w-5xl">
+        <h2 className="mb-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+          What is Frianzo?
+        </h2>
+        <p className="mb-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+          Frianzo is a free worldwide social app for posts, reels, stories and
+          chat. Share photos and short videos, follow creators, message
+          friends, and discover new people on the web or in the Android app.
+          Read more <a href="/about" className="text-blue-600 underline">about Frianzo</a>,
+          watch <a href="/reels" className="text-blue-600 underline">reels</a>, or
+          get answers in the <a href="/help" className="text-blue-600 underline">Help Center</a>.
+        </p>
+        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+          New creator? Start with our guides on{' '}
+          <a href="/blog/how-to-become-an-influencer-from-zero-followers" className="text-blue-600 underline">
+            growing from zero followers
+          </a>
+          ,{' '}
+          <a href="/blog/why-social-media-posts-get-no-views" className="text-blue-600 underline">
+            why posts get no views
+          </a>{' '}
+          and{' '}
+          <a href="/blog/how-to-use-hashtags-2026" className="text-blue-600 underline">
+            how to use hashtags
+          </a>
+          . More guides are on the{' '}
+          <a href="/blog" className="text-blue-600 underline">Frianzo blog</a>.
+        </p>
+      </section>
     </>
   );
 }

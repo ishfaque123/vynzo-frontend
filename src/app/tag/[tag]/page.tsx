@@ -68,9 +68,18 @@ export async function generateMetadata({
   // own once someone posts with it.
   const items = await fetchTagItems(tag);
   if (items !== null && items.length === 0) notFound();
+  const description = `See the latest posts and reels tagged #${tag} on Frianzo, the free worldwide social app. Follow creators, join the conversation, and discover more.`;
   return {
-    title: { absolute: `#${tag} | Frianzo` },
-    description: `Posts and reels tagged #${tag} on Frianzo.`,
+    title: { absolute: `#${tag} – Posts and Reels | Frianzo` },
+    description,
+    alternates: { canonical: `/tag/${encodeURIComponent(tag)}` },
+    openGraph: {
+      title: `#${tag} – Posts and Reels | Frianzo`,
+      description,
+      type: 'website',
+      url: `https://www.frianzo.online/tag/${encodeURIComponent(tag)}`,
+      siteName: 'Frianzo',
+    },
   };
 }
 

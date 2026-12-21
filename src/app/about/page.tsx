@@ -1,20 +1,20 @@
 const SITE_URL = 'https://www.frianzo.online';
 
 export const metadata = {
-  title: 'About Frianzo | Social Network',
+  title: { absolute: 'About Frianzo – Free Worldwide Social App' },
   description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/about`,
-    title: 'About Frianzo | Social Network',
+    title: { absolute: 'About Frianzo – Free Worldwide Social App' },
     description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
     siteName: 'Frianzo',
     images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
   },
   twitter: {
     card: 'summary',
-    title: 'About Frianzo | Social Network',
+    title: { absolute: 'About Frianzo – Free Worldwide Social App' },
     description: 'Learn about Frianzo — a free worldwide social app for posts, reels, chat, followers and Coins, on the web and on Android.',
     images: ['/logo.png'],
   },
@@ -52,8 +52,14 @@ export default function AboutPage() {
       <h1 className="mb-4 text-2xl font-bold text-slate-900">About Frianzo</h1>
 
       <p className="mb-4">
-        Frianzo is a free worldwide social app. People share posts and reels, chat with
-        friends, follow creators, and earn Coins — on the web and on Android.
+        Frianzo is a free worldwide social app for posts, reels, stories and chat.
+        People share photos and short videos, follow creators, message friends, and
+        earn Coins — on the web and on Android. New here? Start with{' '}
+        <a href="/blog/getting-started-with-frianzo" className="text-blue-600 underline">
+          Getting Started with Frianzo
+        </a>
+        , watch <a href="/reels" className="text-blue-600 underline">reels</a>, or
+        browse the <a href="/help" className="text-blue-600 underline">Help Center</a>.
       </p>
 
       <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Our Mission</h2>
@@ -151,6 +157,28 @@ export default function AboutPage() {
         our <a href="/terms" className="text-blue-600 underline">Terms of Service</a> and{' '}
         <a href="/privacy" className="text-blue-600 underline">Privacy Policy</a> for the full
         details on how the platform and your data are handled.
+      </p>
+
+      <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Creator Guides</h2>
+      <p className="mb-4">
+        The <a href="/blog" className="text-blue-600 underline">Frianzo blog</a> publishes
+        free guides for creators everywhere, including{' '}
+        <a href="/blog/how-to-become-an-influencer-from-zero-followers" className="text-blue-600 underline">
+          how to grow from zero followers
+        </a>
+        ,{' '}
+        <a href="/blog/why-social-media-posts-get-no-views" className="text-blue-600 underline">
+          why social media posts get no views
+        </a>
+        ,{' '}
+        <a href="/blog/how-to-use-hashtags-2026" className="text-blue-600 underline">
+          how to use hashtags
+        </a>{' '}
+        and{' '}
+        <a href="/blog/blue-tick-verification" className="text-blue-600 underline">
+          how Blue Tick verification works
+        </a>
+        .
       </p>
 
       <h2 className="mt-8 mb-2 text-lg font-semibold text-slate-900">Official Links</h2>

@@ -101,6 +101,14 @@ export default function TagPageClient({
         <p className="mt-1 text-sm text-slate-500">
           {items.length} {items.length === 1 ? 'post' : 'posts'}
         </p>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">
+          The latest posts and reels tagged #{tag} on Frianzo. Discover more in{' '}
+          <Link href="/reels" className="text-blue-600 underline">reels</Link>, read{' '}
+          <Link href="/blog/how-to-use-hashtags-2026" className="text-blue-600 underline">
+            how to use hashtags
+          </Link>
+          , or learn <Link href="/about" className="text-blue-600 underline">about Frianzo</Link>.
+        </p>
       </div>
 
       {loading ? (
