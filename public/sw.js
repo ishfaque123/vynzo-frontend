@@ -63,8 +63,15 @@ self.addEventListener('fetch', (event) => {
             event.waitUntil(
               caches.open(CACHE_NAME).then((cache) => cache.put(request, copy))
             );
+            return response;
           }
-          return response;
+          // A deploy replaces hashed chunk files, so an already-open
+          // tab can ask for a chunk that now 404s. Hashed chunks are
+          // immutable: if this exact file is still in cache, serve it
+          // instead of the error (2026-12-22 white-screen fix).
+          // CACHE_NAME is deliberately NOT bumped for this change, so
+          // the activate handler does not delete those cached chunks.
+          return caches.match(request).then((cached) => cached || response);
         })
         .catch(() => caches.match(request).then((cached) => {
           if (cached) return cached;
