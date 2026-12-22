@@ -79,12 +79,14 @@ export const articles: BlogArticle[] = [
         heading: '3. Freelancing the skills behind your content',
         paragraphs: [
           'If you can make a good reel, you already have a sellable skill. Small businesses across Pakistan — restaurants, salons, clothing sellers, clinics, academies — need exactly what creators do for fun: short videos, product photos, captions, page management. Many creators earn their first real online income not from views but from two or three local clients paying a monthly fee for content. The same skills also sell internationally on freelance marketplaces: video editing, thumbnail design, caption writing, translation between Urdu, English and regional languages, and social media management. Client work is unglamorous and dependable — the opposite of viral fame, and for most people a faster road to real money.',
+          'Related reading: [Online Earning Scams: Red Flags and How to Stay Safe](/blog/online-earning-scams-pakistan).',
         ],
       },
       {
         heading: '4. Selling products and services of your own',
         paragraphs: [
           'An audience that trusts you will buy from you. Pakistani creators sell home-made food, clothing, cosmetics, plants, exam notes, design templates, and services from tutoring to fitness coaching — usually coordinated through WhatsApp, with payment by mobile wallet or bank transfer and delivery by courier. Start with one product, a clear price, and honest photos. The creators who fail here almost always fail on operations, not demand: late replies, unclear prices, and deliveries that drift. Answer fast, price clearly, deliver when promised, and your buyers become your marketing.',
+          'You can go deeper in [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
@@ -97,6 +99,7 @@ export const articles: BlogArticle[] = [
         heading: '6. Teaching what you know',
         paragraphs: [
           'Knowledge is the most underrated product in Pakistan. Creators earn by teaching: recorded courses, live Zoom classes, paid WhatsApp or Telegram groups, e-books and notes. The pattern that works is free, useful content in public — which proves you know the subject — and deeper, structured teaching for those who pay. If your free videos genuinely help people pass an exam, cook a dish, fix a phone or learn a skill, a fraction of those viewers will happily pay for the full version.',
+          'A useful companion guide is [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -144,6 +147,7 @@ export const articles: BlogArticle[] = [
         heading: 'Scam 3: WhatsApp and Telegram task scams',
         paragraphs: [
           'This one starts politely: a message offers part-time work liking videos or rating products. The first tasks genuinely pay small amounts into your wallet — that is the bait, and it works because it feels like proof. Then comes a "high-value task" that requires you to deposit money first to unlock bigger commissions. The deposits escalate. Each withdrawal is blocked by a new condition: a tax, a penalty, a minimum balance. People have emptied accounts chasing money that was never theirs to withdraw. The small early payments are simply the cost of making you trust the big theft.',
+          'You can go deeper in [How Creators in Pakistan Earn Online](/blog/how-creators-earn-online-pakistan).',
         ],
       },
       {
@@ -156,6 +160,7 @@ export const articles: BlogArticle[] = [
         heading: 'Scam 5: Crypto and trading "mentors"',
         paragraphs: [
           'Screenshots of profits, photos of cars, a friendly mentor who will "double your account" or copy his trades for you. Sometimes it is a fake trading app where your balance grows beautifully on screen — and can never be withdrawn. Sometimes your money goes into a coin that only the group is buying, whose price collapses the moment the organisers sell. Trading is genuinely risky even when it is real; most beginners lose money. Anyone who removes that risk from the story is not describing trading — they are describing a transfer of your money to them.',
+          'A useful companion guide is [Protect Your Accounts: Passwords and Phishing](/blog/protect-accounts-passwords-two-factor-phishing).',
         ],
       },
       {
@@ -163,6 +168,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Different costumes, same skeleton. Be suspicious when you see: guaranteed or unusually high returns; pressure to act immediately before the "offer" closes; payment requested only into a personal wallet or bank account rather than a registered business; no real office, registration, or verifiable company behind the scheme; earnings that depend on recruiting more people; and support that exists only as a WhatsApp number. One red flag can be an accident. Three together are a design.',
           'Before sending money anywhere, do three free checks: search the scheme’s name together with the word "scam" and read what victims say; ask what legal company runs it and verify the name independently; and tell a level-headed friend the full plan out loud — scams often collapse the moment they are described in plain words to someone who is not inside the excitement.',
+          'Related reading: [How to spot misinformation before you share it](/blog/spot-misinformation-before-you-share).',
         ],
       },
       {
@@ -209,12 +215,14 @@ export const articles: BlogArticle[] = [
         heading: '3. Decide who can see your life',
         paragraphs: [
           'Next, walk through the audience settings: who can see your posts, your photos, your stories, your followers and following lists. Decide deliberately instead of accepting defaults. Many people are comfortable with public posts but prefer a private account — where only approved followers see anything — and there is no wrong choice, only an unexamined one. Check also whether search engines and people searching by your phone number or email can find your profile; turning off discovery by phone number is wise if your number circulates widely. While you are there, review old posts: most platforms let you limit past posts or delete the ones that no longer represent you.',
+          'A useful companion guide is [Your Privacy Controls on Frianzo Explained](/blog/frianzo-privacy-controls).',
         ],
       },
       {
         heading: '4. Control who can reach you',
         paragraphs: [
           'Open the contact settings: who can send you messages, who can add you to groups, who can mention or tag you, and whether tags appear on your profile only after your approval. Tag approval alone prevents a whole category of embarrassment and spam. Turn on comment filters for offensive words if the app offers them, and learn where the message-request folder is — that is where strangers\u2019 messages land, and it should stay a folder you visit, not a door into your inbox. Blocking is not rude; it is the basic tool the platform gives you, and using it early is always easier than using it late.',
+          'Related reading: [Protect Your Accounts: Passwords and Phishing](/blog/protect-accounts-passwords-two-factor-phishing).',
         ],
       },
       {
@@ -227,6 +235,7 @@ export const articles: BlogArticle[] = [
         heading: '6. Audit app permissions and connected apps',
         paragraphs: [
           'Two audits, both quick. First, your phone\u2019s permissions for each social app: does it really need your contacts, your microphone when you never record, precise location at all times? Tighten anything you cannot explain. Second, the "connected apps" or "apps and websites" list inside each platform — every quiz, game and "see who visited your profile" tool you ever authorised may still hold access to your account. Remove everything you do not actively use. Those novelty apps are also a common doorway for account theft, which is why no legitimate tool can ever show you your profile visitors: the platforms do not provide that data to anyone.',
+          'You can go deeper in [A Parent\'s Guide to Teen Safety on Social Media](/blog/parents-guide-teen-safety-social-media).',
         ],
       },
       {
@@ -274,6 +283,7 @@ export const articles: BlogArticle[] = [
         heading: '3. Never give your password to a "growth" tool',
         paragraphs: [
           'Any app or website that asks for your social media password in exchange for followers, likes, or "who viewed your profile" reports is asking for the keys to your account. Some use your account to follow and spam others without your knowledge, which gets you flagged or banned by the platform’s automated systems. Others simply take the account. Platforms do not share profile-visitor data with anyone, so every such promise is false by design. The same goes for auto-like and auto-comment bots: the platforms detect robotic patterns, and the penalties — reduced reach, restrictions, permanent bans — land on your account, not on the tool that caused them.',
+          'Related reading: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -286,6 +296,7 @@ export const articles: BlogArticle[] = [
         heading: '5. Engage like a person, not a strategy',
         paragraphs: [
           'Reply to your comments — all of them, while you are small enough to manage it. Comment thoughtfully on other creators in your niche; their audiences are exactly the people most likely to enjoy you, and genuine comments get visited. Collaborate with creators of similar size: a joint video introduces each of you to a warm audience, which is worth more than any advertisement. What to avoid: copy-pasting the same comment under fifty posts, follow-for-follow chains, and engagement groups that exchange hollow likes. Platforms detect the artificial pattern, audiences feel the emptiness, and the accounts involved quietly stop growing.',
+          'You can go deeper in [How Creators in Pakistan Earn Online](/blog/how-creators-earn-online-pakistan).',
         ],
       },
       {
@@ -298,6 +309,7 @@ export const articles: BlogArticle[] = [
         heading: '7. Protect yourself as the account grows',
         paragraphs: [
           'Visibility has a personal cost if you let it. Keep your home address, your family’s routines and your children’s school out of your content. Use a separate public contact — a work email or second SIM — rather than your personal number. Post location after leaving, not while present. And decide in advance how you will handle abuse: mute, restrict and block are tools, not admissions of defeat. Creators, especially women, grow fastest in the long run when the audience gets the work, not unrestricted access to the person.',
+          'A useful companion guide is [Healthy Social Media Habits for Every Day](/blog/healthy-social-media-habits).',
         ],
       },
       {
@@ -344,18 +356,21 @@ export const articles: BlogArticle[] = [
         heading: '3. Sound: the audience forgives video, never audio',
         paragraphs: [
           'Viewers will watch slightly grainy footage with clear sound and abandon crystal-clear footage they cannot hear. Film in the quietest room you have — soft things help: curtains, bedding and carpets absorb the echo that makes voices sound like they were recorded in a bathroom. Turn off the fan if you can bear it, or accept its hum knowingly. Stay close to the phone: half an arm\u2019s length sounds intimate and clear, across the room sounds distant. The wired earphones that came with your phone hide a surprisingly decent microphone — clipping the mic near your collar transforms a talking video. Whatever your setup, record ten seconds, play it back with earphones, and listen before filming the real thing. That habit alone puts you ahead of most beginners.',
+          'You can go deeper in [Video Editing Basics for Beginners](/blog/video-editing-basics-beginners).',
         ],
       },
       {
         heading: '4. Steadiness without a tripod',
         paragraphs: [
           'Shaky footage screams beginner. Until you buy a small tripod — genuinely cheap, and the first accessory worth buying — your home is full of substitutes: a stack of books, a shelf, a water bottle, a chair against a wall. Prop the phone, set a three-second timer or use your earphone button as a shutter release, and step into frame calmly. If you must hold the phone, hold it with both hands, elbows tucked into your body, and move by turning your whole body slowly rather than waving your arms. For walking shots, shorter steps and a slightly bent knee smooth the bounce more than any software stabiliser.',
+          'A useful companion guide is [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
         ],
       },
       {
         heading: '5. Framing: give the eye a clean place to rest',
         paragraphs: [
           'Use the grid you switched on: place your eyes roughly on the top third line, leave a little space above your head, and keep the camera at eye level — a low angle looking up at you is nobody\u2019s friend. Look at your background before you film, not after you post: a tidy, simple background keeps attention on you, while a chaotic one steals it. Remove the hanging laundry and the flickering screen behind you, or simply turn the camera toward the plainest wall in the room. For product or food reels, get closer than feels natural — filling the frame with the subject is what makes phone food footage look delicious.',
+          'Related reading: [How to write captions people actually read](/blog/write-captions-people-read).',
         ],
       },
       {
@@ -402,6 +417,7 @@ export const articles: BlogArticle[] = [
         heading: '3. Captions: because most people watch on mute',
         paragraphs: [
           'A large share of short video is watched silently — in offices, in rickshaws, beside sleeping children. Captions are therefore not an accessibility extra; they are how most of your audience receives your words. Most editors can generate auto-captions; use them, then spend two minutes correcting them, because Urdu, Punjabi, Sindhi and accented English confuse the software in ways that can embarrass you — names and key terms especially. Style them for tired eyes: large, bold, high-contrast text, placed in the lower-middle of the frame where platform buttons and captions from the app itself will not cover them.',
+          'A useful companion guide is [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
         ],
       },
       {
@@ -414,6 +430,7 @@ export const articles: BlogArticle[] = [
         heading: '5. Colour and light: small fixes, honestly applied',
         paragraphs: [
           'Editing can rescue mildly dull footage with three gentle adjustments: brightness up a touch if the shot is dark, contrast up slightly to restore depth, and saturation up a little for food and outdoor scenes. The keyword is slightly — heavy filters that turn skin orange and skies electric are the visual equivalent of shouting. Many editors include an "auto enhance" or "adjust" preset; apply it, then dial its strength down to about half. Consistency matters more than perfection: footage that looks similar across all your reels becomes part of your recognisable style.',
+          'Related reading: [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
         ],
       },
       {
@@ -426,6 +443,7 @@ export const articles: BlogArticle[] = [
         heading: '7. The cover frame and the title',
         paragraphs: [
           'When your reel appears on your profile grid or in search, its first impression is a still frame and a few words. Choose the cover deliberately inside your editor: the clearest, most expressive frame — a face mid-reaction, the finished dish, the product front and centre — never a blurry mid-blink accident. Add a short title on the cover if your style uses it, in the same large readable text as your captions, and keep it to a handful of words that make a promise the video keeps: "3 mistakes", "under Rs 500", "in 60 seconds". The cover is packaging; the video must still be the product.',
+          'You can go deeper in [How to write captions people actually read](/blog/write-captions-people-read).',
         ],
       },
       {
@@ -478,6 +496,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Hook viewers in the first two seconds',
         paragraphs: [
           'Most people decide whether to keep watching almost instantly. Open with the payoff, not the setup: the punchline first, the question first, the most surprising frame first. "Three things nobody tells you about..." will always beat a slow "Assalam-o-Alaikum guys, welcome back to...".',
+          'Related reading: [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
         ],
       },
       {
@@ -490,6 +509,7 @@ export const articles: BlogArticle[] = [
         heading: '6. Reply to every comment early on',
         paragraphs: [
           'When your account is small, every comment is gold. Reply to all of them — it doubles your comment count, it tells the feed your post sparks conversation, and it turns casual viewers into loyal followers. People follow creators who notice them.',
+          'You can go deeper in [Blue Tick on Frianzo: How Verification Works](/blog/blue-tick-verification).',
         ],
       },
       {
@@ -508,6 +528,7 @@ export const articles: BlogArticle[] = [
         heading: '9. Share your Frianzo profile outside Frianzo',
         paragraphs: [
           'Your WhatsApp status, your TikTok bio, your Facebook — these are free billboards. Frianzo gives every user a shareable profile link; put it in your WhatsApp status once a week and mention it in your other social bios. Your first few hundred followers will almost always come from people who already know you.',
+          'A useful companion guide is [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
@@ -555,18 +576,21 @@ export const articles: BlogArticle[] = [
         heading: 'Language and culture',
         paragraphs: [
           'Frianzo supports the way Pakistan actually talks: Urdu, Roman Urdu, Sindhi, Punjabi and English, side by side. Captions, comments and even the built-in AI assistant (ISAI) reply in the language you use. There is no pressure to perform in English for the algorithm — a village comedy skit in pure Sindhi is first-class content here.',
+          'You can go deeper in [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works).',
         ],
       },
       {
         heading: 'Data usage: built for Pakistani realities',
         paragraphs: [
           'Mobile data in Pakistan is expensive, and many users do not buy packages at all. Frianzo takes this seriously: videos are compressed on upload, reels use smart preloading, and a Data Saver mode in Settings turns off autoplay and preloading entirely, showing tap-to-play thumbnails instead. TikTok\'s data saver exists too, but Frianzo was designed from day one for low-end phones and expensive data — it is the home-field advantage.',
+          'A useful companion guide is [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
         heading: 'Money: followers vs an actual path to earnings',
         paragraphs: [
           'TikTok monetization in Pakistan is famously limited — no official creator fund payouts for most local creators. Frianzo is building its economics locally from the start: a referrals program that counts invites toward a monetization unlock, a monetization dashboard in Settings, leaderboards for top referrers, and a blue tick for established creators who earn the verified badge plus a feed boost. It is early days, but the direction is clear: the platform is designed for Pakistani users, with local realities in mind.',
+          'Related reading: [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
         ],
       },
       {
@@ -607,18 +631,21 @@ export const articles: BlogArticle[] = [
         heading: 'Engagement is the main signal',
         paragraphs: [
           'Likes, comments, shares and — for reels — watch time are what lift a post. Comments count heavily because a post that starts conversations is usually more valuable than one that collects silent likes. When a post suddenly starts gathering engagement quickly, the system notices: posts that gain strong engagement within a short window are treated as "going viral", and their followers get a notification so they do not miss it.',
+          'A useful companion guide is [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
         ],
       },
       {
         heading: 'Your interests shape your mix',
         paragraphs: [
           'In Settings → My Interests you can pick from twelve reel categories — comedy, cricket, food, tech and more. Reels in your chosen categories receive a boost in your personal feed. The feed also adapts to your behaviour: it tracks the balance of posts versus reels you actually watch, like and comment on, and adjusts how often reels appear between posts. Watch mostly reels, and your feed becomes reel-heavy; engage mostly with posts, and you will see more posts.',
+          'Related reading: [Frianzo Dashboard: Views, Engagement, Growth](/blog/frianzo-dashboard-for-creators).',
         ],
       },
       {
         heading: 'Why you rarely see the same thing twice',
         paragraphs: [
           'Once the feed has shown you a post, its score is heavily reduced on refresh — you asked for new content, so the system goes and finds it. You will also never see two posts from the same author back to back; the feed enforces variety. And when fresh uploads run low, older well-loved posts (algorithmic favourites) fill the gaps rather than the feed simply repeating itself.',
+          'You can go deeper in [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -665,18 +692,21 @@ export const articles: BlogArticle[] = [
         heading: 'Step 3: Pick a cover that earns the tap',
         paragraphs: [
           'In the reels feed, your cover frame is your poster. Choose the most expressive frame — a face mid-reaction, the finished dish, the moment of the catch — not a blurry mid-motion shot. A good cover can double your views before a single second plays.',
+          'Related reading: [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
         ],
       },
       {
         heading: 'Step 4: Write a caption that adds something',
         paragraphs: [
           'A caption should add context the video does not: the story behind it, a question for viewers, or the punchline in writing. End with a question ("Team green or team blue?") and you will get comments — and comments are what push a reel further. Add 3–5 hashtags that match your content, no more.',
+          'You can go deeper in [Video Editing Basics for Beginners](/blog/video-editing-basics-beginners).',
         ],
       },
       {
         heading: 'Step 5: Choose the right interest category',
         paragraphs: [
           'When you upload, Frianzo asks for a category — comedy, cricket, food, technology and more. Always pick the honest one: reels are boosted to people who chose that interest in their settings, so the right category routes your video to viewers already looking for it. The wrong category sends it to people who will swipe away, which hurts the reel.',
+          'A useful companion guide is [How to write captions people actually read](/blog/write-captions-people-read).',
         ],
       },
       {
@@ -717,18 +747,21 @@ export const articles: BlogArticle[] = [
         heading: 'The 25-referral gate',
         paragraphs: [
           'At 25 referrals, monetization unlocks in the app. Below 25, your invites are still counted toward that gate — nothing is lost — but no referral on its own earns cash, and there is no per-referral payment at or after 25. Your referral count is shown on your monetization page inside the app (Settings → Monetization). The threshold exists for a practical reason: it keeps the program for real inviters instead of fake sign-up farms, which protects the community from abuse.',
+          'You can go deeper in [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
         heading: 'Where to watch your progress',
         paragraphs: [
           'Your monetization page shows your referral progress. There is also a leaderboard ranking the top referrers on the platform — if you are competitive, it is a surprisingly motivating place to climb. The same page hosts the top followers, top likers and top commenters boards.',
+          'A useful companion guide is [How Boost works on Frianzo: promote a post or reel](/blog/how-boost-works-frianzo).',
         ],
       },
       {
         heading: 'What counts — and what does not',
         paragraphs: [
           'A referral counts when a genuinely new user joins through your link and the app records it. Creating extra accounts yourself, or asking the same person to reinstall repeatedly, does not build a real count — the system is designed to count real, distinct people. Follow and follow-back activity is normal community behaviour and is not treated as spam; only fake or abusive patterns are a problem.',
+          'Related reading: [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
         ],
       },
       {
@@ -763,6 +796,7 @@ export const articles: BlogArticle[] = [
         heading: 'What Data Saver changes',
         paragraphs: [
           'Turn Data Saver on (in the Settings menu) and Frianzo changes how it treats video. Reels stop autoplaying and stop preloading in the background. Instead, you see a poster thumbnail for each reel, and the video downloads only when you tap to play it. Scrolling past twenty reels you never watch costs you almost nothing, because none of them downloaded. Photos are also handled gently, and the app avoids fetching media you have not asked to see.',
+          'A useful companion guide is [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
         ],
       },
       {
@@ -775,6 +809,7 @@ export const articles: BlogArticle[] = [
         heading: 'How to turn it on',
         paragraphs: [
           'Open the Settings menu and switch on Data Saver. That is it — no restart, no separate "lite" app to install. The change applies immediately, and you can switch it off any time you are on Wi-Fi and want the full autoplay experience back.',
+          'Related reading: [Phone Storage Full? Free Space, Keep Your Photos](/blog/free-phone-storage-without-losing-photos).',
         ],
       },
       {
@@ -787,6 +822,7 @@ export const articles: BlogArticle[] = [
         heading: 'An honest note about "free" social media',
         paragraphs: [
           'You may hear claims that an app can be made completely free to use without any data at all. Technically, that requires commercial "zero-rating" deals between the app and each mobile network (Jazz, Telenor, Zong, Ufone) — it is a business agreement, not a setting, and no app can switch it on by code alone. We will not pretend otherwise. What we can do — and have done — is make Frianzo as light as an honest app can be: compressed media, no wasteful preloading, and a Data Saver that puts you in control.',
+          'You can go deeper in [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works).',
         ],
       },
     ],
@@ -815,18 +851,21 @@ export const articles: BlogArticle[] = [
         heading: 'The perks verified accounts receive',
         paragraphs: [
           'Verification on Frianzo is more than a label. Verified accounts receive a boost in the feed — their posts and reels are ranked higher, so their content reaches more people. They also get priority in search results, appearing above similar unverified names. For a growing creator or a business, that combination — trust plus reach — is exactly what the tick is for.',
+          'Related reading: [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
         heading: 'How to earn it: eligibility',
         paragraphs: [
           'Notable accounts can qualify for a free blue tick by meeting the eligibility criteria shown on the verification page in Settings: a complete, genuine profile and a track record of real activity and following. If you qualify, you submit a request from that page and the team reviews it. This route suits established creators, public figures and brands who are already active on the platform.',
+          'You can go deeper in [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
         heading: 'Is there a paid route?',
         paragraphs: [
           'Yes. There are two routes to the blue tick. The free route is for established, genuine accounts that meet the eligibility criteria above — submit a request from the verification page in Settings and the team reviews it. The paid route is Rs 400 per month, with the first month free: open Settings → Verification, choose the Verified plan, and pay through PayFast. The refund terms for the paid route are in our Refund Policy — a full refund if the tick is not activated within 7 days of payment, and no refund for a month once the tick is active. Never pay for verification through private chats or public posts asking for payment; the only place to pay is the verification page in Settings.',
+          'A useful companion guide is [How Moderation Works on Frianzo](/blog/how-frianzo-moderation-works).',
         ],
       },
       {
@@ -879,6 +918,7 @@ export const articles: BlogArticle[] = [
         heading: '4. One useful thing in 30 seconds',
         paragraphs: [
           'Teach one tiny thing: a phone setting nobody knows, a matric exam trick, three English phrases for a job interview, how to check a bike\'s mileage. Usefulness gets saved and shared — the two strongest signals a post can earn.',
+          'You can go deeper in [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
         ],
       },
       {
@@ -891,6 +931,7 @@ export const articles: BlogArticle[] = [
         heading: '6. A day in my life — honestly',
         paragraphs: [
           'Student, shopkeeper, rider, nurse, farmer — real routines fascinate people whose lives differ. Film five short clips through your day and stitch them with one line each. No glamour needed; honesty is the hook.',
+          'A useful companion guide is [How to write captions people actually read](/blog/write-captions-people-read).',
         ],
       },
       {
@@ -903,6 +944,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Regional language pride',
         paragraphs: [
           'Say the same phrase in Sindhi, Punjabi, Pashto, Balochi, Saraiki and Urdu. Language content unites rather than divides here — everyone watches to hear their own and learns the others. Captions make it accessible to all.',
+          'Related reading: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -949,18 +991,21 @@ export const articles: BlogArticle[] = [
         heading: 'What gets removed',
         paragraphs: [
           'Hate speech and harassment targeting people, sexual content involving or directed at anyone inappropriately, threats and encouragement of violence, and genuinely dangerous content are removed when found. Spam is handled firmly too — and note what spam means on Frianzo: flooding people with external links. Our automatic systems review new posts and comments, and links are the clearest spam signal we act on. Ordinary swearing in frustration is treated like ordinary life; targeted abuse is not. One more thing, because people ask: calling someone an "idiot" in an argument is not, by itself, a violation — we moderate harm, not vocabulary tests.',
+          'A useful companion guide is [How Moderation Works on Frianzo](/blog/how-frianzo-moderation-works).',
         ],
       },
       {
         heading: 'How moderation actually works',
         paragraphs: [
           'Your post goes live immediately — we never hold content in a queue waiting for approval. In the background, automated checks review new posts and comments; if something clearly breaks the rules, it is removed and the author is told why, with the reason stated. Human review backs the system up, and if your profile collects violations, a warning banner appears on your profile so you always know where you stand.',
+          'Related reading: [A Parent\'s Guide to Teen Safety on Social Media](/blog/parents-guide-teen-safety-social-media).',
         ],
       },
       {
         heading: 'Chat has its own protections',
         paragraphs: [
           'Private messages are held to the same standard as public posts, with a strike system for abuse. A first serious offence brings a temporary messaging restriction (48 hours); a second brings a longer one (7 days); severe abuse brings 30 days; and the worst categories — threats and anything involving child safety — mean permanent suspension. Flooding chats with links also triggers automatic short restrictions. If someone is restricted, their conversations with the offender are cleaned up and the offender is notified with the reason.',
+          'You can go deeper in [How to spot misinformation before you share it](/blog/spot-misinformation-before-you-share).',
         ],
       },
       {
@@ -1001,18 +1046,21 @@ export const articles: BlogArticle[] = [
         heading: 'Voice notes: the Pakistani way',
         paragraphs: [
           'Typing long messages in Urdu script or Roman Urdu is slow; talking is not. Hold the mic, speak, release — your voice note sends instantly. Voice notes are perfect for the things text flattens: tone, humour, and the exact way your mother says your name when you are in trouble. They are also kind to your data compared to video calls for everyday check-ins.',
+          'Related reading: [Your Privacy Controls on Frianzo Explained](/blog/frianzo-privacy-controls).',
         ],
       },
       {
         heading: 'Reactions, replies and the small things',
         paragraphs: [
           'React to a message with an emoji instead of typing "ok" for the fifth time. Reply to a specific message so long threads stay understandable. Edit a message when autocorrect betrays you. These small things are most of daily messaging, and they all work the way you expect from a modern messenger.',
+          'You can go deeper in [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
         ],
       },
       {
         heading: 'Groups and community chats',
         paragraphs: [
           'Create groups for family, class, office or your cricket team. Group chats keep everyone in one thread instead of twelve separate ones, and Frianzo\'s outreach and community accounts are part of the same ecosystem — you will find official updates and friendly community members reachable in the same inbox.',
+          'A useful companion guide is [Staying Safe on Frianzo: Community Guidelines](/blog/staying-safe-community-guidelines).',
         ],
       },
       {
@@ -1054,6 +1102,7 @@ export const articles: BlogArticle[] = [
         heading: 'One caption, one idea',
         paragraphs: [
           'A caption that tries to announce three things, tell a life story, and sell something at the same time usually communicates none of them well. Pick the single idea that matters for this post and let the rest go. If you have more to say, that is what the next post is for. Readers remember one clear message far better than a paragraph that wanders through several topics.',
+          'You can go deeper in [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
           'A useful test is to read your caption back and ask what a friend would repeat about it afterwards. If the answer is vague, the caption is trying to do too much. Cut it down until the answer is one sentence. Short does not mean shallow: a short caption can still carry a real thought, a real feeling, or a useful detail. It simply refuses to bury that thought under extra words.',
         ],
       },
@@ -1061,6 +1110,7 @@ export const articles: BlogArticle[] = [
         heading: 'Write the way you actually talk',
         paragraphs: [
           'The best captions sound like a person, not like an advertisement or a textbook. Write in the language and style you use with friends, whether that is Urdu, Roman Urdu, English, or a mix of both. Short sentences help. So do line breaks: a wall of text looks like work, while a few short paragraphs look like a message worth reading.',
+          'A useful companion guide is [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
           'Avoid words you would never say out loud. If a sentence sounds stiff when you read it back, rewrite it in simpler words. You do not need impressive vocabulary to sound serious, and you do not need slang in every line to sound friendly. The goal is a voice a reader recognises as yours, so that over time your posts feel like they come from a real person rather than a page posting for the sake of posting.',
         ],
       },
@@ -1068,6 +1118,7 @@ export const articles: BlogArticle[] = [
         heading: 'Give people a reason to reply',
         paragraphs: [
           'A caption that only describes a photo gives readers nothing to do. A question, an honest opinion, or a small choice gives them a reason to stop and respond. Ask something you genuinely want to know, not a question you already answered in the post. If you post a photo of a meal, asking which version people prefer at home is a real question. Asking people to comment a word for no reason is not.',
+          'Related reading: [10 content ideas for Pakistani creators this month](/blog/content-ideas-pakistani-creators).',
           'Replies matter because they turn a post into a conversation. When someone answers, answer them back. A creator who replies to early comments builds a habit in their audience: people learn that commenting leads somewhere, so they comment again. A creator who never replies teaches the opposite lesson, no matter how good the caption was.',
         ],
       },
@@ -1106,6 +1157,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Photos and videos are usually the biggest category, and they are also the hardest to get back once deleted. Before deleting anything, make a copy somewhere else: a cloud backup, a computer, or a memory card, depending on what you use. Wait until the copy is actually complete before you remove the originals from the phone. A backup that is still uploading is not a backup yet.',
           'Once the copy is confirmed, you can remove duplicates, blurry shots, and videos you recorded by accident. Keep the photos that matter to you, even if they are not perfect. A useful habit is to review new photos once a week and delete the obvious failures straight away. That small habit prevents the storage warning from coming back every month.',
+          'A useful companion guide is [Video Editing Basics for Beginners](/blog/video-editing-basics-beginners).',
         ],
       },
       {
@@ -1113,6 +1165,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Messaging apps often hold far more media than people expect. Every forwarded video, meme, and family group photo can be saved to your phone even if you only glanced at it once. Open your messaging app settings and look for storage or data usage: many apps let you see which chats use the most space and delete only the media from a chat while keeping the messages themselves.',
           'Be careful with group chats. Deleting media from a group does not delete the conversation, but it does remove those files from your phone, so only do it after you have saved anything you want to keep. If a chat contains important documents, photos of family, or receipts, save those first. The rest — repeated forwards and old jokes — is usually safe to remove.',
+          'Related reading: [Data Saver mode: using Frianzo without a data package](/blog/data-saver-mode).',
         ],
       },
       {
@@ -1120,6 +1173,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Every app has two different kinds of stored data, and confusing them causes most clean-up accidents. Cache is temporary data an app can rebuild, like thumbnails and recently loaded images. Clearing cache is generally safe and frees space without logging you out. App data, on the other hand, can include your login, settings, and saved content inside the app. Clearing that can log you out or delete things the app was storing only on your phone.',
           'So the rule is simple: clear cache when you want space, and only clear app data when you understand exactly what that app will lose. If you are unsure, leave app data alone and look for space somewhere else. A few minutes of patience here saves hours of recovering accounts later.',
+          'You can go deeper in [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
         ],
       },
       {
@@ -1163,6 +1217,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Two-factor verification means that signing in needs something extra besides your password, such as a code from an authenticator app or a prompt on your own phone. Even if someone learns your password, they still cannot get in without that second step. Turn it on for email and for any account that holds money, photos, or private messages.',
           'Keep your recovery options up to date as well: a recovery email and phone number you actually control. If you change your number, update it everywhere important before you lose access to the old one. Losing both your password and your recovery method at the same time is how accounts become very hard to recover, even for their real owners.',
+          'Related reading: [Online Earning Scams: Red Flags and How to Stay Safe](/blog/online-earning-scams-pakistan).',
         ],
       },
       {
@@ -1170,6 +1225,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Phishing messages pretend to be from a bank, a delivery company, a social app, or a government office. They usually create urgency: your account will be closed, your parcel is stuck, you have won something, or you must verify now. The message then asks you to click a link, download a file, or share a code. Real services do not ask for your password or one-time code in a message, and they do not threaten to close your account in the next hour unless you click immediately.',
           'Before clicking, look carefully. Check the sender address, not just the displayed name. Hover over or long-press a link to see where it really goes, without opening it. Watch for misspelled company names, strange domains, and links that do not match the service they claim to be. If a message claims a problem with an account, open the official app or website yourself and check there, instead of following the link in the message. That one habit defeats most phishing attempts.',
+          'You can go deeper in [Social Media Privacy Checklist: Settings to Change](/blog/social-media-privacy-safety-settings-guide).',
         ],
       },
       {
@@ -1177,6 +1233,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'A one-time code sent to your phone or email is the key to your account for a few minutes. Never share it with anyone, including someone who says they are helping you, fixing your account, or verifying your identity. No legitimate support agent needs your code to help you. The same rule applies to the codes shown by an authenticator app and to password-reset links: if someone else gets them, they can act as you.',
           'Be especially careful with calls and messages that claim to be from your bank or a platform and ask you to read out a code. If you are unsure, hang up and call the official number yourself. A real company will not be offended by that caution, and a scammer will try hard to stop you from doing it.',
+          'A useful companion guide is [How to spot misinformation before you share it](/blog/spot-misinformation-before-you-share).',
         ],
       },
       {
@@ -1224,13 +1281,16 @@ export const articles: BlogArticle[] = [
         heading: 'What happens after a report',
         paragraphs: [
           'Reviewed content has three possible outcomes. If it breaks no rule, it stays and the matter ends. If it breaks a rule, it is removed, and the account that posted it is notified with the reason — people deserve to know which rule applied, because a removal without an explanation teaches nothing. For serious or repeated violations, the response escalates: formal warnings, restrictions on specific features such as messaging, and suspension of the account. Frianzo operates a strike system in which violations are recorded against the account; a warning clears after a sustained clean period, which gives people a genuine path back to good standing instead of a permanent stain for one early mistake.',
+          'You can go deeper in [Staying Safe on Frianzo: Community Guidelines](/blog/staying-safe-community-guidelines).',
           'The escalation is deliberate. A first-time, minor violation usually earns a removal and a warning, not a ban — most people adjust once they understand the line. Accounts that keep violating after warnings, or that exist purely to scam or spam, are suspended. In practice this is not theoretical: accounts with repeated removals for scams, spam and abuse have been suspended under exactly this process, and accounts suspended in error have been reactivated after review.',
+          'A useful companion guide is [Blue Tick on Frianzo: How Verification Works](/blog/blue-tick-verification).',
         ],
       },
       {
         heading: 'Blocking and personal controls',
         paragraphs: [
           'Moderation by the platform is only half of safety; the other half is control in each person\u2019s own hands. Any user can block any other user, which cuts off contact and visibility between the two accounts. Privacy settings let people lock individual profile details — such as a phone number or email address — so those details are never shown to other viewers at all. These controls work instantly and do not depend on a review queue, which makes them the right first step whenever someone simply does not want to interact with a particular account.',
+          'Related reading: [How to spot misinformation before you share it](/blog/spot-misinformation-before-you-share).',
         ],
       },
       {
@@ -1265,6 +1325,7 @@ export const articles: BlogArticle[] = [
         heading: 'Check 1: Who actually published this?',
         paragraphs: [
           'Look for the original source, not the person who forwarded it. Real news comes from an organisation with a name, a website and a reputation it can lose. Misinformation usually arrives as a screenshot, a cropped video or a block of text with no link — formats chosen precisely because they cannot be traced or checked. A screenshot of a headline is not a headline; anyone can fabricate one in a minute. If a post claims a major event happened, open a search engine or a known news outlet and look for the same story. If a dramatic event is real, more than one independent outlet will be covering it. If only one anonymous message is reporting it, treat it as unproven.',
+          'A useful companion guide is [Online Earning Scams: Red Flags and How to Stay Safe](/blog/online-earning-scams-pakistan).',
         ],
       },
       {
@@ -1277,6 +1338,7 @@ export const articles: BlogArticle[] = [
         heading: 'Check 3: What is the actual evidence?',
         paragraphs: [
           'Strong claims need more than a confident tone. Ask what the post actually shows: a claim that a product cures a disease needs a study or a health authority, not a testimonial; a claim that a public figure said something needs the full recording or an official transcript, not a quote in a graphic. Cropped quotes and short clips are the oldest trick in the book — the sentence before or after often reverses the meaning. Also watch for numbers without sources: "90% of people" and "doctors confirm" are decorations, not evidence. If the evidence would not convince you in an argument, it should not convince you in a feed.',
+          'Related reading: [Protect Your Accounts: Passwords and Phishing](/blog/protect-accounts-passwords-two-factor-phishing).',
         ],
       },
       {
@@ -1289,6 +1351,7 @@ export const articles: BlogArticle[] = [
         heading: 'What to do when you are not sure',
         paragraphs: [
           'Uncertainty has a simple rule: do not forward. You are never obliged to share breaking news; nothing bad happens if your family hears a true story an hour later from a verified source, while real harm can follow from a false one — panics, boycotts of innocent businesses, and medical decisions based on invented cures all start as forwards. If a message warns of immediate danger to specific people you know, verify it with one phone call to someone actually there. And if you shared something earlier that turned out to be false, correct it in the same place you shared it. People respect the correction far more than they judge the mistake — everyone has forwarded something false, and the honest few who say so become the people whose shares everyone trusts.',
+          'You can go deeper in [Healthy Social Media Habits for Every Day](/blog/healthy-social-media-habits).',
         ],
       },
     ],
@@ -1317,18 +1380,21 @@ export const articles: BlogArticle[] = [
         heading: 'Set up the account together',
         paragraphs: [
           'When a teenager joins a platform, spend fifteen minutes on setup together — framed as help, not inspection. Lock down personal details: phone number and email should never be publicly visible on a profile, and on Frianzo each profile detail can individually be set to private so it is not shown to other viewers. Review who can message the account and who can see posts, and turn off precise location sharing. Agree on a simple rule for followers and friends: people they actually know. A teenager who has watched you take these settings seriously once will usually keep them — the settings lesson lasts longer than any lecture.',
+          'Related reading: [Healthy Social Media Habits for Every Day](/blog/healthy-social-media-habits).',
         ],
       },
       {
         heading: 'Conversations that actually work',
         paragraphs: [
           'Teenagers shut down when every conversation about phones is an accusation, and open up when parents show genuine curiosity. Ask what they enjoy watching and who they follow, the way you would ask about a sport or a show. Share your own examples — a scam message you received, a false story you almost forwarded — because modelling caution teaches more than demanding it. Most importantly, make one promise and keep it: if they come to you with a problem from social media, your first response will be help, not punishment. Teenagers hide incidents — a threatening message, an image shared further than intended — mainly from fear of losing the phone or facing anger. The incidents where parents learn early are the ones that end well.',
+          'You can go deeper in [Social Media Privacy Checklist: Settings to Change](/blog/social-media-privacy-safety-settings-guide).',
         ],
       },
       {
         heading: 'Warning signs worth noticing',
         paragraphs: [
           'No single sign proves a problem, but patterns deserve a gentle conversation: a teenager who becomes secretive specifically about one contact or one app; sudden distress after checking the phone; messages arriving at all hours from someone whose name you never hear in normal conversation; requests for gift cards, top-ups or photos being mentioned; or a new, much older "friend" who gives compliments and gifts. Raise what you have noticed without reading the phone in secret if you can avoid it — secret surveillance, once discovered, destroys the trust that makes teenagers report problems voluntarily, which is the strongest protection they have.',
+          'A useful companion guide is [Staying Safe on Frianzo: Community Guidelines](/blog/staying-safe-community-guidelines).',
         ],
       },
       {
@@ -1363,6 +1429,7 @@ export const articles: BlogArticle[] = [
         heading: 'Turn off notifications that are not from people',
         paragraphs: [
           'The single highest-value change is notification discipline. A message from a friend is a reason to pick up the phone; a notification that a stranger posted, that a video is trending, or that you have not opened the app in a while is the app advertising itself inside your pocket. Go through each app\u2019s notification settings and keep only direct human contact: messages, mentions, and replies to you. Turn off suggestions, reminders and promotional alerts. Most people find their phone goes quiet in a way that feels strange for two days and peaceful ever after — and they open the apps when they choose to, rather than when summoned.',
+          'You can go deeper in [A Parent\'s Guide to Teen Safety on Social Media](/blog/parents-guide-teen-safety-social-media).',
         ],
       },
       {
@@ -1375,6 +1442,7 @@ export const articles: BlogArticle[] = [
         heading: 'Curate the feed the way you would curate a room',
         paragraphs: [
           'You would not invite people who make you angry or envious into your home every day, yet many people keep them in their feed for years. Unfollow or mute accounts that reliably leave you irritated, inadequate or anxious — including, especially, accounts you follow only to argue with. Follow more of what genuinely serves you: people you know, teachers of skills you are learning, creators who make you laugh without making you feel small. Platforms, Frianzo included, learn from what you watch and engage with, so your attention is literally training your own future feed. Spend it like it matters, because to the algorithm it is the only vote you have.',
+          'A useful companion guide is [How to Grow a Social Media Account Safely](/blog/grow-social-media-safely-pakistan).',
         ],
       },
       {
@@ -1387,6 +1455,7 @@ export const articles: BlogArticle[] = [
         heading: 'Keep the good parts on purpose',
         paragraphs: [
           'The aim is not to quit social media — for many people in Pakistan, India and Bangladesh it is where family groups live, where small businesses find customers, where creators build an income, and where friends who have moved abroad stay present. The aim is to keep those real benefits while refusing the designed excess. Audit yourself once a month with one question: did these apps this month mostly connect me, teach me and entertain me — or mostly consume me? Adjust one setting or one habit in response, and repeat. Attention is the raw material of a life; the apps will take exactly as much of it as you let them, and not one minute more.',
+          'Related reading: [How the Frianzo For You feed actually works](/blog/how-for-you-feed-works).',
         ],
       },
     ],
@@ -1417,6 +1486,7 @@ export const articles: BlogArticle[] = [
         heading: 'Complete your profile',
         paragraphs: [
           'Open your profile and choose Edit Profile. Add a clear profile photo — a real photo of your face, or a clean logo if the account represents a business. Write a short bio that says who you are and what you post about; one or two honest lines beat a list of slogans. Frianzo also has a Personal Details section where you can add things like your category (for example Video Creator or Business), your city, your date of birth, a website, and links to your other social accounts.',
+          'A useful companion guide is [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
           'Every one of these details is under your control. Each field can be set to Public, so visitors see it, or locked, so it stays private — and some details, like your phone number and email, start out locked. Fill in only what you are comfortable sharing, and remember you can change or lock any of it later. Your profile also shows a "Joined" line with the month and year your account was created, so people can see how long you have been part of the community.',
         ],
       },
@@ -1424,6 +1494,7 @@ export const articles: BlogArticle[] = [
         heading: 'Find people and follow them',
         paragraphs: [
           'A feed is only as good as the people in it. Start by following people you know — friends, family, creators you already watch elsewhere — and a few accounts posting about things you genuinely care about: your city, your trade, your sport, your studies. Following is free and reversible, so do not overthink it; you can unfollow anyone at any time.',
+          'Related reading: [Frianzo Messenger: Chats and Privacy Controls](/blog/frianzo-messenger-guide).',
           'As you follow people and interact with posts, your Home feed fills with their updates, and Frianzo learns what you engage with. Give it a week of honest use — like what you actually like, skip what you do not — and the feed becomes noticeably more relevant.',
         ],
       },
@@ -1431,6 +1502,7 @@ export const articles: BlogArticle[] = [
         heading: 'Your Home feed and Reels',
         paragraphs: [
           'The Home feed is where posts from people you follow appear, along with posts Frianzo thinks you will find interesting. You can like, comment on and share what you see, and save things you want to return to. Reels are the short vertical videos — the quickest way to discover new creators, and the format most new accounts grow with.',
+          'You can go deeper in [Your Privacy Controls on Frianzo Explained](/blog/frianzo-privacy-controls).',
           'Watching reels is also a quiet education. Before you ever post one, you will absorb what works: a strong first second, clear sound, one idea per video. That instinct is worth more than any equipment.',
         ],
       },
@@ -1447,7 +1519,7 @@ export const articles: BlogArticle[] = [
     slug: 'how-boost-works-frianzo',
     title: 'How Boost works on Frianzo: promote a post or reel',
     description:
-      'Frianzo Boost explained plainly: Boost costs 200 Coins for 1 hour — no cash payment. How to earn Coins with the daily Strike, how to boost a post, and where boosted posts appear with their Sponsored label.',
+      'Frianzo Boost costs 200 Coins for 1 hour. Learn how to earn Coins, boost a post or reel, and where Sponsored posts appear in the feed for viewers.',
     date: '2026-12-07',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'grow-first-1000-followers', 'frianzo-dashboard-for-creators'],
     sections: [
@@ -1476,6 +1548,7 @@ export const articles: BlogArticle[] = [
           'Coins come from the Strike page. Open it once a day and claim your daily reward. The reward grows each day you keep the streak going: Day 1 gives 20 Coins, Day 2 gives 40, Day 3 gives 60, Day 4 gives 80, Day 5 gives 100, Day 6 gives 120, and Day 7 gives 140. A full seven-day streak earns 560 Coins in total.',
           'Miss one day and the streak restarts from Day 1 — so the cheapest habit on Frianzo is opening the Strike page every day. A full week of claiming (560 Coins) pays for two boosts (400 Coins) with 160 Coins left over. Two days of claiming at the top of the streak — Day 6 and Day 7, 120 plus 140 — is already 260 Coins, enough for one boost with 60 to spare.',
           'You can see your Coins balance in three places: the gold-coin pill in the Home Feed header, the TOTAL Coins next to your name on your Profile, and the Strike page itself. Check the balance before you boost, so you know you have the 200 Coins ready.',
+          'Related reading: [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
         ],
       },
       {
@@ -1496,6 +1569,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Boost buys reach, not results. It shows your post to more people; whether those people follow you, comment, or buy from you depends on the post itself. A weak post with a boost is still a weak post — it just gets seen by more people who scroll past it. Spend your Coins on the posts that already earned real replies without a boost, because those are the ones a bigger audience will actually respond to.',
           'Never pay anyone for Coins. Coins come only from the daily Strike inside the app. Anyone offering to sell you Coins or a cheap boost in a private chat is running a scam — report them and do not send money.',
+          'You can go deeper in [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -1506,6 +1580,7 @@ export const articles: BlogArticle[] = [
           'What happens when the hour ends?',
           'The boost stops on its own and the post goes back to normal. Nothing else changes — your post, likes and comments stay exactly as they were.',
           'I have 150 Coins. Can I boost?',
+          'A useful companion guide is [Frianzo Dashboard: Views, Engagement, Growth](/blog/frianzo-dashboard-for-creators).',
           'Not yet — one boost costs 200 Coins. Claim your daily Strike reward for a few more days first. Two days at the top of the streak (120 + 140) is already more than enough.',
           'Did Boost used to cost money?',
           'Yes. Until Dec 5, 2026, Boost was a paid promotion in rupees with manual payment. That version was removed, and Boost is now Coins-only: 200 Coins for 1 hour. Any guide that tells you to pay rupees for a boost is out of date.',
@@ -1544,7 +1619,9 @@ export const articles: BlogArticle[] = [
         heading: 'What the Monetization page shows',
         paragraphs: [
           'Your Monetization page lives in Settings, and it is designed to answer your questions at a glance. At the top you see your total earnings and a progress bar showing how close your unpaid balance is to the $25 minimum payout. Below that is your referral link, with a Copy Link button and share buttons so you can send it straight to WhatsApp, Facebook or anywhere else your people are.',
+          'You can go deeper in [Frianzo Referrals Explained: How Invites Count](/blog/frianzo-referrals-explained).',
           'The page also lists your referrals — the people who joined through your link — so you can watch the count toward 25 grow. Further down you will find your payout methods, where you set how you want to be paid, and your payout history, the record of payments already sent to you. Everything about your earning lives on this one page; if a number ever confuses you, it is the page to check first.',
+          'A useful companion guide is [How Boost works on Frianzo: promote a post or reel](/blog/how-boost-works-frianzo).',
         ],
       },
       {
@@ -1552,6 +1629,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'When your unpaid earnings reach $25, you become due for a payout. The Frianzo team sends the money to the payout method saved on your account — there is no maze of forms at that point, because you set the method up in advance on the same Monetization page. The payment then appears in your payout history, so both sides have the same record.',
           'The $25 threshold exists for a practical reason: sending many tiny payments costs more in fees and effort than the payments are worth, for you and for the platform. A clear, reachable threshold keeps the system honest and sustainable.',
+          'Related reading: [Frianzo Dashboard: Views, Engagement, Growth](/blog/frianzo-dashboard-for-creators).',
         ],
       },
       {
@@ -1593,6 +1671,7 @@ export const articles: BlogArticle[] = [
         heading: 'Block people you do not want contact with',
         paragraphs: [
           'If someone is bothering you, you do not have to argue with them — you can block them. Blocking is complete: a blocked user cannot see your profile or your posts, and cannot contact you. It is the right tool for harassment, spam, or simply for a person you are finished with.',
+          'A useful companion guide is [Social Media Privacy Checklist: Settings to Change](/blog/social-media-privacy-safety-settings-guide).',
           'You can review everyone you have blocked in Settings, under your blocked users list, and unblock someone there if circumstances change. Blocking is private — the other person is not sent an announcement that you blocked them.',
         ],
       },
@@ -1600,6 +1679,7 @@ export const articles: BlogArticle[] = [
         heading: 'Report content and accounts',
         paragraphs: [
           'Blocking protects you; reporting protects everyone. You can report posts, reels, comments and whole accounts that break the rules — spam, scams, abuse, impersonation, or content that should not be on the platform. Reports go to the Frianzo team, who review them and act on what they find.',
+          'Related reading: [Frianzo Messenger: Chats and Privacy Controls](/blog/frianzo-messenger-guide).',
           'Use reports honestly. A report is a request for a human review, not a dislike button, and filing false reports to annoy someone wastes the review time that keeps the platform safe for everyone, including you.',
         ],
       },
@@ -1607,6 +1687,7 @@ export const articles: BlogArticle[] = [
         heading: 'Disappearing messages in chats',
         paragraphs: [
           'Some conversations are meant to be permanent and some are not. In Frianzo chats, you can turn on disappearing messages for a conversation, so messages are automatically removed after a set time. The choices are 24 hours, 7 days or 90 days — or you can leave disappearing messages off entirely, so the conversation keeps its full history.',
+          'You can go deeper in [Protect Your Accounts: Passwords and Phishing](/blog/protect-accounts-passwords-two-factor-phishing).',
           'The setting is per conversation, which is the sensible way to offer it: your family chat can keep everything forever, while a quick conversation about a one-time purchase can clean up after itself. Set it per chat, according to what that conversation is for.',
         ],
       },
@@ -2356,6 +2437,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Earning money: what each app actually pays',
         paragraphs: [
           'Nobody should pick an app because a screenshot promised easy money. Here is what each app actually offers.',
+          'A useful companion guide is [Best free social media apps in 2026](/blog/best-free-social-media-apps-2026).',
           'TikTok pays creators through its Creator Rewards Program, where it is available: you need 10,000 followers and 100,000 video views in the last 30 days, and it pays for videos over one minute long. The bar is high, and the pay per view is small.',
           'Instagram does not pay most creators per view at all. Earning on Instagram comes from brand deals, subscriptions from followers, gifts on Reels and live streams, affiliate links and selling your own products or services. Brand deals can pay well — but only once you have an audience big enough for brands to notice.',
           'Frianzo is built for the opposite end of the journey: earning can start earlier. Monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. Creators can also get a blue tick — the first month is free, then Rs 400/month — and promote a post with Boost, which costs 200 Coins for 1 hour. Neither a blue tick nor a Boost guarantees earnings or followers.',
@@ -2384,6 +2466,7 @@ export const articles: BlogArticle[] = [
           'All three apps let you block, report and control who sees your posts, but the experience is different.',
           'Instagram has the most mature safety tools: detailed privacy settings, comment filters, restricted accounts, hidden words, two-factor authentication and parental supervision features. The tools are strong, but the settings menu is deep, and most people never open half of it.',
           'TikTok has strong tools too: private accounts, comment filters, restricted mode, screen-time management and family pairing for parents. Its discovery feed is also the hardest to control — the app decides what you see, and turning off the noise takes deliberate effort.',
+          'Related reading: [Frianzo vs TikTok: What Makes Them Different](/blog/frianzo-vs-tiktok).',
           'Frianzo is simpler by design: privacy controls for who can see your posts, blocking and reporting, and a smaller community where bad behaviour is easier to spot. Our guide "Staying safe on Frianzo: community guidelines" explains the rules in plain words. Whichever app you choose, turn on two-factor authentication and never share your password or one-time codes with anyone.',
         ],
       },
@@ -2412,6 +2495,7 @@ export const articles: BlogArticle[] = [
           'It depends on what "better" means to you. For audience size, tools and brand deals, Instagram and TikTok are far ahead. For being seen as a new creator, for real replies and community, and for reaching earning sooner, Frianzo is a serious option.',
           'Can a new creator grow on Frianzo?',
           'Yes — that is the point of a small app. With more than 11,200 registered users, a good post has a real chance of being seen on the home feed, and a new creator can become a familiar name in weeks. Growth is slower in absolute numbers, but it is more visible and more personal.',
+          'You can go deeper in [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
           'Which app pays creators the most?',
           'For a creator with a huge audience, Instagram and TikTok pay far more, mostly through brand deals. For a creator starting from zero, Frianzo pays sooner: monetisation opens after 25 referrals with a $25 minimum payout, while TikTok\u2019s Creator Rewards needs 10,000 followers and 100,000 views in 30 days. No app guarantees earnings.',
           'Do I need to post the same content on all three apps?',
@@ -2477,6 +2561,7 @@ export const articles: BlogArticle[] = [
           'For most creators starting out, three to five posts a week is a realistic target: a mix of short videos and photo or text posts. One good reel and two solid posts a week beats seven rushed posts that nobody finishes. Short video takes longer to make than a text post, so count the effort, not just the number.',
           'Each platform rewards consistency more than volume. Posting every day for a week and then disappearing for a month teaches the algorithm — and your followers — that you are unreliable. Posting three times a week, every week, builds a habit your audience can count on.',
           'Start smaller than you think. If three posts a week feels easy after a month, add a fourth. If five feels like a second job, drop to three. The calendar is yours; adjust it until it fits your life.',
+          'Related reading: [10 content ideas for Pakistani creators this month](/blog/content-ideas-pakistani-creators).',
         ],
       },
       {
@@ -2507,6 +2592,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'A calendar with no empty space breaks the first time something interesting happens. Leave one or two slots each week unplanned. When a trend, a news story or something funny in your own life fits one of your pillars, use a free slot for it. When nothing comes up, use the slot for your best-performing format from last week.',
           'The rule for trends is simple: join a trend only if you can say something real about it through one of your pillars. A cooking creator joining a dance trend adds nothing; the same creator joining a trend about food prices has something worth saying. Chasing every trend fills your profile with posts that attract the wrong audience — people who came for the trend and leave when it ends.',
+          'You can go deeper in [Best Time to Post on Frianzo](/blog/best-time-to-post-on-frianzo).',
         ],
       },
       {
@@ -2537,6 +2623,7 @@ export const articles: BlogArticle[] = [
           'Do I need a content calendar if I only post for fun?',
           'Not a strict one — but even a loose plan helps. Write down three post ideas on Sunday and post them when you feel like it during the week. You keep the fun, and you stop having the empty-composer problem. The calendar serves you; you do not serve it.',
           'How far ahead should I plan?',
+          'A useful companion guide is [How to Turn One Video Into Multiple Social Media Posts](/blog/how-to-turn-one-video-into-multiple-social-media-posts).',
           'One week ahead is enough for most creators, and a month of rough ideas is a bonus. Plan the exact posts for this week, and keep a list of future ideas you can pull from. Planning a whole month in detail usually wastes time.',
           'What if I miss a day on my calendar?',
           'Nothing bad happens. Move the post to the next free slot or skip it — one missed day never hurt an account. What hurts is quitting for a month because you missed a day. The calendar is a plan, not a contract.',
@@ -2604,6 +2691,7 @@ export const articles: BlogArticle[] = [
           'By followers: 225 divided by 1,200, times 100 = 18.75%.',
           'The reel reached 900 different people. By reach: 225 divided by 900, times 100 = 25%. A quarter of everyone who saw it did something. That is the number the creator should be proud of.',
           'The reel was shown 1,400 times in total, because some people watched it twice. By impressions: 225 divided by 1,400, times 100 = 16.1%. Still strong, but lower — because repeat views are counted twice in the base.',
+          'You can go deeper in [Frianzo Dashboard: Views, Engagement, Growth](/blog/frianzo-dashboard-for-creators).',
           'Three formulas, three answers, one post: 18.75%, 25% and 16.1%. None of them is wrong. When you quote your rate to a brand, say which formula you used — "25% by reach" is an honest claim; "25% engagement rate" with no formula means nothing.',
         ],
       },
@@ -2637,6 +2725,7 @@ export const articles: BlogArticle[] = [
         heading: '7. The traps that make the number lie',
         paragraphs: [
           'Engagement rate is easy to game, and the gaming always ends badly.',
+          'A useful companion guide is [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
           'Bought likes and bought followers are the oldest trap. A thousand bought followers add nothing to your engagements but add a thousand to the base — your rate collapses overnight. Platforms also detect fake accounts and remove them, so the money is wasted twice.',
           'Engagement pods are groups where creators like and comment on each other\'s posts on a schedule. The comments look real at a glance — "nice!", "great post!" — but they come from the same twenty people every time, and they never turn into followers or customers.',
           'Viral-but-empty posts are the subtlest trap. A post gets a million views and ten thousand likes, and the rate by reach looks terrible — because a million strangers scrolled past and almost none of them cared. A viral post that brings no new followers and no comments is a firework: bright for a day, gone the next. The rate told the truth; the view count lied.',
@@ -2666,6 +2755,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Do I need a tool to calculate my engagement rate?',
           'No. A phone calculator is enough: add up the likes, comments, shares and saves, divide by your reach or your followers, and multiply by 100.',
+          'Related reading: [How to Create a Social Media Content Calendar](/blog/how-to-create-a-social-media-content-calendar).',
           'Why is my rate falling as I grow?',
           'That is normal, and it is mostly arithmetic. When you grow, your posts reach more strangers, and strangers engage less than your first followers did. A fall from 8% to 3% while your followers tripled usually means your total engagements went up even as the percentage went down.',
           'Should I count my own comments and likes?',
@@ -2732,6 +2822,7 @@ export const articles: BlogArticle[] = [
           'The one-tip clip is the fourth piece. Pick one tip from the video and cut just that tip, 30 to 45 seconds, with nothing else around it. If your video had five tips, you have five one-tip clips. These are the easiest posts to make.',
           'The captioned clip is the fifth piece. Take your best-moment reel and add burned-in captions — words on the screen, not just subtitles. Many people watch with the sound off, and a clip with no words on screen is one they scroll past.',
           'The text post is the sixth piece. Write out the video\'s main points as a short written post: three steps, five tips, or one lesson. Some of your audience prefers reading, and a text post also works on platforms where video is not the main format.',
+          'A useful companion guide is [How to Create a Social Media Content Calendar](/blog/how-to-create-a-social-media-content-calendar).',
         ],
       },
       {
@@ -2774,6 +2865,7 @@ export const articles: BlogArticle[] = [
         heading: '9. The repost rule: how often can you reuse a clip?',
         paragraphs: [
           'You can reuse a clip, but not by posting the identical file again. Platforms and audiences both notice exact duplicates. On the same app, an identical repost usually performs worse than the first time, because the people who liked it already saw it.',
+          'Related reading: [Video Editing Basics for Beginners](/blog/video-editing-basics-beginners).',
           'Instead, make a new version. Cut a different 30 seconds from the same video. Change the first line. Add a new caption that answers a comment from the first post. A new version of an old idea is a new post; the same file twice is a repeat.',
         ],
       },
@@ -2801,6 +2893,7 @@ export const articles: BlogArticle[] = [
           'How many posts can one video really make?',
           'Five to ten, for most videos. A short video with one idea makes three to five pieces. A longer video with several tips makes eight to ten. After that, film the next video.',
           'Do I need paid tools to do this?',
+          'You can go deeper in [How to write captions people actually read](/blog/write-captions-people-read).',
           'No. A phone\'s built-in editor trims and crops, free apps add captions, and a notes app writes the text post. Paid tools save a little time, but they do not make the posts better.',
           'Will platforms punish reposted content?',
           'Posting your own video on several apps is normal and expected. What performs badly is posting the exact same file twice on the same app. Change the hook, the caption or the cut, and it is a new post.',
@@ -2866,6 +2959,7 @@ export const articles: BlogArticle[] = [
         heading: '3. TikTok: one size, done right',
         paragraphs: [
           'Videos are 1080 by 1920 pixels (9:16), vertical, full screen. TikTok accepts video as small as 540 by 960 pixels, but 1080 by 1920 is the recommended size. Horizontal (1920 by 1080) and square (1080 by 1080) video are also accepted, but vertical is what fills the screen.',
+          'Related reading: [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
           'Photo posts use the same frame: 1080 by 1920 pixels, JPEG or WebP up to 20 MB each.',
           'Your profile photo should be at least 200 by 200 pixels, square — a small upload will look soft.',
         ],
@@ -2898,6 +2992,7 @@ export const articles: BlogArticle[] = [
         heading: '7. LinkedIn: posts and profile',
         paragraphs: [
           'Link images are 1200 by 627 pixels (1.91:1). Square images at 1200 by 1200 pixels are also recommended — LinkedIn calls square the best format for every device. Portrait post images at 1080 by 1350 pixels (4:5) also post unchanged; anything taller than 4:5 gets cropped.',
+          'You can go deeper in [How to Write a Social Media Bio That Gets Followers](/blog/how-to-write-social-media-bio).',
           'Your profile photo should be 400 by 400 pixels, under 8 MB. Your personal cover image is 1584 by 396 pixels. A company page uses a different cover, 1512 by 256 pixels, changed in 2026, with a 3 MB limit; its logo should be 400 by 400 pixels, at least 268 by 268.',
           'Video can be any ratio from 1:2.4 to 2.4:1, from 3 seconds to 15 minutes. A vertical video sits inside a 4:5 box, so it never fills the screen the way it does on TikTok.',
         ],
@@ -2935,6 +3030,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'The same sizes work on Frianzo. Reels are short vertical video, so use 1080 by 1920, exactly as on TikTok and Instagram Reels. Feed photos work best as portrait or square — the same 1080 by 1350 or 1080 by 1080 you already export for Instagram.',
           'A smaller app makes the result easier to see. With more than 11,600 registered users (December 2026), a good reel has a real chance of being seen on the home feed instead of disappearing under millions of others. Post the vertical version first, then the portrait version later in the week — the same shoot, two posts.',
+          'A useful companion guide is [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
           'If one of your posts does well, you can give it a push with Boost, which costs 200 Coins for 1 hour — no cash, no approval wait. If you are building toward earning, remember the gate: monetisation opens after 25 referrals, with a $25 minimum payout, and applications are subject to review. Frianzo is free to use, with a 4.76-star average from 123 ratings on Google Play, and creators can also get a blue tick — free for the first month, then a small monthly fee (Rs 400/month in Pakistan; prices vary by country). None of those guarantees followers or earnings.',
         ],
       },
@@ -3001,6 +3097,7 @@ export const articles: BlogArticle[] = [
           'LinkedIn: one to three. Some guidance says three to five, so test both — but one reused block of tags under every post reads as spam, and LinkedIn has removed hashtags from promoted posts.',
           'Facebook and YouTube: one to three. Facebook barely uses hashtags at all now; one or two relevant ones are enough. On YouTube, put one to three in the description, not the title.',
           'Threads: one topic tag per post. Threads works differently — you tag a topic, not a list of keywords.',
+          'You can go deeper in [How to write captions people actually read](/blog/write-captions-people-read).',
         ],
       },
       {
@@ -3033,6 +3130,7 @@ export const articles: BlogArticle[] = [
           'Some tags are so big and so generic that they do nothing for you. Stop using them.',
           '#FYP, #foryou, #viral and #explore are the worst offenders. They have billions of posts, they describe no topic at all, and TikTok\'s own guidance has never said they help. A video does not reach the For You page because it carries #fyp — it reaches it because people watch it to the end.',
           '#Love, #instagood, #photooftheday and #followme are the same story on Instagram: hundreds of millions of posts, zero information about your content, and they make your caption look like it was copied from 2016.',
+          'A useful companion guide is [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
           'Tags in another language you do not speak, tags for a trend you are not part of, and tags for a city you do not live in are all wasted slots too. Every tag should describe something true about the post it sits under.',
         ],
       },
@@ -3065,6 +3163,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'The most common mistake is hashtag stuffing: twenty tags on Instagram, fifteen on TikTok. It signals spam, it dilutes the classification signal, and on Instagram it is now blocked by the cap. Fewer, specific tags always beat a wall of tags.',
           'The second mistake is copying a popular creator\'s tag block. Their tags describe their audience and their niche, not yours.',
+          'Related reading: [How to Write a Social Media Bio That Gets Followers](/blog/how-to-write-social-media-bio).',
           'The third mistake is using the same set under every post. Platforms notice repetition, and your posts start to look automated. Build a few sets and rotate them.',
           'The fourth mistake is treating hashtags as the growth strategy. Hashtags classify. Growth comes from posting consistently, making content people finish, and replying to the people who comment. If your videos are not being watched to the end, no tag will fix that.',
           'The fifth mistake is chasing banned or broken tags. Some tags are restricted by platforms — usually because they were flooded with spam — and posts using them can be hidden from search. If a tag shows almost no recent posts when you tap it, skip it.',
@@ -3136,6 +3235,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Hook type 2: the specific question',
         paragraphs: [
           'Ask a question your viewer already has. Make it specific. "How do I grow?" is too wide. "Why do your reels stop at 200 views?" is specific, and the right viewer feels seen at once.',
+          'A useful companion guide is [Better Reels With Just Your Phone: Beginner Guide](/blog/make-better-reels-with-your-phone).',
           'Other examples: "What should you post when you have no ideas?" "Which of these two photos would you click?" "Can you learn this dance step in one minute?"',
           'Then answer the question in the video. A question hook that never gets an answer feels like a trick, and viewers remember that. They may watch once, but they will not trust the next video.',
         ],
@@ -3169,6 +3269,7 @@ export const articles: BlogArticle[] = [
           'Say the problem in the viewer\'s own words. "Your phone storage is full again." "You filmed for an hour and the sound is bad." "Nobody comments on your posts, even your friends."',
           'Relatable hooks work well for small creators because they do not need fame or money. They need honesty. The viewer thinks, that is me, and stays to hear what you did about it.',
           'Keep it short. One problem, said plainly, beats a long story about your whole week. The story can come after the hook has done its job.',
+          'Related reading: [Your first reel on Frianzo: a 5-minute starter guide](/blog/first-reel-starter-guide).',
         ],
       },
       {
@@ -3201,6 +3302,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Write the video first, then write the hook last. When you know your best moment, your result, or your clearest tip, move it to the front.',
           'Then write three versions of the opening line. One result, one question, one mistake. Say each out loud. Pick the one that is clearest in under three seconds. Short and clear wins.',
+          'You can go deeper in [How to Use Hashtags in 2026: What Actually Works](/blog/how-to-use-hashtags-2026).',
           'Film the hook as its own clip if that helps. Many creators record the opening last, when they know exactly what the video delivers. There is no rule that says you must film in order.',
           'Before you post, watch the first three seconds with the sound off. Ask one question: would a stranger know what this is about and why to stay? If not, fix the opening, not the whole video.',
         ],
@@ -3260,6 +3362,7 @@ export const articles: BlogArticle[] = [
           'Line two: one proof or human detail. This can be your city, your years of experience, your job, or a small fact that makes you real. "Cooking in my home kitchen for 10 years" or "Repairing phones since 2018" works because it is specific and checkable.',
           'Line three: what followers get, and how often. "One new recipe every day" or "A repair tip every morning" sets an expectation. People follow accounts when they can picture the next post. If you post without a schedule, say what kind of posts to expect instead.',
           'Line four: one clear next step. "Watch my latest reel", "Message me for prices", or "Join free and follow my page" all work. One step only. When a bio asks for three things at once, most people do none of them.',
+          'Related reading: [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
         ],
       },
       {
@@ -3285,6 +3388,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'People read your photo before they read your words. A clear face, close to the camera, with good light, builds trust faster than a logo for most creators. Shops can use a clean logo, but it must stay readable at very small size, because that is how most people will see it.',
           'Avoid group photos, dark photos, and photos where your face is tiny. Avoid changing your photo every week, too. Followers recognise you in the feed by that small circle, and a stable photo becomes part of your identity. Change it when it truly needs updating, then leave it alone.',
+          'You can go deeper in [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -3309,6 +3413,7 @@ export const articles: BlogArticle[] = [
         heading: '8. How this works on Frianzo',
         paragraphs: [
           'The same rules apply on Frianzo. Your profile shows your name, your photo and your personal details, and visitors decide fast, just like on any other app. A clear photo, an honest description of what you post, and a complete profile make it easier for real people to trust and follow you.',
+          'A useful companion guide is [How to Use Hashtags in 2026: What Actually Works](/blog/how-to-use-hashtags-2026).',
           'Frianzo is still a growing app, with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings. On a smaller app, a clear profile stands out more, because you are not competing with millions of accounts in the same topic. When your content is ready to grow, creators can work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned in the app. None of this guarantees followers or earnings. It simply gives a clear profile a fair chance to be seen.',
         ],
       },
@@ -3370,6 +3475,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Your profile is your shop sign. In five seconds a visitor should learn what you sell, who it is for, where you deliver or work, and how to contact you. Put your business name first, then your topic, for example, "Fresh Bakery | Cakes and Daily Bread". In the bio, write your city or delivery area, your opening hours, and one clear next step such as "Message us to order".',
           'Use a clear profile photo. A clean logo works if it stays readable at small size. For personal services, a clear face photo often builds more trust than a logo. Keep the same name and photo on every app so customers who saw you in one place can recognise you in another. Small details like this decide whether a visitor messages you or keeps scrolling.',
+          'You can go deeper in [How to Write a Social Media Bio That Gets Followers](/blog/how-to-write-social-media-bio).',
         ],
       },
       {
@@ -3398,6 +3504,7 @@ export const articles: BlogArticle[] = [
         heading: '7. Turn comments and messages into customers',
         paragraphs: [
           'Social media marketing is not only posting. The sale often happens in the replies. Answer comments quickly and warmly, and always end with a helpful next step. If someone asks about delivery, answer the question and add how to order. If someone praises your work, thank them and mention what is available today.',
+          'A useful companion guide is [How to Create a Social Media Content Calendar](/blog/how-to-create-a-social-media-content-calendar).',
           'Speed matters. A customer who messages three shops usually buys from the first clear reply. If you cannot reply all day, set two fixed reply times, morning and evening, and say so in your profile. A promised reply time that you keep builds more trust than silence followed by a perfect answer two days later.',
         ],
       },
@@ -3426,6 +3533,7 @@ export const articles: BlogArticle[] = [
         heading: '11. How a small business can use Frianzo',
         paragraphs: [
           'The same plan works on Frianzo. Set up a complete profile with your business name, a clear photo and what you sell. Post proof of your work as photos and reels, answer common customer questions, and share clear offers with prices and an ordering step. Reply to comments and messages quickly, and keep a weekly rhythm you can hold.',
+          'Related reading: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
           'Frianzo is still a growing app, with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings. On a smaller platform, a consistent local business can stand out faster, because fewer accounts compete for the same customers. If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned in the app. Creators can also work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. None of this guarantees sales or earnings. It gives a clear, active business profile a fair chance to be seen by real people.',
         ],
       },
@@ -3493,6 +3601,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Keep people until the end',
         paragraphs: [
           'Watch time and reading time matter because they show real interest. For short videos, remove slow starts, long pauses and parts that repeat the same point. Show the result early, then explain how you got it. If people know where the video is going, more of them stay to see it happen.',
+          'A useful companion guide is [Video Hooks: How to Win the First 3 Seconds of Any Reel](/blog/video-hooks-first-3-seconds).',
           'For photo and text posts, the same rule applies in a different form. A caption should add a story, a reason or a useful detail that the image does not show. When a caption rewards reading, people spend more time on the post, and time spent is a strong sign that the post deserved a wider audience.',
         ],
       },
@@ -3521,6 +3630,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Be consistent without burning out',
         paragraphs: [
           'Reach rewards accounts that show up steadily, because each post teaches the platform who your audience is and teaches your audience when to expect you. Daily posting helps some creators, but a rhythm you quit after two weeks helps nobody. Three to five strong posts a week, kept for months, beats a burst followed by silence.',
+          'Related reading: [How to Use Hashtags in 2026: What Actually Works](/blog/how-to-use-hashtags-2026).',
           'Plan in batches. Film several short clips in one session. Write captions for the week in one sitting. Keep a simple list of ideas so you never start from a blank screen. Consistency is a system, not a mood.',
         ],
       },
@@ -3549,6 +3659,7 @@ export const articles: BlogArticle[] = [
         heading: '12. How reach works on Frianzo',
         paragraphs: [
           'The same principles work on Frianzo. Post clear photos and reels with a strong first frame, one idea per post, captions that add value, and replies that keep conversations going. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a consistent creator can stand out without competing against millions of accounts in the same niche.',
+          'You can go deeper in [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
           'If you want a post to reach more people for a short time, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, which opens after 25 referrals, with a $25 minimum payout. None of this guarantees views or earnings. Boost can put a good post in front of more people, but the post still has to earn their attention in the first second.',
         ],
       },
@@ -3616,6 +3727,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Ask about their experience, not your post',
         paragraphs: [
           'Questions about your post put you at the centre. Questions about their life put them at the centre, and people love talking about their own experience. Instead of "Do you like this recipe", ask "What does your family add to this dish". Instead of "Is my workout good", ask "How many days a week do you train".',
+          'Related reading: [How to write captions people actually read](/blog/write-captions-people-read).',
           'Experience questions also bring better comments. People share stories, tips and local knowledge that other readers enjoy. Those longer comments keep new visitors reading, and a busy comment section makes the next person more likely to join in.',
         ],
       },
@@ -3644,6 +3756,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Visit other accounts in your topic',
         paragraphs: [
           'Comments are social. If you never comment on anyone else, you are asking for attention you do not give. Spend a few minutes each day leaving real comments on accounts in your topic, especially smaller ones where your words will be noticed.',
+          'You can go deeper in [How to Calculate Social Media Engagement Rate](/blog/how-to-calculate-social-media-engagement-rate).',
           'Do not spam "nice post" everywhere. Say something specific about their photo, answer their question, or share a short experience of your own. Real comments bring profile visits, and profile visits bring people who comment on your posts in return.',
         ],
       },
@@ -3673,6 +3786,7 @@ export const articles: BlogArticle[] = [
         heading: '12. How comments work on Frianzo',
         paragraphs: [
           'The same habits work on Frianzo. Ask one clear question, offer choices, share your view, and reply to early comments like a person. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a new creator can build a real comment habit without shouting into a crowd of millions.',
+          'A useful companion guide is [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
           'If a post deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees comments or earnings. Boost can show a post to more people, but the question in your caption is what turns viewers into commenters.',
         ],
       },
@@ -3740,6 +3854,7 @@ export const articles: BlogArticle[] = [
         heading: '4. The topic is clear but the post says nothing new',
         paragraphs: [
           'Sometimes the account is fine and the topic is clear, yet views stay near zero. The problem is that the post gives people nothing they have not seen many times. A plain photo with a caption like nice day or new post asks for attention without offering a reason. People scroll past, and the app learns that your posts are easy to skip.',
+          'You can go deeper in [How to Increase Your Social Media Reach Without Ads](/blog/how-to-increase-social-media-reach).',
           'Give every post one clear job. Teach one small thing. Show one before and after. Answer one real question your audience asks. Share one honest opinion or one useful mistake you made. A specific post is easier to stop for, easier to comment on, and easier for the app to match with the right people than a general one.',
         ],
       },
@@ -3768,6 +3883,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Your profile gives visitors no reason to stay',
         paragraphs: [
           'Views and followers are connected. When a post does reach new people, some of them tap your profile. If your photo is unclear, your bio says nothing, and your recent posts look random, they leave without following. The next post then starts with the same small audience as the last one.',
+          'A useful companion guide is [How to Get More Comments on Your Social Media Posts](/blog/how-to-get-more-comments-on-social-media).',
           'Make the profile answer three questions in seconds. Who are you? What do you post? Why should I follow? Use a clear photo, one honest bio line about your topic, and keep your best and most typical posts easy to find. A clear profile turns the few views you get into an audience that makes the next post stronger.',
         ],
       },
@@ -3796,6 +3912,7 @@ export const articles: BlogArticle[] = [
         heading: '12. How this works on Frianzo',
         paragraphs: [
           'The same checks apply on Frianzo. Keep your account public if you want new people to find you, start reels with the interesting moment, stay on one clear topic, and reply to early comments. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a new creator is building in a smaller room where steady posting can be noticed.',
+          'Related reading: [Video Hooks: How to Win the First 3 Seconds of Any Reel](/blog/video-hooks-first-3-seconds).',
           'If a post deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can show a post to more people, but the opening seconds and the topic are what make those people stay.',
         ],
       },
@@ -3863,6 +3980,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Say what your audience feels',
         paragraphs: [
           'Not every share is practical. Some posts travel because they name a feeling exactly. The tired parent, the small shop owner, the student before an exam, the creator whose posts get no views. When a post says the true thing in plain words, people share it to say, this is me, without writing the words themselves.',
+          'A useful companion guide is [How to Increase Your Social Media Reach Without Ads](/blog/how-to-increase-social-media-reach).',
           'This works only when it is honest. Borrowed quotes and copied emotions are easy to spot and rarely travel far. Write from what you actually know about your audience and your own experience. One true sentence from real life beats ten polished lines that could belong to anyone.',
         ],
       },
@@ -3891,6 +4009,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Timing and community still matter',
         paragraphs: [
           'Even a shareable post needs the right first audience. Post when your followers are awake and able to respond, and stay present in the first hour to reply. Early shares from real followers are the spark. Without them, a good post can sit quietly simply because nobody saw it at the right moment.',
+          'Related reading: [How to Get More Comments on Your Social Media Posts](/blog/how-to-get-more-comments-on-social-media).',
           'Your community is part of the engine. People share more from creators they know and trust. Reply to comments, remember regulars, and share other people\'s good work in your topic. Generosity comes back. An account that only takes attention rarely receives the gift of a share.',
         ],
       },
@@ -3919,6 +4038,7 @@ export const articles: BlogArticle[] = [
         heading: '12. How this works on Frianzo',
         paragraphs: [
           'The same habits work on Frianzo. Make one clear point, make it useful or true enough to send to a friend, keep the text readable, and reply early when people respond. Frianzo is a growing app with more than 11,600 registered users and 4.76 stars from 123 Google Play ratings, so a post that travels from person to person can reach a real share of the community while it is still small.',
+          'You can go deeper in [Why Your Social Media Posts Get No Views](/blog/why-social-media-posts-get-no-views).',
           'If a post is already being shared and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people only share what helps them or says something true.',
         ],
       },
@@ -3986,6 +4106,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Show the value in the first seconds',
         paragraphs: [
           'People decide to save quickly, usually before they finish watching or reading. The opening line should promise the exact help. Five settings to change before you travel. Three mistakes that ruin phone photos. The full cost of starting a small shop, item by item. Specific promises earn attention and saves.',
+          'Related reading: [How to Get More Shares on Social Media](/blog/how-to-get-more-shares-on-social-media).',
           'Vague openings lose both. Watch till the end, you will not believe this, nobody talks about this. Those lines ask for trust without giving a reason. Say what the post gives, then give it well. Clarity is what turns a viewer into a saver.',
         ],
       },
@@ -4014,6 +4135,7 @@ export const articles: BlogArticle[] = [
         heading: '8. Make series people collect',
         paragraphs: [
           'A series gives people a reason to save more than one post. Part one, part two and part three of a clear topic, each complete on its own but stronger together. Viewers save the set the way they keep chapters of a small book.',
+          'You can go deeper in [How to Get More Comments on Your Social Media Posts](/blog/how-to-get-more-comments-on-social-media).',
           'Keep each part honest and useful by itself. A series that withholds the real answer until the final part teaches people not to trust the first parts. Complete parts build trust, and trust is what makes someone save the next one before even finishing it.',
         ],
       },
@@ -4042,6 +4164,7 @@ export const articles: BlogArticle[] = [
         heading: '12. How this works on Frianzo',
         paragraphs: [
           'The same habits work on Frianzo. Teach one complete thing, organise it as a clear list or guide, show the value early, and make it easy to return to. Frianzo is a growing app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, so a useful post that people keep can keep bringing viewers back while the community is still small.',
+          'A useful companion guide is [How to Increase Your Social Media Reach Without Ads](/blog/how-to-increase-social-media-reach).',
           'If a post is already being saved and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people only save what they expect to need again.',
         ],
       },
@@ -4103,6 +4226,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'When viewers cannot recognise your face, they should recognise your posts. Use the same two or three colours. Use the same text style and placement. Open every post the same way, with a clear title line. End with the same honest line. Small repeated choices become your identity.',
           'Think of a shop sign. People remember the colour and the words before they remember the owner. Your posts need that sign. A viewer scrolling fast should think, this is that account, before reading your name. That recognition is what turns single views into followers.',
+          'You can go deeper in [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
         ],
       },
       {
@@ -4131,6 +4255,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'A series gives a faceless account a shape. Seven days of phone settings. One study tip every morning. A weekly price check. Each part should be complete on its own, but together they give people a reason to follow so they do not miss the next part.',
           'Number your parts clearly and keep the same style across the series. When a viewer finds part four first, the title and style should make them look for parts one to three. That small journey through your posts is one of the strongest growth habits a faceless account can build.',
+          'A useful companion guide is [How to Get More Saves on Social Media](/blog/how-to-get-more-saves-on-social-media).',
         ],
       },
       {
@@ -4159,6 +4284,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'The same habits work on Frianzo. Pick one topic, use hands, screen, photos or text instead of your face, keep a recognisable style and teach complete things. Frianzo is a growing app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, so a clear faceless account can stand out while the community is still small.',
           'If a post is already helping people and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a post\'s reach, but people follow the account that keeps helping them, with or without a face.',
+          'Related reading: [How to Write a Social Media Bio That Gets Followers](/blog/how-to-write-social-media-bio).',
         ],
       },
       {
@@ -4219,6 +4345,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Viewers decide fast. Your opening must show the result, the problem or the promise at once. Show the finished dish before the cooking. Show the broken phone before the repair. Say the surprising line first, then explain it. A slow hello, a long logo and a quiet start lose people before your good part arrives.',
           'The first frame matters too. Many people see your video muted, small and moving. A clear face, a clear object or large readable words stop the thumb. Blurry, dark and empty openings do not. Film the opening like it is the whole advertisement for the video, because it is.',
+          'A useful companion guide is [Video Hooks: How to Win the First 3 Seconds of Any Reel](/blog/video-hooks-first-3-seconds).',
         ],
       },
       {
@@ -4247,6 +4374,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'One video is a lottery ticket. Twenty honest videos are a system. Most creators who went viral had many quiet videos before the loud one. Each attempt teaches you which topics, openings and lengths your audience finishes and shares. That learning is the real asset.',
           'Study your own numbers after every post. Where did viewers stop watching? Which opening held people longest? Which video earned shares, not just views? Make more of what people finished and shared, and less of what they skipped. Small honest improvements, repeated weekly, beat one desperate copy of someone else\'s hit.',
+          'Related reading: [Why Your Social Media Posts Get No Views](/blog/why-social-media-posts-get-no-views).',
         ],
       },
       {
@@ -4275,6 +4403,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'The same habits work on Frianzo. One clear idea, a fast opening, clear captions, a real payoff and one honest ask. Frianzo is a growing app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, so a strong video can stand out while the community is still small.',
           'If a video is already helping people and deserves a wider audience, Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Creators can also work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. None of this guarantees views or earnings. Boost can widen a good video\'s reach, but people share the video that earned their attention.',
+          'You can go deeper in [How to Get More Shares on Social Media](/blog/how-to-get-more-shares-on-social-media).',
         ],
       },
       {
@@ -4337,6 +4466,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'When a stranger lands on your profile, you have about five seconds. Your photo should be clear and recognisable. Your name or username should be easy to spell and remember. Your bio should say who you help and how, in one plain line: simple recipes for busy students, or phone tips in easy English.',
           'Pin or keep your best post where new visitors see it first. Remove posts that confuse your topic. Your profile is a shop window. A clear window invites people in. A messy one sends them scrolling.',
+          'Related reading: [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers).',
         ],
       },
       {
@@ -4365,6 +4495,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Once a week, look at your own numbers with calm eyes. Which posts did people finish? Which were saved and shared? Which brought new followers, and which only collected polite likes from friends? Make more of what strangers valued, and quietly drop what they ignored.',
           'Judge trends over a month, not single days. One slow post means nothing. One strong post is a clue, not a crown. Your numbers are a teacher that never flatters you, and creators who listen to them grow faster than creators who chase every new trend.',
+          'You can go deeper in [How to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers).',
         ],
       },
       {
@@ -4460,6 +4591,7 @@ export const articles: BlogArticle[] = [
         heading: '4. Say what your audience already believes',
         paragraphs: [
           'Some of the most liked posts in the world say nothing new. They say a shared truth clearly. Hard work beats talent when talent does not work. Small shops survive on loyal customers, not loud ads. When your post puts words to what your audience already feels, liking it feels like agreeing out loud.',
+          'You can go deeper in [How to Get More Comments on Your Social Media Posts](/blog/how-to-get-more-comments-on-social-media).',
           'Find those truths in your comments. The sentences your followers repeat back to you are gold. Turn each one into a post in your own words, with your own example. Agreement is one of the strongest reasons a thumb moves.',
         ],
       },
@@ -4489,6 +4621,7 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'It is fine to ask. If this helped you, tap like so more people see it. Said once, plainly, at the end of a genuinely useful post, that line works because it gives a reason. Begging in every caption does the opposite. It tells viewers the post cannot earn attention on its own.',
           'Never buy likes and never join like-for-like groups. Bought likes come from accounts that never watch, never comment and never buy. Apps can see the empty pattern, and real followers can smell it too. A small honest count that grows is an asset. A big fake count is a warning sign.',
+          'A useful companion guide is [How to Get More Shares on Social Media](/blog/how-to-get-more-shares-on-social-media).',
         ],
       },
       {
@@ -4523,6 +4656,7 @@ export const articles: BlogArticle[] = [
         heading: 'Your first two weeks',
         paragraphs: [
           'Days one to three: pick one topic and write ten post ideas from real questions your audience asks. Days four to ten: post once a day, strongest point first, one honest question at the end. Reply to every comment within the first hour. Days eleven to fourteen: study your numbers, find your top three posts, and plan next week around what those three have in common.',
+          'Related reading: [How to Get More Saves on Social Media](/blog/how-to-get-more-saves-on-social-media).',
           'Two weeks will not make you famous. It will show you, with your own numbers, what your audience actually likes. That knowledge is worth more than any trick, because it compounds every week you keep posting.',
         ],
       },
