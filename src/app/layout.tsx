@@ -149,19 +149,28 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script
           nonce={nonce}
-          // Chunk-load self-heal (2026-12-22): if the app is already open
+          // Chunk/CSS self-heal (2026-12-22): if the app is already open
           // and a deploy replaces the hashed chunk files, opening a page
           // that was not loaded yet fails with ChunkLoadError / "Failed to
           // fetch dynamically imported module" and the page stays white
-          // until the user reopens the app. The boot watchdog above cannot
-          // see this (the body already has text). This inline listener is
-          // not part of the bundle, matches ONLY chunk-load signatures
-          // (never a generic API "Failed to fetch"), and reloads at most
-          // once per 60 seconds so a broken deploy or offline state can
-          // never cause a reload loop.
+          // until the user reopens the app. Same for the hashed CSS file:
+          // if it 404s or the network drops, the page renders completely
+          // unstyled (huge serif text, no design) and stays that way.
+          // The boot watchdog above cannot see either case (the body
+          // already has text). This inline listener is not part of the
+          // bundle, matches ONLY chunk-load signatures and our own
+          // stylesheet failures (never a generic API "Failed to fetch"),
+          // and reloads at most once per 60 seconds so a broken deploy
+          // or offline state can never cause a reload loop. The CSS
+          // link sits before this script in <head>, so its error event
+          // can fire before the listener exists; the DOMContentLoaded
+          // probe covers that: Tailwind preflight zeroes the body
+          // margin, so a non-zero margin means the CSS never applied.
+          // DOMContentLoaded only fires after stylesheets settle
+          // (applied or failed), so a merely slow CSS cannot trip it.
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var KEY='frianzo_chunk_reload_at';var SIG=['ChunkLoadError','Loading chunk','Failed to fetch dynamically imported module','Importing a module script failed','error loading dynamically imported module'];function isChunk(m){if(!m)return false;m=String(m);for(var i=0;i<SIG.length;i++){if(m.indexOf(SIG[i])!==-1)return true;}return false;}function heal(){try{var now=Date.now();var last=0;try{last=parseInt(sessionStorage.getItem(KEY)||'0',10)||0;}catch(e){}if(now-last<60000)return;try{sessionStorage.setItem(KEY,String(now));}catch(e){}location.reload();}catch(e){}}window.addEventListener('error',function(ev){try{var t=ev&&ev.target;if(t&&t.tagName==='SCRIPT'&&t.src&&t.src.indexOf('/_next/static/chunks/')!==-1){heal();return;}var m=(ev&&(ev.message||(ev.error&&(ev.error.name+' '+ev.error.message))))||'';if(isChunk(m))heal();}catch(e){}},true);window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reason;var m=r?((r.name||'')+' '+(r.message||r)):'';if(isChunk(m))heal();}catch(e){}});}catch(e){}})();",
+              "(function(){try{var KEY='frianzo_chunk_reload_at';var SIG=['ChunkLoadError','Loading chunk','Failed to fetch dynamically imported module','Importing a module script failed','error loading dynamically imported module'];function isChunk(m){if(!m)return false;m=String(m);for(var i=0;i<SIG.length;i++){if(m.indexOf(SIG[i])!==-1)return true;}return false;}function heal(){try{var now=Date.now();var last=0;try{last=parseInt(sessionStorage.getItem(KEY)||'0',10)||0;}catch(e){}if(now-last<60000)return;try{sessionStorage.setItem(KEY,String(now));}catch(e){}location.reload();}catch(e){}}window.addEventListener('error',function(ev){try{var t=ev&&ev.target;if(t&&t.tagName==='SCRIPT'&&t.src&&t.src.indexOf('/_next/static/chunks/')!==-1){heal();return;}if(t&&t.tagName==='LINK'&&t.rel==='stylesheet'&&t.href&&t.href.indexOf('/_next/static/css/')!==-1){heal();return;}var m=(ev&&(ev.message||(ev.error&&(ev.error.name+' '+ev.error.message))))||'';if(isChunk(m))heal();}catch(e){}},true);window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reason;var m=r?((r.name||'')+' '+(r.message||r)):'';if(isChunk(m))heal();}catch(e){}});function probe(){try{if(!document.body)return;var m=window.getComputedStyle(document.body).marginTop;if(m&&m!=='0px')heal();}catch(e){}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',probe);}else{probe();}}catch(e){}})();",
           }}
         />
         <script
