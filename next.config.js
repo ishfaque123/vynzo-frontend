@@ -16,6 +16,11 @@ const nextConfig = {
   // www URL). www/localhost/WebView requests keep the same 308 to the
   // slash-less path on the same host. The root "/" is never stripped.
   skipTrailingSlashRedirect: true,
+  // Browsers request /favicon.ico directly; the real icon is
+  // /icon.png, so serve it there instead of returning a 404.
+  async rewrites() {
+    return [{ source: '/favicon.ico', destination: '/icon.png' }];
+  },
   experimental: {
     // Router cache: revisiting a page within 5 minutes reuses its
     // payload instead of waiting on a fresh server round trip, so

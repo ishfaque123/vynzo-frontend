@@ -5,21 +5,21 @@ import { articles, readingMinutesFor, type BlogArticle } from '@/lib/blog';
 const SITE_URL = 'https://www.frianzo.online';
 
 export const metadata = {
-  title: 'Blog',
+  title: 'Creator Guides: Grow Followers, Reels and Earnings',
   description:
     'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
   alternates: { canonical: '/blog' },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/blog`,
-    title: 'Blog | Frianzo',
+    title: 'Creator Guides: Grow Followers, Reels and Earnings | Frianzo',
     description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
     siteName: 'Frianzo',
     images: [{ url: '/logo.png', alt: 'Frianzo logo' }],
   },
   twitter: {
     card: 'summary',
-    title: 'Blog | Frianzo',
+    title: 'Creator Guides: Grow Followers, Reels and Earnings | Frianzo',
     description: 'Guides, tips and stories from the Frianzo team — grow your followers, make better reels, understand the feed, stay safe, and connect with people around the world on Frianzo.',
     images: ['/logo.png'],
   },
@@ -153,24 +153,80 @@ function Cover({
 }
 
 function Meta({ article }: { article: BlogArticle }) {
+  const updated =
+    article.updated && article.updated !== article.date
+      ? ` · Updated ${formatDate(article.updated)}`
+      : '';
   return (
     <p className="text-xs text-slate-500">
-      {formatDate(article.date)} · {readingMinutesFor(article)} min read
+      {formatDate(article.date)}
+      {updated} · {readingMinutesFor(article)} min read
     </p>
   );
 }
 
+// Pillar guides linked from the top of the index so the strongest
+// articles always receive internal links from /blog itself.
+const PILLAR_SLUGS = [
+  'how-to-increase-engagement-on-social-media',
+  'grow-0-to-10000-followers',
+  'why-social-media-posts-get-no-views',
+  'how-creators-earn-money-social-apps',
+  'social-media-privacy-safety-settings-guide',
+];
+
 export default function BlogIndexPage() {
   const sorted = [...articles].sort((a, b) => (a.date < b.date ? 1 : -1));
   const [featured, ...rest] = sorted;
+  const pillars = PILLAR_SLUGS.map((slug) =>
+    articles.find((a) => a.slug === slug),
+  ).filter((a): a is BlogArticle => Boolean(a));
+  const blogSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'The Frianzo Blog',
+    url: `${SITE_URL}/blog`,
+    inLanguage: 'en',
+    blogPost: sorted.map((a) => ({
+      '@type': 'BlogPosting',
+      headline: a.title,
+      url: `${SITE_URL}/blog/${a.slug}`,
+      datePublished: a.date,
+      ...(a.updated ? { dateModified: a.updated } : {}),
+    })),
+  };
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 text-slate-700">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
+      />
       <h1 className="mb-3 text-3xl font-bold text-slate-900">The Frianzo Blog</h1>
       <p className="mb-10 max-w-3xl">
         Guides and honest advice from the Frianzo team — how the feed works, how
         to grow as a creator, how referrals and verification work, and how to
         keep your account safe. Written for creators and communities around the world.
       </p>
+
+      {pillars.length > 0 && (
+        <nav aria-label="Start here" className="mb-10">
+          <h2 className="mb-3 text-lg font-semibold text-slate-900">
+            Start here
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {pillars.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={`/blog/${a.slug}`}
+                  className="inline-block rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-sm font-medium text-sky-800 hover:underline dark:border-sky-900 dark:bg-sky-950 dark:text-sky-300"
+                >
+                  {a.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {/* Featured story — newest article, large on top, like Newsroom. */}
       <article className="mb-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
