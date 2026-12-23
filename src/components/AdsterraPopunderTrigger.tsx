@@ -64,19 +64,22 @@ import { useAuth } from '@/lib/auth/useAuth';
  *      a user with storage unavailable could get multiple popunders.
  *      Adsterra's own frequency-cap cookie is a second layer, not the
  *      control this file relies on.
- *   3. TRIGGER PAGES — since owner order 2026-12-08 ~22:57 PKT
+ *   3. TRIGGER PAGES — owner order 2026-12-23: Popunder removed
+ *      from the Feed and kept on the Daily Claim section (/strike,
+ *      already a trigger page since Dec 8). Since owner order
+ *      2026-12-08 ~22:57 PKT
  *      ("Feed, Notifications, Messages, Reels, Profile — everywhere")
  *      plus owner order ~23:03 PKT (SmartLink removed; Popunder on
  *      the Claim and Boost pages too), ONE layout-level mount
  *      (AdsterraPopunderLayoutTrigger below, mounted in
  *      src/app/layout.tsx) gates on the route itself
- *      (isAdsterraPopunderPath): Feed (/), any profile (/u/* — ALL
+ *      (isAdsterraPopunderPath): any profile (/u/* — ALL
  *      profiles now, not only the viewer's own; the old per-page
  *      mount fired only on the own profile, active={isMe}), Reels
  *      list + reel detail (/reels, /reel/*), Blog list + article
  *      (/blog, /blog/*), Notifications (/notifications), the
  *      Messages section (inbox, threads, /new, /requests — never
- *      /messages/settings), the Daily Claim page (/strike) and the
+ *      /messages/settings), the Daily Claim section (/strike) and the
  *      Boost page (/boost, /boost/* — Coins-only since Dec 5 2026,
  *      no payment step exists on this page, so the whole page is a
  *      trigger page). The four old per-page mounts (HomeClient
@@ -291,20 +294,21 @@ export function isMessagesPopunderPath(pathname: string | null): boolean {
 /**
  * Pure route predicate for the layout-level trigger, exported so it is
  * unit-testable without a browser. Active on every signed-in content
- * page (owner order 2026-12-08 ~22:57 PKT: Popunder on Feed,
- * Notifications, Messages, Reels and Profile — everywhere):
- *   - Feed (/)
+ * page (owner order 2026-12-08 ~22:57 PKT: Popunder everywhere;
+ * owner order 2026-12-23: removed from the Feed, kept on the
+ * Daily Claim section):
  *   - any profile (/u/* — ALL profiles, not only the viewer's own)
  *   - Reels list (/reels) and individual reel detail (/reel/[id])
  *   - Blog list (/blog) and Blog article (/blog/[slug])
  *   - Notifications (/notifications)
  *   - Messages section (inbox, threads, /new, /requests — never
  *     /messages/settings, via isMessagesPopunderPath)
- *   - Daily Claim page (/strike) and Boost page (/boost, /boost/*)
+ *   - Daily Claim section (/strike) and Boost page (/boost, /boost/*)
  *     — SmartLink removed Dec 8 ~23:03 PKT, Popunder covers them now.
  *     /boost is Coins-only (no payment step), so the whole page fires.
- * Never on creation flows (/reels/camera, /reels/new), and never on
- * /login, /search, /settings*, /admin*, /compose, /profile-setup
+ * Never on the Feed (/), creation flows (/reels/camera,
+ * /reels/new), and never on /login, /search, /settings*, /admin*,
+ * /compose, /profile-setup
  * or /s/* — the predicate is an allow-list, so anything not listed
  * above is excluded automatically.
  */
@@ -318,7 +322,6 @@ export function isAdsterraBlogPath(pathname: string | null): boolean {
 
 export function isAdsterraPopunderPath(pathname: string | null): boolean {
   if (pathname === null) return false;
-  if (pathname === '/') return true;
   if (pathname === '/u' || pathname.startsWith('/u/')) return true;
   if (pathname === '/blog' || pathname.startsWith('/blog/')) return true;
   if (pathname === '/reel' || pathname.startsWith('/reel/')) return true;
@@ -342,8 +345,9 @@ export function isAdsterraPopunderPath(pathname: string | null): boolean {
 
 /**
  * Layout-level variant. Mount ONCE in src/app/layout.tsx (it survives
- * navigation between Feed / Profile / Reels / Blog / Notifications /
- * Messages pages, and the once-per-day cap stops any re-fire).
+ * navigation between Profile / Reels / Blog / Notifications /
+ * Messages / Daily Claim pages, and the once-per-day cap stops
+ * any re-fire). The Feed (/) is not a trigger page.
  * Signed-in users only; renders nothing. Replaces the four per-page
  * mounts (HomeClient Feed, own-profile, Notifications, Messages
  * layout) — one trigger for the whole site, so exactly one popunder
