@@ -116,6 +116,45 @@ function ThreadsLogo() {
   );
 }
 
+function XLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#000000" />
+      <path fill="white" d="M38.6 17h3.1l-6.8 7.8 8 10.6h-6.3l-4.9-6.4-5.6 6.4H23l7.3-8.3-7.7-10.1h6.4l4.4 5.9 5.2-5.9zm-1.1 16.5h1.7L28.2 19h-1.9l11.2 14.5z" transform="translate(-1.5 1) scale(0.96)" />
+    </svg>
+  );
+}
+function RedditLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#FF4500" />
+      <circle cx="28" cy="31" r="10" fill="white" />
+      <circle cx="24" cy="30" r="1.8" fill="#FF4500" />
+      <circle cx="32" cy="30" r="1.8" fill="#FF4500" />
+      <path d="M23.5 35c1.4 1.3 2.9 1.9 4.5 1.9s3.1-.6 4.5-1.9" stroke="#FF4500" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M28 21l2.5-5.5 5 1" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <circle cx="36.5" cy="16.5" r="2.4" fill="white" />
+    </svg>
+  );
+}
+function LinkedInLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#0A66C2" />
+      <text x="28" y="37" textAnchor="middle" fontSize="22" fontWeight="700" fill="white" fontFamily="sans-serif">in</text>
+    </svg>
+  );
+}
+function EmailLogo() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="28" fill="#EA4335" />
+      <rect x="15" y="20" width="26" height="17" rx="2.5" fill="white" />
+      <path d="M16 22l12 9 12-9" stroke="#EA4335" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function VynzoLogo() {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56">
@@ -295,6 +334,31 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   function shareThreads() {
     record('threads');
     openAndClose(`https://www.threads.net/intent/post?text=${encodeURIComponent(url)}`);
+  }
+
+  function shareX() {
+    openAndClose(`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}`);
+  }
+  function shareReddit() {
+    openAndClose(`https://www.reddit.com/submit?url=${encodeURIComponent(url)}`);
+  }
+  function shareLinkedIn() {
+    openAndClose(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
+  }
+  function shareEmail() {
+    openAndClose(`mailto:?body=${encodeURIComponent(url)}`);
+  }
+  async function shareMoreApps() {
+    if (navigator.share) {
+      try {
+        await navigator.share({ url });
+        onClose();
+      } catch {
+        // User cancelled the native sheet — keep this sheet open.
+      }
+    } else {
+      copyLink();
+    }
   }
   function shareSms() {
     record('sms');
@@ -491,14 +555,25 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
             )}
             <GridTile label="Facebook" onClick={shareFacebook}><FacebookLogo /></GridTile>
             <GridTile label="Facebook Story" onClick={shareFacebookStatus}><FacebookLogo /></GridTile>
+            <GridTile label="X" onClick={shareX}><XLogo /></GridTile>
+            <GridTile label="Reddit" onClick={shareReddit}><RedditLogo /></GridTile>
+            <GridTile label="LinkedIn" onClick={shareLinkedIn}><LinkedInLogo /></GridTile>
+            <GridTile label="Email" onClick={shareEmail}><EmailLogo /></GridTile>
             <GridTile label="Text message" onClick={shareSms}><SmsLogo /></GridTile>
             {postId && <GridTile label="Frianzo DM" onClick={shareInternally}><VynzoLogo /></GridTile>}
           </div>
           <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
-            {[0, 1, 2].map((page) => (
+            {[0, 1, 2, 3].map((page) => (
               <span key={page} className={`h-1.5 rounded-full transition-all ${appsPage === page ? 'w-4 bg-blue-500' : 'w-1.5 bg-slate-600'}`} />
             ))}
           </div>
+
+          <button
+            onClick={shareMoreApps}
+            className="mt-3 w-full rounded-2xl bg-[#2a2d36] py-3.5 text-[15px] font-semibold text-white active:bg-[#343845]"
+          >
+            More apps
+          </button>
         </div>
       </div>
     </div>
