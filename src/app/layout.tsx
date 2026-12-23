@@ -119,6 +119,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <head>
+        <meta name="launchitonline-site-verification" content="821d76c18c6e1b0586812ecea29008b6" />
         <script
           nonce={nonce}
           // Render-blocking theme init: applies the `dark` class before first
