@@ -729,6 +729,7 @@ export const articles: BlogArticle[] = [
     description:
       'How the Frianzo referral program works: your personal link, what counts as a referral, and the 25-referral gate that unlocks monetization for you.',
     date: '2026-10-17',
+    updated: '2026-12-23',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'how-boost-works-frianzo', 'getting-started-with-frianzo'],
     sections: [
       {
@@ -774,6 +775,54 @@ export const articles: BlogArticle[] = [
         heading: 'Why we built it this way',
         paragraphs: [
           'Big platforms spend their marketing money on ads. We would rather grow through the users who bring their friends. Every referral you earn counts toward the 25-referral gate — that is the whole point of the program, and it is not a cash payment for inviting someone. Invite honestly, watch your count grow on the monetization page, and help build Pakistan\'s own social platform while you do it.',
+        ],
+      },
+      {
+        heading: 'What happens between sharing your link and a counted referral',
+        paragraphs: [
+          'It helps to picture the journey your link takes. You share your personal referral link — the easiest route is the "Share Frianzo" option in the menu, which sends a ready-made WhatsApp message with your link and your live follower count. A friend taps the link, installs the app from the Google Play listing with your username attached, and creates their account. The Play Store passes your username to the app, and the new account is counted as your referral automatically.',
+          'Two details in that journey matter. First, the link has to be yours — a friend who installs Frianzo from a general search, without your link, has not joined through you, so there is nothing for the system to credit. Second, the join has to be a genuinely new user. That is why the safe habit is always the same: share your own link, to real people, before they join, and then check your progress on your monetization page in Settings → Monetization.',
+          'New invitees land better when your own profile is ready for them, which starts with [Getting Started on Frianzo: Your First Post](/blog/getting-started-with-frianzo).',
+        ],
+      },
+      {
+        heading: 'A realistic plan to reach 25 referrals',
+        paragraphs: [
+          'Twenty-five real people sounds large until you break it into circles you already have. Family and close friends are the first circle — the people who will join because you asked. Classmates, colleagues or teammates are the second. The third is every audience you already hold elsewhere: a WhatsApp status, a university or community group, a bio link on another platform, or customers who already follow your work. Most users reach 25 through two or three group shares spread over days, not one giant blast.',
+          'Give every share a reason. "I post my cooking videos here now, follow me" or "our shop posts new stock here first" converts far better than a bare link, because people join for a person, not for an app icon. Show your own profile first, with real posts on it, so visitors land somewhere alive. Then repeat gently: a WhatsApp status once a week reaches new eyes each time, while hourly posting trains people to ignore you.',
+          'While you invite, keep growing the account they are joining. [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers) pairs naturally with referral sharing.',
+          'Watch the count move on your monetization page, and if you enjoy competition, check the leaderboard ranking the top referrers on the platform. The same page hosts the top followers, top likers and top commenters boards, so you can see exactly where you stand.',
+        ],
+      },
+      {
+        heading: 'Why real invites beat every shortcut',
+        paragraphs: [
+          'Every platform with a referral gate attracts people looking for a shortcut, and the gate exists precisely because shortcuts do not work. Creating extra accounts yourself, or asking the same person to reinstall repeatedly, does not build a real count — the system is designed to count real, distinct people. Fake or abusive patterns put your account at risk, while honest inviting builds the exact audience your future posts and earnings depend on.',
+          'There is a practical reason too, beyond the rules. A referral who joined because they know you is a person who may actually watch, like and comment. Twenty-five real people who care about your content are worth more to a growing account than any number of empty sign-ups that never open the app again. Invite honestly, in any country, to people who will genuinely use Frianzo — that is the whole program working as designed.',
+        ],
+      },
+      {
+        heading: 'Referrals, followers and monetization are three different numbers',
+        paragraphs: [
+          'New creators often mix up three numbers that measure different things. Referrals count people who joined Frianzo through your link, and 25 of them unlock monetization in the app. Followers count people who chose to follow your account, whether they joined through you or found you later. Monetization is what the referral gate opens — and it is worth repeating that referrals themselves do not earn cash, and there is no per-referral payment at or after 25.',
+          'Keeping the three apart prevents most disappointment. A post can gain followers without moving your referral count, and a family member can count as a referral without ever following you. Each number has its own job, and your monetization page is where the referral job is tracked.',
+          'What the gate opens is explained in [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works), and referrals also form part of Blue Tick eligibility in [Blue Tick on Frianzo: How Verification Works](/blog/blue-tick-verification).',
+          'Once your audience starts moving, [Frianzo Dashboard: Views, Engagement, Growth](/blog/frianzo-dashboard-for-creators) shows how your content itself is performing.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Where do I find my referral link?',
+          'In the app. The "Share Frianzo" option in the menu sends a ready-made WhatsApp message with your personal link and your live follower count, and your monetization page in Settings → Monetization shows your referral progress.',
+          'Do referrals earn me cash?',
+          'No. Referrals themselves do not earn cash, and there is no per-referral payment at or after 25. What 25 referrals do is unlock monetization in the app — that gate is the point of the program.',
+          'What counts as a referral?',
+          'A genuinely new user who joins through your personal link, recorded by the app. Extra accounts you create yourself, or the same person reinstalling repeatedly, do not build a real count.',
+          'My friend joined without my link. Can they still count?',
+          'A referral is counted when someone joins through your link, so the reliable way is to share your link before they join. Send your link first, every time, and your count on the monetization page will reflect the people who came through you.',
+          'How long does reaching 25 usually take?',
+          'It varies, but most users get their first 25 through two or three group shares — family, classmates or colleagues, and a status or bio link — rather than one giant blast. Pair the link with a reason to follow you, keep your profile active, and share weekly instead of hourly.',
         ],
       },
     ],
@@ -833,6 +882,7 @@ export const articles: BlogArticle[] = [
     description:
       'What the blue tick on a Frianzo profile signals, the perks verified accounts receive, and who is eligible for the free route and the paid route.',
     date: '2026-10-15',
+    updated: '2026-12-23',
     relatedSlugs: ['frianzo-monetization-how-it-works', 'grow-first-1000-followers', 'how-frianzo-moderation-works'],
     sections: [
       {
@@ -878,6 +928,53 @@ export const articles: BlogArticle[] = [
         heading: 'How to start',
         paragraphs: [
           'Open Settings → Verification in the app. You will see your current status, the perks, and whether you qualify for the free route. If you do not qualify for the free route, the same page offers the paid plan — Rs 400 per month, first month free. If you have questions, message the official @frienzo account in the app — the team replies there.',
+        ],
+      },
+      {
+        heading: 'Blue Tick eligibility, step by step',
+        paragraphs: [
+          'The free route has clear eligibility conditions, and it helps to check them one by one before you apply. You need 25 referrals, meaning 25 real people who joined Frianzo through your personal referral link. You need 100 followers on your account. Your account must be at least 30 days old. Your profile must be complete, with real details filled in rather than left blank. And your account needs a clean record, with no history of breaking the community rules.',
+          'Each condition exists for a reason. Referrals and followers show that real people already know and follow the account. The 30-day account age shows the account is established, not created yesterday to grab a badge. A complete profile makes it possible to confirm who the account belongs to. A clean record shows the account can be trusted with the extra visibility verification brings. Meeting the conditions lets you submit a request from the verification page in Settings, where the team reviews it — eligibility is the door to apply, not an automatic guarantee of the tick.',
+          'If you are short on referrals, start with [Frianzo Referrals Explained: How Invites Count](/blog/frianzo-referrals-explained).',
+          'If you are short on followers, [How to grow your first 1,000 followers on Frianzo](/blog/grow-first-1000-followers) covers the honest basics.',
+        ],
+      },
+      {
+        heading: 'The free month, paid months and renewing',
+        paragraphs: [
+          'The paid route is simple to price: Rs 400 per month, each month lasting 30 days, and the first month is Rs 0. You open Settings → Verification, choose the Verified plan, and pay through PayFast on that page. There is no other official place to pay, and anyone asking you to send money in a private chat or under a public post is not the Frianzo team.',
+          'What happens when a free period ends? A second free claim is available, but only after the first free period has expired — you cannot stack free months back to back while a tick is still active. After the second free claim, a third free claim is blocked. From that point, keeping the tick means using the paid route at Rs 400 for each 30 days. This keeps the free route fair: it gives genuine creators a real chance to try verification, without turning into a permanent free badge for anyone who asks.',
+          'The refund terms are equally plain, and they are written in the Refund Policy. If the tick is not activated within 7 days of payment, you receive a full refund. Once the tick is active for a month, that month is not refunded. Read those two lines before you pay, and there will be no surprises later.',
+        ],
+      },
+      {
+        heading: 'Who gets the most value from verification?',
+        paragraphs: [
+          'Verification helps most when people need to find the real you quickly. A creator whose name is copied by fan pages, a small business taking orders through messages, a community leader, a teacher, an artist or a local shop building a following in any country — for accounts like these, the tick answers the follower\'s first question, "is this the real one?", before it is even asked. The higher ranking in feed and the priority in search then help that confirmed account reach more of the right people.',
+          'It helps least when the account is still finding its feet. If your profile is incomplete, your posts are rare and your follower count is still growing, the honest order is content first, tick second. Build the profile, post consistently, invite your real circle, and let the eligibility conditions become true naturally. A tick on an empty profile impresses nobody, while a tick on an active, trusted profile confirms what followers already believe.',
+          'Verification also sits next to earning, but it is not the same thing. How earning itself works is explained in [Frianzo monetization: how earning works, in plain words](/blog/frianzo-monetization-how-it-works).',
+        ],
+      },
+      {
+        heading: 'Protecting a verified account',
+        paragraphs: [
+          'A verified account is worth copying, so protect it like it matters. Keep your profile details accurate and complete, because that is what the badge confirms. Report copycat accounts that use your name and photo to impersonate you, and tell your followers where the real account is. Never share your login details with anyone who promises to "activate" or "renew" your tick faster — the only route is the verification page in Settings.',
+          'A clean record matters after verification too. The tick can be removed for abuse or impersonation, and verified accounts are moderated like everyone else. The rules that keep a record clean are set out in [Staying Safe on Frianzo: Community Guidelines](/blog/staying-safe-community-guidelines), and how reports are handled is covered in [How Moderation Works on Frianzo](/blog/how-frianzo-moderation-works).',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'What exactly do I need for the free Blue Tick route?',
+          'Five things: 25 referrals, 100 followers, an account at least 30 days old, a complete profile and a clean record. Meet all five and you can submit a request from Settings → Verification for the team to review.',
+          'How much does the paid route cost?',
+          'Rs 400 per month, with each month lasting 30 days, and the first month is Rs 0. Payment is made through PayFast on the verification page in Settings — nowhere else.',
+          'Can I claim the free month more than once?',
+          'A second free claim is possible, but only after the first free period has expired. A third free claim is blocked, so after that the paid route is how you keep the tick.',
+          'Does the Blue Tick guarantee more views or earnings?',
+          'No. Verified accounts rank higher in the feed and get priority in search, which improves your starting position. Your content still has to earn its audience, and no view count or income is promised.',
+          'What if I paid and the tick never appeared?',
+          'Under the Refund Policy, if the tick is not activated within 7 days of payment, you receive a full refund. Once a month is active, that month is not refunded. If something looks wrong, message the official @frienzo account in the app.',
         ],
       },
     ],
@@ -1652,6 +1749,7 @@ export const articles: BlogArticle[] = [
     description:
       'A plain tour of Frianzo privacy controls: locking profile details, why phone and email start locked, blocking, reporting and disappearing messages.',
     date: '2026-11-22',
+    updated: '2026-12-23',
     relatedSlugs: ['social-media-privacy-safety-settings-guide', 'frianzo-messenger-guide', 'protect-accounts-passwords-two-factor-phishing'],
     sections: [
       {
@@ -1695,6 +1793,61 @@ export const articles: BlogArticle[] = [
         heading: 'You stay in control',
         paragraphs: [
           'None of these controls are buried treasure — profile details live in Edit Profile, blocked users in Settings, reporting on every post, reel, comment and profile, and disappearing messages inside each chat. Spend two minutes setting them the way you want, and then forget about them. Good privacy controls are like good locks: mostly invisible, and there the one time you need them.',
+        ],
+      },
+      {
+        heading: 'A field-by-field way to decide what to show',
+        paragraphs: [
+          'The strongest part of Frianzo privacy is that Personal Details are not all-or-nothing. Each field — category, gender, city, date of birth, website, social links, phone number and email — can be Public or locked on its own. So instead of one big decision, make eight small ones. For each field, ask a single question: does showing this help the right people find or trust me, and could it help the wrong people bother me?',
+          'Some fields usually earn their place in public. Your category tells visitors what your account is about. A website or a social link helps followers find your other work. Your city can help local followers and customers recognise that you are near them. Other fields rarely need an audience. Your date of birth helps almost nobody find you, and your phone number and email are direct lines into your life — which is exactly why they start out locked by default on Frianzo, and why a locked detail is never shown to other people.',
+          'A useful companion guide is [Social Media Privacy Checklist: Settings to Change](/blog/social-media-privacy-safety-settings-guide).',
+          'Nothing here is permanent. You can review and change every field\'s setting whenever you like from Edit Profile, so treat your first setup as a starting point. If your account grows, or your life changes, open Edit Profile and decide again with fresh eyes.',
+        ],
+      },
+      {
+        heading: 'Two sensible setups: public creator and quiet personal account',
+        paragraphs: [
+          'A public creator or small business usually wants to be found. A sensible setup for that goal is to show the category, the city and the website or social links, so visitors immediately understand who the account is and where else to find it — while still keeping the date of birth, phone number and email locked. Being easy to discover does not require being easy to contact privately, and customers or followers can always reach you through the app itself.',
+          'A quiet personal account wants the opposite balance. If you mainly use Frianzo to follow friends, family and creators, you can lock most Personal Details and show only what you are comfortable with strangers seeing. Your posts and your presence still work normally; you have simply chosen not to publish the personal facts around them. Neither setup is more correct than the other — the control exists so the account matches the person, in any country and at any level of fame.',
+          'Families setting up younger users may also want [A Parent\'s Guide to Teen Safety on Social Media](/blog/parents-guide-teen-safety-social-media).',
+        ],
+      },
+      {
+        heading: 'Block or report? Choosing the right tool',
+        paragraphs: [
+          'Blocking and reporting solve different problems, and using the right one gets a faster result. Block when the problem is aimed at you: someone harassing you, spamming you, or simply a person you no longer want contact with. Blocking is complete — the blocked user cannot see your profile or your posts and cannot contact you — and it is private, because the other person is not sent an announcement that you blocked them. You can review your blocked users list in Settings and unblock someone there if circumstances change.',
+          'Report when the problem affects the wider community: spam, scams, abuse, impersonation, or content that should not be on the platform at all. You can report posts, reels, comments and whole accounts, and reports go to the Frianzo team for review. Often the right answer is both — report the scam account so the team can act on it, and block it so it cannot reach you in the meantime.',
+          'Use reports honestly. A report asks for a human review; it is not a dislike button, and false reports waste the review time that keeps everyone safe. What counts as breaking the rules is explained in [Staying Safe on Frianzo: Community Guidelines](/blog/staying-safe-community-guidelines).',
+        ],
+      },
+      {
+        heading: 'Choosing a disappearing-message timer',
+        paragraphs: [
+          'Disappearing messages are set per conversation, with choices of 24 hours, 7 days or 90 days, or off entirely for a full history. The right choice depends on what the conversation is for. A family chat full of photos and memories usually deserves to stay, so leaving the timer off makes sense. A quick conversation about a one-time purchase, a delivery, or a temporary plan can clean up after itself with a 24-hour or 7-day timer.',
+          'Think about it as tidiness with a privacy benefit. Short-lived details — an address shared for one delivery, a phone number shared for one call — do not need to sit in a chat forever. Setting a timer on that conversation removes them automatically after the period you chose, without you having to remember to clean up later. And because the setting is per chat, one conversation can disappear while another keeps everything.',
+          'You can go deeper in [Frianzo Messenger: Chats and Privacy Controls](/blog/frianzo-messenger-guide).',
+        ],
+      },
+      {
+        heading: 'A two-minute privacy check you can repeat',
+        paragraphs: [
+          'Privacy works best as a small habit, not a one-time project. Every month or two, spend two minutes on three stops. First, open Edit Profile and look at each Personal Detail: is everything Public still something you want public, and are your phone number and email still locked unless you deliberately chose otherwise? Second, open Settings and glance at your blocked users list to confirm it still matches who you want kept away. Third, open your active chats and check the disappearing-message setting on any conversation that carries short-lived personal details.',
+          'That is the whole routine. It takes less time than making tea, and it catches the most common privacy problem of all: settings chosen once, long ago, for a version of your account that no longer exists. Account security beyond these controls — passwords and phishing — is covered in [Protect Your Accounts: Passwords and Phishing](/blog/protect-accounts-passwords-two-factor-phishing).',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'Are my phone number and email visible to other people?',
+          'No. Your phone number and email start out locked by default, and a locked detail is never shown to other people. They only become visible if you personally change that setting in Edit Profile.',
+          'Can I show some profile details and hide others?',
+          'Yes. Every Personal Detail — category, gender, city, date of birth, website, social links, phone number and email — is set individually to Public or locked. Show your city and your links, keep your date of birth to yourself, or any mix that suits you.',
+          'Does the person I block find out?',
+          'Blocking is private. The blocked user is not sent an announcement, and they cannot see your profile or posts or contact you. You can review and undo blocks any time from the blocked users list in Settings.',
+          'What is the difference between blocking and reporting?',
+          'Blocking protects you from one account. Reporting asks the Frianzo team to review a post, reel, comment or account that breaks the rules, which protects everyone. For scams and impersonation, doing both is usually the right move.',
+          'How long do disappearing messages stay?',
+          'You choose per conversation: 24 hours, 7 days or 90 days, after which messages are automatically removed — or leave the setting off and the chat keeps its full history.',
         ],
       },
     ],
@@ -4673,6 +4826,136 @@ export const articles: BlogArticle[] = [
           'Do likes help a post reach more people? Usually yes. Early reactions are one signal apps use to decide whether to show a post to more people. Likes alone are not everything, but strong early likes rarely hurt.',
           'Should I delete posts with few likes? Rarely. Slow posts still teach you what your audience ignores, and some grow days later. Delete only posts that are wrong, harmful or off topic.',
           'Can I earn money from likes? Likes alone do not pay. Money follows trust and audience. On Frianzo, creators can work toward monetisation after 25 referrals, and the Help page also lists 500 followers and 10,000 views, with a $25 minimum payout. Build the audience honestly first.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-increase-engagement-on-social-media",
+    title: "How to Increase Engagement on Social Media",
+    description: "Want more likes, comments, shares and saves without fake tricks? Learn what makes people engage, the mistakes that kill it, and a simple two-week plan.",
+    date: '2026-12-23',
+    relatedSlugs: ['how-to-get-more-likes-on-social-media', 'how-to-get-more-comments-on-social-media', 'how-to-calculate-social-media-engagement-rate', 'how-to-increase-social-media-reach'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          "Engagement is the word every creator hears and few creators understand. Views tell you people saw your post. Engagement tells you people cared. A like, a comment, a share, a save, a follow after watching. Those small actions are the difference between content that passes by and content that builds an audience.",
+          "This guide explains how to increase engagement on social media honestly, on any app, in any country. No bought likes, no comment pods, no fake followers. Just the mechanics that make real people stop, react, reply and come back tomorrow.",
+        ],
+      },
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "People engage when a post is clear in seconds, speaks to one specific audience, gives a feeling or a useful result, and invites one easy response. Post consistently in one topic. Reply to every early comment like a person. Study your best posts each week and make more of what your real audience already rewarded. That loop, repeated for months, is how engagement actually grows.",
+        ],
+      },
+      {
+        heading: "1. What engagement really means",
+        paragraphs: [
+          "Engagement is every action beyond watching. Likes are the cheapest signal. Comments cost words, so they mean more. Shares mean someone put their own name behind your post. Saves mean your post was useful enough to keep. Follows after a post mean a stranger decided your future posts are worth space in their feed.",
+          "Apps watch these signals closely. A post with strong early engagement is usually shown to more people, because the app has evidence that real humans found it worth reacting to. You do not need to trick that system. Earn the reactions and distribution usually follows.",
+          "Our companion guide on [how to calculate your engagement rate](/blog/how-to-calculate-social-media-engagement-rate) shows how to measure this properly instead of guessing.",
+        ],
+      },
+      {
+        heading: "2. Pick one audience and one topic",
+        paragraphs: [
+          "The fastest way to kill engagement is posting for everyone. A cooking tip on Monday, a crypto opinion on Tuesday, a sad quote on Wednesday. Each post may be fine alone, but together they tell viewers nothing about who you are for, so nobody feels the post was made for them.",
+          "Pick one audience and one main topic for at least ninety days. Small business owners learning marketing. Students learning English. Home cooks with thirty minutes. When the right person sees your post, they should think this is for people like me. That recognition is where engagement starts.",
+        ],
+      },
+      {
+        heading: "3. Win the first three seconds",
+        paragraphs: [
+          "Most posts lose engagement before they begin. A slow intro. A blurry first frame. A caption that starts with hello friends instead of the point. Viewers decide with their thumb, and they decide fast.",
+          "Put the strongest thing first. Show the finished result before the process. Open with the mistake, the surprise, or the number. Write the first line of your caption like a headline. If a stranger cannot tell in three seconds why your post matters, most strangers will never give you ten seconds to explain.",
+        ],
+      },
+      {
+        heading: "4. Give people a feeling or a result",
+        paragraphs: [
+          "Useful posts get saved. Emotional posts get liked and shared. The strongest posts do both: they teach something real and they make the viewer feel pride, relief, humour or recognition while learning it.",
+          "Show real proof. Your hands doing the work. Your notebook, your shop counter, your before and after. Real life beats copied quotes because viewers can tell the difference, and they engage with people they believe. Never fake proof. One caught lie costs more engagement than a thousand honest posts can rebuild.",
+        ],
+      },
+      {
+        heading: "5. Ask one easy question",
+        paragraphs: [
+          "Comments do not happen by accident. They happen when you ask something a viewer can answer in five words. Which one would you pick. What would you do first. Has this happened to you. One question, at the end, easy to answer.",
+          "Avoid questions that need an essay, and avoid asking three questions at once. One clear door is easier to walk through than three half-open ones. Our guide on [how to get more comments](/blog/how-to-get-more-comments-on-social-media) goes deeper on this one skill.",
+        ],
+      },
+      {
+        heading: "6. Reply fast and reply like a person",
+        paragraphs: [
+          "The first hour matters. When someone comments, reply with real words, not one emoji. Ask a follow-up. Thank them by name when you can. Every reply is also a new chance for that person to comment again, and comment threads are engagement the app can see.",
+          "Visit your followers and engage honestly with their posts in your topic. People remember creators who noticed them when they were small. Attention given honestly comes back for months. Attention farmed through pods and bots comes back as silence.",
+        ],
+      },
+      {
+        heading: "7. Post when your audience is awake",
+        paragraphs: [
+          "A good post at the wrong hour can look like a bad post. If your followers are asleep or at work, early engagement stays low and the app shows your post to fewer people. Check your own numbers for a few weeks and find your honest best hours.",
+          "Remember your audience may live in many countries. A creator with followers in the USA, the UK, the UAE, Saudi Arabia and Bangladesh has no single perfect hour. Test two or three times, keep the winner for a month, and judge by engagement per view, not raw counts. A smaller audience that reacts is worth more than a big audience that scrolls.",
+        ],
+      },
+      {
+        heading: "8. Make posts worth saving and sharing",
+        paragraphs: [
+          "Saves and shares are the strongest everyday signals because they cost the viewer something. A save says I will need this again. A share says my friends need this. Checklists, step-by-step guides, size charts, price breakdowns and clear summaries earn saves. True, funny or useful posts earn shares.",
+          "Design for it. Number your steps. Put the summary on one clean screen. End with the one line people will want to send to a friend. Read our guides on [how to get more saves](/blog/how-to-get-more-saves-on-social-media) and [how to get more shares](/blog/how-to-get-more-shares-on-social-media) for the full method.",
+        ],
+      },
+      {
+        heading: "9. Be consistent long enough to learn",
+        paragraphs: [
+          "Engagement compounds, but only if you stay. Posting daily for a week, checking numbers every hour, then quitting in week two teaches you nothing except that growth is slow at the start, which every creator already knows.",
+          "Pick a pace you can hold for ninety days. One good post a day beats five rushed posts and then silence. Consistency also trains your audience. People who know you post every morning start looking for you, and returning viewers engage far more than strangers.",
+        ],
+      },
+      {
+        heading: "10. Study your best posts every week",
+        paragraphs: [
+          "Once a week, open your numbers and sort by engagement. Look at your top three posts. What was the topic. What did the first frame or first line say. What feeling did it carry. What time did you post. Then look at your weakest three and ask the same questions.",
+          "Within a month a pattern usually appears. Maybe result posts beat advice posts. Maybe your face in the first frame doubles your comments. Make more of what your real audience rewarded and quietly stop what they ignored. This weekly loop is the whole secret, and it works on every app.",
+        ],
+      },
+      {
+        heading: "11. Grow where a new creator can be seen",
+        paragraphs: [
+          "On a huge app, a new account competes with millions of polished creators for the same first look. On a growing app, a clear new voice stands out sooner and early engagement is easier to earn. Frianzo is a worldwide social app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, where posts, reels and stories reach people in many countries.",
+          "Wherever you post, the rules stay the same. Clear point, real feeling, one easy question, fast replies. And when a post is already earning engagement, Frianzo Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Boost can widen a good post. It cannot save a post nobody reacts to, so earn the reaction first.",
+        ],
+      },
+      {
+        heading: "12. Mistakes that quietly kill engagement",
+        paragraphs: [
+          "Posting everything for everyone. Hiding the result at the end. Copying bigger creators word for word. Begging for likes in every caption. Buying followers who never watch anything. Deleting slow posts on day one, even though many posts grow on day two and three.",
+          "The deepest mistake is chasing engagement instead of people. Creators who serve one clear audience earn engagement as a side effect. Creators who chase the number directly usually end up with neither. Serve people first and let the reactions follow. If your posts get views but no reactions at all, read [why social media posts get no views](/blog/why-social-media-posts-get-no-views) next.",
+        ],
+      },
+      {
+        heading: "Your first two weeks",
+        paragraphs: [
+          "Days one to three: pick one audience, one topic, and write ten post ideas from real questions your audience asks. Days four to ten: post once a day, strongest point first, one easy question at the end, and reply to every comment within the first hour. Days eleven to fourteen: study your numbers, find your top three posts, and plan next week around what those three have in common.",
+          "Two weeks will not make you famous. It will show you, with your own numbers, what your audience actually engages with. That knowledge is worth more than any trick, because it compounds every week you keep posting. Pair it with our guide on [how to get more likes](/blog/how-to-get-more-likes-on-social-media) and [how to increase your reach](/blog/how-to-increase-social-media-reach).",
+        ],
+      },
+      {
+        heading: "The bottom line",
+        paragraphs: [
+          "Engagement is earned, not bought. Clear posts for one audience, a strong first three seconds, real feeling and real proof, one easy question, fast human replies, and a weekly study of your best work. Skip fake likes and comment pods completely. Real reactions from real people are the only ones that build an account worth having, on Frianzo or anywhere else.",
+        ],
+      },
+      {
+        heading: "Frequently asked questions",
+        paragraphs: [
+          "How long does it take to increase engagement? Most creators see a clear pattern in their numbers within four to eight weeks of consistent posting in one topic. Judge engagement per view against your own last month, not against big creators.",
+          "Do likes, comments and shares help a post reach more people? Usually yes. Early reactions are one signal apps use to decide whether to show a post to more people. No single signal is everything, but strong early engagement rarely hurts.",
+          "Should I buy engagement to get started? No. Bought likes and comments come from accounts that never watch, never return and never buy. Apps can see the empty pattern and real followers can smell it. A small honest count that grows is an asset.",
+          "Can I earn money from engagement? Engagement alone does not pay. Money follows trust and audience. On Frianzo, creators can work toward monetisation after 25 referrals, and the Help page also lists 500 followers and 10,000 views, with a $25 minimum payout. Build the audience honestly first.",
         ],
       },
     ],
