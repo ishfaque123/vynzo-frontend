@@ -28,6 +28,14 @@ type ReferralData = {
   referralLink: string | null;
   earningPerReferral?: number;
   freeReferrals?: number;
+  referralEarning?: {
+    eligible: boolean;
+    perReferral: number;
+    freeReferrals: number;
+    pendingAmount: number;
+    confirmedAmount: number;
+    heldCount: number;
+  };
 };
 
 type PayoutMethod = {
@@ -311,11 +319,25 @@ export default function MonetizationPage() {
         )}
       </div>
 
+      {/* Referral earning card: shown only to eligible users.
+          Country names are never mentioned in the UI. */}
+      {data?.referralEarning?.eligible && (
+        <div className="mb-6 rounded-2xl bg-emerald-600 px-4 py-4 text-white">
+          <p className="text-lg font-semibold">Earn $0.05 per referral</p>
+          <p className="mt-0.5 text-[13px] text-emerald-50">Starts after 25 referrals</p>
+          {(data.referralEarning.pendingAmount > 0 || data.referralEarning.confirmedAmount > 0) && (
+            <p className="mt-2 text-[13px] text-emerald-50">
+              Pending ${data.referralEarning.pendingAmount.toFixed(2)} · Earned ${data.referralEarning.confirmedAmount.toFixed(2)}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Referral link + share */}
       <div className="mb-6">
         <p className="text-base font-semibold text-slate-900">Your referral link</p>
         <button type="button" disabled={!link} onClick={handleCopy} className="mt-3 w-full rounded-xl bg-blue-600 py-3.5 text-[15px] font-semibold text-white disabled:opacity-40">
-          Copy Link
+          Copy Play Store Link
         </button>
         <div className="mt-2 flex gap-2">
           <button type="button" disabled={!link} onClick={shareWhatsApp} className="flex-1 rounded-lg bg-[#25d366] py-2.5 text-[13px] font-medium text-white disabled:opacity-40">
