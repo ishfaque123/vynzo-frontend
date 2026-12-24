@@ -1,5 +1,9 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+function timezoneHeaders(): Record<string, string> {
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; return tz ? { 'X-Timezone': tz } : {}; } catch { return {}; }
+}
+
 async function readResponse<T = any>(res: Response): Promise<T> {
   const text = await res.text();
   let data: any;
@@ -63,7 +67,7 @@ export async function fetchMyReelStatus(timeoutMs = 30000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(apiUrl('/api/reels/me/status'), { credentials: 'include', signal: controller.signal });
+    const res = await fetch(apiUrl('/api/reels/me/status'), { credentials: 'include', signal: controller.signal, headers: timezoneHeaders() });
     return await readResponse(res);
   } catch { return { success: false, error: { message: 'Unable to check reel limit.' } }; }
   finally { clearTimeout(timer); }
@@ -150,6 +154,7 @@ export function createReelWithProgress(data: { video: File; cover?: Blob; captio
     xhr = new XMLHttpRequest();
     xhr.open('POST', `${API_URL}/api/reels`);
     xhr.withCredentials = true;
+    for (const [k, v] of Object.entries(timezoneHeaders())) xhr.setRequestHeader(k, v);
     xhr.timeout = 600000;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
     xhr.onload = () => {

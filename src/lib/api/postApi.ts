@@ -1,5 +1,9 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+function timezoneHeaders(): Record<string, string> {
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; return tz ? { 'X-Timezone': tz } : {}; } catch { return {}; }
+}
+
 import { compressImageFile } from '../compressImage';
 
 // Retry delays for 429 (rate limit): 3s, 7s, 15s
@@ -27,7 +31,7 @@ export async function fetchMyPostStatus(timeoutMs = 30000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${API_URL}/api/posts/me/status`, { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    const res = await fetch(`${API_URL}/api/posts/me/status`, { credentials: 'include', cache: 'no-store', signal: controller.signal, headers: timezoneHeaders() });
     return readJson(res);
   } catch {
     return { success: false, error: { message: 'Unable to check post limit.' } };
@@ -98,7 +102,7 @@ export async function createPost(content: string, image?: File | null, visibilit
   formData.append('visibility', visibility);
   formData.append('taggedUserIds', JSON.stringify(taggedUserIds));
   if (image) formData.append('image', await compressImageFile(image));
-  const res = await fetch(`${API_URL}/api/posts`, { method: 'POST', credentials: 'include', cache: 'no-store', body: formData });
+  const res = await fetch(`${API_URL}/api/posts`, { method: 'POST', credentials: 'include', cache: 'no-store', body: formData, headers: timezoneHeaders() });
   return readJson(res);
 }
 
