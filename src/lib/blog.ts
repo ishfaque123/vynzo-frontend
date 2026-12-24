@@ -12,6 +12,9 @@ export interface BlogTable {
 export interface BlogSection {
   heading: string | null;
   paragraphs: string[];
+  // Optional bullet list rendered after the section's paragraphs.
+  // Items support the same [label](url) inline-link syntax.
+  bullets?: string[];
   image?: BlogImage;
   // Optional table rendered after the section's paragraphs. Cell text
   // supports the same [label](url) inline-link syntax as paragraphs.
@@ -42,7 +45,7 @@ export interface BlogArticle {
 // article page.
 export function readingMinutesFor(article: BlogArticle): number {
   const text = article.sections
-    .flatMap((s) => [s.heading ?? '', ...s.paragraphs])
+    .flatMap((s) => [s.heading ?? '', ...s.paragraphs, ...(s.bullets ?? [])])
     .join(' ');
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
@@ -2259,7 +2262,7 @@ export const articles: BlogArticle[] = [
     description:
       'How do creators earn money on social apps? Platform payouts, brand deals, subscriptions, tips and affiliate links — explained honestly, with real thresholds.',
     date: '2026-12-05',
-    updated: '2026-12-08',
+    updated: '2026-12-24',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'frianzo-monetization-how-it-works', 'how-boost-works-frianzo'],
     tableOfContents: true,
     sections: [
@@ -2274,6 +2277,12 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Platform payouts: YouTube and TikTok pay creators a share of ad money once you pass their thresholds — but the pay per view is small and varies a lot by country. Brand deals: brands pay you to feature their product. For most mid-size creators, this is the biggest single income. Subscriptions and fan support: your most loyal followers pay a small monthly amount for extra content. Tips and gifts: viewers send small amounts during lives and on videos — small per gift, but it adds up. Affiliate links: you earn a percentage when someone buys through your link. Your own products and services: courses, presets, merch, or freelance work for your skills — usually the highest margin of all. Frianzo: a smaller app where earning can start earlier — monetisation opens after 25 referrals, with a $25 minimum payout.',
           'No single route makes you rich. Creators who earn a living combine three or four of them.',
+        ],
+        bullets: [
+          'Platform payouts: a share of ad money after you pass the thresholds.',
+          'Brand deals: usually the biggest income for mid-size creators.',
+          'Subscriptions, tips and affiliate links: smaller amounts that add up.',
+          'Your own products and services: usually the highest margin.',
         ],
         table: {
           headers: ['Route', 'Audience needed', 'Time to first dollar'],
@@ -3216,6 +3225,7 @@ export const articles: BlogArticle[] = [
     description:
       'Hashtags in 2026: how many to use on Instagram, TikTok, X and LinkedIn, which tags help and which ones waste space — plus a 10-minute method for picking yours.',
     date: '2026-12-10',
+    updated: '2026-12-24',
     relatedSlugs: ['write-captions-people-read', 'grow-first-1000-followers', 'how-to-write-social-media-bio'],
     tableOfContents: true,
     sections: [
@@ -3230,6 +3240,12 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'Use three to five hashtags on Instagram and TikTok, one to two on X, and one to three on LinkedIn, Facebook and YouTube. Put them at the end of your caption. Pick specific tags about your topic, not giant generic ones. And write your real keywords into the caption itself, because that is where discovery happens now.',
+        ],
+        bullets: [
+          'Instagram and TikTok: three to five specific hashtags.',
+          'X: one to two. LinkedIn, Facebook and YouTube: one to three.',
+          'Put hashtags at the end of the caption.',
+          'Write your real keywords in the caption itself, not only in tags.',
         ],
       },
       {
@@ -3328,6 +3344,19 @@ export const articles: BlogArticle[] = [
           'Frianzo works the same way as the bigger apps: hashtags help people find your post by topic, and the words in your caption matter at least as much. Use three to five tags on a reel or post, keep them specific to what you actually posted, and write the topic into the caption in plain words.',
           'A small creator on Frianzo has one advantage the big apps do not offer: a smaller, real audience. More than 11,600 people use Frianzo, and a specific tag like #biryani or #cricket has far less competition here than on Instagram. Your post can actually be found.',
           'If you want to grow on Frianzo, the path is the same as everywhere else: post regularly, use honest tags, reply to comments, and invite friends with your referral link. After 25 referrals you can apply for monetisation, with a $25 minimum payout. No tag will do that work for you — but the right tags make sure the right people see the work you did.',
+        ],
+      },
+      {
+        heading: 'Frequently asked questions',
+        paragraphs: [
+          'How many hashtags should I use in 2026?',
+          'Three to five on Instagram and TikTok, one to two on X, and one to three on LinkedIn, Facebook and YouTube. Specific tags about your topic work better than giant generic ones.',
+          'Do hashtags still help reach?',
+          'They help the platform understand and file your topic, and they help in search. They do not push a post to more people by themselves. The caption keywords and the post itself do that work now.',
+          'Where should hashtags go, caption or comments?',
+          'At the end of the caption. That keeps the topic words with the post and is easy for readers to skip.',
+          'Which hashtags should I stop using?',
+          'Giant generic tags that say nothing about your topic, and copy-pasted tag blocks that do not match the post. Pick tags a real viewer of this exact post would search for.',
         ],
       },
       {
@@ -3966,6 +3995,7 @@ export const articles: BlogArticle[] = [
     description:
       'Your posts get no views for a few clear reasons. Learn how to check your hook, topic, timing, hashtags and account health, then fix one problem at a time.',
     date: '2026-12-16',
+    updated: '2026-12-24',
     relatedSlugs: ['how-to-increase-social-media-reach', 'how-to-get-more-comments-on-social-media', 'video-hooks-first-3-seconds'],
     tableOfContents: true,
     sections: [
@@ -3980,6 +4010,12 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'Most no-view posts fail for one of five reasons. The account has a restriction or a privacy setting hiding the post. The opening seconds give people no reason to stop. The topic is too broad or unclear, so the app does not know who to show it to. The post went out when your audience was asleep. Or the account posts so rarely, or so irregularly, that neither people nor the app expect anything from it. Check those five first before you blame the algorithm.',
+        ],
+        bullets: [
+          'Check account restrictions and privacy settings first.',
+          'Fix the opening seconds so people have a reason to stop.',
+          'Make the topic clear, so the app knows who to show it to.',
+          'Post when your audience is awake, and post regularly.',
         ],
       },
       {
@@ -4703,6 +4739,7 @@ export const articles: BlogArticle[] = [
     description:
       'Want more likes without fake tricks? Learn what makes people tap like, the mistakes that kill likes, and a simple weekly plan that works on any app.',
     date: '2026-12-22',
+    updated: '2026-12-24',
     relatedSlugs: ['how-to-get-more-comments-on-social-media', 'how-to-get-more-shares-on-social-media', 'how-to-get-more-saves-on-social-media'],
     tableOfContents: true,
     sections: [
@@ -4717,6 +4754,12 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'People like posts they understand in seconds, that make them feel something, and that say what they already believe or wish they could say. Make the point of your post obvious fast. Show a result, a feeling, or a truth your audience recognises. Post when your audience is awake. Reply to people like a person. Then study which posts earned likes and make more like those.',
+        ],
+        bullets: [
+          'Make the point obvious in the first three seconds.',
+          'Show a result, a feeling, or a truth your audience recognises.',
+          'Post when your audience is awake.',
+          'Reply to people like a person, then study which posts earned likes.',
         ],
       },
       {
@@ -4835,6 +4878,7 @@ export const articles: BlogArticle[] = [
     title: "How to Increase Engagement on Social Media",
     description: "Want more likes, comments, shares and saves without fake tricks? Learn what makes people engage, the mistakes that kill it, and a simple two-week plan.",
     date: '2026-12-23',
+    updated: '2026-12-24',
     relatedSlugs: ['how-to-get-more-likes-on-social-media', 'how-to-get-more-comments-on-social-media', 'how-to-calculate-social-media-engagement-rate', 'how-to-increase-social-media-reach'],
     tableOfContents: true,
     sections: [
@@ -4849,6 +4893,12 @@ export const articles: BlogArticle[] = [
         heading: "The short answer",
         paragraphs: [
           "People engage when a post is clear in seconds, speaks to one specific audience, gives a feeling or a useful result, and invites one easy response. Post consistently in one topic. Reply to every early comment like a person. Study your best posts each week and make more of what your real audience already rewarded. That loop, repeated for months, is how engagement actually grows.",
+        ],
+        bullets: [
+          'Speak to one specific audience in one topic.',
+          'Give a feeling or a useful result, and invite one easy response.',
+          'Reply to every early comment like a person.',
+          'Study your best posts each week and repeat what real people rewarded.',
         ],
       },
       {

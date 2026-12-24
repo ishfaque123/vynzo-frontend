@@ -299,6 +299,13 @@ export default async function BlogArticlePage({
               </p>
             ),
           )}
+          {section.bullets && section.bullets.length > 0 && (
+            <ul className="mb-4 list-disc space-y-2 pl-5">
+              {section.bullets.map((b, k) => (
+                <li key={k}>{renderRichText(b, `b-${i}-${k}`)}</li>
+              ))}
+            </ul>
+          )}
           {section.table && (
             <div className="mb-6 overflow-x-auto">
               <table className="w-full border-collapse text-sm">
