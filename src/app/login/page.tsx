@@ -34,7 +34,8 @@ function FrianzoLogo() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={LOGO_DATA_URI} alt="Frianzo" width={80} height={80} className="h-20 w-20 object-contain" />
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Frianzo</h1>
-      <p className="mt-1 text-sm text-slate-500">Share your moments with friends</p>
+      <p className="mt-1 text-base font-semibold text-slate-700">Your World Awaits</p>
+      <p className="mt-1 text-center text-sm text-slate-500">Connect with friends and communities worldwide.</p>
     </div>
   );
 }
