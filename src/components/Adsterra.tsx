@@ -45,10 +45,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ADSTERRA_AT_OPTIONS, ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 import { useAuth } from '@/lib/auth/useAuth';
-import {
-  isAdsterraBlogPath,
-  isAdsterraPopunderPath,
-} from './AdsterraPopunderTrigger';
+import { isAdsterraBlogPath } from './AdsterraPopunderTrigger';
 
 function AdsterraSlot({
   snippet,
@@ -596,29 +593,186 @@ export function AdsterraSocialBar() {
 /**
  * Interstitial slot (placement 32753911, "Social Bar Interstitial"),
  * mounted once in the root layout next to AdsterraSocialBar.
- * INSTALLED 2026-12-10 on the owner's urgent order ("Website pr lga
- * doo", "jaldi"). Standalone panel code (own key
- * cb98fa18a55ff79a8a0e8114aea34e13) — it does NOT need the Social Bar
- * code; the two units are independent. Panel instruction: insert the
- * script right above the closing </body> tag — this layout-level mount
- * is that spot. Renders nothing unless (a) the viewer is signed in
- * and (b) the route is a Popunder route (same allow-list as the
- * Popunder: Feed, profiles, Reels, Blog, Notifications, Messages,
- * Daily Claim, Boost — never creation flows, login, search, settings,
- * admin, compose, profile-setup or /s/*). Frequency is controlled by
- * Adsterra server-side for this unit; there is no client-side cap, so
- * if it ever shows too often, add one here (same once-per-day pattern
- * as the Popunder) instead of changing the panel code.
+ * Owner-approved placement plan 2026-12-24:
+ * - Feed (/) OFF. Message threads OFF (inbox only).
+ * - Daily Strike: only after a successful Claim (event below), never
+ *   on page entry.
+ * - Reels: after every 5th reel viewed in the session, max 3/session.
+ * - Profile, Blog, Notifications, Messages inbox, Boost: only after
+ *   15 seconds on the page, never on entry.
+ * - Global client cap: max 1 per 5 minutes, max 6 per Pakistan day.
+ *   The cap is claimed BEFORE the script mounts and fails closed on
+ *   storage errors, so a broken store can never cause extra ads.
+ * Guests: Blog only, as before. Every other route signed-in only.
  */
+export const INTERSTITIAL_EVENT = 'frianzo:interstitial';
+const INTERSTITIAL_KEY = 'frianzo_interstitial_cap';
+const INTERSTITIAL_GAP_MS = 5 * 60 * 1000;
+const INTERSTITIAL_DAY_MAX = 6;
+
+export function shouldShowInterstitial(args: {
+  countToday: number;
+  lastShownAt: number;
+  now: number;
+}): boolean {
+  if (args.countToday >= INTERSTITIAL_DAY_MAX) return false;
+  if (args.lastShownAt > 0 && args.now - args.lastShownAt < INTERSTITIAL_GAP_MS)
+    return false;
+  return true;
+}
+
+function pkDayKey(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/** Claim one interstitial slot against the global cap. Fail closed. */
+function claimInterstitialSlot(): boolean {
+  try {
+    const now = Date.now();
+    const day = pkDayKey(new Date(now));
+    const raw = window.localStorage.getItem(INTERSTITIAL_KEY);
+    let count = 0;
+    let last = 0;
+    if (raw) {
+      const parsed = JSON.parse(raw) as { day?: string; count?: number; last?: number };
+      if (parsed.day === day) {
+        count = typeof parsed.count === 'number' ? parsed.count : 0;
+        last = typeof parsed.last === 'number' ? parsed.last : 0;
+      }
+    }
+    if (!shouldShowInterstitial({ countToday: count, lastShownAt: last, now }))
+      return false;
+    window.localStorage.setItem(
+      INTERSTITIAL_KEY,
+      JSON.stringify({ day, count: count + 1, last: now }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Fire the interstitial at a natural break (e.g. after Claim success). */
+export function requestInterstitial(): void {
+  try {
+    window.dispatchEvent(new Event(INTERSTITIAL_EVENT));
+  } catch {
+    // No window / dispatch failure: simply no ad.
+  }
+}
+
+function isInterstitialAutoPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  if (pathname === '/messages') return true; // inbox only, never a thread
+  if (pathname.startsWith('/messages/')) return false;
+  if (pathname === '/notifications') return true;
+  if (pathname === '/u' || pathname.startsWith('/u/')) return true;
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) return true;
+  if (pathname === '/boost' || pathname.startsWith('/boost/')) return true;
+  return false;
+}
+
 export function AdsterraInterstitial() {
   const pathname = usePathname();
   const { user } = useAuth();
-  if (!isAdsterraPopunderPath(pathname)) return null;
-  // Guests allowed on blog pages only (owner order 2026-12-14);
-  // every other route stays signed-in only.
-  if (!user && !isAdsterraBlogPath(pathname)) return null;
+  const [mountKey, setMountKey] = useState(0);
+  const allowed =
+    !!pathname &&
+    pathname !== '/' &&
+    (!!user || isAdsterraBlogPath(pathname)) &&
+    (isInterstitialAutoPath(pathname) ||
+      pathname === '/strike' ||
+      pathname.startsWith('/strike/') ||
+      pathname === '/reels' ||
+      pathname.startsWith('/reels/') ||
+      pathname === '/reel' ||
+      pathname.startsWith('/reel/')) &&
+    !pathname.startsWith('/reels/camera') &&
+    !pathname.startsWith('/reels/new');
+
+  useEffect(() => {
+    if (!allowed) return;
+    const tryShow = () => {
+      if (claimInterstitialSlot()) setMountKey((k) => k + 1);
+    };
+
+    // Daily Strike (and any natural break): event-driven only.
+    const onEvent = () => tryShow();
+    window.addEventListener(INTERSTITIAL_EVENT, onEvent);
+
+    let timer: number | undefined;
+    let observer: IntersectionObserver | undefined;
+    let mutation: MutationObserver | undefined;
+
+    if (isInterstitialAutoPath(pathname)) {
+      // Never on entry: only if the user stays 15 seconds.
+      timer = window.setTimeout(tryShow, 15000);
+    } else if (
+      pathname === '/reels' ||
+      pathname?.startsWith('/reels/') ||
+      pathname === '/reel' ||
+      pathname?.startsWith('/reel/')
+    ) {
+      // Count each reel video that becomes mostly visible once;
+      // trigger after every 5th, max 3 triggers per session.
+      const seen = new WeakSet<Element>();
+      let viewed = 0;
+      let triggered = 0;
+      try {
+        triggered = Number(
+          window.sessionStorage.getItem('frianzo_interstitial_reels') || '0',
+        );
+      } catch {
+        triggered = 0;
+      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.6) continue;
+            if (seen.has(entry.target)) continue;
+            seen.add(entry.target);
+            viewed += 1;
+            if (viewed % 5 === 0 && triggered < 3) {
+              triggered += 1;
+              try {
+                window.sessionStorage.setItem(
+                  'frianzo_interstitial_reels',
+                  String(triggered),
+                );
+              } catch {
+                // Session cap is best-effort; global cap still applies.
+              }
+              tryShow();
+            }
+          }
+        },
+        { threshold: [0.6] },
+      );
+      const observeVideos = () => {
+        document.querySelectorAll('video').forEach((v) => observer?.observe(v));
+      };
+      observeVideos();
+      mutation = new MutationObserver(observeVideos);
+      mutation.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.removeEventListener(INTERSTITIAL_EVENT, onEvent);
+      if (timer) window.clearTimeout(timer);
+      observer?.disconnect();
+      mutation?.disconnect();
+    };
+  }, [allowed, pathname]);
+
+  if (!allowed || mountKey === 0) return null;
   return (
     <AdsterraSlot
+      key={mountKey}
       snippet={ADSTERRA_SNIPPETS.interstitial}
       placementId="32753911"
     />

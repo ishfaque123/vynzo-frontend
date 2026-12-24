@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/useAuth';
 import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
+import { requestInterstitial } from '@/components/Adsterra';
 import { CoinIcon } from '@/components/CoinBalance';
 import {
   fetchStrikeStatus,
@@ -242,6 +243,10 @@ export default function StrikePage() {
         setStatus(r.data);
         setJustEarned(typeof r.data.coinsEarned === 'number' ? r.data.coinsEarned : status.coinsForToday);
         notifyCoinsChanged();
+        // Interstitial at the natural break, 3s after Claim success
+        // (owner plan 2026-12-24). Delayed so it never shares the
+        // Claim tap with the once-per-day Popunder.
+        window.setTimeout(() => requestInterstitial(), 3000);
       } else if (r?.error?.code === 'STRIKE_ALREADY_CLAIMED') {
         // The claim already landed (for example the first attempt
         // succeeded but its response was lost on a slow connection
