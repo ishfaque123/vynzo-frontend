@@ -12,9 +12,6 @@ export interface BlogTable {
 export interface BlogSection {
   heading: string | null;
   paragraphs: string[];
-  // Optional bullet list rendered after the section's paragraphs.
-  // Items support the same [label](url) inline-link syntax.
-  bullets?: string[];
   image?: BlogImage;
   // Optional table rendered after the section's paragraphs. Cell text
   // supports the same [label](url) inline-link syntax as paragraphs.
@@ -45,7 +42,7 @@ export interface BlogArticle {
 // article page.
 export function readingMinutesFor(article: BlogArticle): number {
   const text = article.sections
-    .flatMap((s) => [s.heading ?? '', ...s.paragraphs, ...(s.bullets ?? [])])
+    .flatMap((s) => [s.heading ?? '', ...s.paragraphs])
     .join(' ');
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
@@ -2262,7 +2259,7 @@ export const articles: BlogArticle[] = [
     description:
       'How do creators earn money on social apps? Platform payouts, brand deals, subscriptions, tips and affiliate links — explained honestly, with real thresholds.',
     date: '2026-12-05',
-    updated: '2026-12-24',
+    updated: '2026-12-08',
     relatedSlugs: ['how-creators-earn-online-pakistan', 'frianzo-monetization-how-it-works', 'how-boost-works-frianzo'],
     tableOfContents: true,
     sections: [
@@ -2277,12 +2274,6 @@ export const articles: BlogArticle[] = [
         paragraphs: [
           'Platform payouts: YouTube and TikTok pay creators a share of ad money once you pass their thresholds — but the pay per view is small and varies a lot by country. Brand deals: brands pay you to feature their product. For most mid-size creators, this is the biggest single income. Subscriptions and fan support: your most loyal followers pay a small monthly amount for extra content. Tips and gifts: viewers send small amounts during lives and on videos — small per gift, but it adds up. Affiliate links: you earn a percentage when someone buys through your link. Your own products and services: courses, presets, merch, or freelance work for your skills — usually the highest margin of all. Frianzo: a smaller app where earning can start earlier — monetisation opens after 25 referrals, with a $25 minimum payout.',
           'No single route makes you rich. Creators who earn a living combine three or four of them.',
-        ],
-        bullets: [
-          'Platform payouts: a share of ad money after you pass the thresholds.',
-          'Brand deals: usually the biggest income for mid-size creators.',
-          'Subscriptions, tips and affiliate links: smaller amounts that add up.',
-          'Your own products and services: usually the highest margin.',
         ],
         table: {
           headers: ['Route', 'Audience needed', 'Time to first dollar'],
@@ -3225,7 +3216,6 @@ export const articles: BlogArticle[] = [
     description:
       'Hashtags in 2026: how many to use on Instagram, TikTok, X and LinkedIn, which tags help and which ones waste space — plus a 10-minute method for picking yours.',
     date: '2026-12-10',
-    updated: '2026-12-24',
     relatedSlugs: ['write-captions-people-read', 'grow-first-1000-followers', 'how-to-write-social-media-bio'],
     tableOfContents: true,
     sections: [
@@ -3240,12 +3230,6 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'Use three to five hashtags on Instagram and TikTok, one to two on X, and one to three on LinkedIn, Facebook and YouTube. Put them at the end of your caption. Pick specific tags about your topic, not giant generic ones. And write your real keywords into the caption itself, because that is where discovery happens now.',
-        ],
-        bullets: [
-          'Instagram and TikTok: three to five specific hashtags.',
-          'X: one to two. LinkedIn, Facebook and YouTube: one to three.',
-          'Put hashtags at the end of the caption.',
-          'Write your real keywords in the caption itself, not only in tags.',
         ],
       },
       {
@@ -3344,19 +3328,6 @@ export const articles: BlogArticle[] = [
           'Frianzo works the same way as the bigger apps: hashtags help people find your post by topic, and the words in your caption matter at least as much. Use three to five tags on a reel or post, keep them specific to what you actually posted, and write the topic into the caption in plain words.',
           'A small creator on Frianzo has one advantage the big apps do not offer: a smaller, real audience. More than 11,600 people use Frianzo, and a specific tag like #biryani or #cricket has far less competition here than on Instagram. Your post can actually be found.',
           'If you want to grow on Frianzo, the path is the same as everywhere else: post regularly, use honest tags, reply to comments, and invite friends with your referral link. After 25 referrals you can apply for monetisation, with a $25 minimum payout. No tag will do that work for you — but the right tags make sure the right people see the work you did.',
-        ],
-      },
-      {
-        heading: 'Frequently asked questions',
-        paragraphs: [
-          'How many hashtags should I use in 2026?',
-          'Three to five on Instagram and TikTok, one to two on X, and one to three on LinkedIn, Facebook and YouTube. Specific tags about your topic work better than giant generic ones.',
-          'Do hashtags still help reach?',
-          'They help the platform understand and file your topic, and they help in search. They do not push a post to more people by themselves. The caption keywords and the post itself do that work now.',
-          'Where should hashtags go, caption or comments?',
-          'At the end of the caption. That keeps the topic words with the post and is easy for readers to skip.',
-          'Which hashtags should I stop using?',
-          'Giant generic tags that say nothing about your topic, and copy-pasted tag blocks that do not match the post. Pick tags a real viewer of this exact post would search for.',
         ],
       },
       {
@@ -3995,7 +3966,6 @@ export const articles: BlogArticle[] = [
     description:
       'Your posts get no views for a few clear reasons. Learn how to check your hook, topic, timing, hashtags and account health, then fix one problem at a time.',
     date: '2026-12-16',
-    updated: '2026-12-24',
     relatedSlugs: ['how-to-increase-social-media-reach', 'how-to-get-more-comments-on-social-media', 'video-hooks-first-3-seconds'],
     tableOfContents: true,
     sections: [
@@ -4010,12 +3980,6 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'Most no-view posts fail for one of five reasons. The account has a restriction or a privacy setting hiding the post. The opening seconds give people no reason to stop. The topic is too broad or unclear, so the app does not know who to show it to. The post went out when your audience was asleep. Or the account posts so rarely, or so irregularly, that neither people nor the app expect anything from it. Check those five first before you blame the algorithm.',
-        ],
-        bullets: [
-          'Check account restrictions and privacy settings first.',
-          'Fix the opening seconds so people have a reason to stop.',
-          'Make the topic clear, so the app knows who to show it to.',
-          'Post when your audience is awake, and post regularly.',
         ],
       },
       {
@@ -4739,7 +4703,6 @@ export const articles: BlogArticle[] = [
     description:
       'Want more likes without fake tricks? Learn what makes people tap like, the mistakes that kill likes, and a simple weekly plan that works on any app.',
     date: '2026-12-22',
-    updated: '2026-12-24',
     relatedSlugs: ['how-to-get-more-comments-on-social-media', 'how-to-get-more-shares-on-social-media', 'how-to-get-more-saves-on-social-media'],
     tableOfContents: true,
     sections: [
@@ -4754,12 +4717,6 @@ export const articles: BlogArticle[] = [
         heading: 'The short answer',
         paragraphs: [
           'People like posts they understand in seconds, that make them feel something, and that say what they already believe or wish they could say. Make the point of your post obvious fast. Show a result, a feeling, or a truth your audience recognises. Post when your audience is awake. Reply to people like a person. Then study which posts earned likes and make more like those.',
-        ],
-        bullets: [
-          'Make the point obvious in the first three seconds.',
-          'Show a result, a feeling, or a truth your audience recognises.',
-          'Post when your audience is awake.',
-          'Reply to people like a person, then study which posts earned likes.',
         ],
       },
       {
@@ -4878,7 +4835,6 @@ export const articles: BlogArticle[] = [
     title: "How to Increase Engagement on Social Media",
     description: "Want more likes, comments, shares and saves without fake tricks? Learn what makes people engage, the mistakes that kill it, and a simple two-week plan.",
     date: '2026-12-23',
-    updated: '2026-12-24',
     relatedSlugs: ['how-to-get-more-likes-on-social-media', 'how-to-get-more-comments-on-social-media', 'how-to-calculate-social-media-engagement-rate', 'how-to-increase-social-media-reach'],
     tableOfContents: true,
     sections: [
@@ -4893,12 +4849,6 @@ export const articles: BlogArticle[] = [
         heading: "The short answer",
         paragraphs: [
           "People engage when a post is clear in seconds, speaks to one specific audience, gives a feeling or a useful result, and invites one easy response. Post consistently in one topic. Reply to every early comment like a person. Study your best posts each week and make more of what your real audience already rewarded. That loop, repeated for months, is how engagement actually grows.",
-        ],
-        bullets: [
-          'Speak to one specific audience in one topic.',
-          'Give a feeling or a useful result, and invite one easy response.',
-          'Reply to every early comment like a person.',
-          'Study your best posts each week and repeat what real people rewarded.',
         ],
       },
       {
@@ -5006,6 +4956,217 @@ export const articles: BlogArticle[] = [
           "Do likes, comments and shares help a post reach more people? Usually yes. Early reactions are one signal apps use to decide whether to show a post to more people. No single signal is everything, but strong early engagement rarely hurts.",
           "Should I buy engagement to get started? No. Bought likes and comments come from accounts that never watch, never return and never buy. Apps can see the empty pattern and real followers can smell it. A small honest count that grows is an asset.",
           "Can I earn money from engagement? Engagement alone does not pay. Money follows trust and audience. On Frianzo, creators can work toward monetisation after 25 referrals, and the Help page also lists 500 followers and 10,000 views, with a $25 minimum payout. Build the audience honestly first.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "social-media-algorithm-explained",
+    title: "Social Media Algorithm Explained: How Feeds Decide What You See",
+    description: "What is a social media algorithm, really? Learn the signals feeds measure, how posts spread to new viewers, the myths to ignore, and a simple two week plan.",
+    date: '2026-12-24',
+    relatedSlugs: ['how-to-increase-engagement-on-social-media', 'why-social-media-posts-get-no-views', 'how-to-increase-social-media-reach', 'video-hooks-first-3-seconds'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          "Every creator asks the same question sooner or later. Why did that post reach thousands of people while my better post reached almost nobody. The usual answer is one word: the algorithm. It sounds like a mysterious judge. It is not. A social media algorithm is a ranking system that guesses, for each person, which posts they are most likely to watch, enjoy and respond to, then shows those posts first.",
+          "This guide explains how social media algorithms actually work, in plain words, on any app, in any country. No secret tricks and no fake engagement. Once you understand the signals these systems measure, you can make posts that earn distribution honestly instead of fighting a system you cannot see.",
+        ],
+      },
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "Algorithms rank posts by predicted interest. They watch how long people stay, whether they finish a video, and whether they like, comment, share, save or follow. A post that holds attention and earns real reactions from its first viewers is usually shown to more people. A post people skip in two seconds is shown to fewer. You do not beat the algorithm. You give it clear evidence that real people value your post.",
+        ],
+      },
+      {
+        heading: "1. What an algorithm really is",
+        paragraphs: [
+          "There is no single algorithm and no human deciding your fate post by post. Each app runs many ranking models at once: one for the main feed, one for short video, one for search, one for notifications. Each model scores every candidate post for every viewer and sorts the results in a fraction of a second.",
+          "The goal behind the maths is simple. Apps want people to stay, enjoy themselves and come back tomorrow. A feed full of boring or annoying posts makes people close the app. So the system learns what each person responds to and quietly demotes everything else. Your competition is not the algorithm. Your competition is every other post fighting for the same few seconds of attention.",
+        ],
+      },
+      {
+        heading: "2. The signals that matter most",
+        paragraphs: [
+          "Watch time is usually the strongest signal for video. A thirty second reel watched to the end, or watched twice, tells the system the content held attention. A reel skipped after one second tells the opposite story, no matter how good the caption was. This is why the first frame and first line matter so much, a skill covered in our guide on [video hooks for the first three seconds](/blog/video-hooks-first-3-seconds).",
+          "Reactions come next. Likes are the cheapest signal. Comments cost words, so they weigh more. Shares mean someone trusted your post enough to send it to a friend. Saves mean it was useful enough to keep. A follow right after a post is one of the clearest signs of all. Our guide on [how to increase engagement on social media](/blog/how-to-increase-engagement-on-social-media) explains how to earn each of these honestly.",
+          "Relationship signals matter too. Apps notice whose posts you always stop for, whose comments you reply to, and who you message. Posts from accounts a viewer interacts with often are ranked higher for that viewer. That is one more reason replying to comments like a person is not politeness. It is distribution.",
+        ],
+      },
+      {
+        heading: "3. The test audience: how a post spreads",
+        paragraphs: [
+          "Most posts do not go to everyone at once. A new post is usually shown first to a small test group: some of your followers, plus people who liked similar content. The system measures how that group responds compared with other posts. Strong response opens the next, larger group. Weak response slows the post down.",
+          "This explains the pattern every creator sees. A post can sit quiet for hours, then suddenly grow when it passes a test group that loves it. It also explains why deleting a slow post on day one is usually a mistake. Many posts find their audience on day two or three, once the system has enough evidence about who the post is really for.",
+        ],
+      },
+      {
+        heading: "4. Followers are not a guarantee of reach",
+        paragraphs: [
+          "New creators often assume every follower sees every post. On modern feeds that is not true. Follower count is a pool of possible viewers, not a promise. If your followers consistently skip your posts, the system shows them to fewer of your own followers too, because it predicts they are not interested.",
+          "The reverse is also true, and it is the hopeful part. A small account can reach far beyond its follower count when a post holds attention with strangers. Recommendation feeds exist exactly for this: matching a good post with people who never heard of you. That is how accounts grow from zero today, and our guide on [growing from 0 to 10,000 followers](/blog/grow-0-to-10000-followers) walks through that road step by step.",
+        ],
+      },
+      {
+        heading: "5. Why your reach goes up and down",
+        paragraphs: [
+          "Reach swings are normal, even for big creators. Each post is a new test with a new test audience. Posting time matters, because early viewers who are awake and active give cleaner signals. Topic matters, because your audience followed you for something specific and may ignore a sudden change of subject.",
+          "Competition matters as well. On days when everyone posts about the same event, attention is split. And the systems themselves change: apps constantly adjust their ranking to fight spam and reward what users say they want. A dip in one week is data, not a verdict. Judge yourself by the trend over a month, not by one post.",
+        ],
+      },
+      {
+        heading: "6. Myths that waste creators time",
+        paragraphs: [
+          "Posting at one magic minute does not unlock reach. Secret hashtags do not force distribution. Editing a caption does not restart a post, and neither does deleting and reposting the same video again and again. Commenting a certain number of times before posting does nothing measurable either.",
+          "The most expensive myth is bought engagement. Fake likes and followers produce numbers with no watch time, no real comments and no return visits. The system sees an empty pattern, your real audience sees a strange account, and the post still dies. Money spent on fake signals is money spent hiding the truth about what your audience wants. If your posts are getting almost no views at all, start with [why social media posts get no views](/blog/why-social-media-posts-get-no-views) and fix the basics first.",
+        ],
+      },
+      {
+        heading: "7. How to work with the algorithm honestly",
+        paragraphs: [
+          "Pick one audience and one topic, so the system can learn who your posts are for. A cooking account that suddenly posts crypto opinions confuses both people and ranking models. Clear, consistent topics get matched to the right test audience faster.",
+          "Win the first seconds. Show the result, the mistake or the surprise immediately. Keep one idea per post. End with one easy question that invites a real reply, then answer comments quickly and warmly. Make some posts worth saving, like checklists and step by step guides, and some worth sharing, like true stories and useful summaries.",
+          "Post at a pace you can hold for ninety days, then study your numbers every week. Find your top three posts and ask what they share: topic, first frame, feeling, length, time of day. Make more of that. This loop, not any trick, is what working with the algorithm actually means.",
+        ],
+      },
+      {
+        heading: "8. Smaller apps and the new creator advantage",
+        paragraphs: [
+          "On a huge app, a new account competes with millions of polished creators for the same first look, and test audiences are crowded. On a growing app, a clear new voice stands out sooner, because there is less content fighting for each viewer and early reactions are easier to earn.",
+          "Frianzo is a worldwide social app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, where posts, reels and stories reach people in many countries, from the USA and the UK to the UAE, Saudi Arabia and Bangladesh. The same honest rules apply there: clear point, real feeling, fast replies. When a post is already earning reactions, Frianzo Boost costs 200 Coins for 1 hour, and Coins can be earned inside the app. Boost widens a post people already like. It cannot rescue a post people skip, so earn the reaction first.",
+        ],
+      },
+      {
+        heading: "9. A simple two week algorithm plan",
+        paragraphs: [
+          "Days one to three: choose one audience and one topic, and write ten post ideas from real questions that audience asks. Days four to ten: post once a day, strongest point first, one idea per post, one easy question at the end, and reply to every comment within the first hour. Do not delete slow posts.",
+          "Days eleven to fourteen: open your numbers. Rank your posts by watch time and reactions per view, not raw views. Write down what your top three have in common and plan the next week around it. Two weeks will not make you famous. It will show you, with your own evidence, what the algorithm has been trying to tell you about your audience.",
+        ],
+      },
+      {
+        heading: "The bottom line",
+        paragraphs: [
+          "A social media algorithm is a prediction machine for human interest. It rewards posts that hold attention and earn real reactions, and it quietly buries posts people skip. Serve one clear audience, win the first seconds, invite one easy response, reply like a person, and study your best work every week. That is not a trick. It is the whole game, on Frianzo and everywhere else.",
+        ],
+      },
+      {
+        heading: "Frequently asked questions",
+        paragraphs: [
+          "Does the algorithm hate small accounts? No. Recommendation feeds are built to test new posts with strangers. Small accounts fail when posts do not hold attention, not because the system knows their follower count and punishes it.",
+          "How long before a post stops growing? Many posts grow for two or three days, and some return weeks later when a new audience discovers them. Leave posts up, keep posting, and let the system keep testing.",
+          "Do hashtags still help? A few clear hashtags can help the system understand your topic and help people searching that topic find you. They do not force reach. Our guide on [how to use hashtags in 2026](/blog/how-to-use-hashtags-2026) covers the honest use.",
+          "Can I earn money once the algorithm sends me viewers? Views alone do not pay. Money follows trust and a real audience. On Frianzo, creators can work toward monetisation after 25 referrals, and the Help page also lists 500 followers and 10,000 views, with a $25 minimum payout. Build the audience honestly first, and never buy the signals.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-build-an-online-community",
+    title: "How to Build an Online Community That People Return To",
+    description: "Followers watch, a community returns. Learn how to build an online community with one clear promise, easy comments, weekly rituals and honest habits.",
+    date: '2026-12-25',
+    relatedSlugs: ['how-to-increase-engagement-on-social-media', 'how-to-get-more-comments-on-social-media', 'grow-0-to-10000-followers', 'how-to-write-social-media-bio'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          "Followers watch. A community talks back, helps each other, and comes back tomorrow even when you do not post. That difference decides whether a creator account survives a quiet week, an algorithm change, or a month with no viral video. Follower counts can fall in a day. A real community is much harder to lose.",
+          "This guide explains how to build an online community around your content, on any app, in any country. No fake followers, no bought comments, and no spam groups. Just clear habits that turn strangers who liked one post into people who feel at home on your page.",
+        ],
+      },
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "Give people one clear topic, one reason to return, and one easy way to join the conversation. Reply like a person, remember regulars by name, feature your audience in your content, and keep simple rituals they can expect every week. Community is not a feature you switch on. It is what happens when people feel seen, safe and part of something with a name.",
+        ],
+      },
+      {
+        heading: "1. Followers and community are not the same thing",
+        paragraphs: [
+          "A follower is a tap. It costs one second and promises nothing. Many followers never see your posts again, and some followed you for one video they already forgot. Chasing only that number is why accounts with big counts can still feel empty.",
+          "A community member behaves differently. They comment without being begged. They answer other people's questions. They notice when you are away. They bring friends because the place feels good, not because you offered a prize. Ten people like that are worth more than a thousand silent followers, because they create the activity that attracts the next thousand. If you are still at the start, our guide on [growing from 0 to 10,000 followers](/blog/grow-0-to-10000-followers) covers the first road.",
+        ],
+      },
+      {
+        heading: "2. Start with one clear promise",
+        paragraphs: [
+          "People join a community for a reason they can say in one sentence. Learn phone photography with daily practice. Grow a small business with honest marketing. Laugh for two minutes every evening. If your page is about everything, nobody knows why they belong, and nobody stays.",
+          "Write your promise in your bio and repeat it in your posts until regulars can say it back to you. Our guide on [how to write a social media bio](/blog/how-to-write-social-media-bio) helps you say it in a few clear words. A narrow promise does not shrink you. It gives the right people a reason to choose you over a bigger, vaguer page.",
+        ],
+      },
+      {
+        heading: "3. Make the first comment easy",
+        paragraphs: [
+          "Most people never comment because commenting feels like homework. They do not know what to say, and they fear looking foolish in public. Your job is to lower that first step until it is almost free.",
+          "End posts with one easy question that has no wrong answer. Which one would you pick. What did your city look like this morning. Agree or disagree. Then reply to every early comment quickly and warmly, and ask one small follow up question. People who get a real reply come back. People who talk to a wall do not. Our guide on [how to get more comments on social media](/blog/how-to-get-more-comments-on-social-media) goes deeper on this habit.",
+        ],
+      },
+      {
+        heading: "4. Remember people, and say their names",
+        paragraphs: [
+          "The fastest way to make someone feel at home is to remember them. Use their name in your reply. Thank the person who always shares your posts. Welcome a new regular when you see them for the third time. Notice when someone's comment helped others, and say so in public.",
+          "This costs nothing and almost nobody does it, which is exactly why it works. Big accounts cannot remember anyone. A small creator who remembers twenty people by name has something a celebrity page cannot copy. Community is built out of these small recognitions, repeated for months.",
+        ],
+      },
+      {
+        heading: "5. Give the community rituals",
+        paragraphs: [
+          "Rituals are posts your audience can predict and prepare for. A question every Monday. A best comment shout out every Friday. A live chat, a weekly challenge, a monthly recap of what members made. Predictable does not mean boring. It means people know when to show up and what to bring.",
+          "Start with one ritual you can keep for ninety days without fail. A ritual you abandon after two weeks teaches people not to trust the next one. A simple content rhythm helps here, and our guide on [creating a social media content calendar](/blog/how-to-create-a-social-media-content-calendar) shows how to plan one without burning out.",
+        ],
+      },
+      {
+        heading: "6. Let members talk to each other, not only to you",
+        paragraphs: [
+          "A page where every comment is aimed at the creator is an audience. A community starts when members answer each other. You can encourage that on purpose. Ask questions members can answer better than you. Pin a helpful member comment. Invite people to share their own photo, result or story under your post.",
+          "When two regulars start helping each other, protect that. Thank them, feature them, and never make the space only about your next announcement. The day your page stays alive while you sleep is the day you have a community instead of a broadcast channel.",
+        ],
+      },
+      {
+        heading: "7. Keep the space safe and clean",
+        paragraphs: [
+          "One cruel comment thread can empty a young community. Set simple rules early: be kind, no spam, no scams, no hate. Remove abuse quickly and quietly. Do not argue with trolls in public, because the argument becomes the show and good members leave.",
+          "Safety is also about trust. Never promise earnings you cannot prove, never push members into risky schemes, and be honest when something goes wrong. People forgive a small creator who tells the truth. They do not forgive being used. A clean, honest space is a growth strategy, not only a moral choice.",
+        ],
+      },
+      {
+        heading: "8. Turn community into growth, honestly",
+        paragraphs: [
+          "A real community grows your account in ways ads cannot. Members share posts because they feel ownership. They invite friends into a place they like. Their comments and watch time tell every feed that your content matters to real people, which is the same signal explained in our guide on [how to increase engagement on social media](/blog/how-to-increase-engagement-on-social-media).",
+          "Ask for help rarely and specifically. Share this with one friend who needs it works better than begging for shares under every post. And when members do help, report back what happened. People who see their help mattered will help again.",
+        ],
+      },
+      {
+        heading: "9. Community on a growing app",
+        paragraphs: [
+          "On a huge app, a new creator's comments can vanish under millions of louder voices. On a growing app, regulars find each other faster, and a kind creator can become a known name in weeks instead of years. Frianzo is a worldwide social app with more than 12,100 registered users and 4.76 stars from 123 Google Play ratings, with posts, reels, stories and messaging for people in many countries, from the USA and the UK to the UAE, Saudi Arabia and Bangladesh.",
+          "The same habits work there. One clear topic, easy questions, fast replies, names remembered. Creators can also work toward monetisation after 25 referrals, and the Help page lists 500 followers and 10,000 views, with a $25 minimum payout. Money follows a trusted community far more reliably than it follows a viral week, so build the people first.",
+        ],
+      },
+      {
+        heading: "10. A simple thirty day community plan",
+        paragraphs: [
+          "Days one to seven: write your one sentence promise, fix your bio, and end every post with one easy question. Reply to every comment within the first hour. Days eight to twenty one: start one weekly ritual, learn ten regulars by name, and feature one member comment or creation every few days.",
+          "Days twenty two to thirty: ask members what they want next, run one small challenge or question thread where members help each other, and write down what worked. Then repeat the best parts for the next sixty days. Community is slow in the first month and compounding after that. Most creators quit in week two, which is why the ones who stay win.",
+        ],
+      },
+      {
+        heading: "The bottom line",
+        paragraphs: [
+          "Followers are a number. Community is people who return, talk, help and bring friends. One clear promise, easy first comments, names remembered, weekly rituals, members talking to each other, and a safe honest space. Do that for ninety days and your page stops depending on luck. On Frianzo and everywhere else, belonging is the strongest growth tool there is.",
+        ],
+      },
+      {
+        heading: "Frequently asked questions",
+        paragraphs: [
+          "How many followers do I need before building a community? None. Community habits work from your first ten followers, and they are easier to start small. Waiting for a big count first usually means building habits that never include anyone.",
+          "How much time does community take each day? Fifteen focused minutes can be enough at the start: reply to comments, thank regulars, and ask one good question. Consistency matters more than long hours.",
+          "Should I start a separate group or chat? Only when members ask for more contact than comments allow. A quiet empty group hurts more than no group. Build the conversation on your page first.",
+          "Can a community help me earn money? Yes, honestly. Trusted members buy, subscribe, refer and stay. On Frianzo, monetisation starts after 25 referrals with a $25 minimum payout, and a real community makes referrals natural instead of forced.",
         ],
       },
     ],
