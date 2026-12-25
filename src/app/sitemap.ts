@@ -49,6 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.3,
     },
     { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.7 },
+    { url: SITE_URL + '/guides', changeFrequency: 'weekly', priority: 0.8 },
   ];
 
   return [
