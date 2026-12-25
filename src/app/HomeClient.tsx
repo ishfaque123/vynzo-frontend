@@ -23,6 +23,7 @@ import SkeletonPostCard from '@/components/SkeletonPostCard';
 import SkeletonFeedTop from '@/components/SkeletonFeedTop';
 import FeedReelsSection, { FeedReelsSectionSkeleton, REELS_SECTION_CHUNK, REELS_SECTION_MIN } from '@/components/FeedReelsSection';
 import PeopleYouMayKnowSection from '@/components/PeopleYouMayKnowSection';
+import HouseAdCard from '@/components/HouseAdCard';
 import Avatar from '@/components/Avatar';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { clearGuestFeedCache } from '@/lib/guestCache';
@@ -1339,6 +1340,12 @@ export default function HomePage({
                     so there is no placement collision. Guests never
                     fetch or see people suggestions. */}
                 {user && index === 3 && <PeopleYouMayKnowSection userId={user.id} />}
+                {/* House ad (owner order 2026-12-26): AdSense-style
+                    Sponsored banner after the 5th post. The backend
+                    decides who sees it (target country only, view
+                    cap); the card renders nothing for everyone else,
+                    so the feed is unchanged when no campaign runs. */}
+                {index === 4 && <HouseAdCard />}
               </div>
             ))}
           </div>
