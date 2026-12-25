@@ -68,6 +68,30 @@ function UnmuteIcon() {
 // what cut every video off at 5 seconds no matter how long it really was.
 // Long-pressing to "pause" also now actually pauses the video itself, not
 // just the progress bar.
+// Skeleton placeholder shown while a status photo or video loads, instead
+// of a spinner. The shimmer block fills the whole media area so the layout
+// never jumps, and the bars at the bottom stand in for the name and caption
+// area. The real media stays hidden until it has fully loaded, then the
+// whole photo or first video frame appears at once.
+function StatusMediaSkeleton() {
+  return (
+    <div className="absolute inset-0 bg-black" aria-label="Loading status">
+      <div className="skeleton-shimmer absolute inset-0 opacity-25" />
+      <div className="absolute left-4 top-16 flex items-center gap-3">
+        <div className="skeleton-shimmer h-10 w-10 rounded-full opacity-40" />
+        <div>
+          <div className="skeleton-shimmer h-3.5 w-28 rounded opacity-40" />
+          <div className="skeleton-shimmer mt-2 h-3 w-16 rounded opacity-30" />
+        </div>
+      </div>
+      <div className="absolute bottom-24 left-4 right-4">
+        <div className="skeleton-shimmer h-3.5 w-3/4 rounded opacity-30" />
+        <div className="skeleton-shimmer mt-2 h-3.5 w-1/2 rounded opacity-25" />
+      </div>
+    </div>
+  );
+}
+
 function VideoStatusPlayer({
   src,
   poster,
@@ -134,9 +158,7 @@ function VideoStatusPlayer({
         (poster ? (
           <WholeImage src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-          </div>
+          <StatusMediaSkeleton />
         ))}
       <video
         ref={videoRef}
@@ -164,11 +186,11 @@ function VideoStatusPlayer({
 // entire photo is always visible, top to bottom, whatever its shape.
 // The photo itself stays hidden until it has fully loaded (onLoad): while
 // it loads, a blurred thumbnail shows if the status has one, otherwise a
-// dark screen with a small spinner — never a half-downloaded image painting
+// dark skeleton placeholder — never a half-downloaded image painting
 // in piece by piece. onReady also tells the parent it may start the
 // auto-advance timer, so a slow photo is never skipped before it is seen.
 // A failed load counts as ready too, so a broken URL can never freeze the
-// viewer on the spinner.
+// viewer on the skeleton.
 function PhotoStatusImage({
   src,
   thumb,
@@ -208,9 +230,7 @@ function PhotoStatusImage({
         (thumb ? (
           <WholeImage src={thumb} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-          </div>
+          <StatusMediaSkeleton />
         ))}
       <img
         ref={imgRef}
