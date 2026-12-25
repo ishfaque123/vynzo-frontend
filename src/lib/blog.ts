@@ -16,6 +16,7 @@ export interface BlogSection {
   // Optional table rendered after the section's paragraphs. Cell text
   // supports the same [label](url) inline-link syntax as paragraphs.
   table?: BlogTable;
+  bullets?: string[];
 }
 
 export interface BlogArticle {
