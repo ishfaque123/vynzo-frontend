@@ -27,6 +27,7 @@ export default function HouseAdCard() {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const viewSentRef = useRef(false);
+  const clickSentRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,11 +86,26 @@ export default function HouseAdCard() {
     return () => observer.disconnect();
   }, [ad]);
 
+  // Count one click when the card / Watch Trailer button is tapped.
+  // keepalive lets the request finish while the trailer opens in a
+  // new tab. The backend dedups per viewer per hour and stops the
+  // ad at 50 counted clicks or 1000 counted views, whichever first.
+  const handleClick = () => {
+    if (clickSentRef.current) return;
+    clickSentRef.current = true;
+    fetch(`${API_URL}/api/house-ads/${ad?.id}/click`, {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+      keepalive: true,
+    }).catch(() => {});
+  };
+
   if (!ad) return null;
 
   return (
     <div ref={cardRef} className="mx-4 mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <a href={ad.linkUrl} target="_blank" rel="noopener noreferrer sponsored" className="block">
+      <a href={ad.linkUrl} target="_blank" rel="noopener noreferrer sponsored" className="block" onClick={handleClick}>
         <div className="flex items-center gap-2.5 px-3 pb-2 pt-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-blue-800 text-[15px] font-extrabold text-white">
             {ad.sponsorName.charAt(0).toUpperCase()}
