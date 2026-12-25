@@ -5183,12 +5183,12 @@ export function getArticle(slug: string): BlogArticle | undefined {
 // cover get a themed featured image, and every cover gets descriptive
 // alt text so the blog index and article pages always render an image.
 const FALLBACK_COVER_IMAGES: string[] = [
-  'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1600&q=80',
-  'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80',
-  'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=80',
-  'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&q=80',
-  'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1600&q=80',
-  'https://images.unsplash.com/photo-1533750349088-cd871a92f312?auto=format&fit=crop&w=1600&q=80',
+  'https://images.pexels.com/photos/1440727/pexels-photo-1440727.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'https://images.pexels.com/photos/8088683/pexels-photo-8088683.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'https://images.pexels.com/photos/7947960/pexels-photo-7947960.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'https://images.pexels.com/photos/16059888/pexels-photo-16059888.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'https://images.pexels.com/photos/1440727/pexels-photo-1440727.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  'https://images.pexels.com/photos/8088683/pexels-photo-8088683.jpeg?auto=compress&cs=tinysrgb&w=1200',
 ];
 for (const article of articles) {
   const altText = article.title + ' - Frianzo guide featured image';
