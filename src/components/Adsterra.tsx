@@ -43,7 +43,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ADSTERRA_AT_OPTIONS, ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
+import {  ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 import { useAuth } from '@/lib/auth/useAuth';
 import { isAdsterraBlogPath } from './AdsterraPopunderTrigger';
 
@@ -94,104 +94,6 @@ function AdsterraSlot({
       data-adsterra-placement={placementId}
       className={className ?? 'flex justify-center'}
     />
-  );
-}
-
-/**
- * Banner units. `atOptions` supplies the placement key + size (the same
- * values Adsterra's 22/ script used). The snippet constants in
- * adsterraSnippets.ts are kept as the verbatim panel-code record but are
- * no longer injected for banners: AdsterraBanner renders a direct iframe
- * at the /24/ creative endpoint instead (see AdsterraBanner).
- */
-const BANNERS = {
-  '728x90': { placementId: '31872375', atOptions: ADSTERRA_AT_OPTIONS['31872375'] },
-  '320x50': { placementId: '31872377', atOptions: ADSTERRA_AT_OPTIONS['31872377'] },
-} as const;
-
-/** Reusable banner slot for the three approved banner sizes.
- *
- * Renders a plain <iframe> straight at Adsterra's iframe creative
- * endpoint (https://bicea.org/24/<key>) instead of injecting the 22/
- * script tag. The 22/ script's render path is broken by the site's CSP:
- * it fetches the ad over XHR and then executes inline scripts inside an
- * about:blank iframe to write the creative in — CSP script-src has no
- * 'unsafe-inline' and those scripts carry no nonce, so the browser blocks
- * them and the iframe stays blank (verified 2026-12-04: one blocked
- * inline script is Adsterra's own atAsyncContainers setup script for the
- * 320x50 key, and the /24/ endpoint returns a real ad with no params,
- * 5/5 fills). The /24/ URL is the same endpoint the 22/ script itself
- * uses as its fallback when its XHR fails, so impressions/clicks are
- * counted by Adsterra exactly as before. No CSP change is needed:
- * frame-src already allows https://bicea.org. The iframe is a static
- * element, so it renders on the server too (no hydration dependency).
- */
-export function AdsterraBanner({
-  size,
-  className,
-}: {
-  size: keyof typeof BANNERS;
-  className?: string;
-}) {
-  const banner = BANNERS[size];
-  return (
-    <div
-      data-adsterra-placement={banner.placementId}
-      className={className ?? 'flex justify-center'}
-    >
-      <iframe
-        src={`https://bicea.org/24/${banner.atOptions.key}`}
-        width={banner.atOptions.width}
-        height={banner.atOptions.height}
-        title="Advertisement"
-        frameBorder={0}
-        loading="lazy"
-        style={{ border: 0, display: 'block', overflow: 'hidden' }}
-      />
-    </div>
-  );
-}
-
-/**
- * Client-side media-query state: null until the width has been measured
- * after mount (SSR / first paint), then true/false. Lets a slot pick its
- * size BEFORE anything is injected, so the wrong-sized iframe never loads.
- */
-function useMediaQuery(query: string): boolean | null {
-  const [matches, setMatches] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = () => setMatches(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [query]);
-
-  return matches;
-}
-
-/**
- * Responsive leaderboard — used on the landing page and the blog index.
- * The 728x90 iframe overflows phone screens, so on viewports narrower
- * than 768px this serves the 320x50 unit instead; on desktop (>=768px) it
- * renders exactly the 728x90 slot. Only ONE slot is ever mounted: the size
- * is chosen from matchMedia before injection (no CSS-hidden second iframe),
- * and while the width is still unknown the slot renders nothing. If the
- * viewport crosses the breakpoint, the mounted slot swaps to the other
- * size (the old node unmounts, the new one injects).
- */
-export function AdsterraResponsiveLeaderboard({
-  className,
-}: {
-  className?: string;
-}) {
-  const isDesktop = useMediaQuery('(min-width: 768px)');
-  if (isDesktop === null) return null;
-  return isDesktop ? (
-    <AdsterraBanner size="728x90" className={className} />
-  ) : (
-    <AdsterraBanner size="320x50" className={className} />
   );
 }
 
