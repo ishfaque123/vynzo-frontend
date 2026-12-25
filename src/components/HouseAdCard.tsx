@@ -24,6 +24,7 @@ type HouseAd = {
 
 export default function HouseAdCard() {
   const [ad, setAd] = useState<HouseAd | null>(null);
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const viewSentRef = useRef(false);
 
@@ -44,6 +45,23 @@ export default function HouseAdCard() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // The creative photo ships embedded as a data URI (see
+  // houseAdCreative.ts): the SVG wrapper around the JPEG rendered as
+  // a blank box on Android. Load that chunk only when an ad is
+  // actually shown, and fall back to the backend imageUrl otherwise.
+  useEffect(() => {
+    if (!ad) return;
+    let cancelled = false;
+    import('./houseAdCreative')
+      .then((mod) => {
+        if (!cancelled) setImageSrc(mod.HOUSE_AD_CREATIVES[ad.id] ?? ad.imageUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setImageSrc(ad.imageUrl);
+      });
+    return () => { cancelled = true; };
+  }, [ad]);
 
   useEffect(() => {
     if (!ad || viewSentRef.current || !cardRef.current) return;
@@ -83,7 +101,14 @@ export default function HouseAdCard() {
           <div className="px-1 text-base tracking-widest text-slate-400" aria-hidden="true">•••</div>
         </div>
 
-        <WholeImage src={ad.imageUrl} alt={ad.title} className="block h-auto w-full" loading="lazy" />
+        {imageSrc && (
+          <WholeImage
+            src={imageSrc}
+            alt={ad.title}
+            className="block aspect-[16/9] w-full bg-slate-100 object-cover dark:bg-slate-800"
+            loading="eager"
+          />
+        )}
 
         <div className="flex items-center justify-between gap-3 px-3 py-2.5">
           <div className="min-w-0">
