@@ -6,7 +6,10 @@ import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
 import { AdsterraSocialBar, AdsterraInterstitial } from '@/components/Adsterra';
-import { AdsterraPopunderLayoutTrigger } from '@/components/AdsterraPopunderTrigger';
+import { AdsterraPopunderLayoutTrigger } from '@/components/AdsterraPopunderTrigger'; import { AdsterraRouteBanners } from '@/components/AdsterraRouteBanners';
+
+
+
 import AppReadySignal from '@/components/AppReadySignal';
 import { fetchSeoSettings } from '@/lib/api/settingsApi';
 
@@ -192,7 +195,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AppReadySignal />
         <ThemeProvider>
           <FollowProvider>
-            <Shell>{children}</Shell>
+            <Shell>{children}<AdsterraRouteBanners /></Shell>
           </FollowProvider>
         </ThemeProvider>
         {/* Adsterra Social Bar slot (placement 31872374) — SEPARATE from the
