@@ -49,6 +49,17 @@ export async function toggleStatusLike(statusId: string) {
   return readJson(res);
 }
 
+// Status reply goes through the server, which checks friendship and
+// blocks itself. Non-friends are refused here, not just in the UI.
+export async function replyToStatus(statusId: string, text: string) {
+  const res = await fetch(`${API_URL}/api/statuses/${statusId}/reply`, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  return readJson(res);
+}
+
 export async function votePoll(stickerId: string, optionIndex: number) {
   const res = await fetch(`${API_URL}/api/statuses/stickers/${stickerId}/vote`, {
     method: 'POST', credentials: 'include',

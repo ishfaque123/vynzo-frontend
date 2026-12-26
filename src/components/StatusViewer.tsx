@@ -4,9 +4,7 @@ import WholeImage from '@/components/WholeImage';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { viewStatus, fetchStatusViewers, deleteStatus, toggleStatusLike, muteStories, unmuteStories } from '@/lib/api/statusApi';
-import { createConversation } from '@/lib/api/messageApi';
-import { setPendingMessageText } from '@/lib/pendingMessageText';
+import { viewStatus, fetchStatusViewers, deleteStatus, toggleStatusLike, replyToStatus, muteStories, unmuteStories } from '@/lib/api/statusApi';
 import StoryStickers from './StoryStickers';
 import VerifiedBadge from './VerifiedBadge';
 
@@ -411,13 +409,15 @@ export default function StatusViewer({
   }, [item, isMine]);
 
   async function handleSendReply() {
-    if (!replyText.trim() || sendingReply || !group) return;
+    if (!replyText.trim() || sendingReply || !group || !item || group.canReply === false) return;
     setSendingReply(true);
-    const result = await createConversation(group.userId);
+    // Server checks friendship/blocks and sends the message itself;
+    // the reply box being visible is not the permission.
+    const result = await replyToStatus(item.id, replyText.trim());
     setSendingReply(false);
     if (result.success) {
-      setPendingMessageText(replyText.trim());
-      router.push(`/messages/${result.data.id}`);
+      setReplyText('');
+      router.push(`/messages/${result.data.conversationId}`);
     }
   }
 
@@ -555,7 +555,22 @@ export default function StatusViewer({
           />
         </div>
 
-        {!isMine && (
+        {!isMine && group.canReply === false && (
+          // Status rule (owner order 2026-12-26): only friends get the
+          // reply box. Everyone else who can see a public status gets
+          // the Like button only.
+          <div className="absolute bottom-6 right-3 z-10 flex items-center">
+            <button
+              onClick={handleLike}
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-black/30 text-white"
+              aria-label="Like story"
+            >
+              <HeartIcon filled={isLiked} />
+            </button>
+          </div>
+        )}
+
+        {!isMine && group.canReply !== false && (
           <div className="absolute bottom-6 left-3 right-3 z-10 flex items-center gap-2">
             <input
               value={replyText}
