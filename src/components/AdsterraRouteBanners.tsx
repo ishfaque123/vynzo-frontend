@@ -1,27 +1,13 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { AdsterraNative } from './Adsterra';
-
 /**
- * Route-based placements:
- * - Blog article pages (/blog/<slug>): Native Banner, once, at end of article area.
+ * Route-based placements: none.
  *
- * Banner units removed 25 Dec 2026 - no earning from them.
- * Popunder / Interstitial / SocialBar stay global in layout with their existing caps.
+ * Native Banner removed from blog article pages on the owner's order
+ * (26 Dec 2026). Banner units were already removed 25 Dec 2026.
+ * Popunder / Interstitial / Social Bar stay global in layout with
+ * their existing caps and are untouched by this change.
  */
 export function AdsterraRouteBanners() {
-  const pathname = usePathname();
-
-  if (!pathname) return null;
-
-  if (/^\/blog\/[^/]+$/.test(pathname)) {
-    return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
-        <AdsterraNative className="flex justify-center" />
-      </div>
-    );
-  }
-
   return null;
 }

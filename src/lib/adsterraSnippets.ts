@@ -18,8 +18,10 @@
  * are kept verbatim as the panel-code record; ADSTERRA_AT_OPTIONS below
  * still supplies the banner keys + sizes to AdsterraBanner.
  *
+ * Native Banner (placement 31872373) removed 26 Dec 2026 on the
+ * owner's order; its snippet is deleted, not just disabled.
+ *
  * Approved units:
- *   Native Banner   placement 31872373 -> nativeBanner   (blog article pages)
  *   Social Bar      placement 31872374 -> socialBar      (root layout; public routes + home feed + /reels)
  *   Popunder        placement 32631302 -> popunder       (Popunder_1, website-only — see below)
  *   Interstitial    placement 32753911 -> interstitial   (root layout; signed-in content pages, same routes as Popunder)
@@ -52,10 +54,6 @@
  * chat/DM, settings, admin or auth screens.
  */
 export const ADSTERRA_SNIPPETS = {
-  /** Native Banner — placement 31872373. */
-  nativeBanner: `<script async="async" data-cfasync="false" src="https://bicea.org/21/bd53bf64edbd2d4a41d2dce1586ecebb"></script>
-<div id="container-bd53bf64edbd2d4a41d2dce1586ecebb"></div>`,
-
   /**
    * Social Bar — placement 31872374.
    *

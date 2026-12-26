@@ -95,26 +95,6 @@ function AdsterraSlot({
   );
 }
 
-/** Native Banner slot (placement 31872373).
- * RETIRED Dec 4 2026 (not used on any page): Adsterra returns NO ad for
- * this placement — the native creative endpoint bicea.org/19/<key> returns
- * the same empty 963-byte template (frame_width=;frame_height=;) on every
- * fetch, and bicea.org/24/<native-key> returns a Cloudflare challenge, so
- * the direct-iframe fix that works for banners cannot work for native.
- * Panel shows 0 impressions. Blog article pages now render a 300x250
- * banner (AdsterraBanner) in this slot instead. Kept here (and the
- * snippet in adsterraSnippets.ts) so native can be re-enabled with a
- * one-line change if Adsterra serves native ads later. */
-export function AdsterraNative({ className }: { className?: string }) {
-  return (
-    <AdsterraSlot
-      snippet={ADSTERRA_SNIPPETS.nativeBanner}
-      placementId="31872373"
-      className={className}
-    />
-  );
-}
-
 /**
  * Routes where the Social Bar may appear — REDUCED 2026-12-13 on the
  * owner's order (CPM too low to justify the bar on the main surfaces,
