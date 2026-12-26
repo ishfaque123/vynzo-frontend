@@ -41,7 +41,7 @@
  * AdsterraSocialBar below).
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {  ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 
@@ -50,10 +50,12 @@ function AdsterraSlot({
   placementId,
   className,
   atOptions,
+  onScriptLoad,
 }: {
   snippet: string;
   placementId: string;
   className?: string;
+  onScriptLoad?: () => void;
   atOptions?: { key: string; format: string; height: number; width: number; params: Record<string, unknown> };
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -80,9 +82,10 @@ function AdsterraSlot({
         fresh.setAttribute(attr.name, attr.value),
       );
       fresh.textContent = old.textContent;
+      if (onScriptLoad) fresh.onload = () => onScriptLoad();
       old.replaceWith(fresh);
     });
-  }, [snippet, hasCode, atOptions]);
+  }, [snippet, hasCode, atOptions, onScriptLoad]);
 
   if (!hasCode) return null;
 
@@ -471,11 +474,19 @@ export function AdsterraSocialBar() {
       blankFrames.clear();
       root.style.removeProperty('--socialbar-height');
     };
-  }, [show]);
+  }, [show, pathname]);
 
   if (!show) return null;
   return (
+    // Keyed by pathname: the root layout never reloads during SPA
+    // navigation, so without this the loader script is injected only
+    // on the first allowed route. If that first load is closed,
+    // frequency-capped or no-fill, every later Feed/Reels/profile
+    // visit in the session loads nothing. A fresh key re-injects the
+    // script on each route entry; Adsterra's own server-side
+    // frequency cap still decides whether an ad is served.
     <AdsterraSlot
+      key={pathname ?? 'social-bar'}
       snippet={ADSTERRA_SNIPPETS.socialBar}
       placementId="31872374"
     />
@@ -493,8 +504,9 @@ export function AdsterraSocialBar() {
  * - Profile, Blog, Notifications, Messages inbox, Boost: only after
  *   15 seconds on the page, never on entry.
  * - Global client cap: max 1 per 5 minutes, max 6 per Pakistan day.
- *   The cap is claimed BEFORE the script mounts and fails closed on
- *   storage errors, so a broken store can never cause extra ads.
+ *   The cap is claimed only after a visible creative appears and
+ *   fails closed on storage errors, so a broken store can never
+ *   cause extra ads and a no-fill load never burns the day.
  * Guests: same routes and caps as signed-in users (owner order
  * 2026-12-26; before that guests were Blog-only).
  */
@@ -521,6 +533,27 @@ function pkDayKey(now: Date): string {
     month: '2-digit',
     day: '2-digit',
   }).format(now);
+}
+
+/** Read-only cap check before mounting. Fail closed. */
+function canShowInterstitial(): boolean {
+  try {
+    const now = Date.now();
+    const day = pkDayKey(new Date(now));
+    const raw = window.localStorage.getItem(INTERSTITIAL_KEY);
+    let count = 0;
+    let last = 0;
+    if (raw) {
+      const parsed = JSON.parse(raw) as { day?: string; count?: number; last?: number };
+      if (parsed.day === day) {
+        count = typeof parsed.count === 'number' ? parsed.count : 0;
+        last = typeof parsed.last === 'number' ? parsed.last : 0;
+      }
+    }
+    return shouldShowInterstitial({ countToday: count, lastShownAt: last, now });
+  } catch {
+    return false;
+  }
 }
 
 /** Claim one interstitial slot against the global cap. Fail closed. */
@@ -594,7 +627,12 @@ export function AdsterraInterstitial() {
   useEffect(() => {
     if (!allowed) return;
     const tryShow = () => {
-      if (claimInterstitialSlot()) setMountKey((k) => k + 1);
+      // Do not burn the daily cap yet. The old code claimed the slot
+      // before the script mounted, so six no-fill loads used up the
+      // whole Pakistan day with no ad ever shown. The cap is now
+      // claimed in onScriptLoad below, only after a visible creative
+      // iframe appears.
+      if (canShowInterstitial()) setMountKey((k) => k + 1);
     };
 
     // Daily Strike (and any natural break): event-driven only.
@@ -665,12 +703,57 @@ export function AdsterraInterstitial() {
     };
   }, [allowed, pathname]);
 
+  const onInterstitialScriptLoad = useCallback(() => {
+    // Claim the cap only when a real creative is on screen: a
+    // fixed, tall iframe with visible content inside. The height
+    // floor sits above the Social Bar's 220px maximum so the bar
+    // (mounted in the same layout on overlapping routes) is never
+    // mistaken for the Interstitial. A script that loads empty,
+    // is frequency-capped server-side, or paints a blank frame
+    // must not use up the daily cap.
+    let ticks = 0;
+    const poll = window.setInterval(() => {
+      ticks += 1;
+      let shown = false;
+      document.querySelectorAll('iframe').forEach((f) => {
+        const cs = getComputedStyle(f);
+        if (cs.position !== 'fixed' || cs.display === 'none') return;
+        const r = f.getBoundingClientRect();
+        if (r.height <= 220 || r.width < 120) return;
+        try {
+          const doc = f.contentDocument;
+          if (!doc || !doc.body) {
+            shown = true;
+            return;
+          }
+          const win = doc.defaultView;
+          if (!win) return;
+          doc.body.querySelectorAll('*').forEach((el) => {
+            const er = el.getBoundingClientRect();
+            if (er.width < 80 || er.height < 30) return;
+            const ecs = win.getComputedStyle(el);
+            if (ecs.display !== 'none' && ecs.visibility === 'visible')
+              shown = true;
+          });
+        } catch {
+          shown = true; // Cross-origin creative: cannot inspect.
+        }
+      });
+      if (shown) {
+        window.clearInterval(poll);
+        claimInterstitialSlot();
+      } else if (ticks >= 20) {
+        window.clearInterval(poll);
+      }
+    }, 500);
+  }, []);
   if (!allowed || mountKey === 0) return null;
   return (
     <AdsterraSlot
       key={mountKey}
       snippet={ADSTERRA_SNIPPETS.interstitial}
       placementId="32753911"
+      onScriptLoad={onInterstitialScriptLoad}
     />
   );
 }
