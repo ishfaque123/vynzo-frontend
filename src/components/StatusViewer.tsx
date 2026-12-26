@@ -68,26 +68,33 @@ function UnmuteIcon() {
 // what cut every video off at 5 seconds no matter how long it really was.
 // Long-pressing to "pause" also now actually pauses the video itself, not
 // just the progress bar.
-// Skeleton placeholder shown while a status photo or video loads, instead
-// of a spinner. The shimmer block fills the whole media area so the layout
-// never jumps, and the bars at the bottom stand in for the name and caption
-// area. The real media stays hidden until it has fully loaded, then the
-// whole photo or first video frame appears at once.
-function StatusMediaSkeleton() {
+// Claude advice (owner approved 2026-12-26): no skeleton in the status
+// viewer. A blurred thumbnail with a 40% black overlay fills the screen
+// and a small white circular spinner sits in the exact centre. The
+// spinner only appears if the media is not ready after 300ms, so fast
+// loads never flash it. After 8 seconds a "Slow connection" note shows.
+function StatusSpinner({ thumb }: { thumb?: string }) {
+  const [show, setShow] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t1 = setTimeout(() => setShow(true), 300);
+    const t2 = setTimeout(() => setSlow(true), 8000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
   return (
-    <div className="absolute inset-0 bg-black" aria-label="Loading status">
-      <div className="skeleton-shimmer absolute inset-0 opacity-25" />
-      <div className="absolute left-4 top-16 flex items-center gap-3">
-        <div className="skeleton-shimmer h-10 w-10 rounded-full opacity-40" />
-        <div>
-          <div className="skeleton-shimmer h-3.5 w-28 rounded opacity-40" />
-          <div className="skeleton-shimmer mt-2 h-3 w-16 rounded opacity-30" />
+    <div className="absolute inset-0" style={{ backgroundColor: '#121212' }} aria-label="Loading status">
+      {thumb ? (
+        <WholeImage src={thumb} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
+      ) : null}
+      <div className="absolute inset-0 bg-black/40" />
+      {show && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <svg width="40" height="40" viewBox="0 0 40 40" className="animate-spin" style={{ animationDuration: '900ms' }} role="status" aria-label="Loading">
+            <circle cx="20" cy="20" r="17" fill="none" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeDasharray="80 107" />
+          </svg>
+          {slow && <p className="mt-3 text-sm text-white">Slow connection…</p>}
         </div>
-      </div>
-      <div className="absolute bottom-24 left-4 right-4">
-        <div className="skeleton-shimmer h-3.5 w-3/4 rounded opacity-30" />
-        <div className="skeleton-shimmer mt-2 h-3.5 w-1/2 rounded opacity-25" />
-      </div>
+      )}
     </div>
   );
 }
@@ -111,9 +118,11 @@ function VideoStatusPlayer({
   // seen (onLoadedData) — while it loads, only a blurred poster (or a dark
   // loading state) shows, never a half-loaded / partially rendered video.
   const [ready, setReady] = useState(false);
+  const [buffering, setBuffering] = useState(false);
 
   useEffect(() => {
     setReady(false);
+    setBuffering(false);
     const video = videoRef.current;
     if (!video) return;
     video.muted = false;
@@ -154,12 +163,7 @@ function VideoStatusPlayer({
 
   return (
     <div className="absolute inset-0 bg-black">
-      {!ready &&
-        (poster ? (
-          <WholeImage src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
-        ) : (
-          <StatusMediaSkeleton />
-        ))}
+      {(!ready || buffering) && <StatusSpinner thumb={poster} />}
       <video
         ref={videoRef}
         src={src}
@@ -167,8 +171,10 @@ function VideoStatusPlayer({
         playsInline
         onTimeUpdate={handleTimeUpdate}
         onLoadedData={handleReady}
+        onWaiting={() => setBuffering(true)}
+        onPlaying={() => { setBuffering(false); handleReady(); }}
         onEnded={onEnded}
-        className={`absolute inset-0 h-full w-full object-contain ${ready ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`}
       />
       <button
         onClick={toggleMute}
@@ -186,11 +192,11 @@ function VideoStatusPlayer({
 // entire photo is always visible, top to bottom, whatever its shape.
 // The photo itself stays hidden until it has fully loaded (onLoad): while
 // it loads, a blurred thumbnail shows if the status has one, otherwise a
-// dark skeleton placeholder — never a half-downloaded image painting
+// dark blurred placeholder with a spinner — never a half-downloaded image painting
 // in piece by piece. onReady also tells the parent it may start the
 // auto-advance timer, so a slow photo is never skipped before it is seen.
 // A failed load counts as ready too, so a broken URL can never freeze the
-// viewer on the skeleton.
+// viewer on the spinner.
 function PhotoStatusImage({
   src,
   thumb,
@@ -226,19 +232,14 @@ function PhotoStatusImage({
 
   return (
     <div className="absolute inset-0 bg-black">
-      {!ready &&
-        (thumb ? (
-          <WholeImage src={thumb} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70 blur-xl" />
-        ) : (
-          <StatusMediaSkeleton />
-        ))}
+      {!ready && <StatusSpinner thumb={thumb} />}
       <img
         ref={imgRef}
         src={src}
         alt=""
         onLoad={handleReady}
         onError={handleReady}
-        className={`absolute inset-0 h-full w-full object-contain ${ready ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ${ready ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
   );
@@ -303,6 +304,35 @@ export default function StatusViewer({
 
   useEffect(() => {
     setMediaReady(false);
+  }, [groupIndex, itemIndex]);
+
+  // Preload the next 2 statuses (photo fully, video metadata/poster) so
+  // moving forward rarely waits on the network. Claude advice: this helps
+  // more than any spinner design.
+  useEffect(() => {
+    const flat: any[] = [];
+    groups.forEach((g: any) => (g.items || []).forEach((it: any) => flat.push(it)));
+    let seenCurrent = false;
+    let preloaded = 0;
+    for (const it of flat) {
+      if (preloaded >= 2) break;
+      if (!seenCurrent) {
+        if (item && it.id === item.id) seenCurrent = true;
+        continue;
+      }
+      if (!it.mediaUrl || it.mediaType === 'text') continue;
+      if (it.mediaType === 'video') {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.src = it.mediaUrl;
+        if (it.thumbnailUrl) { const im = new Image(); im.src = it.thumbnailUrl; }
+      } else {
+        const im = new Image();
+        im.src = it.mediaUrl;
+      }
+      preloaded += 1;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groupIndex, itemIndex]);
   const isVideo = item?.mediaType === 'video';
   const viewCount = item ? viewCountOverrides[item.id] ?? item.viewCount ?? 0 : 0;

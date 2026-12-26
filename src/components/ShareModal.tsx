@@ -303,9 +303,18 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
     onClose();
   }
 
+  // WhatsApp message carries a short inviting line (plus the user's own
+  // caption when typed), not a bare link — a bare link looks like spam
+  // and gets ignored in chats and groups.
+  function whatsAppText() {
+    const kind = profileUsername ? 'profile' : reelId ? 'reel' : 'post';
+    const line = caption.trim() || `See this ${kind} on Frianzo`;
+    return `${line}\n${url}`;
+  }
+
   function shareWhatsApp() {
     record('whatsapp');
-    openAndClose(`https://wa.me/?text=${encodeURIComponent(url)}`);
+    openAndClose(`https://wa.me/?text=${encodeURIComponent(whatsAppText())}`);
   }
   // WhatsApp/Facebook don't expose a public web link that posts directly
   // to Status/Stories â that's only possible from inside their own apps
@@ -313,7 +322,7 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
   // ready to share; the user still has to tap "Add to status" themselves.
   function shareWhatsAppStatus() {
     record('whatsapp_status');
-    openAndClose(`whatsapp://send?text=${encodeURIComponent(url)}`);
+    openAndClose(`whatsapp://send?text=${encodeURIComponent(whatsAppText())}`);
   }
   function shareFacebook() {
     record('facebook');
@@ -538,9 +547,9 @@ export default function ShareModal({ postId, reelId, profileUsername, profileId,
             <GridTile label={storySharing ? 'Sharing…' : 'Your story'} onClick={shareToStory} disabled={storySharing || generating}>
               <CircleTile bg="#2a2d36"><span className="text-2xl font-light">+</span></CircleTile>
             </GridTile>
+            <GridTile label="WhatsApp" onClick={shareWhatsApp} disabled={generating}><WhatsAppLogo /></GridTile>
+            <GridTile label="WhatsApp Status" onClick={shareWhatsAppStatus} disabled={generating}><WhatsAppLogo /></GridTile>
             <GridTile label="Messenger" onClick={shareMessenger}><MessengerLogo /></GridTile>
-            <GridTile label="WhatsApp" onClick={shareWhatsApp}><WhatsAppLogo /></GridTile>
-            <GridTile label="WhatsApp Status" onClick={shareWhatsAppStatus}><WhatsAppLogo /></GridTile>
             <GridTile label="Telegram" onClick={shareTelegram}><TelegramLogo /></GridTile>
             <GridTile label="Threads" onClick={shareThreads}><ThreadsLogo /></GridTile>
             <GridTile label={copied ? 'Copied!' : 'Copy link'} onClick={copyLink} disabled={generating}>

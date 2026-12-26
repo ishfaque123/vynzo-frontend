@@ -44,8 +44,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {  ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
-import { useAuth } from '@/lib/auth/useAuth';
-import { isAdsterraBlogPath } from './AdsterraPopunderTrigger';
 
 function AdsterraSlot({
   snippet,
@@ -134,18 +132,30 @@ export function AdsterraNative({ className }: { className?: string }) {
  * Popunder and Interstitial use their own route lists and are not
  * affected by this change.
  */
-const SOCIAL_BAR_PATHS = ['/about', '/help', '/notifications', '/search', '/messages'];
+const SOCIAL_BAR_PATHS = ['/', '/about', '/help', '/notifications', '/search', '/messages'];
 
 function isSocialBarPath(pathname: string | null): boolean {
   if (!pathname) return false;
   // Settings screens stay excluded (including /messages/settings).
   if (pathname === '/settings' || pathname.startsWith('/settings/')) return false;
   if (pathname === '/messages/settings' || pathname.startsWith('/messages/settings/')) return false;
+  // Camera / create screens stay excluded.
+  if (pathname.startsWith('/reels/camera') || pathname.startsWith('/reels/new')) return false;
+  // 2026-12-26 owner order: Social Bar active again on the main
+  // surfaces too (Feed, Reels, profiles), guests included. The
+  // Dec 13 reduction to quiet pages only is reversed; the bar was
+  // getting 0 impressions because it never loaded where users are.
   return (
     SOCIAL_BAR_PATHS.includes(pathname) ||
     pathname === '/blog' ||
     pathname.startsWith('/blog/') ||
-    pathname.startsWith('/search/')
+    pathname.startsWith('/search/') ||
+    pathname === '/reels' ||
+    pathname.startsWith('/reels/') ||
+    pathname === '/reel' ||
+    pathname.startsWith('/reel/') ||
+    pathname === '/u' ||
+    pathname.startsWith('/u/')
   );
 }
 
@@ -505,7 +515,8 @@ export function AdsterraSocialBar() {
  * - Global client cap: max 1 per 5 minutes, max 6 per Pakistan day.
  *   The cap is claimed BEFORE the script mounts and fails closed on
  *   storage errors, so a broken store can never cause extra ads.
- * Guests: Blog only, as before. Every other route signed-in only.
+ * Guests: same routes and caps as signed-in users (owner order
+ * 2026-12-26; before that guests were Blog-only).
  */
 export const INTERSTITIAL_EVENT = 'frianzo:interstitial';
 const INTERSTITIAL_KEY = 'frianzo_interstitial_cap';
@@ -581,12 +592,15 @@ function isInterstitialAutoPath(pathname: string | null): boolean {
 
 export function AdsterraInterstitial() {
   const pathname = usePathname();
-  const { user } = useAuth();
   const [mountKey, setMountKey] = useState(0);
+  // 2026-12-26 owner order: guests get the Interstitial too, on the
+  // same routes and with the same caps as signed-in users. Before
+  // this, guests were allowed on Blog only, so guest Reels/profile
+  // visits never loaded the unit and impressions stayed at 0.
+  // Feed (/) stays OFF per the 2026-12-24 placement plan.
   const allowed =
     !!pathname &&
     pathname !== '/' &&
-    (!!user || isAdsterraBlogPath(pathname)) &&
     (isInterstitialAutoPath(pathname) ||
       pathname === '/strike' ||
       pathname.startsWith('/strike/') ||

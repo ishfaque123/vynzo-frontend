@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import PostCard from '@/components/PostCard';
+import ShareModal from '@/components/ShareModal';
 import { useAuth } from '@/lib/auth/useAuth';
 import { fetchSavedPosts } from '@/lib/api/postApi';
 
@@ -14,6 +15,7 @@ export default function SavedPostsPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [shareModalPost, setShareModalPost] = useState<string | null>(null);
 
   useEffect(() => {
     if (authLoading) return;
@@ -64,13 +66,14 @@ export default function SavedPostsPage() {
               currentUser={currentUser}
               onReactionChange={handleReactionChange}
               onToggleComments={() => { window.location.href = `/post/${post.id}`; }}
-              onShare={() => { window.location.href = `/post/${post.id}`; }}
+              onShare={setShareModalPost}
               onUpdated={handleUpdated}
               onDeleted={handleDeleted}
             />
           ))}
         </div>
       )}
+      {shareModalPost && <ShareModal postId={shareModalPost} initialShareCode={posts.find((p) => p.id === shareModalPost)?.shareCode ?? null} onClose={() => setShareModalPost(null)} />}
     </div>
   );
 }
