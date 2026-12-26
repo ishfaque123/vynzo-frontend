@@ -5172,6 +5172,115 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: "what-to-post-on-social-media-every-day",
+    title: "30 Social Media Content Ideas to Post Every Day",
+    description: "Out of post ideas? Try these 30 simple social media content ideas for creators, families and small businesses, plus tips to stay consistent.",
+    date: '2026-12-26',
+    relatedSlugs: ['how-to-create-a-social-media-content-calendar', 'how-to-build-an-online-community', 'grow-0-to-10000-followers', 'video-hooks-first-3-seconds'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          "You open your app, ready to share something, and your mind goes blank. It happens to creators, parents and shop owners alike.",
+          "The good news is that you do not need a studio, a big budget or an exciting life. Everyday moments, useful tips and honest stories are enough. Here are 30 social media content ideas you can use, repeat and make your own.",
+        ],
+      },
+      {
+        heading: "Monday: Fresh starts and goals",
+        paragraphs: [
+          "1. Weekly goal. Share one thing you want to finish this week.",
+          "2. Morning routine. Show how your day begins.",
+          "3. Motivation with meaning. Describe what keeps you going, in your own words.",
+          "4. Workspace or home corner. Give a peek at where you work, study or relax.",
+        ],
+      },
+      {
+        heading: "Tuesday: Tips and how-tos",
+        paragraphs: [
+          "5. Quick tip. Teach one small thing you know well.",
+          "6. Step-by-step guide. Break a simple task into three or four photos.",
+          "7. Common mistake. Explain an error you have made and how to avoid it.",
+          "8. Favourite tool. Recommend an item or method that saves you time.",
+        ],
+      },
+      {
+        heading: "Wednesday: Behind the scenes",
+        paragraphs: [
+          "9. Work in progress. Show something before it is finished.",
+          "10. Before and after. Compare a room, recipe, design or project.",
+          "11. Meet the people. Introduce a teammate, partner or helper, with their permission.",
+          "12. A day in the life. Share a few moments from morning to evening.",
+        ],
+      },
+      {
+        heading: "Thursday: Stories and memories",
+        paragraphs: [
+          "13. Throwback. Post an old photo and the story behind it.",
+          "14. Your beginning. Tell people how you started your hobby, page or business.",
+          "15. Lesson learned. Describe a challenge and what it taught you.",
+          "16. Family tradition. Share a recipe, custom or saying passed down at home.",
+        ],
+      },
+      {
+        heading: "Friday: Community and conversation",
+        paragraphs: [
+          "17. Ask a question. Try asking what one meal people never get tired of.",
+          "18. This or that. Offer two choices, such as chai or coffee.",
+          "19. Shout-out. Appreciate a friend, customer or local business.",
+          "20. Answer a question. Reply to something people often ask you.",
+          "21. Caption this. Share a funny photo and invite captions. Questions like these also build the habits in our guide on [how to build an online community](/blog/how-to-build-an-online-community).",
+        ],
+      },
+      {
+        heading: "Saturday: Life and fun",
+        paragraphs: [
+          "22. Food moment. Show what you are cooking or eating.",
+          "23. Local spot. Feature a park, market or cafe you enjoy.",
+          "24. Hobby time. Share your gardening, sketching, cricket or crafts.",
+          "25. Weekend plans. Say what you are looking forward to and ask others.",
+          "26. Recommendation. Suggest a book, show or podcast and say why.",
+        ],
+      },
+      {
+        heading: "Sunday: Reflect and showcase",
+        paragraphs: [
+          "27. Weekly highlight. Post your best moment of the week.",
+          "28. Gratitude post. Name one thing you are thankful for.",
+          "29. Product or skill spotlight. Show what you make or offer and who it helps.",
+          "30. Feedback. Share a kind comment or review you received, with permission.",
+        ],
+      },
+      {
+        heading: "How to stay consistent",
+        paragraphs: [
+          "Start small. Three good posts a week are better than seven rushed ones followed by silence. Plan ahead by spending 30 minutes each Sunday choosing next week's ideas. A simple [social media content calendar](/blog/how-to-create-a-social-media-content-calendar) makes this much easier.",
+          "Batch your content by taking several photos or videos in one sitting. Keep an idea list and note questions, moments and thoughts as they come. Reuse what works by turning a popular tip into a short video or a follow-up post.",
+        ],
+      },
+      {
+        heading: "How to get more engagement",
+        paragraphs: [
+          "Open strongly and make your first line spark curiosity. Ask something specific, because asking which colour people would pick is easier to answer than asking for thoughts. Reply to comments, because conversation gives people a reason to return.",
+          "Use clear visuals. Natural light and a tidy background help a lot. Be real, because honest everyday posts are often easier to relate to than polished ones. Notice what people respond to, do more of it, and change what falls flat.",
+        ],
+      },
+      {
+        heading: "A quick note on safety",
+        paragraphs: [
+          "Think before you share. Avoid showing home addresses, ID documents, school uniforms or live locations. Ask before posting other people, and take extra care with photos of children.",
+        ],
+      },
+      {
+        heading: "The bottom line",
+        paragraphs: [
+          "Posting every day does not have to feel like a chore. Pick one idea, keep it simple and share it in your own voice. Over time, those small posts can become a record of your life, your work and your community.",
+          "Ready to start? Download Frianzo from Google Play, choose one idea from this list and share your first post today. Which one will you try?",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
