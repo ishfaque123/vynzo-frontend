@@ -321,26 +321,9 @@ export function isAdsterraBlogPath(pathname: string | null): boolean {
 }
 
 export function isAdsterraPopunderPath(pathname: string | null): boolean {
-  if (pathname === null) return false;
-  if (pathname === '/u' || pathname.startsWith('/u/')) return true;
-  if (pathname === '/blog' || pathname.startsWith('/blog/')) return true;
-  if (pathname === '/reel' || pathname.startsWith('/reel/')) return true;
-  if (pathname === '/reels' || pathname.startsWith('/reels/')) {
-    if (
-      pathname === '/reels/camera' ||
-      pathname.startsWith('/reels/camera/') ||
-      pathname === '/reels/new' ||
-      pathname.startsWith('/reels/new/')
-    ) {
-      return false;
-    }
-    return true;
-  }
-  if (pathname === '/notifications') return true;
-  if (isMessagesPopunderPath(pathname)) return true;
-  if (pathname === '/strike' || pathname.startsWith('/strike/')) return true;
-  if (pathname === '/boost' || pathname.startsWith('/boost/')) return true;
-  return false;
+  // Owner order 2026-12-29: Popunder only on the Daily Strike page.
+  // Removed from Profile, Notifications, Reels, Blog, Messages and Boost.
+  return pathname === '/strike' || (pathname?.startsWith('/strike/') ?? false);
 }
 
 /**
