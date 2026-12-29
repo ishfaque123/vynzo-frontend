@@ -64,59 +64,34 @@ function AdsterraSlot({
   useEffect(() => {
     if (!hasCode || !ref.current) return;
     const el = ref.current;
-    // 2026-12-29 SPA fix: Adsterra loaders inject fixed iframes into
-    // document.body, outside this slot. Track ONLY those ad iframes
-    // and remove them on cleanup, so a route change or a fresh
-    // trigger reloads the unit cleanly with no duplicates and no
-    // stale blank iframe left behind. Never track other body-level
-    // nodes: the app itself adds portals, toasts and sheets to
-    // document.body, and removing React-owned nodes makes React
-    // throw on its next update ("Something went wrong" error page,
-    // owner screenshot 2026-12-29 night).
-    const addedNodes = new Set<Node>();
-    const bodyObserver = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        m.addedNodes.forEach((n) => {
-          if (
-            n instanceof HTMLIFrameElement &&
-            n.parentNode === document.body &&
-            !el.contains(n)
-          )
-            addedNodes.add(n);
-        });
-      }
-    });
-    bodyObserver.observe(document.body, { childList: true });
-    // The banner units used to carry their `atOptions` in an inline
-    // <script> block inside the snippet. Inline scripts are blocked by the
-    // site's Content-Security-Policy, so the options are set here from
-    // component JS (same values, same order) just before the external
-    // Adsterra script is injected — it reads window.atOptions on load.
-    if (atOptions) (window as any).atOptions = atOptions;
-    el.innerHTML = snippet;
-    // Scripts inserted via innerHTML are inert — replace each with a fresh
-    // element (same attributes and body) so the browser executes it.
-    // Scripts without a src (inline blocks) are skipped: the CSP blocks
-    // them, and the snippet constants no longer contain any.
-    el.querySelectorAll('script').forEach((old) => {
-      if (!old.getAttribute('src')) return;
+    // 2026-12-30 fix, the method from the Stack Overflow answer
+    // Adsterra support linked: useEffect + useRef, create the script
+    // element and append it into the ref div only if it has no child
+    // yet. No innerHTML, no document.write, and NO cleanup removal.
+    // The old code re-injected the loader on every route change and
+    // removed its iframe on cleanup; the loader's own loaded-guard
+    // and delay cookie then answered every later load with an empty
+    // response, so Social Bar and Interstitial sat at 0 impressions
+    // from 2026-12-26. The panel code is meant to be pasted once
+    // above </body>; load it once per placement and leave it alone.
+    const guardKey = `frianzo:adsterra-loaded:${placementId}`;
+    const w = window as any;
+    if (el.childElementCount > 0 || w[guardKey]) return;
+    w[guardKey] = true;
+    if (atOptions) w.atOptions = atOptions;
+    const holder = document.createElement('div');
+    holder.innerHTML = snippet;
+    holder.querySelectorAll('script').forEach((old) => {
+      const src = old.getAttribute('src');
+      if (!src) return;
       const fresh = document.createElement('script');
       Array.from(old.attributes).forEach((attr) =>
         fresh.setAttribute(attr.name, attr.value),
       );
-      fresh.textContent = old.textContent;
       if (onScriptLoad) fresh.onload = () => onScriptLoad();
-      old.replaceWith(fresh);
+      el.appendChild(fresh);
     });
-    return () => {
-      bodyObserver.disconnect();
-      addedNodes.forEach((n) => {
-        if (n.parentNode) n.parentNode.removeChild(n);
-      });
-      addedNodes.clear();
-      el.innerHTML = '';
-    };
-  }, [snippet, hasCode, atOptions, onScriptLoad]);
+  }, [snippet, hasCode, atOptions, onScriptLoad, placementId]);
 
   if (!hasCode) return null;
 
@@ -517,7 +492,7 @@ export function AdsterraSocialBar() {
     // script on each route entry; Adsterra's own server-side
     // frequency cap still decides whether an ad is served.
     <AdsterraSlot
-      key={pathname ?? 'social-bar'}
+      
       snippet={ADSTERRA_SNIPPETS.socialBar}
       placementId="31872374"
     />
