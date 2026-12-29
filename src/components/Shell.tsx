@@ -266,20 +266,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     setPendingProfileId(0);
   }, [currentPath]);
 
-  // The Android app WebView keeps focus on a tapped link/button and
-  // paints a white focus box around it (seen on the Home nav icon) that
-  // CSS outline rules alone do not remove. Drop focus right after any
-  // tap on a link or button so no focus box can stay on screen.
-  // Inputs and textareas are not matched, so typing is untouched.
-  useEffect(() => {
-    function onTap(e: MouseEvent) {
-      const el = (e.target as HTMLElement).closest?.('a, button') as HTMLElement | null;
-      if (el) window.setTimeout(() => el.blur(), 0);
-    }
-    document.addEventListener('click', onTap);
-    return () => document.removeEventListener('click', onTap);
-  }, []);
-
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

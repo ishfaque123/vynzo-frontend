@@ -210,21 +210,11 @@ html.dark .skeleton-shimmer::after {
 }
 /* A tap/click focuses links and buttons, and the browser then paints its
    default focus outline (a white box on the dark nav) that stays until
-   focus moves. Hide it for pointer focus; keyboard focus on a desktop
-   keeps the visible outline through :focus-visible. On touch devices
-   (the Android app WebView included) a tap can still match
-   :focus-visible, so there the outline is removed for every focus. */
+   focus moves. Hide it for pointer focus only; keyboard focus keeps the
+   visible outline through :focus-visible. */
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible) {
   outline: none;
-}
-@media (hover: none) {
-  a:focus,
-  button:focus,
-  [role="button"]:focus {
-    outline: none !important;
-    box-shadow: none !important;
-  }
 }
 body {
   -webkit-user-select: none;
