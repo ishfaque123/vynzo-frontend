@@ -75,9 +75,6 @@ export const ADSTERRA_SNIPPETS = {
    * Dec 4 00:19 and is Active. Temporarily removed Dec 7 22:54 (empty
    * snippet) because the top-positioned iframe blocked navigation.
    *
-   * Original snippet (panel code, keep verbatim):
-   *   <script data-cfasync="false" src="https://bancadeltempoidea.org/14/20750ca877c6b73dc48c3c3669a68d11"></script>
-   *
    * While this constant is empty, AdsterraSlot renders nothing (it
    * returns null when snippet.trim() is empty) — no script loads, no
    * iframe is created. Emptying it is the kill switch, same pattern as
@@ -90,10 +87,10 @@ export const ADSTERRA_SNIPPETS = {
    * 88150f8) is reverted by this push; the snippet below is the
    * original panel code, unchanged.
    */
-  // 2026-12-30: new Social Bar unit 33186182 (Adult ads OFF) under the
-  // m.frianzo.online website entry replaces the old unit, which served
-  // 0 impressions. Old snippet removed.
-  socialBar: `<script data-cfasync="false" src="https://bancadeltempoidea.org/14/20750ca877c6b73dc48c3c3669a68d11"></script>`,
+  // 2026-12-30: Social Bar removed on the owner's order. The new unit
+  // also served no ads, so its snippet is deleted. Empty = no script
+  // loads and no iframe is created.
+  socialBar: ``,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
@@ -136,7 +133,7 @@ export const ADSTERRA_SNIPPETS = {
    * INSTALLED 2026-12-10 ~12:18 PKT on the owner's urgent order
    * ("Website pr lga doo", "jaldi"). Standalone panel code, pasted
    * verbatim below — own key cb98fa18a55ff79a8a0e8114aea34e13, different
-   * from the Social Bar key (20750ca877c6b73dc48c3c3669a68d11). Panel
+   * from the Social Bar key. Panel
    * instruction: "Insert it right above the closing </body> tag" —
    * mounted once in src/app/layout.tsx next to AdsterraSocialBar.
    * Gating (AdsterraInterstitial in src/components/Adsterra.tsx):
