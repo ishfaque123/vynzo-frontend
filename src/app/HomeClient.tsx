@@ -22,7 +22,7 @@ import StatusBar from '@/components/StatusBar';
 import PostingBar from '@/components/PostingBar';
 import SkeletonPostCard from '@/components/SkeletonPostCard';
 import SkeletonFeedTop from '@/components/SkeletonFeedTop';
-import FeedReelsSection, { FeedReelsSectionSkeleton, REELS_SECTION_CHUNK, REELS_SECTION_MIN } from '@/components/FeedReelsSection';
+import FeedReelCard from '@/components/FeedReelCard';
 import PeopleYouMayKnowSection from '@/components/PeopleYouMayKnowSection';
 import HouseAdCard from '@/components/HouseAdCard';
 import Avatar from '@/components/Avatar';
@@ -1047,12 +1047,10 @@ export default function HomePage({
 
   useEffect(() => {
     if (reels.length === 0 || !reelsHasMore) return;
-    // Reels sections rendered: one after the 4th post, then at most one
-    // per 10 posts. Each section consumes up to REELS_SECTION_CHUNK reels;
-    // fetch the next page when the rendered sections are within 2 reels
-    // of the end of the loaded set.
-    const sections = posts.length >= 4 ? 1 + Math.floor((posts.length - 4) / 10) : 0;
-    if (sections > 0 && sections * REELS_SECTION_CHUNK >= reels.length - 2) void loadMoreReels();
+    // One reel after every 2 posts: fetch the next reel page when the
+    // rendered reel slots are within 2 of the end of the loaded set.
+    const sections = Math.floor(posts.length / 2);
+    if (sections > 0 && sections >= reels.length - 2) void loadMoreReels();
   }, [posts.length, reels.length, reelsHasMore]);
 
   function handleReactionChange(postId: string, reaction: string | null, count: number) {
@@ -1226,23 +1224,16 @@ export default function HomePage({
     </div>
   );
 
-  // Facebook-style Reels section placement (owner pick 2026-12-14): the
-  // first section sits after the 4th post, then at most one section per
-  // 10 posts. Each section shows the next chunk of reels (never a repeat
-  // of an earlier section). While the first reels fetch is in flight the
-  // first slot reserves the exact section height with a skeleton; a chunk
-  // with fewer than 3 reels hides the section (a later chunk still waiting
-  // on pagination keeps the skeleton until its reels arrive or run out).
+  // Owner final order 2026-12-29: one full-width reel (no card) after
+  // every 2 posts. The old 7-reels-together section is removed.
+  // Friends/referrals fresh reels are already sorted first above, so
+  // they land in the first reel slots straight after upload.
   function renderReelsSection(index: number) {
     const postNo = index + 1;
-    const sectionIndex = postNo === 4 ? 0 : postNo > 4 && (postNo - 4) % 10 === 0 ? (postNo - 4) / 10 : -1;
-    if (sectionIndex < 0) return null;
-    const chunk = reels.slice(sectionIndex * REELS_SECTION_CHUNK, (sectionIndex + 1) * REELS_SECTION_CHUNK);
-    if (chunk.length >= REELS_SECTION_MIN) {
-      return <FeedReelsSection key={`reels-section-${sectionIndex}`} reels={chunk} />;
-    }
-    const waiting = (sectionIndex === 0 && !reelsSettled) || (reels.length > 0 && reelsHasMore);
-    return waiting ? <FeedReelsSectionSkeleton key={`reels-section-${sectionIndex}`} /> : null;
+    if (postNo % 2 !== 0) return null;
+    const reel = reels[postNo / 2 - 1];
+    if (!reel) return null;
+    return <FeedReelCard key={`feed-reel-${reel.id}`} reel={reel} currentUser={user} />;
   }
 
   const openPost = posts.find((p) => p.id === openComments);
