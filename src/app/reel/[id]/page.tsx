@@ -114,16 +114,17 @@ export default async function ReelPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
       />
-      <h1 className="mb-3 text-xl font-bold text-slate-900">{title}</h1>
+      
       <video
         controls
         playsInline
         preload="metadata"
         poster={reel.thumbnailUrl || undefined}
         src={reel.videoUrl}
-        className="w-full rounded-2xl bg-black"
+        className="aspect-[9/16] max-h-[80vh] w-full rounded-2xl bg-black object-contain"
       />
-      {reel.caption ? <p className="mt-4 whitespace-pre-wrap">{reel.caption}</p> : null}
+      <h1 className="mt-4 text-xl font-bold text-slate-900">{title}</h1>
+      {reel.caption ? <p className="mt-2 whitespace-pre-wrap">{reel.caption}</p> : null}
       <p className="mt-4 text-sm">
         {username ? (
           <>

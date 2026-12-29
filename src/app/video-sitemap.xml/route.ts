@@ -33,28 +33,55 @@ async function fetchJson(url: string, timeoutMs = 6000): Promise<any> {
 
 export async function GET() {
   const seen = new Set<string>();
-  const reels: any[] = [];
+  const candidates: any[] = [];
 
-  for (const offset of [0, 20, 40, 60, 80]) {
-    const data = await fetchJson(`${API_URL}/api/reels?offset=${offset}&feed=foryou`);
-    const list: any[] = data?.success ? data.data?.reels ?? [] : [];
-    for (const reel of list) {
-      if (!reel?.id || seen.has(reel.id)) continue;
-      seen.add(reel.id);
-      const caption = String(reel.caption ?? '').trim();
-      // Quality floor: real caption + thumbnail + video file.
-      if (caption.length < 15 || !reel.thumbnailUrl || !reel.videoUrl) continue;
-      if (reel.visibility && reel.visibility !== 'public') continue;
-      reels.push(reel);
-      if (reels.length >= 100) break;
+  // The reels API returns 10 per page. Stepping by 20 skipped half of
+  // all reels, so the sitemap only listed ~22 videos and Google found
+  // the rest on non-watch pages. Walk every page up to 1000 reels.
+  const offsets = Array.from({ length: 100 }, (_, i) => i * 10);
+  for (let i = 0; i < offsets.length; i += 10) {
+    const batch = await Promise.all(
+      offsets.slice(i, i + 10).map((offset) =>
+        fetchJson(`${API_URL}/api/reels?offset=${offset}&feed=foryou`)
+      )
+    );
+    let any = false;
+    for (const data of batch) {
+      const list: any[] = data?.success ? data.data?.reels ?? [] : [];
+      if (list.length) any = true;
+      for (const reel of list) {
+        if (!reel?.id || seen.has(reel.id)) continue;
+        seen.add(reel.id);
+        if (!reel.thumbnailUrl || !reel.videoUrl) continue;
+        if (reel.visibility && reel.visibility !== 'public') continue;
+        if (!reel.author?.username) continue;
+        candidates.push(reel);
+      }
     }
-    if (reels.length >= 100 || list.length === 0) break;
+    if (!any) break;
   }
+
+  // Never list reels from private accounts.
+  const usernames = [...new Set(candidates.map((r) => r.author.username))];
+  const publicAuthors = new Set<string>();
+  for (let i = 0; i < usernames.length; i += 10) {
+    const batch = await Promise.all(
+      usernames.slice(i, i + 10).map(async (username) => {
+        const result = await fetchJson(`${API_URL}/api/users/${encodeURIComponent(username)}`);
+        const user = result?.success ? result.data?.user ?? null : null;
+        return user && !user.isPrivate ? username : null;
+      })
+    );
+    for (const username of batch) if (username) publicAuthors.add(username);
+  }
+  const reels = candidates.filter((r) => publicAuthors.has(r.author.username));
 
   const urls = reels
     .map((reel) => {
-      const title = esc(String(reel.caption).replace(/\s+/g, ' ').trim().slice(0, 100));
-      const description = esc(String(reel.caption).replace(/\s+/g, ' ').trim().slice(0, 300));
+      const captionText = String(reel.caption ?? '').replace(/\s+/g, ' ').trim();
+      const authorName = reel.author?.displayName || reel.author?.username || 'Frianzo creator';
+      const title = esc((captionText || `Reel by ${authorName}`).slice(0, 100));
+      const description = esc((captionText || `Watch this reel by ${authorName} on Frianzo.`).slice(0, 300));
       const duration = reel.durationSec
         ? `\n      <video:duration>${Math.max(1, Math.round(reel.durationSec))}</video:duration>`
         : '';
