@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fetchFeed, fetchContentMix } from '@/lib/api/postApi';
 import { fetchReelsConfig, fetchReelFeed } from '@/lib/api/reelApi';
+import { fetchReferralsList } from '@/lib/api/payoutApi';
 import { getOfflineFeed, saveOfflineFeed } from '@/lib/offline/feedCache';
 import { readFeedSnapshot, saveFeedSnapshot } from '@/lib/offline/feedSnapshot';
 import { fetchComments, addComment } from '@/lib/api/commentApi';
@@ -349,20 +350,47 @@ export default function HomePage({
       // retry: the old 30s + instant retry meant one load could hold
       // the screen for 60s and double the load on a struggling server;
       // scheduleAutoRetry's 3s/8s/15s backoff is the retry path.
-      const reelPromise = fetchReelFeed(0).catch(() => ({ success: false, data: { reels: [] } } as any));
+      // Friends + referrals first (owner order 2026-12-29): a new reel
+      // from a friend/followed creator or a referred user must land
+      // straight in the home Feed, not wait behind popular reels.
+      // The following feed is chronological, so merging it guarantees
+      // their newest uploads are in the pool even when the For You
+      // ranking buried them; referrals are matched by username.
+      const reelPromise = Promise.all([
+        fetchReelFeed(0).catch(() => ({ success: false, data: { reels: [] } } as any)),
+        fetchReelFeed(0, 'following').catch(() => ({ success: false, data: { reels: [] } } as any)),
+        fetchReferralsList().catch(() => ({ success: false, data: null } as any)),
+      ]);
       // Attach the reels handler immediately, not after the posts
       // await below: if the posts fetch throws, the old placement
       // never attached it and reelsSettled stayed false forever
       // (skeleton stuck). Reels still paint in the background.
-      void reelPromise.then((reelPage1: any) => {
+      void reelPromise.then(([reelPage1, followingPage, referralsRes]: any[]) => {
         if (viewerIdRef.current !== loadViewerId) return;
       const reelPool = new Map<string, any>();
-      for (const page of [reelPage1]) {
+      for (const page of [reelPage1, followingPage]) {
         if (page.success) for (const r of page.data?.reels || []) reelPool.set(r.id, r);
       }
+      const referralUsernames = new Set<string>(
+        (referralsRes?.success ? referralsRes.data?.referrals || [] : [])
+          .map((r: any) => r?.username).filter((u: any) => typeof u === 'string')
+      );
+      const followingIds = new Set<string>(
+        (followingPage?.success ? followingPage.data?.reels || [] : []).map((r: any) => r.id)
+      );
+      const isPriority = (r: any) =>
+        followingIds.has(r.id) ||
+        r.friendStatus === 'friends' || r.friendStatus === 'following' ||
+        referralUsernames.has(r.author?.username);
+      const ageMs = (r: any) => Date.now() - new Date(r.createdAt).getTime();
       const sortedReels = [...reelPool.values()].sort((a, b) => {
-        const aFriend = a.friendStatus === 'friends' || a.friendStatus === 'following' ? 1 : 0;
-        const bFriend = b.friendStatus === 'friends' || b.friendStatus === 'following' ? 1 : 0;
+        // Fresh (<48h) friend/referral uploads first, newest first.
+        const aFresh = isPriority(a) && ageMs(a) < 48 * 3600000 ? 1 : 0;
+        const bFresh = isPriority(b) && ageMs(b) < 48 * 3600000 ? 1 : 0;
+        if (aFresh !== bFresh) return bFresh - aFresh;
+        if (aFresh && bFresh) return ageMs(a) - ageMs(b);
+        const aFriend = isPriority(a) ? 1 : 0;
+        const bFriend = isPriority(b) ? 1 : 0;
         if (aFriend !== bFriend) return bFriend - aFriend;
         return (b.likeCount || 0) - (a.likeCount || 0);
       });
