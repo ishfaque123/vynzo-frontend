@@ -22,7 +22,7 @@
  * owner's order; its snippet is deleted, not just disabled.
  *
  * Approved units:
- *   Social Bar      placement 31872374 -> socialBar      (root layout; public routes + home feed + /reels)
+ *   Social Bar      placement 33186182 -> socialBar      (root layout; public routes + home feed + /reels)
  *   Popunder        placement 32631302 -> popunder       (Popunder_1, website-only — see below)
  *   Interstitial    placement 32753911 -> interstitial   (root layout; signed-in content pages, same routes as Popunder)
  *
@@ -41,7 +41,7 @@
  * Social bar jaha Joo need hoo"). The Popunder snippet below is restored
  * from the panel code preserved in the comment; the Social Bar snippet is
  * restored from git history (commit 7f2e1fd, the real panel code live
- * before the Oct 23 removal). The Social Bar panel unit 31872374 was
+ * before the Oct 23 removal). The Social Bar panel unit 33186182 was
  * resubmitted Dec 4 00:19 on the owner's order and is now Active, so it
  * will serve ads once this push is live. The Popunder unit 32631302
  * is Active in the panel.
@@ -55,7 +55,7 @@
  */
 export const ADSTERRA_SNIPPETS = {
   /**
-   * Social Bar — placement 31872374.
+   * Social Bar — placement 33186182.
    *
    * RE-ADDED 2026-12-08 23:02 PKT on the owner's order ("Fr lga oo na
    * socialbar ads"). Adsterra agent Tina said on Dec 8 ~17:43 PKT that
@@ -76,7 +76,7 @@ export const ADSTERRA_SNIPPETS = {
    * snippet) because the top-positioned iframe blocked navigation.
    *
    * Original snippet (panel code, keep verbatim):
-   *   <script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>
+   *   <script data-cfasync="false" src="https://bancadeltempoidea.org/14/20750ca877c6b73dc48c3c3669a68d11"></script>
    *
    * While this constant is empty, AdsterraSlot renders nothing (it
    * returns null when snippet.trim() is empty) — no script loads, no
@@ -90,7 +90,10 @@ export const ADSTERRA_SNIPPETS = {
    * 88150f8) is reverted by this push; the snippet below is the
    * original panel code, unchanged.
    */
-  socialBar: `<script data-cfasync="false" src="https://bicea.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
+  // 2026-12-30: new Social Bar unit 33186182 (Adult ads OFF) under the
+  // m.frianzo.online website entry replaces the old unit, which served
+  // 0 impressions. Old snippet removed.
+  socialBar: `<script data-cfasync="false" src="https://bancadeltempoidea.org/14/20750ca877c6b73dc48c3c3669a68d11"></script>`,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).
@@ -133,7 +136,7 @@ export const ADSTERRA_SNIPPETS = {
    * INSTALLED 2026-12-10 ~12:18 PKT on the owner's urgent order
    * ("Website pr lga doo", "jaldi"). Standalone panel code, pasted
    * verbatim below — own key cb98fa18a55ff79a8a0e8114aea34e13, different
-   * from the Social Bar key (08c7d5ffbc80298d685e1ff9c33e248f). Panel
+   * from the Social Bar key (20750ca877c6b73dc48c3c3669a68d11). Panel
    * instruction: "Insert it right above the closing </body> tag" —
    * mounted once in src/app/layout.tsx next to AdsterraSocialBar.
    * Gating (AdsterraInterstitial in src/components/Adsterra.tsx):

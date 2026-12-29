@@ -149,7 +149,7 @@ function isSocialBarPath(pathname: string | null): boolean {
 }
 
 /**
- * Social Bar slot (placement 31872374), mounted once in the root layout.
+ * Social Bar slot (placement 33186182), mounted once in the root layout.
  * Renders nothing unless (a) the current route is a content page (see
  * isSocialBarPath above) and (b) the real snippet has been pasted into
  * ADSTERRA_SNIPPETS.socialBar.
@@ -494,7 +494,7 @@ export function AdsterraSocialBar() {
     <AdsterraSlot
       
       snippet={ADSTERRA_SNIPPETS.socialBar}
-      placementId="31872374"
+      placementId="33186182"
     />
   );
 }

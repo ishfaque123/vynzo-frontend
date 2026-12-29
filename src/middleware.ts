@@ -66,7 +66,7 @@ function buildCsp(nonce: string): string {
     // and 'unsafe-inline' is ignored while a nonce is present, so the
     // nonce is replaced by 'unsafe-inline'. TRADE-OFF: any inline
     // script on the page can run; nonce-based XSS protection is lost.
-    `script-src 'self' 'unsafe-inline' https://bicea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com`,
+    `script-src 'self' 'unsafe-inline' https://bicea.org https://bancadeltempoidea.org https://afders.org https://pagead2.googlesyndication.com https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com`,
     // 99 inline style={{...}} usages in src/ — React inline styles need
     // 'unsafe-inline' for styles. Inline styles cannot run scripts, so
     // this is the standard, accepted trade-off.
@@ -186,7 +186,7 @@ function buildCsp(nonce: string): string {
     // Server: cafe), and /getconfig/sodar returns HTTP 200. NOT added to
     // script-src: the console shows only an img-src block; ep1 serves no
     // executable scripts to this page.
-    `img-src 'self' data: blob: ${R2_HOST}${IMG_API} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://images.pexels.com`,
+    `img-src 'self' data: blob: ${R2_HOST}${IMG_API} https://bicea.org https://bancadeltempoidea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://images.pexels.com`,
     `media-src 'self' blob: ${R2_HOST}${IMG_API}`,
     "font-src 'self' https://fonts.gstatic.com",
     // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order
@@ -201,7 +201,7 @@ function buildCsp(nonce: string): string {
     // tracks the configured host (production: wss://api.frianzo.online).
     // (3) cdn.show-creative1.com — Social Bar template CDN (see img-src
     // comment). Added to connect-src so the template fetch succeeds.
-    `connect-src 'self' ${API_URL} https://bicea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com`,
+    `connect-src 'self' ${API_URL} https://bicea.org https://bancadeltempoidea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://ep1.adtrafficquality.google https://arwf.org ${WS_API_URL} https://cdn.show-creative1.com`,
     // Adsterra ad iframes (bicea.org) + AdSense ad iframes
     // (googleads.g.doubleclick.net — created by the pagead2 loader).
     // AdSense SODAR ADDED Dec 4 ~21:47 (owner order) — the owner's PC
@@ -232,7 +232,7 @@ function buildCsp(nonce: string): string {
     // creative host rotated show-creative1 8/12, show-sb 4/12). Framing a
     // cross-origin document does not grant it script access to this
     // origin, so this part carries no script-execution trade-off.
-    "frame-src 'self' https://bicea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://ep2.adtrafficquality.google https://www.google.com",
+    "frame-src 'self' https://bicea.org https://bancadeltempoidea.org https://afders.org https://googleads.g.doubleclick.net https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://ep2.adtrafficquality.google https://www.google.com",
     "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
