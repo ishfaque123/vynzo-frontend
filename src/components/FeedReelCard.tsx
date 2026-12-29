@@ -262,13 +262,13 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
 
   return (
     <>
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="relative left-1/2 w-[min(100vw,36rem)] -translate-x-1/2 overflow-hidden border-b-[8px] border-slate-100 bg-white">
       <div className="flex items-center gap-2 px-3 py-2">
         <Avatar url={reel.author?.profilePictureUrl} name={reel.author?.displayName} px={32} />
         <span className="text-sm font-semibold text-slate-800">{reel.author?.displayName}</span>{showBoost && (<><span className="text-slate-400">·</span><Link href={boostHref('reel', reel.id)} className="text-sm font-semibold text-blue-600">Boost</Link></>)}
       </div>
       {reel.caption && <ReelCaption text={reel.caption} />}
-      <div ref={containerRef} className="relative h-[420px] w-full bg-black">
+      <div ref={containerRef} className="relative aspect-[4/5] max-h-[560px] w-full bg-black">
         <video
           ref={videoRef}
           src={`${reel.videoUrl}#t=0.5`}
@@ -280,7 +280,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           onLoadedData={() => { if (!reel.thumbnailUrl || posterBroken) setImageReady(true); }}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-cover"
         />
         {/* Poster layer: the real thumbnail stays visible until playback
             starts. Until that image is ready (or, with no thumbnail,
@@ -297,7 +297,7 @@ export default function FeedReelCard({ reel, currentUser }: { reel: any; current
             draggable={false}
             onLoad={() => setImageReady(true)}
             onError={() => setPosterBroken(true)}
-            className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           />
         )}
         {!isPlaying && !imageReady && (
