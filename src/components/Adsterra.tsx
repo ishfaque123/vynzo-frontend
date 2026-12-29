@@ -84,12 +84,52 @@ function AdsterraSlot({
     holder.querySelectorAll('script').forEach((old) => {
       const src = old.getAttribute('src');
       if (!src) return;
-      const fresh = document.createElement('script');
-      Array.from(old.attributes).forEach((attr) =>
-        fresh.setAttribute(attr.name, attr.value),
-      );
-      if (onScriptLoad) fresh.onload = () => onScriptLoad();
-      el.appendChild(fresh);
+      // Adsterra serves the same placement key from rotating hosts.
+      // One host can be unreachable on a visitor's connection
+      // (2026-12-30: bicea.org gave ERR_CONNECTION_RESET in the
+      // owner's browser while bauval.org loaded fine), so on a
+      // network error retry the same key on the next host. If every
+      // host fails, clear the loaded-guard so a later trigger in the
+      // same session can try again instead of staying dead.
+      const FALLBACK_HOSTS = [
+        'bauval.org',
+        'bancadeltempoidea.org',
+        'bicea.org',
+      ];
+      const loadFrom = (url: string, tried: string[]) => {
+        const fresh = document.createElement('script');
+        Array.from(old.attributes).forEach((attr) =>
+          fresh.setAttribute(attr.name, attr.value),
+        );
+        fresh.setAttribute('src', url);
+        if (onScriptLoad) fresh.onload = () => onScriptLoad();
+        fresh.onerror = () => {
+          fresh.remove();
+          let next: string | undefined;
+          try {
+            const u = new URL(url);
+            next = FALLBACK_HOSTS.find(
+              (h) => h !== u.hostname && !tried.includes(h),
+            );
+            if (next) {
+              u.hostname = next;
+              loadFrom(u.toString(), [...tried, u.hostname]);
+              return;
+            }
+          } catch {
+            // Unparseable URL: fall through to guard reset.
+          }
+          w[guardKey] = false;
+        };
+        el.appendChild(fresh);
+      };
+      let startHost = '';
+      try {
+        startHost = new URL(src).hostname;
+      } catch {
+        startHost = '';
+      }
+      loadFrom(src, startHost ? [startHost] : []);
     });
   }, [snippet, hasCode, atOptions, onScriptLoad, placementId]);
 

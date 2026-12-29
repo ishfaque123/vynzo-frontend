@@ -142,10 +142,16 @@ export const ADSTERRA_SNIPPETS = {
    * server-side for this unit; no client-side cap (unlike the
    * Popunder's once-per-day cap). While this constant is empty,
    * AdsterraSlot renders nothing — emptying it is the kill switch.
-   * CSP: bicea.org is already allowed in script-src, img-src,
-   * connect-src and frame-src (src/middleware.ts) — no CSP change.
+   * CSP: bauval.org and bicea.org are allowed in script-src, img-src,
+   * connect-src and frame-src (src/middleware.ts).
+   * Host changed 2026-12-30: bicea.org answered the owner's browser
+   * with ERR_CONNECTION_RESET, so the loader never ran and the unit
+   * sat at 0 impressions. Adsterra serves the same placement key from
+   * its rotating hosts; bauval.org returns the same loader (verified
+   * 200, ~90 KB) and already loads on the owner's connection via
+   * EarnPro. AdsterraSlot falls back to the other hosts on error.
    */
-  interstitial: `<script data-cfasync="false" src="https://bicea.org/14/cb98fa18a55ff79a8a0e8114aea34e13"></script>`,
+  interstitial: `<script data-cfasync="false" src="https://bauval.org/14/cb98fa18a55ff79a8a0e8114aea34e13"></script>`,
 } as const;
 
 
