@@ -208,6 +208,14 @@ html.dark .skeleton-shimmer::after {
 * {
   -webkit-tap-highlight-color: transparent;
 }
+/* A tap/click focuses links and buttons, and the browser then paints its
+   default focus outline (a white box on the dark nav) that stays until
+   focus moves. Hide it for pointer focus only; keyboard focus keeps the
+   visible outline through :focus-visible. */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+  outline: none;
+}
 body {
   -webkit-user-select: none;
   user-select: none;
