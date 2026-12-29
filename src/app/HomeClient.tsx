@@ -122,6 +122,7 @@ export default function HomePage({
   // leaving a skeleton on screen forever.
   const [reelsSettled, setReelsSettled] = useState(false);
   const loadingReelsRef = useRef(false);
+  const referralUsernamesRef = useRef<Set<string>>(new Set());
   const [feedLoading, setFeedLoading] = useState(!(initialPosts && initialPosts.length > 0));
   const [feedError, setFeedError] = useState(false);
   const [offset, setOffset] = useState(initialPosts?.length ?? 0);
@@ -378,12 +379,13 @@ export default function HomePage({
       const followingIds = new Set<string>(
         (followingPage?.success ? followingPage.data?.reels || [] : []).map((r: any) => r.id)
       );
+      referralUsernamesRef.current = referralUsernames;
+      // Owner final order 2026-12-29: Feed reels ONLY from referrals
+      // and same-city creators. Everything else is filtered out.
       const isPriority = (r: any) =>
-        followingIds.has(r.id) ||
-        r.friendStatus === 'friends' || r.friendStatus === 'following' ||
-        referralUsernames.has(r.author?.username);
+        referralUsernames.has(r.author?.username) || r.sameCity === true;
       const ageMs = (r: any) => Date.now() - new Date(r.createdAt).getTime();
-      const sortedReels = [...reelPool.values()].sort((a, b) => {
+      const sortedReels = [...reelPool.values()].filter(isPriority).sort((a, b) => {
         // Fresh (<48h) friend/referral uploads first, newest first.
         const aFresh = isPriority(a) && ageMs(a) < 48 * 3600000 ? 1 : 0;
         const bFresh = isPriority(b) && ageMs(b) < 48 * 3600000 ? 1 : 0;
@@ -1013,7 +1015,7 @@ export default function HomePage({
         setReelsHasMore(false);
         return;
       }
-      const incoming = (result.data?.reels || []).filter((r: any) => r && typeof r.id === 'string');
+      const incoming = (result.data?.reels || []).filter((r: any) => r && typeof r.id === 'string' && (referralUsernamesRef.current.has(r.author?.username) || r.sameCity === true));
       setReels((prev: any[]) => {
         const existingIds = new Set(prev.map((r: any) => r.id));
         const fresh = incoming.filter((r: any) => !existingIds.has(r.id));
