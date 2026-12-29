@@ -442,6 +442,7 @@ export default function StrikePage() {
             {/* Claim button */}
             <button
               type="button"
+              data-strike-claim="1"
               onClick={() => void handleClaim()}
               disabled={!status.canClaim || claiming}
               className={`mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-base font-semibold text-white ${

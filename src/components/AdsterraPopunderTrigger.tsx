@@ -177,6 +177,23 @@ export function popunderDayUsed(date: Date = new Date()): boolean {
  * pointerdown (both listeners fire for the same event; the first
  * claims the day key synchronously in localStorage, and this Set
  * stops the second before it even reads storage). */
+function popunderCookieUsed(date: Date = new Date()): boolean {
+  try {
+    const name = `frianzo_popunder_${pkDate(date)}=1`;
+    return document.cookie.split(';').some((c) => c.trim() === name);
+  } catch {
+    return true;
+  }
+}
+
+function claimPopunderCookie(date: Date = new Date()): void {
+  try {
+    document.cookie = `frianzo_popunder_${pkDate(date)}=1; path=/; max-age=172800; SameSite=Lax`;
+  } catch {
+    // localStorage claim already succeeded; cookie is a second layer.
+  }
+}
+
 const injectedDayKeys = new Set<string>();
 
 /**
@@ -193,9 +210,11 @@ export function firePopunderForToday(snippet: string): boolean {
   } catch {
     return false;
   }
+  if (popunderCookieUsed()) return false;
   injectedDayKeys.add(key);
   try {
     window.localStorage.setItem(key, '1');
+    claimPopunderCookie();
   } catch {
     injectedDayKeys.delete(key);
     return false;
@@ -248,15 +267,22 @@ export function AdsterraPopunderTrigger({ active }: { active: boolean }) {
     // synchronously (so the pop can open on this gesture) and the
     // once-per-day cap inside firePopunderForToday stops every later
     // interaction that day from injecting again.
-    const onFirstInteraction = () => {
-      firePopunderForToday(snippet);
+    // 2026-12-29 owner order: Popunder only on the Daily Strike
+    // Claim button tap, once per day. Any other tap on the page
+    // must never inject the script, so it cannot open on later
+    // clicks in the session either.
+    const onClaimTap = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest?.('[data-strike-claim="1"]')) return;
+      if (firePopunderForToday(snippet)) {
+        window.removeEventListener('pointerdown', onClaimTap, {
+          capture: true,
+        });
+      }
     };
-    window.addEventListener('pointerdown', onFirstInteraction, {
-      capture: true,
-      once: true,
-    });
+    window.addEventListener('pointerdown', onClaimTap, { capture: true });
     return () =>
-      window.removeEventListener('pointerdown', onFirstInteraction, {
+      window.removeEventListener('pointerdown', onClaimTap, {
         capture: true,
       });
   }, [checked, active]);

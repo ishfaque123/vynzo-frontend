@@ -41,7 +41,7 @@
  * AdsterraSocialBar below).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {  ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 
@@ -50,12 +50,10 @@ function AdsterraSlot({
   placementId,
   className,
   atOptions,
-  onScriptLoad,
 }: {
   snippet: string;
   placementId: string;
   className?: string;
-  onScriptLoad?: () => void;
   atOptions?: { key: string; format: string; height: number; width: number; params: Record<string, unknown> };
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -64,6 +62,23 @@ function AdsterraSlot({
   useEffect(() => {
     if (!hasCode || !ref.current) return;
     const el = ref.current;
+    // 2026-12-29 SPA fix: Adsterra loaders inject fixed iframes into
+    // document.body, outside this slot. In Next.js the page changes
+    // without a reload, so a loader mounted once never re-runs and its
+    // iframe can be left stale/blank on later routes (Social Bar and
+    // Interstitial at 0 impressions 26-29 Dec). Track every body-level
+    // node added while this slot is mounted and remove it on cleanup,
+    // so a route change (Social Bar is keyed by pathname) or a fresh
+    // Interstitial trigger loads the unit cleanly with no duplicates.
+    const addedNodes = new Set<Node>();
+    const bodyObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        m.addedNodes.forEach((n) => {
+          if (n.parentNode === document.body && !el.contains(n)) addedNodes.add(n);
+        });
+      }
+    });
+    bodyObserver.observe(document.body, { childList: true });
     // The banner units used to carry their `atOptions` in an inline
     // <script> block inside the snippet. Inline scripts are blocked by the
     // site's Content-Security-Policy, so the options are set here from
@@ -82,10 +97,17 @@ function AdsterraSlot({
         fresh.setAttribute(attr.name, attr.value),
       );
       fresh.textContent = old.textContent;
-      if (onScriptLoad) fresh.onload = () => onScriptLoad();
       old.replaceWith(fresh);
     });
-  }, [snippet, hasCode, atOptions, onScriptLoad]);
+    return () => {
+      bodyObserver.disconnect();
+      addedNodes.forEach((n) => {
+        if (n.parentNode) n.parentNode.removeChild(n);
+      });
+      addedNodes.clear();
+      el.innerHTML = '';
+    };
+  }, [snippet, hasCode, atOptions]);
 
   if (!hasCode) return null;
 
@@ -94,6 +116,26 @@ function AdsterraSlot({
       ref={ref}
       data-adsterra-placement={placementId}
       className={className ?? 'flex justify-center'}
+    />
+  );
+}
+
+/** Native Banner slot (placement 31872373).
+ * RETIRED Dec 4 2026 (not used on any page): Adsterra returns NO ad for
+ * this placement — the native creative endpoint bicea.org/19/<key> returns
+ * the same empty 963-byte template (frame_width=;frame_height=;) on every
+ * fetch, and bicea.org/24/<native-key> returns a Cloudflare challenge, so
+ * the direct-iframe fix that works for banners cannot work for native.
+ * Panel shows 0 impressions. Blog article pages now render a 300x250
+ * banner (AdsterraBanner) in this slot instead. Kept here (and the
+ * snippet in adsterraSnippets.ts) so native can be re-enabled with a
+ * one-line change if Adsterra serves native ads later. */
+export function AdsterraNative({ className }: { className?: string }) {
+  return (
+    <AdsterraSlot
+      snippet={ADSTERRA_SNIPPETS.nativeBanner}
+      placementId="31872373"
+      className={className}
     />
   );
 }
@@ -474,19 +516,12 @@ export function AdsterraSocialBar() {
       blankFrames.clear();
       root.style.removeProperty('--socialbar-height');
     };
-  }, [show, pathname]);
+  }, [show]);
 
   if (!show) return null;
   return (
-    // Keyed by pathname: the root layout never reloads during SPA
-    // navigation, so without this the loader script is injected only
-    // on the first allowed route. If that first load is closed,
-    // frequency-capped or no-fill, every later Feed/Reels/profile
-    // visit in the session loads nothing. A fresh key re-injects the
-    // script on each route entry; Adsterra's own server-side
-    // frequency cap still decides whether an ad is served.
     <AdsterraSlot
-      key={pathname ?? 'social-bar'}
+      key={pathname ?? 'social'}
       snippet={ADSTERRA_SNIPPETS.socialBar}
       placementId="31872374"
     />
@@ -504,9 +539,8 @@ export function AdsterraSocialBar() {
  * - Profile, Blog, Notifications, Messages inbox, Boost: only after
  *   15 seconds on the page, never on entry.
  * - Global client cap: max 1 per 5 minutes, max 6 per Pakistan day.
- *   The cap is claimed only after a visible creative appears and
- *   fails closed on storage errors, so a broken store can never
- *   cause extra ads and a no-fill load never burns the day.
+ *   The cap is claimed BEFORE the script mounts and fails closed on
+ *   storage errors, so a broken store can never cause extra ads.
  * Guests: same routes and caps as signed-in users (owner order
  * 2026-12-26; before that guests were Blog-only).
  */
@@ -533,27 +567,6 @@ function pkDayKey(now: Date): string {
     month: '2-digit',
     day: '2-digit',
   }).format(now);
-}
-
-/** Read-only cap check before mounting. Fail closed. */
-function canShowInterstitial(): boolean {
-  try {
-    const now = Date.now();
-    const day = pkDayKey(new Date(now));
-    const raw = window.localStorage.getItem(INTERSTITIAL_KEY);
-    let count = 0;
-    let last = 0;
-    if (raw) {
-      const parsed = JSON.parse(raw) as { day?: string; count?: number; last?: number };
-      if (parsed.day === day) {
-        count = typeof parsed.count === 'number' ? parsed.count : 0;
-        last = typeof parsed.last === 'number' ? parsed.last : 0;
-      }
-    }
-    return shouldShowInterstitial({ countToday: count, lastShownAt: last, now });
-  } catch {
-    return false;
-  }
 }
 
 /** Claim one interstitial slot against the global cap. Fail closed. */
@@ -627,12 +640,7 @@ export function AdsterraInterstitial() {
   useEffect(() => {
     if (!allowed) return;
     const tryShow = () => {
-      // Do not burn the daily cap yet. The old code claimed the slot
-      // before the script mounted, so six no-fill loads used up the
-      // whole Pakistan day with no ad ever shown. The cap is now
-      // claimed in onScriptLoad below, only after a visible creative
-      // iframe appears.
-      if (canShowInterstitial()) setMountKey((k) => k + 1);
+      if (claimInterstitialSlot()) setMountKey((k) => k + 1);
     };
 
     // Daily Strike (and any natural break): event-driven only.
@@ -703,57 +711,12 @@ export function AdsterraInterstitial() {
     };
   }, [allowed, pathname]);
 
-  const onInterstitialScriptLoad = useCallback(() => {
-    // Claim the cap only when a real creative is on screen: a
-    // fixed, tall iframe with visible content inside. The height
-    // floor sits above the Social Bar's 220px maximum so the bar
-    // (mounted in the same layout on overlapping routes) is never
-    // mistaken for the Interstitial. A script that loads empty,
-    // is frequency-capped server-side, or paints a blank frame
-    // must not use up the daily cap.
-    let ticks = 0;
-    const poll = window.setInterval(() => {
-      ticks += 1;
-      let shown = false;
-      document.querySelectorAll('iframe').forEach((f) => {
-        const cs = getComputedStyle(f);
-        if (cs.position !== 'fixed' || cs.display === 'none') return;
-        const r = f.getBoundingClientRect();
-        if (r.height <= 220 || r.width < 120) return;
-        try {
-          const doc = f.contentDocument;
-          if (!doc || !doc.body) {
-            shown = true;
-            return;
-          }
-          const win = doc.defaultView;
-          if (!win) return;
-          doc.body.querySelectorAll('*').forEach((el) => {
-            const er = el.getBoundingClientRect();
-            if (er.width < 80 || er.height < 30) return;
-            const ecs = win.getComputedStyle(el);
-            if (ecs.display !== 'none' && ecs.visibility === 'visible')
-              shown = true;
-          });
-        } catch {
-          shown = true; // Cross-origin creative: cannot inspect.
-        }
-      });
-      if (shown) {
-        window.clearInterval(poll);
-        claimInterstitialSlot();
-      } else if (ticks >= 20) {
-        window.clearInterval(poll);
-      }
-    }, 500);
-  }, []);
   if (!allowed || mountKey === 0) return null;
   return (
     <AdsterraSlot
       key={mountKey}
       snippet={ADSTERRA_SNIPPETS.interstitial}
       placementId="32753911"
-      onScriptLoad={onInterstitialScriptLoad}
     />
   );
 }
