@@ -10,6 +10,7 @@ import VerifiedBadge from './VerifiedBadge';
 import ThumbIcon from './ThumbIcon';
 import { nextReactionState } from '@/lib/commentReaction';
 import Avatar from './Avatar';
+import { renderLinkedText } from '@/lib/linkifyText';
 
 
 function DotsIcon() {
@@ -184,7 +185,7 @@ export default function CommentItem({ comment, currentUser, postOwnerId, onReply
               {isReply && parentAuthor && !comment.content.trim().toLowerCase().startsWith(`@${parentAuthor.username.toLowerCase()}`) && (
                 <Link href={`/u/${parentAuthor.username}`} className="mr-1 font-semibold text-blue-600">@{parentAuthor.username}</Link>
               )}
-              {comment.content}
+              {renderLinkedText(comment.content)}
             </p>
           )}
           {comment.mediaUrl && (

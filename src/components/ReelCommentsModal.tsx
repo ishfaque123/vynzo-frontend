@@ -14,6 +14,7 @@ import { EmojiToggleButton, CommentEmojiPanel } from './CommentEmojiPicker';
 import ReportModal from './ReportModal';
 import { useLoginGate } from '@/components/LoginGateOverlay';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
+import { renderLinkedText } from '@/lib/linkifyText';
 
 const CLOSE_THRESHOLD = 100;
 const COMMENT_MAX_LENGTH = 500;
@@ -28,7 +29,6 @@ type CommentNode = { id: string; content: string; createdAt: string; reactionCou
 
 function timeAgo(date: string) { const seconds = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 1000)); if (seconds < 60) return 'now'; const minutes = Math.floor(seconds / 60); if (minutes < 60) return `${minutes}m`; const hours = Math.floor(minutes / 60); if (hours < 24) return `${hours}h`; const days = Math.floor(hours / 24); if (days < 7) return `${days}d`; const weeks = Math.floor(days / 7); if (weeks < 4) return `${weeks}w`; const months = Math.floor(days / 30); if (months < 12) return `${months}mo`; return `${Math.floor(days / 365)}y`; }
 function DotsIcon() { return <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>; }
-function renderWithMentions(text: string) { const parts = text.split(/(@[a-zA-Z0-9_.]+)/g); return parts.map((part, i) => part.startsWith('@') && part.length > 1 ? <Link key={i} href={`/u/${part.slice(1)}`} className="font-semibold text-blue-600">{part}</Link> : <span key={i}>{part}</span>); }
 
 function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, showLoginGate, requireLogin, depth = 0 }: { comment: CommentNode; currentUserId?: string; reelOwner: boolean; onReply: (comment: CommentNode) => void; onChanged: (delta: number) => void; showLoginGate: ReturnType<typeof useLoginGate>['showLoginGate']; requireLogin: ReturnType<typeof useRequireLogin>; depth?: number }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -195,7 +195,7 @@ function CommentRow({ comment, currentUserId, reelOwner, onReply, onChanged, sho
                   <button onClick={() => { setEditing(false); setEditText(comment.content); }} className="text-xs text-slate-500">Cancel</button>
                 </div>
               ) : (
-                <p className="break-words text-sm leading-5 text-slate-800">{renderWithMentions(depth > 0 ? comment.content.replace(/^@[a-zA-Z0-9_.]+\s*/, '') : comment.content)}</p>
+                <p className="break-words text-sm leading-5 text-slate-800">{renderLinkedText(depth > 0 ? comment.content.replace(/^@[a-zA-Z0-9_.]+\s*/, '') : comment.content)}</p>
               )}
             </div>
 
