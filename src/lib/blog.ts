@@ -5546,6 +5546,125 @@ export const articles: BlogArticle[] = [
       },
     ],
   },
+  {
+    slug: "social-media-goals-2027-90-day-plan",
+    title: "Social Media Goals for 2027: A Simple 90-Day Plan for Creators",
+    description: "Set social media goals for 2027 you can actually keep. A simple 90-day plan: pick one main goal, post on a rhythm you can hold, review every month.",
+    date: '2026-12-29',
+    relatedSlugs: ['grow-0-to-10000-followers', 'how-to-create-a-social-media-content-calendar', 'best-hashtags-for-2027'],
+    tableOfContents: true,
+    sections: [
+      {
+        heading: null,
+        paragraphs: [
+          "Every January, creators promise themselves the same thing. Post every day. Grow fast. This year will be different. By February, most of those promises are gone, not because the creator was lazy, but because the goal was a wish, not a plan.",
+          "A wish says \"get 100,000 followers in 2027.\" A plan says what you will post this week, how often, on which topic, and how you will know if it is working. This guide turns your 2027 goals into a simple 90-day plan you can actually keep, on any platform, in any country.",
+        ],
+      },
+      {
+        heading: "The short answer",
+        paragraphs: [
+          "Pick one main goal for the next 90 days, not ten. Choose a posting rhythm you can hold on your worst week, not your best week. Post around one clear topic, review your numbers once a month, and change only one thing at a time. Ninety days of steady posting teaches you more than one week of posting every hour and then disappearing.",
+        ],
+      },
+      {
+        heading: "1. Start with where you honestly are",
+        paragraphs: [
+          "Before you set a goal, write down your starting point. How many followers do you have today? How many views does a normal post get, not your best post? How often did you really post last month? These three numbers are your base. A goal built on a real base can be reached. A goal built on hope usually cannot.",
+          "Be honest about your time too. A student, a shopkeeper and a full-time creator do not have the same hours. Your plan must fit your real life, because a plan you abandon in week three grows nothing.",
+        ],
+      },
+      {
+        heading: "2. Pick one main goal, not ten",
+        paragraphs: [
+          "Growth, engagement, sales and brand deals are all good goals. Trying to chase all of them at once is how creators end up doing none of them well. For the first 90 days of 2027, choose the one that matters most.",
+          "If you are new, your main goal is usually reach: more people seeing your posts. If people see your posts but do not follow, your goal is conversion: turning viewers into followers with a clear profile and a clear topic. If you already have an audience, your goal may be income: brand deals, products or platform monetisation. One main goal keeps every decision simple. When you are unsure what to post, ask which post serves the main goal.",
+        ],
+      },
+      {
+        heading: "3. Make the goal a number you control",
+        paragraphs: [
+          "You cannot control whether a post goes viral. You can control how many good posts you publish, how fast you reply to comments, and how many people in your niche you genuinely talk to each week. Goals you control are the ones that survive a quiet month.",
+          "So instead of only \"gain 10,000 followers,\" write \"publish four posts a week for 90 days, reply to every comment within a day, and review the numbers on the first of each month.\" The follower number becomes a result you watch, not a promise you break. Our guide on [how to grow from 0 to 10,000 followers](/blog/grow-0-to-10000-followers) breaks that journey into stages if that is your target.",
+        ],
+      },
+      {
+        heading: "4. Choose one clear topic for 90 days",
+        paragraphs: [
+          "A clear topic helps new visitors quickly understand what your account is about. Cooking on a budget. Phone photography. Football skills. Study tips. Small business lessons. Pick the topic you can post about for 90 days without running dry, and let related ideas support it instead of replacing it.",
+          "This does not mean you can never post anything else. It means most posts should tell the same story about who you are. When every post is about something different, viewers enjoy one video and have no reason to follow, because they do not know what comes next.",
+        ],
+      },
+      {
+        heading: "5. Set a rhythm you can hold on a bad week",
+        paragraphs: [
+          "Daily posting works for some creators. For most people starting out, three to five posts a week, every week, beats daily posting for two weeks and silence for a month. Choose your rhythm by your worst normal week. If you can still post three times during exams, a busy season at work or a family event, three is your number.",
+          "Write the rhythm into a simple calendar. Our [social media content calendar guide](/blog/how-to-create-a-social-media-content-calendar) shows how to plan a month in one sitting, so you are never staring at a blank screen wondering what to post today.",
+        ],
+      },
+      {
+        heading: "6. Plan the first 30 days: consistency",
+        paragraphs: [
+          "Month one is not about growth. It is about proving the rhythm. Post on schedule, keep the topic clear, and finish every post properly: a strong first line or first seconds, a caption people can answer, and a few specific hashtags. Our [best hashtags for 2027 lists](/blog/best-hashtags-for-2027) give you ready sets by niche, so tags never become the reason a post is late.",
+          "Do not judge month one by followers. Judge it by whether you posted what you planned. Consistency first gives you clean data. Without it, you cannot tell whether a quiet month was the topic, the timing or simply not posting.",
+        ],
+      },
+      {
+        heading: "7. Days 31 to 60: learn what your audience rewards",
+        paragraphs: [
+          "By month two you have real numbers. Look at your best five posts and your quietest five. What did the best ones share? A topic, a format, a length, a question in the caption? Make more of what worked, in new ways, instead of copying the exact same post.",
+          "Also watch saves and shares, not only likes. A post people save is useful. A post people share is saying something about them. Those two signals usually predict growth better than likes, because they mean the post was worth keeping or passing on.",
+        ],
+      },
+      {
+        heading: "8. Days 61 to 90: double down and open one door",
+        paragraphs: [
+          "Month three is for focus. Your best topic and format should be clear by now, so give them more of your schedule. Drop the format that never works, even if you enjoy it, or move it to once in a while.",
+          "This is also the month to open one income or growth door, depending on your main goal. That could be a simple media kit for brand deals, a product or service page, a live session each week, or working toward a platform's monetisation conditions. One door, opened properly, beats five doors left half open.",
+        ],
+      },
+      {
+        heading: "9. Review once a month, change one thing",
+        paragraphs: [
+          "Set one review day a month. Write down followers, total views, your best post, and whether you kept the rhythm. Then choose exactly one change for the next month: a new posting time, a new format, longer captions, more replies. Changing five things at once feels productive, but then you never learn which change helped.",
+          "Keep the reviews in one note. After 90 days, that note is worth more than any guru's advice, because it describes your audience, your topic and your life.",
+        ],
+      },
+      {
+        heading: "10. Goals to avoid in 2027",
+        paragraphs: [
+          "Avoid goals that depend on luck, like \"one viral video.\" Avoid comparing your month two with someone else's year five. Avoid buying followers or engagement: fake numbers do not watch, comment or buy, and they can damage an account's trust and reach. And avoid the all-or-nothing trap, where missing two days becomes a reason to quit. A missed post is a missed post. The plan continues tomorrow.",
+        ],
+      },
+      {
+        heading: "11. A worked example",
+        paragraphs: [
+          "Imagine a creator with 800 followers who posts twice a week, sometimes. Her main goal for 90 days is reach. Her controlled goals: four posts a week about budget home workouts, every comment answered, one review a month. Month one, she simply keeps the rhythm. Month two, her numbers show short form-check videos get the most saves, so she makes two a week. Month three, she adds a weekly live workout and a simple profile note for brand enquiries. Whether she ends at 2,000 or 5,000 followers, she ends with proof of what works, and the next 90 days start from knowledge, not hope.",
+        ],
+      },
+      {
+        heading: "12. How this plan works on Frianzo",
+        paragraphs: [
+          "The same 90-day plan works on Frianzo. Pick one topic, post on a rhythm you can hold, answer comments, and review monthly. Creators who want to earn can work toward monetisation, whose conditions include 25 referrals, 500 followers and 10,000 views, with a $25 minimum payout. Those conditions reward exactly what this plan builds: real people who follow you, watch you and invite others. Nothing here guarantees followers or earnings. Steady, honest posting is how the numbers are earned.",
+        ],
+      },
+      {
+        heading: "The bottom line",
+        paragraphs: [
+          "Your 2027 goal does not need to be big. It needs to be clear, controlled by you, and reviewed every month. One main goal, one topic, a rhythm you can hold on a bad week, and 90 days of honest numbers. Do that, and whatever your follower count says in April, you will know exactly what to do next. That is how accounts actually grow.",
+        ],
+      },
+      {
+        heading: "Frequently asked questions",
+        paragraphs: [
+          "What is a realistic social media goal for 2027? A realistic goal is one based on your starting numbers and your real time. For many new creators, posting three to five times a week for 90 days on one topic, and growing steadily from their own base, is realistic. A fixed follower number copied from a big creator usually is not.",
+          "Should I post every day in 2027? Only if you can hold it on a bad week too. Three to five good posts a week, every week, usually beats daily posting that collapses after two weeks. Consistency gives you data and trust.",
+          "How often should I check my numbers? Once a month is enough for most creators. Daily checking turns normal ups and downs into stress and constant changes. Monthly reviews show real patterns and keep you to one change at a time.",
+          "What if I miss my 90-day goal? Read your monthly notes before you judge yourself. If you kept the rhythm and learned what your audience rewards, the plan worked even if the follower number is lower than hoped. Set the next 90 days from that knowledge instead of starting again from zero.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getArticle(slug: string): BlogArticle | undefined {
