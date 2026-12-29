@@ -21,7 +21,7 @@ async function fetchJson(url: string, timeoutMs = 30000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal, next: { revalidate: 3600 } });
+    const res = await fetch(url, { signal: controller.signal, next: { revalidate: 86400 } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -38,7 +38,7 @@ export async function GET() {
   // The reels API returns 10 per page. Stepping by 20 skipped half of
   // all reels, so the sitemap only listed ~22 videos and Google found
   // the rest on non-watch pages. Walk every page up to 1000 reels.
-  const offsets = Array.from({ length: 100 }, (_, i) => i * 10);
+  const offsets = Array.from({ length: 30 }, (_, i) => i * 10);
   for (let i = 0; i < offsets.length; i += 5) {
     const batch = await Promise.all(
       offsets.slice(i, i + 5).map((offset) =>
@@ -109,7 +109,7 @@ ${urls}
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'public, max-age=86400',
     },
   });
 }
