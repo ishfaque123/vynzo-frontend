@@ -65,15 +65,24 @@ function AdsterraSlot({
     if (!hasCode || !ref.current) return;
     const el = ref.current;
     // 2026-12-29 SPA fix: Adsterra loaders inject fixed iframes into
-    // document.body, outside this slot. Track body-level nodes added
-    // while mounted and remove them on cleanup, so a route change or
-    // a fresh trigger reloads the unit cleanly with no duplicates
-    // and no stale blank iframe left behind.
+    // document.body, outside this slot. Track ONLY those ad iframes
+    // and remove them on cleanup, so a route change or a fresh
+    // trigger reloads the unit cleanly with no duplicates and no
+    // stale blank iframe left behind. Never track other body-level
+    // nodes: the app itself adds portals, toasts and sheets to
+    // document.body, and removing React-owned nodes makes React
+    // throw on its next update ("Something went wrong" error page,
+    // owner screenshot 2026-12-29 night).
     const addedNodes = new Set<Node>();
     const bodyObserver = new MutationObserver((mutations) => {
       for (const m of mutations) {
         m.addedNodes.forEach((n) => {
-          if (n.parentNode === document.body && !el.contains(n)) addedNodes.add(n);
+          if (
+            n instanceof HTMLIFrameElement &&
+            n.parentNode === document.body &&
+            !el.contains(n)
+          )
+            addedNodes.add(n);
         });
       }
     });
