@@ -17,7 +17,7 @@ function esc(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-async function fetchJson(url: string, timeoutMs = 20000): Promise<any> {
+async function fetchJson(url: string, timeoutMs = 30000): Promise<any> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -39,9 +39,9 @@ export async function GET() {
   // all reels, so the sitemap only listed ~22 videos and Google found
   // the rest on non-watch pages. Walk every page up to 1000 reels.
   const offsets = Array.from({ length: 100 }, (_, i) => i * 10);
-  for (let i = 0; i < offsets.length; i += 20) {
+  for (let i = 0; i < offsets.length; i += 5) {
     const batch = await Promise.all(
-      offsets.slice(i, i + 20).map((offset) =>
+      offsets.slice(i, i + 5).map((offset) =>
         fetchJson(`${API_URL}/api/reels?offset=${offset}&feed=foryou`)
       )
     );
@@ -64,9 +64,9 @@ export async function GET() {
   // Never list reels from private accounts.
   const usernames = [...new Set(candidates.map((r) => r.author.username))];
   const publicAuthors = new Set<string>();
-  for (let i = 0; i < usernames.length; i += 20) {
+  for (let i = 0; i < usernames.length; i += 5) {
     const batch = await Promise.all(
-      usernames.slice(i, i + 20).map(async (username) => {
+      usernames.slice(i, i + 5).map(async (username) => {
         const result = await fetchJson(`${API_URL}/api/users/${encodeURIComponent(username)}`);
         const user = result?.success ? result.data?.user ?? null : null;
         return user && !user.isPrivate ? username : null;
