@@ -16,6 +16,7 @@ const items = [
   ['Posts', '/admin/posts'],
   ['Comments', '/admin/comments'],
   ['Reports', '/admin/reports'],
+  ['Issue Reports', '/admin/issue-reports'],
   ['Messenger', '/admin/messages'],
   ['Moderation', '/admin/moderation'],
   ['Sessions & Devices', '/admin/sessions'],
