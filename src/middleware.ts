@@ -93,7 +93,13 @@ function buildCsp(nonce: string): string {
     // are stylesheet loads governed by style-src, so the three template
     // CDNs are added here too. Styles cannot run scripts; risk is visual
     // only (CSS injection into the ad document).
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com https://cdn.storageimagedisplay.com",
+    // 2026-12-30 (Adsterra support, ticket 175822117): Rina set the
+    // placements on the afders.org and bicea.org custom domains and
+    // asked for both hosts in script-src and the other directives the
+    // ad document loads through. They were already allowed in
+    // script-src, img-src, connect-src and frame-src; this change adds
+    // the missing ones to style-src, media-src and font-src.
+    "style-src 'self' 'unsafe-inline' https://afders.org https://bicea.org https://fonts.googleapis.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com https://cdn.storageimagedisplay.com",
     // Adsterra CSP fix (Dec 4 2026, agent Jenny): the Popunder + Social
     // Bar are blocked unless the ad domains are allowed in img-src,
     // connect-src and frame-src too — script-src alone is not enough
@@ -197,8 +203,8 @@ function buildCsp(nonce: string): string {
     // script-src: the console shows only an img-src block; ep1 serves no
     // executable scripts to this page.
     `img-src 'self' data: blob: ${R2_HOST}${IMG_API} https://bicea.org https://bauval.org https://bancadeltempoidea.org https://afders.org https://static.nresystems.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://pagead2.googlesyndication.com https://ep1.adtrafficquality.google https://arwf.org https://cdn.show-creative1.com https://cdn.holdbitter.com https://cdn.storageimagedisplay.com https://m1.openfpcdn.io https://images.pexels.com`,
-    `media-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://bauval.org https://bancadeltempoidea.org https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com https://cdn.storageimagedisplay.com`,
-    "font-src 'self' https://fonts.gstatic.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com",
+    `media-src 'self' blob: ${R2_HOST}${IMG_API} https://bicea.org https://bauval.org https://bancadeltempoidea.org https://afders.org https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com https://cdn.storageimagedisplay.com`,
+    "font-src 'self' https://afders.org https://bicea.org https://fonts.gstatic.com https://cdn.show-sb.com https://cdn.cloudpiko.com https://cdn.show-creative1.com https://cdn.holdbitter.com",
     // Popunder / WebSocket / Social Bar ADDED Dec 4 ~21:05 (owner order
     // "fix ALL Adsterra ads") — the owner's PC console (~20:49 PKT) shows
     // three connect-src blocks, all confirmed real:
