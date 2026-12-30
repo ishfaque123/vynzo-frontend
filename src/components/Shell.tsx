@@ -519,7 +519,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {!hideChrome && <nav className="sticky top-0 z-10 shrink-0 border-t border-b bg-white">
         <div className="mx-auto flex max-w-xl md:max-w-5xl items-center justify-around py-2">
           <Link href="/" onClick={handleHomeTap} aria-label="Home" className="p-2"><HomeIcon active={currentPath === '/'} /></Link>
-          <Link href="/reels" className="p-2"><ReelsIcon active={currentPath === '/reels'} /></Link>
+          <Link href="/reels" aria-label="Videos" className="p-2"><ReelsIcon active={currentPath === '/reels'} /></Link>
           <Link href="/notifications" aria-label="Notifications" className="relative p-2">
             <BellIcon size={24} className={currentPath === '/notifications' ? 'text-slate-900' : 'text-slate-400'} />
             {unreadCount > 0 && (
@@ -528,7 +528,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </span>
             )}
           </Link>
-          <Link href={profileHref} className="p-2"><ProfileIcon active={currentPath === profileHref} /></Link>
+          <Link href={profileHref} aria-label="Profile" className="p-2"><ProfileIcon active={currentPath === profileHref} /></Link>
         </div>
       </nav>}
 
@@ -542,7 +542,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <ReelUploadBar />
 
       {/* Professional side-drawer menu (replaces the old full-page hamburger menu) */}
-      <div className={`fixed inset-0 z-40 ${drawerOpen ? '' : 'pointer-events-none'}`} aria-hidden={!drawerOpen}>
+      <div className={`fixed inset-0 z-40 ${drawerOpen ? 'visible' : 'invisible pointer-events-none [transition:visibility_0s_linear_300ms]'}`} aria-hidden={!drawerOpen}>
         <div
           onClick={() => setDrawerOpen(false)}
           className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${drawerOpen ? 'opacity-100' : 'opacity-0'}`}
