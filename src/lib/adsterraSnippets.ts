@@ -87,10 +87,14 @@ export const ADSTERRA_SNIPPETS = {
    * 88150f8) is reverted by this push; the snippet below is the
    * original panel code, unchanged.
    */
-  // 2026-12-30: Social Bar removed on the owner's order. The new unit
-  // also served no ads, so its snippet is deleted. Empty = no script
-  // loads and no iframe is created.
-  socialBar: ``,
+  // 2026-12-30: Social Bar restored on the owner's order for blog
+  // article pages only (see isSocialBarPath in Adsterra.tsx), together
+  // with the Interstitial on the same pages. This is the original unit
+  // 31872374 panel code; the short-lived replacement unit 33186182 was
+  // deleted the same day. Host switched to bauval.org like the
+  // Interstitial, with AdsterraSlot host fallback on network error.
+  // Adult ads stay OFF for this unit in the Adsterra panel.
+  socialBar: `<script data-cfasync="false" src="https://bauval.org/14/08c7d5ffbc80298d685e1ff9c33e248f"></script>`,
 
   /**
    * Popunder — Popunder_1, placement 32631302 (Mainstream, Active).

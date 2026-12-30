@@ -161,31 +161,14 @@ function AdsterraSlot({
  * Popunder and Interstitial use their own route lists and are not
  * affected by this change.
  */
-const SOCIAL_BAR_PATHS = ['/', '/about', '/help', '/notifications', '/search', '/messages'];
-
 function isSocialBarPath(pathname: string | null): boolean {
   if (!pathname) return false;
-  // Settings screens stay excluded (including /messages/settings).
-  if (pathname === '/settings' || pathname.startsWith('/settings/')) return false;
-  if (pathname === '/messages/settings' || pathname.startsWith('/messages/settings/')) return false;
-  // Camera / create screens stay excluded.
-  if (pathname.startsWith('/reels/camera') || pathname.startsWith('/reels/new')) return false;
-  // 2026-12-26 owner order: Social Bar active again on the main
-  // surfaces too (Feed, Reels, profiles), guests included. The
-  // Dec 13 reduction to quiet pages only is reversed; the bar was
-  // getting 0 impressions because it never loaded where users are.
-  return (
-    SOCIAL_BAR_PATHS.includes(pathname) ||
-    pathname === '/blog' ||
-    pathname.startsWith('/blog/') ||
-    pathname.startsWith('/search/') ||
-    pathname === '/reels' ||
-    pathname.startsWith('/reels/') ||
-    pathname === '/reel' ||
-    pathname.startsWith('/reel/') ||
-    pathname === '/u' ||
-    pathname.startsWith('/u/')
-  );
+  // 2026-12-30 owner order: Social Bar on blog article pages only,
+  // together with the Interstitial on the same pages. The owner was
+  // told Adsterra support advised against running both on one page
+  // and ordered both anyway. Not on the blog index, Feed, Reels,
+  // profiles, messages or anywhere else.
+  return pathname.startsWith('/blog/') && pathname.length > '/blog/'.length;
 }
 
 /**
@@ -534,7 +517,7 @@ export function AdsterraSocialBar() {
     <AdsterraSlot
       
       snippet={ADSTERRA_SNIPPETS.socialBar}
-      placementId="33186182"
+      placementId="31872374"
     />
   );
 }
