@@ -5,8 +5,6 @@ import Shell from '@/components/Shell';
 import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
-import { AdsterraSocialBar, AdsterraInterstitial } from '@/components/Adsterra';
-import { AdsterraPopunderLayoutTrigger } from '@/components/AdsterraPopunderTrigger'; import { AdsterraRouteBanners } from '@/components/AdsterraRouteBanners';
 
 
 
@@ -195,39 +193,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AppReadySignal />
         <ThemeProvider>
           <FollowProvider>
-            <Shell>{children}<AdsterraRouteBanners /></Shell>
+            <Shell>{children}</Shell>
           </FollowProvider>
         </ThemeProvider>
-        {/* Adsterra Social Bar slot (placement 31872374) — SEPARATE from the
-            AdSense loader in <head> above; do not merge the two. Mounted
-            once here (re-enabled 2026-12-03 23:59 on the owner's order);
-            the component itself restricts the bar to public routes
-            (/, /blog, /about, /help, /reels) so it can never appear on
-            chat/DM, settings, admin or auth screens. Renders nothing
-            until the real snippet is in src/lib/adsterraSnippets.ts and
-            the panel unit is Active. */}
-        <AdsterraSocialBar />
-        {/* Adsterra Interstitial (placement 32753911, "Social Bar
-            Interstitial") — installed 2026-12-10 on the owner's urgent
-            order ("Website pr lga doo"). Standalone panel code; mounted
-            once here right above </body>, as the panel instructs. The
-            component itself gates on signed-in users and the same route
-            allow-list as the Popunder. Renders nothing until the real
-            snippet is in src/lib/adsterraSnippets.ts and the panel unit
-            is Active. */}
-        <AdsterraInterstitial />
-        {/* Adsterra Popunder trigger (Popunder_1, placement 32631302,
-            owner order 2026-12-08 ~22:57 PKT: Popunder on Feed,
-            Notifications, Messages, Reels and Profile — everywhere).
-            Mounted once here; the component itself gates on the route
-            (Feed, any profile, Reels, Blog, Notifications, Messages,
-            Daily Claim, Boost — never creation flows, login, search,
-            settings, admin, compose, profile-setup or /s/*), and
-            fires only for signed-in users, once per user per Pakistan
-            day, on the first genuine pointerdown. Replaces the four
-            old per-page mounts and the Monetag Popunder trigger
-            (removed with this change — Monetag Popunder is gone). */}
-        <AdsterraPopunderLayoutTrigger />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

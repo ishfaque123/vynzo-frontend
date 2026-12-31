@@ -357,11 +357,33 @@ export default function HomePage({
       // The following feed is chronological, so merging it guarantees
       // their newest uploads are in the pool even when the For You
       // ranking buried them; referrals are matched by username.
-      const reelPromise = Promise.all([
+      // POSTS-FIRST REFRESH (2026-12-31): the secondary requests
+      // (reels, following reels, referrals, content-mix) used to start
+      // at the same moment as the posts request, so five requests
+      // fought over one slow connection and the posts answer — the
+      // only one the refresh spinner waits for — arrived late. They
+      // now wait behind a gate that opens when the posts request
+      // settles (success or failure, see the fetchFeed call below),
+      // or after 2.5s at the latest so the reels section is never
+      // held back for long on a fast connection. Nothing about the
+      // responses or their handling changes; only the start time
+      // moves. A secondary failure still cannot fail the refresh:
+      // every call below keeps its existing .catch().
+      let releaseSecondaryRequests: () => void = () => {};
+      const secondaryGate = new Promise<void>((resolve) => {
+        let released = false;
+        releaseSecondaryRequests = () => {
+          if (released) return;
+          released = true;
+          resolve();
+        };
+        setTimeout(releaseSecondaryRequests, 2500);
+      });
+      const reelPromise = secondaryGate.then(() => Promise.all([
         fetchReelFeed(0).catch(() => ({ success: false, data: { reels: [] } } as any)),
         fetchReelFeed(0, 'following').catch(() => ({ success: false, data: { reels: [] } } as any)),
         fetchReferralsList().catch(() => ({ success: false, data: null } as any)),
-      ]);
+      ]));
       // Attach the reels handler immediately, not after the posts
       // await below: if the posts fetch throws, the old placement
       // never attached it and reelsSettled stayed false forever
@@ -432,7 +454,7 @@ export default function HomePage({
         // account's own load (or its offline path) settles it.
         if (viewerIdRef.current === loadViewerId) setReelsSettled(true);
       });
-      void fetchContentMix().then((mixRes) => {
+      void secondaryGate.then(() => fetchContentMix()).then((mixRes) => {
         if (viewerIdRef.current !== loadViewerId || keepList) return;
         if (mixRes?.success && typeof mixRes.data?.reelRatio === 'number') {
           const r = mixRes.data.reelRatio;
@@ -469,7 +491,26 @@ export default function HomePage({
         : [];
       if (loadViewerId === 'guest' && onScreenIds.length > 0) addGuestSeenPostIds(onScreenIds);
       const excludeIds = loadViewerId === 'guest' ? guestSeenBefore : [...new Set(onScreenIds)].slice(0, 200);
-      const result = await fetchFeed(0, 15000, 0, 3, excludeIds);
+      // POSTS-FIRST REFRESH (2026-12-31): when posts are already on
+      // screen (a manual refresh), a shorter 8s timeout stops the
+      // pull-to-refresh spinner sooner on a slow connection; the old
+      // posts stay visible and scheduleAutoRetry keeps trying behind
+      // them, so a slow-but-alive connection still gets fresh posts
+      // moments later. A first load with an empty screen keeps the
+      // full 15s, because there the wait is the only chance to fill
+      // the screen. Rate-limit (429) retries are also skipped when
+      // posts are on screen: their 3s/7s/15s sleeps could hold the
+      // spinner for ~25s, and the background auto-retry covers it.
+      // The gate opens in .finally() so the secondary requests start
+      // whether the posts request succeeded, failed, or threw.
+      const hasPostsOnScreen = posts.length > 0 || (cachedPosts?.length ?? 0) > 0;
+      const result = await fetchFeed(
+        0,
+        hasPostsOnScreen ? 8000 : 15000,
+        0,
+        hasPostsOnScreen ? 0 : 3,
+        excludeIds,
+      ).finally(() => releaseSecondaryRequests());
       // Account switched while this load was in flight: its results
       // belong to the previous identity — never paint or persist them
       // under the new one.
@@ -576,6 +617,12 @@ export default function HomePage({
         // would make the next open show new posts the user never
         // asked to refresh into.
         if (didSwap || isManualRefresh) {
+          // POSTS-FIRST REFRESH (2026-12-31): fresh posts are already
+          // set on screen above, so stop the native pull-to-refresh
+          // spinner now instead of after the IndexedDB cache write
+          // below, which can be slow on a busy phone. The finally
+          // block notifies again; a second event is harmless.
+          notifyRefreshDone();
           await saveOfflineFeed(viewerId, result.data.posts, !!result.data.hasMore);
           saveFeedSnapshot(viewerId, result.data.posts, !!result.data.hasMore);
         }

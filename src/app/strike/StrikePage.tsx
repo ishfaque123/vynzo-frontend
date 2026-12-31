@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/useAuth';
-import { useInFrianzoAppChecked } from '@/lib/useInFrianzoApp';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
-import { requestInterstitial } from '@/components/Adsterra';
 import { CoinIcon } from '@/components/CoinBalance';
 import {
   fetchStrikeStatus,
@@ -174,9 +172,6 @@ export function ClaimCountdown({ onExpire }: { onExpire: () => void }) {
 
 export default function StrikePage() {
   const { user, loading: authLoading } = useAuth();
-  // Website-only check for the Claim popunder (owner order Dec 5
-  // 00:18): the Popunder never fires inside the Frianzo app.
-  const { inApp } = useInFrianzoAppChecked();
   const [status, setStatus] = useState<StrikeStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -229,11 +224,6 @@ export default function StrikePage() {
 
   async function handleClaim() {
     if (!status?.canClaim || claiming) return;
-    // SmartLink REMOVED 2026-12-08 (owner order ~23:03 PKT): the
-    // Daily Claim tap no longer opens the Adsterra SmartLink. The
-    // Popunder now covers this page instead — it injects inside the
-    // first pointerdown (layout trigger, once per user per day) and
-    // never blocks this tap: the claim API call below always runs.
     setClaiming(true);
     setError(null);
     setJustEarned(null);
@@ -243,10 +233,6 @@ export default function StrikePage() {
         setStatus(r.data);
         setJustEarned(typeof r.data.coinsEarned === 'number' ? r.data.coinsEarned : status.coinsForToday);
         notifyCoinsChanged();
-        // Interstitial at the natural break, 3s after Claim success
-        // (owner plan 2026-12-24). Delayed so it never shares the
-        // Claim tap with the once-per-day Popunder.
-        window.setTimeout(() => requestInterstitial(), 3000);
       } else if (r?.error?.code === 'STRIKE_ALREADY_CLAIMED') {
         // The claim already landed (for example the first attempt
         // succeeded but its response was lost on a slow connection
@@ -442,7 +428,6 @@ export default function StrikePage() {
             {/* Claim button */}
             <button
               type="button"
-              data-strike-claim="1"
               onClick={() => void handleClaim()}
               disabled={!status.canClaim || claiming}
               className={`mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-full text-base font-semibold text-white ${
