@@ -31,9 +31,70 @@ const LOGO_DATA_URI =
 function FrianzoLogo() {
   return (
     <div className="flex flex-col items-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={LOGO_DATA_URI} alt="Frianzo" width={80} height={80} className="h-20 w-20 object-contain" />
-      <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Frianzo</h1>
+      {/* Temporary New Year 2027 celebration (owner approved 2027-01-01).
+          Decorations are absolute and pointer-events-none, logo/title sizes
+          are unchanged, so the login layout does not shift or break.
+          Manual switch only: remove this block when the owner says so.
+          No "Hi" text: the character only raises/waves a hand. */}
+      <style>{`
+        .login-ny-arm{transform-box:fill-box;transform-origin:bottom left;animation:login-ny-wave .8s ease-in-out 5}
+        .login-ny-bob{animation:login-ny-bob 1s ease-in-out 4}
+        .login-ny-dot{animation:login-ny-dot 1s ease-in-out 4}
+        @keyframes login-ny-wave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-28deg)}}
+        @keyframes login-ny-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+        @keyframes login-ny-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.6)}}
+        @media (prefers-reduced-motion:reduce){.login-ny-arm,.login-ny-bob,.login-ny-dot{animation:none}}
+      `}</style>
+      <div className="relative" role="img" aria-label="Frianzo Happy New Year 2027">
+        {/* Fireworks */}
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="login-ny-dot pointer-events-none absolute -left-12 top-1 h-7 w-7 text-amber-400">
+          <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" />
+          </g>
+          <circle cx="12" cy="12" r="1.6" fill="#ec4899" />
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="login-ny-dot pointer-events-none absolute -right-12 top-4 h-6 w-6 text-pink-500">
+          <g stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" />
+          </g>
+          <circle cx="12" cy="12" r="1.6" fill="#10b981" />
+        </svg>
+        {/* Confetti */}
+        <span aria-hidden="true" className="login-ny-dot pointer-events-none absolute -left-7 top-12 h-1.5 w-1.5 rounded-full bg-pink-500" />
+        <span aria-hidden="true" className="login-ny-dot pointer-events-none absolute -right-8 top-14 h-1.5 w-1.5 rounded-full bg-amber-400" />
+        <span aria-hidden="true" className="login-ny-dot pointer-events-none absolute -left-9 bottom-3 h-1.5 w-1.5 rounded-full bg-emerald-400" />
+        <span aria-hidden="true" className="login-ny-dot pointer-events-none absolute -right-6 bottom-6 h-1.5 w-1.5 rounded-full bg-blue-500" />
+        {/* Cute boy character, yellow party hat, blue shirt, sitting on the logo */}
+        <span aria-hidden="true" className="login-ny-bob pointer-events-none absolute -top-7 left-1 block h-9 w-9">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width={36} height={36} className="block h-9 w-9">
+            <path d="M12 1 L15 7 L9 7 Z" fill="#f59e0b" />
+            <circle cx="12" cy="1.6" r="1.4" fill="#ec4899" />
+            <circle cx="12" cy="11" r="5" fill="#fde68a" />
+            <circle cx="10.2" cy="10.6" r="0.8" fill="#1e293b" />
+            <circle cx="13.8" cy="10.6" r="0.8" fill="#1e293b" />
+            <path d="M10 13.2 Q12 14.8 14 13.2" stroke="#1e293b" strokeWidth="0.9" fill="none" strokeLinecap="round" />
+            <circle cx="8.6" cy="12.4" r="1" fill="#fda4af" opacity="0.8" />
+            <circle cx="15.4" cy="12.4" r="1" fill="#fda4af" opacity="0.8" />
+            <path d="M8 21 Q8 16 12 16 Q16 16 16 21 Z" fill="#2563eb" />
+            <g className="login-ny-arm">
+              <path d="M15.5 17.5 L20 13" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="20.4" cy="12.6" r="1.5" fill="#fde68a" />
+            </g>
+            <path d="M8.5 17.5 L5 20" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={LOGO_DATA_URI} alt="" width={80} height={80} className="h-20 w-20 object-contain" />
+      </div>
+      <h1 className="relative mt-4 text-3xl font-bold tracking-tight text-slate-900">
+        Frianzo
+        <span aria-hidden="true" className="absolute -right-9 top-0 text-xs font-extrabold tracking-tight">
+          <span className="text-amber-500">2</span>
+          <span className="text-blue-500">0</span>
+          <span className="text-pink-500">2</span>
+          <span className="text-emerald-500">7</span>
+        </span>
+      </h1>
       <p className="mt-1 text-base font-semibold text-slate-700">Your World Awaits</p>
       <p className="mt-1 text-center text-sm text-slate-500">Connect with friends and communities worldwide.</p>
     </div>
