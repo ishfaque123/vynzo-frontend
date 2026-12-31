@@ -20,6 +20,7 @@ import PostingBar from '@/components/PostingBar';
 import ReelUploadBar from '@/components/ReelUploadBar';
 import Avatar from '@/components/Avatar';
 import ProfileSkeleton from '@/components/ProfileSkeleton';
+import NewYear2027Logo from '@/components/NewYear2027Logo';
 
 function HomeIcon({ active }: { active: boolean }) {
   return (
@@ -428,7 +429,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col bg-slate-50">
         <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
           <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
-            <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
+            <Link href="/" onClick={handleHomeTap} aria-label="Frianzo home"><NewYear2027Logo /></Link>
           </div>
         </header>
 
@@ -458,7 +459,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen flex-col bg-slate-50">
         <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
           <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
-            <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
+            <Link href="/" onClick={handleHomeTap} aria-label="Frianzo home"><NewYear2027Logo /></Link>
             <Link href={guestLoginHref} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
               Login
             </Link>
@@ -505,7 +506,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <MenuIcon />
             </button>
           )}
-          <Link href="/" onClick={handleHomeTap} className="text-xl font-bold tracking-tight text-blue-600">Frianzo</Link>
+          <Link href="/" onClick={handleHomeTap} aria-label="Frianzo home"><NewYear2027Logo /></Link>
         </div>
 
         <div className="flex items-center gap-1">
