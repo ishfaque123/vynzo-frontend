@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/lib/auth/useAuth';
 import LoginRequiredCard from '@/components/LoginRequiredCard';
 import { CoinIcon } from '@/components/CoinBalance';
+import { ADSTERRA_SNIPPETS } from '@/lib/adsterraSnippets';
 import {
   fetchStrikeStatus,
   claimStrike,
@@ -30,6 +31,50 @@ import {
 // replaces the earlier 1-day Boost — there is NO day option.
 // (Owner order Dec 8 23:39: the "How it works" card and the
 // "Boost with Coins" card below were removed from this page.)
+
+// Daily Strike ads only (owner order 2027-01-01): Popunder 32631302
+// on the Claim tap and Interstitial 32753911 after Claim success,
+// each at most once per Pakistan day. The scripts are loaded only
+// from this page — there is no layout mount — so Feed, Like,
+// Profile, Reels and Blog never load them in a fresh session.
+// Because an injected ad script cannot be unloaded, leaving this
+// page after an ad load forces a full page load (see the click
+// guard in StrikePage), which clears the script before any Like
+// tap on another page can reach it.
+const STRIKE_AD_DAY_KEY = 'frianzo_strike_ad_day:';
+
+function strikeAdDayKey(): string {
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+  return STRIKE_AD_DAY_KEY + day;
+}
+
+/** Claim today's slot for one format. Fail closed on storage errors. */
+function claimStrikeAdSlot(format: 'popunder' | 'interstitial'): boolean {
+  try {
+    const key = strikeAdDayKey() + ':' + format;
+    if (window.localStorage.getItem(key) === '1') return false;
+    window.localStorage.setItem(key, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function injectStrikeAdScript(snippet: string): boolean {
+  const match = snippet.match(/src="([^"]+)"/);
+  if (!match) return false;
+  const script = document.createElement('script');
+  script.src = match[1];
+  script.setAttribute('data-cfasync', 'false');
+  script.setAttribute('data-strike-ad', '1');
+  document.head.appendChild(script);
+  return true;
+}
 
 function FlameIcon({ size = 22 }: { size?: number }) {
   return (
@@ -180,6 +225,31 @@ export default function StrikePage() {
   const [weekly, setWeekly] = useState<WeeklyTasksStatus | null>(null);
   const [claimingTask, setClaimingTask] = useState<string | null>(null);
   const [taskError, setTaskError] = useState<string | null>(null);
+  const strikeAdLoadedRef = useRef(false);
+
+  // After a Strike ad script has loaded, the first navigation away
+  // from /strike is a full page load, so the ad script is cleared
+  // and can never fire on a Like (or any other) tap elsewhere.
+  useEffect(() => {
+    const onClickCapture = (event: MouseEvent) => {
+      if (!strikeAdLoadedRef.current) return;
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      try {
+        const url = new URL(anchor.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === '/strike' || url.pathname.startsWith('/strike/')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        window.location.assign(url.href);
+      } catch {
+        // Bad URL: let the normal navigation happen.
+      }
+    };
+    document.addEventListener('click', onClickCapture, true);
+    return () => document.removeEventListener('click', onClickCapture, true);
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -224,6 +294,11 @@ export default function StrikePage() {
 
   async function handleClaim() {
     if (!status?.canClaim || claiming) return;
+    // Popunder on the Claim tap only, once per Pakistan day. The
+    // claim API call below always runs; the ad never blocks it.
+    if (claimStrikeAdSlot('popunder') && injectStrikeAdScript(ADSTERRA_SNIPPETS.popunder)) {
+      strikeAdLoadedRef.current = true;
+    }
     setClaiming(true);
     setError(null);
     setJustEarned(null);
@@ -233,6 +308,14 @@ export default function StrikePage() {
         setStatus(r.data);
         setJustEarned(typeof r.data.coinsEarned === 'number' ? r.data.coinsEarned : status.coinsForToday);
         notifyCoinsChanged();
+        // Interstitial at the natural break, 3s after Claim success,
+        // once per Pakistan day, Daily Strike only.
+        window.setTimeout(() => {
+          if (window.location.pathname !== '/strike') return;
+          if (claimStrikeAdSlot('interstitial') && injectStrikeAdScript(ADSTERRA_SNIPPETS.interstitial)) {
+            strikeAdLoadedRef.current = true;
+          }
+        }, 3000);
       } else if (r?.error?.code === 'STRIKE_ALREADY_CLAIMED') {
         // The claim already landed (for example the first attempt
         // succeeded but its response was lost on a slow connection
