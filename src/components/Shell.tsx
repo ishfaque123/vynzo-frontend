@@ -427,7 +427,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     }
     return (
       <div className="flex min-h-screen flex-col bg-slate-50">
-        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
+        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] shadow-sm">
           <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
             <Link href="/" onClick={handleHomeTap} aria-label="Frianzo home"><NewYear2027Logo /></Link>
           </div>
@@ -457,7 +457,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const guestLoginHref = buildLoginUrl(currentPath || '/');
     return (
       <div className="flex min-h-screen flex-col bg-slate-50">
-        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 shadow-sm">
+        <header className="sticky top-0 z-10 flex shrink-0 bg-white px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] shadow-sm">
           <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
             <Link href="/" onClick={handleHomeTap} aria-label="Frianzo home"><NewYear2027Logo /></Link>
             <Link href={guestLoginHref} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
@@ -494,15 +494,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <ReviewPrompter />
       {user?.id ? <WelcomeBackCard userId={user.id} /> : null}
       {user?.id ? <BlueTickExpiredPopup userId={user.id} /> : null}
-      {!hideHeader && <header className={`sticky top-0 z-10 flex shrink-0 bg-white px-4 py-3 transition-transform duration-300 ${headerHidden ? '-translate-y-full' : 'translate-y-0'}`}>
+      {!hideHeader && <header className={`sticky top-0 z-10 flex shrink-0 bg-white px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] transition-transform duration-300 ${headerHidden ? '-translate-y-full' : 'translate-y-0'}`}>
         <div className="mx-auto flex w-full max-w-xl md:max-w-5xl items-center justify-between">
         <div className="flex items-center gap-1">
           {isInSettingsMenu ? (
-            <button onClick={() => router.back()} aria-label="Back" className="p-2 text-slate-900">
+            <button onClick={() => router.back()} aria-label="Back" className="-ml-1 p-3 text-slate-900 [touch-action:manipulation]">
               <ArrowLeftIcon />
             </button>
           ) : (
-            <button onClick={() => setDrawerOpen(true)} aria-label="Menu" className="p-2 text-slate-900">
+            <button onClick={() => setDrawerOpen(true)} aria-label="Menu" className="-ml-1 p-3 text-slate-900 [touch-action:manipulation]">
               <MenuIcon />
             </button>
           )}
