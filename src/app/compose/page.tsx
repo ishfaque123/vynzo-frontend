@@ -49,14 +49,6 @@ function RemoveIcon() {
     </svg>
   );
 }
-function CameraIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
-      <circle cx="12" cy="13" r="4" />
-    </svg>
-  );
-}
 function VideoIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -109,6 +101,14 @@ function CommentIcon() {
     </svg>
   );
 }
+function FeelingIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="12" r="9" /><path d="M8 14s1.5 2 4 2 4-2 4-2" />
+      <circle cx="9" cy="10" r="0.5" fill="currentColor" /><circle cx="15" cy="10" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
 function ChevronDownIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -119,6 +119,8 @@ function ChevronDownIcon() {
 function Avatar({ url, name, size = 10 }: { url?: string; name?: string; size?: number }) {
   return <SharedAvatar url={url} name={name} px={size === 10 ? 40 : 32} />;
 }
+
+const FEELING_OPTIONS = ['Happy', 'Loved', 'Excited', 'Grateful', 'Blessed', 'Relaxed'];
 
 const COMMENT_AUDIENCE_OPTIONS = [
   { value: 'everyone' as const, label: 'Everyone', desc: 'Anyone can comment' },
@@ -154,6 +156,14 @@ function ComposeForm() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [videoNotice, setVideoNotice] = useState<string | null>(null);
   const [location, setLocation] = useState<string | null>(null);
+  const [feeling, setFeeling] = useState<string | null>(null);
+  const [feelingPickerOpen, setFeelingPickerOpen] = useState(false);
+  // Feeling is appended to the post text, so it counts toward the limit.
+  // Never slice it off silently: over the limit, Post stays disabled and
+  // the counter shows the real total in red.
+  const feelingSuffix = feeling ? `— feeling ${feeling.toLowerCase()}` : '';
+  const finalContent = [content.trim(), feelingSuffix].filter(Boolean).join(' ');
+  const overLimit = finalContent.length > MAX_LENGTH;
   const [locatingGps, setLocatingGps] = useState(false);
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
@@ -377,7 +387,7 @@ function ComposeForm() {
 
   function handleClose() {
     if (submitting) return;
-    if (content.trim() || image || taggedUsers.length > 0) {
+    if (content.trim() || image || taggedUsers.length > 0 || feeling) {
       setDiscardConfirmOpen(true);
       return;
     }
@@ -385,7 +395,7 @@ function ComposeForm() {
   }
 
   async function handleSubmit() {
-    if ((!content.trim() && !image) || submitting) return;
+    if ((!content.trim() && !image && !feeling) || submitting || overLimit) return;
 
     setSubmitError(null);
 
@@ -402,7 +412,7 @@ function ComposeForm() {
     }
 
     const formData = new FormData();
-    formData.append('content', content.trim());
+    formData.append('content', finalContent);
     formData.append('visibility', visibility);
     formData.append('commentAudience', commentAudience);
     if (backgroundStyle && !image) formData.append('backgroundStyle', backgroundStyle);
@@ -429,17 +439,10 @@ function ComposeForm() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-xl flex-col overflow-x-hidden">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <button onClick={handleClose} aria-label="Close" disabled={submitting} className="text-slate-600 disabled:opacity-40">
+      <div className="flex items-center justify-between border-b px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
+        <h1 className="text-xl font-bold text-slate-900">Create post</h1>
+        <button onClick={handleClose} aria-label="Close" disabled={submitting} className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 disabled:opacity-40">
           <CloseIcon />
-        </button>
-        <h1 className="text-base font-semibold">New Post</h1>
-        <button
-          onClick={handleSubmit}
-          disabled={(!content.trim() && !image) || submitting}
-          className="rounded-full bg-blue-600 px-4 py-1.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {submitting ? 'Posting...' : 'Post'}
         </button>
       </div>
 
@@ -464,32 +467,29 @@ function ComposeForm() {
       )}
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-3">
           <Avatar url={user?.profilePictureUrl} name={user?.displayName} />
-          <div>
-            <p className="font-semibold text-slate-900">{user?.displayName || user?.username}</p>
+          <div className="min-w-0">
+            <p className="truncate text-base font-bold text-slate-900">{user?.displayName || user?.username}</p>
             <button
               type="button"
               onClick={() => setAudiencePickerOpen(true)}
               disabled={submitting}
-              className="mt-0.5 flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 disabled:opacity-40"
+              className="mt-1 flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 disabled:opacity-40"
             >
               {currentAudience.icon}
               {currentAudience.label}
               <ChevronDownIcon />
             </button>
-            <button
-              type="button"
-              onClick={() => setCommentAudiencePickerOpen(true)}
-              disabled={submitting}
-              className="mt-1 flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600 disabled:opacity-40"
-            >
-              <CommentIcon />
-              Comments: {currentCommentAudience.label}
-              <ChevronDownIcon />
-            </button>
           </div>
         </div>
+
+        {feeling && (
+          <p className="mt-2 text-sm text-slate-500">
+            — feeling <span className="font-medium text-slate-700">{feeling.toLowerCase()}</span>
+            <button type="button" onClick={() => setFeeling(null)} aria-label="Remove feeling" className="ml-1 text-slate-400">×</button>
+          </p>
+        )}
 
         {taggedUsers.length > 0 && (
           <p className="mt-2 text-sm text-slate-500">
@@ -532,11 +532,11 @@ function ComposeForm() {
           value={content}
           onChange={(e) => setContent(e.target.value.slice(0, MAX_LENGTH))}
           placeholder="What's on your mind?"
-          rows={2}
+          rows={5}
           maxLength={MAX_LENGTH}
           autoFocus
           disabled={submitting}
-          className="mt-2 w-full resize-none overflow-hidden border-none !bg-transparent p-0 text-lg outline-none placeholder:text-slate-400"
+          className="mt-4 min-h-40 w-full resize-none overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 text-lg outline-none placeholder:text-slate-400"
         />
         )}
 
@@ -556,65 +556,99 @@ function ComposeForm() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => e.target.files?.[0] && handlePickImage(e.target.files[0])}
-          />
+      <div className="border-t px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => e.target.files?.[0] && handlePickImage(e.target.files[0])}
+        />
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="video/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) handleVideoPicked(file); }}
+        />
+        <div className="grid grid-cols-3 gap-2">
           <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={submitting}
-            aria-label="Add photo"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-slate-600 disabled:opacity-40"
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-1 py-2 text-[13px] font-bold sm:gap-2 sm:px-2 sm:text-sm text-slate-900 disabled:opacity-40"
           >
-            <ImageIcon />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-500 text-white"><ImageIcon /></span>
+            Photo
           </button>
           <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            disabled={submitting}
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-1 py-2 text-[13px] font-bold sm:gap-2 sm:px-2 sm:text-sm text-slate-900 disabled:opacity-40"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white"><VideoIcon /></span>
+            Reel
+          </button>
+          <button
+            type="button"
+            onClick={() => setFeelingPickerOpen(true)}
+            disabled={submitting}
+            className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-slate-200 px-1 py-2 text-[13px] font-bold sm:gap-2 sm:px-2 sm:text-sm text-slate-900 disabled:opacity-40"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400 text-white"><FeelingIcon /></span>
+            <span className="truncate">{feeling || 'Feeling'}</span>
+          </button>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
             onClick={() => setBackgroundPickerOpen(true)}
             disabled={submitting || !!image}
             aria-label="Add text background"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-slate-600 disabled:opacity-40"
+            className="flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:opacity-40"
           >
-            <span className="text-sm font-bold">Aa</span>
+            Aa
           </button>
           <button
+            type="button"
             onClick={() => setTagPickerOpen(true)}
             disabled={submitting || taggedUsers.length >= MAX_TAGS}
             aria-label="Tag people"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-slate-600 disabled:opacity-40"
+            className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 px-3 text-sm font-medium text-slate-600 disabled:opacity-40"
           >
-            <TagIcon />
-          </button>
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="video/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) handleVideoPicked(file); }}
-          />
-          <button
-            onClick={() => cameraInputRef.current?.click()}
-            disabled={submitting}
-            aria-label="Record video"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-slate-600 disabled:opacity-40"
-          >
-            <CameraIcon />
+            <TagIcon /> Tag
           </button>
           <button
+            type="button"
             onClick={handleUseLocation}
             disabled={submitting || locatingGps}
             aria-label="Add your location"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-slate-600 disabled:opacity-40"
+            className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 px-3 text-sm font-medium text-slate-600 disabled:opacity-40"
           >
-            {locatingGps ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" /> : <LocationIcon />}
+            {locatingGps ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" /> : <LocationIcon />} Location
           </button>
+          <button
+            type="button"
+            onClick={() => setCommentAudiencePickerOpen(true)}
+            disabled={submitting}
+            className="flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200 px-3 text-sm font-medium text-slate-600 disabled:opacity-40"
+          >
+            <CommentIcon /> Comments: {currentCommentAudience.label}
+          </button>
+          <span className={`ml-auto text-xs ${overLimit ? "font-semibold text-red-600" : "text-slate-400"}`}>{finalContent.length}/{MAX_LENGTH}</span>
         </div>
-        <span className={`text-xs ${content.length >= MAX_LENGTH ? "font-semibold text-red-600" : "text-slate-400"}`}>{content.length}/{MAX_LENGTH}{content.length >= MAX_LENGTH ? " · Maximum 200 characters" : ""}</span>
+
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={(!content.trim() && !image && !feeling) || submitting || overLimit}
+          className="mt-3 w-full rounded-2xl bg-blue-600 py-3.5 text-base font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {submitting ? 'Posting...' : 'Post'}
+        </button>
       </div>
 
       {videoNotice && <VideoNotice message={videoNotice} onClose={() => setVideoNotice(null)} />}
@@ -623,6 +657,25 @@ function ComposeForm() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-5" onClick={() => setLimitCard(null)}>
           <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <LimitCompleteCard kind="reel" onClose={() => setLimitCard(null)} />
+          </div>
+        </div>
+      )}
+
+      {feelingPickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setFeelingPickerOpen(false)}>
+          <div className="w-full max-w-xl rounded-t-2xl bg-white p-4 pb-6" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-3 text-center text-sm font-semibold text-slate-800">How are you feeling?</p>
+            <div className="grid grid-cols-2 gap-2">
+              {FEELING_OPTIONS.map((opt) => (
+                <button key={opt} type="button" onClick={() => { setFeeling(opt); setFeelingPickerOpen(false); }} className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm font-semibold text-slate-800 ${feeling === opt ? 'border-blue-600 bg-blue-50' : 'border-slate-200'}`}>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400 text-white"><FeelingIcon /></span>
+                  {opt}
+                </button>
+              ))}
+            </div>
+            {feeling && (
+              <button type="button" onClick={() => { setFeeling(null); setFeelingPickerOpen(false); }} className="mt-3 w-full rounded-xl border px-4 py-2 text-sm font-semibold text-slate-700">No feeling</button>
+            )}
           </div>
         </div>
       )}
