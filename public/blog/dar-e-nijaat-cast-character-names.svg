@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Dar-e-Nijaat cast and character names">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12233c"/><stop offset="1" stop-color="#2b1d12"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect x="70" y="55" width="1060" height="565" rx="28" fill="#fffdf9"/>
+  <text x="600" y="135" text-anchor="middle" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#1f2326">Dar-e-Nijaat Cast</text>
+  <line x1="420" y1="165" x2="780" y2="165" stroke="#c98a2d" stroke-width="5"/>
+  <g font-family="Arial, sans-serif" font-size="40" fill="#1f2326">
+    <text x="150" y="255" font-weight="700">Dur-e-Fishan Saleem</text><text x="1050" y="255" text-anchor="end" fill="#0b6157">Zaryab</text>
+    <text x="150" y="355" font-weight="700">Sheheryar Munawar</text><text x="1050" y="355" text-anchor="end" fill="#0b6157">Abu Bakar</text>
+    <text x="150" y="455" font-weight="700">Nameer Nawaz Khan</text><text x="1050" y="455" text-anchor="end" fill="#0b6157">Zamil</text>
+  </g>
+  <g stroke="#e7dfd2" stroke-width="2"><line x1="150" y1="290" x2="1050" y2="290"/><line x1="150" y1="390" x2="1050" y2="390"/></g>
+  <text x="600" y="560" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#5c636a">Written by Umera Ahmed · Directed by Saqib Khan</text>
+</svg>
