@@ -261,7 +261,7 @@ export default function SettingsMenuPage() {
     let cancelled = false;
     fetchMe()
       .then((me) => {
-        if (!cancelled) setIsAdmin(me?.data?.user?.role === 'admin');
+        if (!cancelled) setIsAdmin(me?.data?.user?.role === 'admin' || me?.data?.user?.role === 'superadmin');
       })
       .catch(() => {});
     return () => {
