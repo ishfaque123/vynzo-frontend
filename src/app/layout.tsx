@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import Shell from '@/components/Shell';
+import ImpersonationBanner from '@/components/ImpersonationBanner';
 import ThemeProvider from '@/components/ThemeProvider';
 import { FollowProvider } from '@/contexts/FollowContext';
 import OfflineServiceWorker from '@/components/OfflineServiceWorker';
@@ -192,6 +193,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <OfflineServiceWorker />
         <AppReadySignal />
         <ThemeProvider>
+          <ImpersonationBanner />
           <FollowProvider>
             <Shell>{children}</Shell>
           </FollowProvider>

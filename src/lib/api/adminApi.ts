@@ -104,6 +104,34 @@ export function updateAdminUserVerification(userId: string, verified: boolean) {
   });
 }
 
+// Admin "Login as user": swaps the session cookie to a short-lived (10 minutes, read-only)
+// token for the target user and stashes the admin token server-side, so
+// "Exit" can restore it. The token itself is an httpOnly cookie
+// and is never exposed to JavaScript.
+export function impersonateUser(userId: string) {
+  return request(`/users/${userId}/impersonate`, { method: 'POST' });
+}
+
+export function fetchAdminAuditLogs(params: { page?: number; search?: string } = {}) {
+  const query = new URLSearchParams();
+  query.set('page', String(params.page || 1));
+  query.set('limit', '20');
+  if (params.search) query.set('search', params.search);
+  return request(`/audit-logs?${query.toString()}`);
+}
+
+// End an impersonation and restore the admin session. This lives on
+// /api/auth, not /api/admin: while impersonating, the session role is the
+// target user's role, so an admin-only route would reject it.
+export async function stopImpersonation() {
+  const res = await fetch(`${API_URL}/api/auth/impersonate/stop`, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  return readJson(res);
+}
+
 
 export function fetchAdminVerificationRequests(params: { page?: number; search?: string; status?: string } = {}) {
   const query = new URLSearchParams();
@@ -164,4 +192,9 @@ export function updateAdminSeoSettings(data: { seoTitle: string; seoDescription:
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
+}
+
+export async function fetchImpersonationMe() {
+  const res = await fetch(`${API_URL}/api/auth/impersonation/me`, { credentials: 'include', cache: 'no-store' });
+  return readJson(res);
 }
