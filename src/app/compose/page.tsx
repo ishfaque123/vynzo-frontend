@@ -171,8 +171,6 @@ function ComposeForm() {
   const finalContent = [content.trim(), feelingSuffix].filter(Boolean).join(' ');
   const overLimit = finalContent.length > MAX_LENGTH;
   const [locatingGps, setLocatingGps] = useState(false);
-  const [manualLocationOpen, setManualLocationOpen] = useState(false);
-  const [manualLocationText, setManualLocationText] = useState('');
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [audiencePickerOpen, setAudiencePickerOpen] = useState(false);
@@ -328,34 +326,67 @@ function ComposeForm() {
 
   function handleUseLocation() {
     if (locatingGps) return;
-    if (!navigator.geolocation) {
-      setManualLocationOpen(true);
+    setLocatingGps(true);
+
+    const fail = (message: string) => {
+      setLocatingGps(false);
+      setVideoNotice(message);
+    };
+    const reverse = async (latitude: number, longitude: number) => {
+      try {
+        const res = await fetch(`${API_URL}/api/geo/reverse?lat=${latitude}&lng=${longitude}`, { credentials: 'include' });
+        const result = await res.json();
+        if (result.success && result.data.location) {
+          setLocation(result.data.location);
+          setLocatingGps(false);
+        } else {
+          fail('Could not find your location. Please try again.');
+        }
+      } catch {
+        fail('Could not find your location. Please try again.');
+      }
+    };
+
+    // Android app v27+: native GPS bridge (real device location, no
+    // typing). Older app / browser: standard web geolocation.
+    const native = (window as any).FrianzoNative;
+    if (native && typeof native.requestLocation === 'function') {
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener('frianzo-location', onNativeLocation as EventListener);
+        fail('Could not find your location. Please try again.');
+      }, 25000);
+      const onNativeLocation = (event: CustomEvent) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        window.removeEventListener('frianzo-location', onNativeLocation as EventListener);
+        const detail = event.detail || {};
+        if (typeof detail.lat === 'number' && typeof detail.lng === 'number') {
+          reverse(detail.lat, detail.lng);
+        } else if (detail.error === 'gps_off') {
+          fail('Device location is off. Turn it on, then tap Location again.');
+        } else if (detail.error === 'denied' || detail.error === 'denied_settings') {
+          fail('Location permission is off. Allow location for Frianzo, then tap Location again.');
+        } else {
+          fail('Could not find your location. Please try again.');
+        }
+      };
+      window.addEventListener('frianzo-location', onNativeLocation as EventListener);
+      native.requestLocation();
       return;
     }
-    setLocatingGps(true);
+
+    if (!navigator.geolocation) {
+      fail('Location is not available on this device.');
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        try {
-          const { latitude, longitude } = pos.coords;
-          const res = await fetch(`${API_URL}/api/geo/reverse?lat=${latitude}&lng=${longitude}`, { credentials: 'include' });
-          const result = await res.json();
-          if (result.success && result.data.location) {
-            setLocation(result.data.location);
-          } else {
-            setManualLocationOpen(true);
-          }
-        } catch {
-          setManualLocationOpen(true);
-        } finally {
-          setLocatingGps(false);
-        }
-      },
+      (pos) => { reverse(pos.coords.latitude, pos.coords.longitude); },
       () => {
-        // GPS denied/unavailable (common inside the Android app WebView,
-        // which does not grant geolocation): fall back to typing the
-        // place name instead of a dead-end "denied" popup.
-        setLocatingGps(false);
-        setManualLocationOpen(true);
+        fail('Location permission is off. Allow location, then tap Location again.');
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
@@ -704,34 +735,6 @@ function ComposeForm() {
       </div>
 
       {videoNotice && <VideoNotice message={videoNotice} onClose={() => setVideoNotice(null)} />}
-
-      {manualLocationOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setManualLocationOpen(false)}>
-          <div className="w-full max-w-xl rounded-t-2xl bg-white p-4 pb-6" onClick={(e) => e.stopPropagation()}>
-            <p className="mb-1 text-center text-sm font-semibold text-slate-800">Add location</p>
-            <p className="mb-3 text-center text-xs text-slate-500">GPS location is off. Type your city or place name.</p>
-            <input
-              type="text"
-              value={manualLocationText}
-              onChange={(e) => setManualLocationText(e.target.value.slice(0, 60))}
-              placeholder="City or place name"
-              autoFocus
-              className="w-full rounded-xl border border-slate-200 px-3 py-3 text-base text-slate-800 outline-none focus:border-blue-500"
-            />
-            <button
-              type="button"
-              disabled={!manualLocationText.trim()}
-              onClick={() => { setLocation(manualLocationText.trim()); setManualLocationText(''); setManualLocationOpen(false); }}
-              className="mt-3 w-full rounded-2xl bg-blue-600 py-3 text-base font-bold text-white disabled:opacity-40"
-            >
-              Add
-            </button>
-            <button type="button" onClick={() => setManualLocationOpen(false)} className="mt-2 w-full py-2 text-sm font-medium text-slate-500">
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
 
       {limitCard === 'reel' && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-5" onClick={() => setLimitCard(null)}>
