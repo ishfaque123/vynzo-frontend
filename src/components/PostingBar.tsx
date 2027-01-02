@@ -46,7 +46,7 @@ export default function PostingBar({ variant = 'overlay' }: { variant?: 'overlay
   if (!upload) return null;
 
   return (
-    <div className={inFeed ? 'px-0' : 'pointer-events-none fixed inset-x-0 bottom-[var(--socialbar-height,0px)] z-30 px-4 pb-4'}>
+    <div className={inFeed ? 'px-0' : 'pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)]'}>
       <div className={inFeed
         ? 'relative flex items-center gap-3 overflow-hidden border-y border-slate-200 bg-white px-4 py-3'
         : 'pointer-events-auto relative mx-auto flex max-w-xl items-center gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xl'}>
@@ -56,10 +56,10 @@ export default function PostingBar({ variant = 'overlay' }: { variant?: 'overlay
         {upload.status === 'posting' && (
           <>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium text-slate-800">Posting...</p>
+              <p className="truncate text-[15px] font-medium text-slate-800">Uploading - {upload.progress}%</p>
               <p className="truncate text-sm text-slate-500">Keep Frianzo open.</p>
             </div>
-            {!inFeed && <span className="shrink-0 text-sm font-medium text-slate-500">{upload.progress}%</span>}
+            <span className="shrink-0 text-sm font-semibold text-blue-600">{upload.progress}%</span>
             <div className={`${inFeed ? 'h-7 w-7 border-[3px]' : 'h-5 w-5 border-2'} shrink-0 animate-spin rounded-full border-slate-300 border-t-slate-700`} role="status" aria-label="Posting" />
           </>
         )}

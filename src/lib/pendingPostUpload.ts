@@ -17,6 +17,7 @@
 
 import { setPendingNewPost } from '@/lib/pendingNewPost';
 import { playPostSound } from '@/lib/sounds';
+import { notifyNativeUpload } from '@/lib/uploadProgress';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -83,7 +84,9 @@ function sendCurrent() {
   req.upload.onprogress = (event) => {
     if (xhr !== req || !current) return;
     if (event.lengthComputable) {
-      update({ progress: Math.round((event.loaded / event.total) * 100) });
+      const pct = Math.round((event.loaded / event.total) * 100);
+      update({ progress: pct });
+      notifyNativeUpload(pct, 'progress');
     }
   };
 
@@ -93,6 +96,7 @@ function sendCurrent() {
     try { result = JSON.parse(req.responseText); } catch {}
     if (req.status >= 200 && req.status < 300 && result?.success) {
       update({ progress: 100, status: 'published' });
+      notifyNativeUpload(100, 'complete');
       playPostSound();
       // Same optimistic-prepend store the old composer flow used, plus
       // an event for a home feed that is already on screen: in this
@@ -104,12 +108,14 @@ function sendCurrent() {
       }
     } else {
       update({ status: 'failed', error: result?.error?.message || 'Failed to create post', errorCode: result?.error?.code ?? null });
+      notifyNativeUpload(current.progress, 'error');
     }
   };
 
   req.onerror = () => {
     if (xhr !== req || !current) return;
     update({ status: 'failed', error: 'Network error. Please try again.', errorCode: null });
+    notifyNativeUpload(current.progress, 'error');
   };
 
   req.send(current.formData);

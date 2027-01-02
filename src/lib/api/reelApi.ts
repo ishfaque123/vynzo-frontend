@@ -1,3 +1,5 @@
+import { notifyNativeUpload } from '@/lib/uploadProgress';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function timezoneHeaders(): Record<string, string> {
@@ -156,15 +158,16 @@ export function createReelWithProgress(data: { video: File; cover?: Blob; captio
     xhr.withCredentials = true;
     for (const [k, v] of Object.entries(timezoneHeaders())) xhr.setRequestHeader(k, v);
     xhr.timeout = 600000;
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) { const pct = Math.round((e.loaded / e.total) * 100); onProgress(pct); notifyNativeUpload(pct, 'progress'); } };
     xhr.onload = () => {
       let data: any = {};
       try { data = xhr!.responseText ? JSON.parse(xhr!.responseText) : {}; } catch { data = {}; }
-      if (xhr!.status < 200 || xhr!.status >= 300) { resolve({ success: false, error: { message: data?.error?.message || `Upload failed (${xhr!.status}).`, code: data?.error?.code } }); return; }
+      if (xhr!.status < 200 || xhr!.status >= 300) { notifyNativeUpload(0, 'error'); resolve({ success: false, error: { message: data?.error?.message || `Upload failed (${xhr!.status}).`, code: data?.error?.code } }); return; }
+      notifyNativeUpload(100, 'complete');
       resolve(data);
     };
-    xhr.onerror = () => resolve({ success: false, error: { message: 'Network error during upload.' } });
-    xhr.ontimeout = () => resolve({ success: false, error: { message: 'Upload timed out. Please try again.' } });
+    xhr.onerror = () => { notifyNativeUpload(0, 'error'); resolve({ success: false, error: { message: 'Network error during upload.' } }); };
+    xhr.ontimeout = () => { notifyNativeUpload(0, 'error'); resolve({ success: false, error: { message: 'Upload timed out. Please try again.' } }); };
     xhr.onabort = () => resolve({ success: false, error: { message: 'Upload cancelled.', code: 'ABORTED' } });
     try { xhr.send(formData); } catch { resolve({ success: false, error: { message: 'Upload failed.' } }); }
   });
