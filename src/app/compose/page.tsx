@@ -28,6 +28,13 @@ const BACKGROUND_OPTIONS = [
   { value: 'sky' as const, label: 'Sky', className: 'bg-gradient-to-br from-sky-300 via-blue-400 to-indigo-500' },
 ];
 
+function BackIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="20" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
+    </svg>
+  );
+}
 function CloseIcon() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -438,10 +445,18 @@ function ComposeForm() {
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-xl flex-col overflow-x-hidden">
-      <div className="flex items-center justify-between border-b px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
-        <h1 className="text-xl font-bold text-slate-900">Create post</h1>
-        <button onClick={handleClose} aria-label="Close" disabled={submitting} className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 disabled:opacity-40">
-          <CloseIcon />
+      <div className="flex items-center gap-1 border-b px-2 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))]">
+        <button onClick={handleClose} aria-label="Back" disabled={submitting} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-800 disabled:opacity-40">
+          <BackIcon />
+        </button>
+        <h1 className="flex-1 text-xl font-bold text-slate-900">Create post</h1>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          disabled={(!content.trim() && !image && !feeling) || submitting || overLimit}
+          className="flex h-11 shrink-0 items-center rounded-full px-3 text-base font-bold text-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {submitting ? 'Posting...' : 'Post'}
         </button>
       </div>
 
