@@ -192,6 +192,25 @@ function ComposeForm() {
     };
   }, []);
 
+  // Scrolling inside Create post must never trigger the browser's
+  // pull-to-refresh spinner reload: when the inner scroll area hits
+  // its top, the gesture was chaining to the page and reloading the
+  // composer (owner 2027-01-02). Block overscroll on html/body while
+  // this page is open and restore the previous values on leave, so
+  // the rest of the app keeps its normal behaviour.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overscrollBehavior;
+    const prevBody = body.style.overscrollBehavior;
+    html.style.overscrollBehavior = 'none';
+    body.style.overscrollBehavior = 'none';
+    return () => {
+      html.style.overscrollBehavior = prevHtml;
+      body.style.overscrollBehavior = prevBody;
+    };
+  }, []);
+
   useEffect(() => {
     const pending = takePendingComposeImage();
     if (pending) {
@@ -444,7 +463,7 @@ function ComposeForm() {
   const currentCommentAudience = COMMENT_AUDIENCE_OPTIONS.find((a) => a.value === commentAudience)!;
 
   return (
-    <div className="mx-auto flex h-[100dvh] max-w-xl flex-col overflow-x-hidden">
+    <div className="mx-auto flex h-[100dvh] max-w-xl flex-col overflow-x-hidden overscroll-none">
       <div className="flex items-center gap-1 border-b px-2 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))]">
         <button onClick={handleClose} aria-label="Back" disabled={submitting} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-800 disabled:opacity-40">
           <BackIcon />
@@ -480,7 +499,7 @@ function ComposeForm() {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         <div className="flex items-center gap-3">
           <Avatar url={user?.profilePictureUrl} name={user?.displayName} />
           <div className="min-w-0">
@@ -782,7 +801,7 @@ function ComposeForm() {
             />
           </div>
           <p className="px-4 pt-2 text-xs text-slate-400">You can tag up to {MAX_TAGS} people.</p>
-          <div className="flex-1 overflow-y-auto px-4 py-2">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2">
             {tagSearching && <div className="flex justify-center py-3"><div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" /></div>}
             {tagResults.map((u) => {
               const already = taggedUsers.some((t) => t.id === u.id);
