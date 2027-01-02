@@ -101,8 +101,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]);
   useEffect(() => {
     if (!menuOpen) return;
+    const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = root.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    const previousRootOverscroll = root.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
+    root.style.overflow = 'hidden';
+    // Stop pull-to-refresh: without this, scrolling the menu back to the
+    // top and pulling further chains to the page and reloads it.
+    document.body.style.overscrollBehavior = 'none';
+    root.style.overscrollBehavior = 'none';
     const desktop = window.matchMedia('(min-width: 1024px)');
     const onDesktopChange = () => {
       if (desktop.matches) setMenuOpen(false);
@@ -117,6 +126,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       desktop.removeEventListener('change', onDesktopChange);
       window.removeEventListener('keydown', onEscape);
       document.body.style.overflow = previousOverflow;
+      root.style.overflow = previousRootOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+      root.style.overscrollBehavior = previousRootOverscroll;
     };
   }, [menuOpen]);
 
@@ -132,7 +144,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const current = items.find(([, href]) => isActive(pathname, href));
 
   const nav = (withBadge: boolean) => (
-    <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+    <nav
+      className="flex-1 touch-pan-y space-y-1 overflow-y-auto overscroll-contain p-3"
+      style={{ WebkitOverflowScrolling: 'touch', overscrollBehaviorY: 'contain' }}
+    >
       {items.map(([label, href, icon]) => {
         const active = isActive(pathname, href);
         return (
@@ -166,15 +181,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Mobile left menu (3-lines button) */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 overscroll-none lg:hidden">
           <button
             type="button"
             aria-label="Close menu"
-            className="absolute inset-0 h-full w-full bg-black/60"
+            className="absolute inset-0 h-full w-full touch-none bg-black/60"
             onClick={() => setMenuOpen(false)}
           />
-          <aside role="dialog" aria-modal="true" aria-label="Admin menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-slate-950 text-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <aside role="dialog" aria-modal="true" aria-label="Admin menu" className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col overscroll-contain bg-slate-950 text-white shadow-xl">
+            <div className="flex touch-none items-center justify-between border-b border-white/10 px-5 py-4">
               <h1 className="text-lg font-bold">Admin Panel</h1>
               <button
                 type="button"
