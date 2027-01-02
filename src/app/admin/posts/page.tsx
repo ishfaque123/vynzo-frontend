@@ -1,3 +1,274 @@
-'use client'; import {useEffect,useState} from 'react'; import {deleteAdminPost,fetchAdminPosts} from '@/lib/api/adminApi';
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { deleteAdminPost, fetchAdminPosts } from '@/lib/api/adminApi';
 import WholeImage from '@/components/WholeImage';
-export default function Page(){const[a,setA]=useState<any[]>([]),[q,setQ]=useState(''),[p,setP]=useState(1),[total,setTotal]=useState(0),[confirm,setConfirm]=useState<string|null>(null),[error,setError]=useState('');useEffect(()=>{fetchAdminPosts({page:p,search:q}).then(r=>r.success?(setA(r.data.posts),setTotal(r.data.pagination.total)):setError(r.error?.message||'Unable to load posts.'))},[p,q]);async function remove(){if(!confirm)return;const id=confirm;setConfirm(null);const r=await deleteAdminPost(id);if(r.success){setA(v=>v.filter(x=>x.id!==id));setTotal(v=>Math.max(0,v-1))}else setError(r.error?.message||'Delete failed.')}return <div className="space-y-5">{error&&<div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}<div className="rounded-2xl border bg-white p-4 shadow-sm"><input value={q} onChange={e=>{setQ(e.target.value);setP(1)}} placeholder="Search post content or author" className="min-h-[44px] w-full rounded-xl border px-3 py-2 text-base sm:text-sm"/></div><div className="space-y-3">{a.map(x=><article key={x.id} className="rounded-2xl border bg-white p-4 shadow-sm"><div className="flex gap-3"><div className="h-10 w-10 overflow-hidden rounded-full bg-slate-200">{x.user?.profilePictureUrl&&<WholeImage src={x.user.profilePictureUrl} alt="" className="h-full w-full object-cover"/>}</div><div className="min-w-0 flex-1"><div className="flex justify-between gap-3"><div><p className="font-semibold">{x.user?.displayName||x.user?.username||'User'}</p><p className="text-xs text-slate-500">@{x.user?.username||'unknown'} · {new Date(x.createdAt).toLocaleString()}</p></div><button onClick={()=>setConfirm(x.id)} title="Delete post" aria-label="Delete post" className="min-h-[44px] rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.8" stroke="currentColor" className="h-4 w-4"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg></button></div><p className="mt-3 whitespace-pre-wrap text-sm text-slate-700">{x.content}</p>{x.imageUrl&&<WholeImage src={x.imageUrl} alt="" className="mt-3 max-h-80 rounded-xl object-cover"/>}<p className="mt-3 text-xs text-slate-500">{x._count.likes} reactions · {x._count.comments} comments · {x._count.reports} reports · {x._count.reposts} reposts</p></div></div></article>)}</div><div className="flex justify-between text-sm text-slate-500"><span>{total} posts</span><div className="flex gap-2"><button disabled={p<=1} onClick={()=>setP(x=>x-1)} className="min-h-[44px] rounded-lg border px-3 py-1.5 disabled:opacity-40">Previous</button><span>Page {p}</span><button disabled={p*20>=total} onClick={()=>setP(x=>x+1)} className="min-h-[44px] rounded-lg border px-3 py-1.5 disabled:opacity-40">Next</button></div></div>{confirm&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"><div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"><h3 className="text-lg font-semibold">Delete post?</h3><p className="mt-2 text-sm text-slate-500">This permanently removes the post and related cascade data.</p><div className="mt-5 flex justify-end gap-2"><button onClick={()=>setConfirm(null)} className="min-h-[44px] rounded-xl border px-4 py-2 text-sm">Cancel</button><button onClick={remove} className="min-h-[44px] rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white">Delete post</button></div></div></div>}</div>}
+
+type Filter = 'all' | 'reported' | 'image';
+
+function shortNumber(value: unknown): string {
+  const n = Number(value) || 0;
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(n);
+}
+
+function safeDate(value: unknown): string {
+  const date = new Date(String(value || ''));
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+}
+
+export default function Page() {
+  const [posts, setPosts] = useState<any[]>([]);
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [confirmPost, setConfirmPost] = useState<any | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const requestSeq = useRef(0);
+
+  // Debounce typing so search does not fire on every key.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(query.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const load = useCallback(async () => {
+    const seq = ++requestSeq.current;
+    setLoading(true);
+    setError('');
+    try {
+      const r = await fetchAdminPosts({ page, search });
+      if (seq !== requestSeq.current) return;
+      if (r.success) {
+        setPosts(Array.isArray(r.data?.posts) ? r.data.posts : []);
+        setTotal(Number(r.data?.pagination?.total) || 0);
+      } else {
+        setPosts([]);
+        setError(r.error?.message || 'Unable to load posts.');
+      }
+    } catch {
+      if (seq === requestSeq.current) {
+        setPosts([]);
+        setError('Unable to load posts.');
+      }
+    } finally {
+      if (seq === requestSeq.current) setLoading(false);
+    }
+  }, [page, search]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function remove() {
+    if (!confirmPost || deleting) return;
+    const id = confirmPost.id;
+    setDeleting(true);
+    try {
+      const r = await deleteAdminPost(id);
+      if (r.success) {
+        setPosts((v) => v.filter((x) => x.id !== id));
+        setTotal((v) => Math.max(0, v - 1));
+        setConfirmPost(null);
+      } else {
+        setError(r.error?.message || 'Delete failed.');
+        setConfirmPost(null);
+      }
+    } catch {
+      setError('Delete failed.');
+      setConfirmPost(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  const visible = posts.filter((x) => {
+    if (filter === 'reported') return (Number(x?._count?.reports) || 0) > 0;
+    if (filter === 'image') return Boolean(x?.imageUrl);
+    return true;
+  });
+
+  const chips: Array<[Filter, string]> = [
+    ['all', 'All'],
+    ['reported', 'Reported'],
+    ['image', 'With image'],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search post content or author"
+          className="min-h-[44px] w-full rounded-xl border px-3 py-2 text-base dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
+        />
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {chips.map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className={`min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium ${
+                filter === key
+                  ? 'bg-blue-600 text-white'
+                  : 'border text-slate-600 dark:border-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+          <span>{error}</span>
+          <button onClick={load} className="min-h-[44px] shrink-0 rounded-lg border border-red-300 px-4 font-medium">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <p className="p-4 text-sm text-slate-500 dark:text-slate-400">Loading posts…</p>
+      ) : visible.length === 0 && !error ? (
+        <p className="rounded-2xl border bg-white p-4 text-sm text-slate-500 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+          No posts found.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {visible.map((x) => {
+            const reports = Number(x?._count?.reports) || 0;
+            const username = x.user?.username || 'unknown';
+            return (
+              <article
+                key={x.id}
+                className={`rounded-2xl border bg-white p-4 shadow-sm dark:bg-slate-800 ${
+                  reports > 0 ? 'border-red-300 dark:border-red-800' : 'dark:border-slate-700'
+                }`}
+              >
+                <div className="flex gap-3">
+                  <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    {x.user?.profilePictureUrl && (
+                      <WholeImage src={x.user.profilePictureUrl} alt="" className="h-full w-full object-cover" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold dark:text-slate-100">
+                          {x.user?.displayName || username}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <Link href={`/u/${username}`} className="underline">
+                            @{username}
+                          </Link>{' '}
+                          · {safeDate(x.createdAt)}
+                        </p>
+                      </div>
+                      {reports > 0 && (
+                        <span className="shrink-0 rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700 dark:bg-red-950 dark:text-red-300">
+                          {shortNumber(reports)} reports
+                        </span>
+                      )}
+                    </div>
+
+                    {x.content && (
+                      <p className="mt-3 whitespace-pre-wrap break-words text-sm text-slate-700 dark:text-slate-200">
+                        {x.content}
+                      </p>
+                    )}
+                    {x.imageUrl && (
+                      <WholeImage src={x.imageUrl} alt="" className="mt-3 max-h-80 rounded-xl object-cover" />
+                    )}
+
+                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                      {shortNumber(x?._count?.likes)} reactions · {shortNumber(x?._count?.comments)} comments ·{' '}
+                      {shortNumber(x?._count?.reposts)} reposts
+                    </p>
+
+                    <div className="mt-2 flex gap-2">
+                      <Link
+                        href={`/post/${x.id}`}
+                        className="flex min-h-[44px] items-center rounded-lg border px-4 text-sm font-medium text-slate-700 dark:border-slate-600 dark:text-slate-200"
+                      >
+                        Open post
+                      </Link>
+                      <button
+                        onClick={() => setConfirmPost(x)}
+                        className="min-h-[44px] rounded-lg border border-red-300 px-4 text-sm font-medium text-red-600 dark:border-red-800 dark:text-red-400"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+        <span>{shortNumber(total)} posts</span>
+        <div className="flex items-center gap-2">
+          <button
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((v) => v - 1)}
+            className="min-h-[44px] rounded-lg border px-3 py-1.5 disabled:opacity-40 dark:border-slate-600"
+          >
+            Previous
+          </button>
+          <span>Page {page}</span>
+          <button
+            disabled={page * 20 >= total || loading}
+            onClick={() => setPage((v) => v + 1)}
+            className="min-h-[44px] rounded-lg border px-3 py-1.5 disabled:opacity-40 dark:border-slate-600"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      {confirmPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl dark:bg-slate-800">
+            <h3 className="text-lg font-semibold dark:text-slate-100">Delete post?</h3>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              @{confirmPost.user?.username || 'unknown'}
+              {confirmPost.content ? ` — ${String(confirmPost.content).slice(0, 120)}` : ''}
+            </p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              This permanently removes the post and related cascade data.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                onClick={() => setConfirmPost(null)}
+                disabled={deleting}
+                className="min-h-[44px] rounded-xl border px-4 py-2 text-sm dark:border-slate-600 dark:text-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={remove}
+                disabled={deleting}
+                className="min-h-[44px] rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {deleting ? 'Deleting…' : 'Delete post'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
