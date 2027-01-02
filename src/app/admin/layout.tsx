@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/useAuth';
 import { buildLoginUrl } from '@/lib/auth/requireLogin';
 import PendingBoostsBadge from './PendingBoostsBadge';
+import { useTheme } from '@/components/ThemeProvider';
 
 // Professional line icons (inline SVG, no emoji). One path set per section.
 const ICONS: Record<string, string[]> = {
@@ -73,6 +74,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { user, loading, verified } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const [isDark, setIsDark] = useState(false);
+
+  // Effective theme (system counts too): read the class ThemeProvider set.
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains('dark'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [theme]);
 
   // Admin client gate: guests never see admin chrome. The admin check
   // itself stays server-side (API 401s for non-admins).
@@ -129,7 +142,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             onClick={() => setMenuOpen(false)}
             aria-current={active ? 'page' : undefined}
             className={`flex min-h-[46px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
-              active ? 'bg-white text-slate-950' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              active ? 'bg-white text-slate-950 dark:bg-blue-600 dark:text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
             }`}
           >
             <NavIcon name={icon} />
@@ -197,6 +210,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </svg>
             </button>
             <p className="flex-1 truncate text-base font-semibold">{current?.[0] || 'Admin Panel'}</p>
+            <button
+              type="button"
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-pressed={isDark}
+              title={isDark ? 'Light theme' : 'Dark theme'}
+              onClick={() => setTheme(isDark ? 'light' : 'dark')}
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              {isDark ? (
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />
+                </svg>
+              )}
+            </button>
             <Link
               href="/"
               className="flex min-h-[44px] flex-shrink-0 items-center rounded-xl border px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10"

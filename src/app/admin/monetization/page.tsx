@@ -39,10 +39,6 @@ export default function MonetizationPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <div>
-        <h2 className="text-2xl font-bold">Monetization Control</h2>
-        <p className="mt-1 text-sm text-slate-500">Manually activate monetization and add earnings for any user.</p>
-      </div>
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
       {message && <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message}</div>}
@@ -54,9 +50,9 @@ export default function MonetizationPage() {
             value={userId}
             onChange={e => setUserId(e.target.value)}
             placeholder="Paste user ID here"
-            className="w-full rounded-xl border px-3 py-2 text-sm"
+            className="min-h-[44px] w-full rounded-xl border px-3 py-2 text-base sm:text-sm"
           />
-          <p className="mt-1 text-xs text-slate-500">Find the User ID from the Users page (click a user to see their ID in the URL or details).</p>
+          <p className="mt-1 text-xs text-slate-500">Get the User ID from Users.</p>
         </div>
 
         <div className="border-t pt-4">
@@ -65,14 +61,14 @@ export default function MonetizationPage() {
             <button
               onClick={() => handleToggleMonetization(true)}
               disabled={loading}
-              className="rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
             >
               Activate
             </button>
             <button
               onClick={() => handleToggleMonetization(false)}
               disabled={loading}
-              className="rounded-xl bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300 disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300 disabled:opacity-50"
             >
               Deactivate
             </button>
@@ -88,18 +84,18 @@ export default function MonetizationPage() {
               placeholder="Amount (e.g. 10.50)"
               type="number"
               step="0.01"
-              className="flex-1 rounded-xl border px-3 py-2 text-sm"
+              className="min-h-[44px] flex-1 rounded-xl border px-3 py-2 text-base sm:text-sm"
             />
             <input
               value={note}
               onChange={e => setNote(e.target.value)}
               placeholder="Note (optional)"
-              className="flex-1 rounded-xl border px-3 py-2 text-sm"
+              className="min-h-[44px] flex-1 rounded-xl border px-3 py-2 text-base sm:text-sm"
             />
             <button
               onClick={handleAddEarnings}
               disabled={loading}
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               Add
             </button>

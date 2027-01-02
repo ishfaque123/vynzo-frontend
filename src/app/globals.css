@@ -159,6 +159,18 @@ html.dark textarea::placeholder {
   color: #64748b;
 }
 
+/* Admin (and any) dropdowns + divided lists in dark mode: select was
+   not covered by the input rule above, so it stayed white. */
+html.dark select {
+  background-color: #333d4d;
+  color: #e2e8f0;
+  border-color: #3d4759;
+}
+
+html.dark .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-color: #3d4759;
+}
+
 /* Skeleton loading shimmer (Facebook-style) */
 .skeleton-shimmer {
   position: relative;

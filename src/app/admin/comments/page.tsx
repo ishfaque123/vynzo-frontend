@@ -59,10 +59,6 @@ export default function Page() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold">Comments</h2>
-        <p className="mt-1 text-sm text-slate-500">Review and manage comments across the platform.</p>
-      </div>
 
       <div className="flex gap-2">
         <input
@@ -72,9 +68,9 @@ export default function Page() {
             if (event.key === 'Enter') doSearch();
           }}
           placeholder="Search comment, user, or post..."
-          className="w-full max-w-md rounded-xl border px-4 py-2 text-sm outline-none"
+          className="min-h-[44px] w-full max-w-md rounded-xl border px-4 py-2 text-base sm:text-sm outline-none"
         />
-        <button onClick={doSearch} className="rounded-xl border px-4 py-2 text-sm font-medium">
+        <button onClick={doSearch} className="min-h-[44px] rounded-xl border px-4 py-2 text-sm font-medium">
           Search
         </button>
       </div>
@@ -103,7 +99,7 @@ export default function Page() {
                     disabled={deleting === comment.id}
                     title="Delete comment"
                     aria-label="Delete comment"
-                    className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+                    className="min-h-[44px] shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
                   >
                     {deleting === comment.id ? (
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" className="h-4 w-4 animate-spin"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" /><path fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" className="opacity-75" /></svg>
@@ -121,9 +117,9 @@ export default function Page() {
       <div className="flex items-center justify-between text-sm text-slate-500">
         <span>{total} comments</span>
         <div className="flex items-center gap-2">
-          <button disabled={page <= 1} onClick={() => load(page - 1)} className="rounded-lg border bg-white px-3 py-1.5 disabled:opacity-40">Previous</button>
+          <button disabled={page <= 1} onClick={() => load(page - 1)} className="min-h-[44px] rounded-lg border bg-white px-3 py-1.5 disabled:opacity-40">Previous</button>
           <span>Page {page}</span>
-          <button disabled={page * 20 >= total} onClick={() => load(page + 1)} className="rounded-lg border bg-white px-3 py-1.5 disabled:opacity-40">Next</button>
+          <button disabled={page * 20 >= total} onClick={() => load(page + 1)} className="min-h-[44px] rounded-lg border bg-white px-3 py-1.5 disabled:opacity-40">Next</button>
         </div>
       </div>
     </div>

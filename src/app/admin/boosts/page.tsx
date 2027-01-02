@@ -114,21 +114,17 @@ export default function BoostsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold">Boost Requests</h2>
-        <p className="mt-1 text-sm text-slate-500">Review paid boosts for posts and reels. Approving starts the boost immediately for its chosen days.</p>
-      </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-sm md:flex-row">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search username, name, email, transaction ID, post text or reel caption" className="flex-1 rounded-xl border px-3 py-2 text-sm" />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border px-3 py-2 text-sm">
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search username, name, email, transaction ID, post text or reel caption" className="min-h-[44px] flex-1 rounded-xl border px-3 py-2 text-base sm:text-sm" />
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="min-h-[44px] rounded-xl border px-3 py-2 text-base sm:text-sm">
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
           <option value="rejected">Rejected</option>
           <option value="expired">Expired</option>
           <option value="">All</option>
         </select>
-        <button onClick={() => { setPage(1); load(); }} className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white">Search</button>
+        <button onClick={() => { setPage(1); load(); }} className="min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white">Search</button>
       </div>
 
       {error && <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
@@ -137,8 +133,8 @@ export default function BoostsPage() {
         <div className="flex items-center justify-between rounded-xl border bg-white px-4 py-2.5 text-sm">
           <span className="text-slate-500">Page {pagination.page} of {pagination.pages} · {pagination.total} total</span>
           <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="rounded-lg border px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40">Previous</button>
-            <button disabled={page >= pagination.pages} onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} className="rounded-lg border px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40">Next</button>
+            <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="min-h-[44px] rounded-lg border px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40">Previous</button>
+            <button disabled={page >= pagination.pages} onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} className="min-h-[44px] rounded-lg border px-3 py-1.5 font-medium text-slate-700 disabled:opacity-40">Next</button>
           </div>
         </div>
       )}
@@ -190,14 +186,14 @@ export default function BoostsPage() {
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Reel</p>
                   <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-slate-700">{item.reel.caption || '(no caption)'}</p>
                   {item.reel.thumbnailUrl && <WholeImage src={item.reel.thumbnailUrl} alt="" className="mt-2 max-h-40 rounded-lg object-cover" />}
-                  <Link href={`/reels?id=${item.reel.id}`} className="mt-2 inline-block text-xs font-medium text-blue-600 hover:underline">Open reel</Link>
+                  <Link href={`/reels?id=${item.reel.id}`} className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-blue-600 hover:underline">Open reel</Link>
                 </div>
               ) : item.post ? (
                 <div className="mt-3 rounded-xl bg-slate-50 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Post</p>
                   <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-sm text-slate-700">{item.post.content || '(no text)'}</p>
                   {item.post.imageUrl && <WholeImage src={item.post.imageUrl} alt="" className="mt-2 max-h-40 rounded-lg object-cover" />}
-                  <Link href={`/post/${item.post.id}`} className="mt-2 inline-block text-xs font-medium text-blue-600 hover:underline">Open post</Link>
+                  <Link href={`/post/${item.post.id}`} className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-blue-600 hover:underline">Open post</Link>
                 </div>
               ) : null}
 
@@ -210,10 +206,10 @@ export default function BoostsPage() {
 
               {item.status === 'pending' && (
                 <>
-                  <textarea value={note[item.id] || ''} onChange={(e) => setNote((prev) => ({ ...prev, [item.id]: e.target.value }))} maxLength={1000} placeholder="Optional admin note" className="mt-3 w-full rounded-xl border px-3 py-2 text-sm" rows={2} />
+                  <textarea value={note[item.id] || ''} onChange={(e) => setNote((prev) => ({ ...prev, [item.id]: e.target.value }))} maxLength={1000} placeholder="Optional admin note" className="min-h-[44px] mt-3 w-full rounded-xl border px-3 py-2 text-base sm:text-sm" rows={2} />
                   <div className="mt-3 flex gap-2">
-                    <button disabled={busyId === item.id} onClick={() => review(item.id, 'approve')} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Approve & Start Boost</button>
-                    <button disabled={busyId === item.id} onClick={() => review(item.id, 'reject')} className="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50">Reject</button>
+                    <button disabled={busyId === item.id} onClick={() => review(item.id, 'approve')} className="min-h-[44px] rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">Approve & Start Boost</button>
+                    <button disabled={busyId === item.id} onClick={() => review(item.id, 'reject')} className="min-h-[44px] rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 disabled:opacity-50">Reject</button>
                   </div>
                 </>
               )}

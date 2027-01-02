@@ -36,16 +36,9 @@ export default function Page() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold">Settings</h2>
-        <p className="mt-1 text-sm text-slate-500">Manage administrator and platform settings.</p>
-      </div>
 
       <div className="rounded-2xl border bg-white p-6 shadow-sm">
-        <h3 className="font-semibold text-slate-900">Search Engine (SEO) Settings</h3>
-        <p className="mt-1 text-sm text-slate-500">
-          Controls what shows up as the site title and description on Google search results and browser tabs.
-        </p>
+        <h3 className="font-semibold text-slate-900">SEO</h3>
 
         {loading ? (
           <p className="mt-4 text-sm text-slate-500">Loading...</p>
@@ -58,7 +51,7 @@ export default function Page() {
                 onChange={(e) => setSeoTitle(e.target.value)}
                 maxLength={200}
                 placeholder="Frianzo"
-                className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                className="min-h-[44px] mt-1 w-full rounded-xl border px-3 py-2 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -69,7 +62,7 @@ export default function Page() {
                 maxLength={500}
                 rows={3}
                 placeholder="Frianzo — share your moments"
-                className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                className="min-h-[44px] mt-1 w-full rounded-xl border px-3 py-2 text-base sm:text-sm"
               />
             </div>
             <div>
@@ -79,7 +72,7 @@ export default function Page() {
                 onChange={(e) => setSeoKeywords(e.target.value)}
                 maxLength={500}
                 placeholder="social media, photo sharing, reels"
-                className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
+                className="min-h-[44px] mt-1 w-full rounded-xl border px-3 py-2 text-base sm:text-sm"
               />
             </div>
 
@@ -92,7 +85,7 @@ export default function Page() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="min-h-[44px] rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save changes'}
             </button>
