@@ -87,6 +87,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => observer.disconnect();
   }, [theme]);
 
+  // No pull-to-refresh anywhere in admin: pulling down from the header
+  // or the page top must not reload the panel. Normal scrolling stays;
+  // only the overscroll reload gesture is removed, and the previous
+  // values come back when leaving admin.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    const previousRootOverscroll = root.style.overscrollBehavior;
+    document.body.style.overscrollBehavior = 'none';
+    root.style.overscrollBehavior = 'none';
+    return () => {
+      document.body.style.overscrollBehavior = previousOverscroll;
+      root.style.overscrollBehavior = previousRootOverscroll;
+    };
+  }, []);
+
   // Admin client gate: guests never see admin chrome. The admin check
   // itself stays server-side (API 401s for non-admins).
   useEffect(() => {
@@ -104,14 +120,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const root = document.documentElement;
     const previousOverflow = document.body.style.overflow;
     const previousRootOverflow = root.style.overflow;
-    const previousOverscroll = document.body.style.overscrollBehavior;
-    const previousRootOverscroll = root.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
     root.style.overflow = 'hidden';
-    // Stop pull-to-refresh: without this, scrolling the menu back to the
-    // top and pulling further chains to the page and reloads it.
-    document.body.style.overscrollBehavior = 'none';
-    root.style.overscrollBehavior = 'none';
+    // Pull-to-refresh is already off for all of admin (effect above),
+    // so scrolling the menu back to the top cannot reload the page.
     const desktop = window.matchMedia('(min-width: 1024px)');
     const onDesktopChange = () => {
       if (desktop.matches) setMenuOpen(false);
@@ -127,8 +139,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       window.removeEventListener('keydown', onEscape);
       document.body.style.overflow = previousOverflow;
       root.style.overflow = previousRootOverflow;
-      document.body.style.overscrollBehavior = previousOverscroll;
-      root.style.overscrollBehavior = previousRootOverscroll;
     };
   }, [menuOpen]);
 
@@ -170,7 +180,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-white">
+    <div className="min-h-screen overscroll-none bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-white">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/10 bg-slate-950 text-white lg:flex lg:flex-col">
         <div className="border-b border-white/10 px-5 py-5">
@@ -209,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b bg-white/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-slate-900/95 md:px-6">
+        <header className="sticky top-0 z-30 overscroll-none border-b bg-white/95 px-4 py-3 backdrop-blur dark:border-white/10 dark:bg-slate-900/95 md:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
