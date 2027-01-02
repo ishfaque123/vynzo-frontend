@@ -8,6 +8,7 @@ import ReactionIcon from './ReactionIcon';
 import PostMenu from './PostMenu';
 import FollowButton from './FollowButton';
 import PostContent from './PostContent';
+import PostAnalysisSheet from './PostAnalysisSheet';
 import { hidePost, recordPostView } from '@/lib/api/postApi';
 import { useRequireLogin } from '@/lib/auth/requireLogin';
 import { useLoginGate } from '@/components/LoginGateOverlay';
@@ -414,6 +415,288 @@ function ReactionSummary({ post, countDelta = 0 }: { post: any; countDelta?: num
         {liveCommentCount > 0 && <span>{liveCommentCount} comments</span>}
         {post.shareCount > 0 && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium">{post.shareCount} shares</span>}
       </div>
+    </div>
+  );
+}
+
+/** Facebook-style interest box (owner order 2026-12-20): inside the
+ * post, below the media, above the like counts. HomeClient decides
+ * WHICH post carries it (every 20th stranger post, signed-in only);
+ * this component only renders it and sends the answer. Answering or
+ * closing it is remembered per post on this device. */
+function InterestBox({ post }: { post: any }) {
+  const [hidden, setHidden] = useState(() => !!readAnsweredInterestPosts()[post.id]);
+  if (hidden) return null;
+  function answer(interested: boolean) {
+    rememberInterestAnswer(post.id, interested ? 'interested' : 'not_interested');
+    sendInterestFeedback(post, interested);
+    setHidden(true);
+  }
+  function dismiss() {
+    rememberInterestAnswer(post.id, 'dismissed');
+    setHidden(true);
+  }
+  return (
+    <div className="mx-3 mb-2 rounded-2xl bg-slate-100 p-3 dark:bg-[#2a2d36]">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[15px] font-semibold text-slate-900 dark:text-white">Are you interested in this post?</p>
+        <button type="button" onClick={dismiss} aria-label="Close" className="shrink-0 rounded-full bg-slate-200 p-1.5 text-slate-600 active:bg-slate-300 dark:bg-[#3a3f4a]">
+          <CloseIcon />
+        </button>
+      </div>
+      <div className="mt-2.5 flex gap-2">
+        <button type="button" onClick={() => answer(true)} className="flex-1 rounded-xl bg-slate-200 py-2.5 text-sm font-semibold text-slate-900 active:bg-slate-300 dark:bg-[#3a3f4a] dark:text-white">Interested</button>
+        <button type="button" onClick={() => answer(false)} className="flex-1 rounded-xl bg-slate-200 py-2.5 text-sm font-semibold text-slate-900 active:bg-slate-300 dark:bg-[#3a3f4a] dark:text-white">Not interested</button>
+      </div>
+    </div>
+  );
+}
+
+export default function PostCard({ post, currentUser, onReactionChange, onToggleComments, onShare, onUpdated, onDeleted, offline = false, priority = false, showInterestBox = false }: any) {
+  const requireLogin = useRequireLogin();
+  const { showLoginGate, loginGate } = useLoginGate();
+  const isOwner = currentUser?.username === post?.author?.username;
+  const [hiding, setHiding] = useState(false);
+  const [countDelta, setCountDelta] = useState(0);
+  const [showAnalysis, setShowAnalysis] = useState(false);
+  const router = useRouter();
+  // Own-post actions (app-only, owner order Dec 5 00:22): on the
+  // signed-in user's OWN original posts (reposts cannot be boosted),
+  // two small buttons sit next to the author name — "Analysis" (this
+  // post's stats) and "Boost" (boost this post with Coins). Only on
+  // the user's own posts, never on other people's. The Coins Boost is
+  // for ALL countries, so there is NO Pakistan (PK) gate here — the
+  // old isBoostCountryPk gate was removed with the 1-hour Coins
+  // Boost. The Boost page itself is app-gated (inApp).
+  const inApp = useInFrianzoApp();
+  const showOwnPostActions = inApp && isOwner && !offline && !post.originalPost;
+  // Tap-to-open guard: PostContent copies text on a 500ms long-press, so a
+  // press held >= 500ms must NOT navigate (it was a copy, not a tap).
+  const pressStartRef = useRef(0);
+  // Guard: skip posts with missing author (prevents crash)
+  if (!post?.author) return null;
+  // Repost-of-repost rows created before the backend root fix point at
+  // an intermediate repost with empty content, so the inner card looked
+  // blank and the real post was lost. Unwrap to the root original for
+  // display; the header still shows who reposted. Depth-capped so a
+  // malformed cycle can never loop.
+  let rootOriginal = post.originalPost || null;
+  for (let depth = 0; depth < 10 && rootOriginal?.originalPost; depth++) {
+    rootOriginal = rootOriginal.originalPost;
+  }
+
+  // Live comment count updates (add/delete) without parent refetch
+  useEffect(() => {
+    function onCountChange(e: any) {
+      if (e.detail?.postId === post.id && typeof e.detail?.delta === 'number') {
+        setCountDelta((d) => d + e.detail.delta);
+      }
+    }
+    window.addEventListener('frianzo-comment-count', onCountChange);
+    return () => window.removeEventListener('frianzo-comment-count', onCountChange);
+  }, [post.id]);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const viewedRef = useRef(false);
+
+  useEffect(() => {
+    // Guest views are NOT counted in phase 1 (no guest identity, and
+    // the view endpoint is auth-only): skip the view call entirely
+    // for guests instead of firing a 401 on every post scrolled past.
+    if (offline || !currentUser?.id || !cardRef.current) return;
+    // VIEW FIX (2026-11-10, Maria-stuck root cause): re-arm the one-shot
+    // view flag whenever this effect runs — in particular when the signed-in
+    // viewer changes (currentUser?.id in the deps below). Account switching
+    // is a client-side transition with NO full page reload, and keyed
+    // PostCard instances are reused across re-renders, so without this reset
+    // a view recorded under the previous account leaves viewedRef=true and
+    // the observer never fires again under the new account: the post stays
+    // "unseen" for the new account and the NEWEST UNSEEN pin keeps it at #1
+    // on every refresh, no matter how often it is scrolled past or opened.
+    viewedRef.current = false;
+    const el = cardRef.current;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !viewedRef.current) {
+        viewedRef.current = true;
+        recordPostView(post.id).catch(() => { viewedRef.current = false; });
+      }
+    }, { threshold: 0.25 }); // VIEW RULE (2026-11-10): 0.25, not 0.6 — a tall photo
+    // card can never be 60% visible on screen, so its view was never
+    // recorded and the post kept returning on every refresh. 25% visible
+    // means the post was shown; that is enough to count it as seen.
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [post.id, offline, currentUser?.id]);
+
+  function handleShareClick() {
+    // Share is login-gated for guests (owner correction 2026-11-29):
+    // the Login Required card appears first, before the share sheet
+    // opens. After login the guest returns here and can share. The
+    // share event itself is still recorded by ShareModal once opened.
+    if (!currentUser) { showLoginGate('share'); return; }
+    onShare(post.id);
+  }
+
+  async function handleHideClick() {
+    // Guest gate: hiding is a personalisation action — redirect to
+    // /login?next=<this page> BEFORE the API call, so a guest never taps
+    // Hide and watches nothing happen (the old silent 401). The menu's
+    // Hide item already gates the same way (PostMenu handleHide).
+    if (!requireLogin(currentUser)) return;
+    if (hiding) return;
+    setHiding(true);
+    const result = await hidePost(post.id);
+    if (result.success) onDeleted(post.id);
+    else setHiding(false);
+  }
+
+  return (
+    <div ref={cardRef} className="w-full overflow-hidden border-b-[8px] border-slate-100 bg-white" onContextMenu={(e) => e.preventDefault()}>
+      <div className="flex items-start justify-between p-3 pb-2">
+        {post.originalPost ? (
+          // Repost header (owner report 2026-12-15): the sharer gets the
+          // same professional header as a normal post — profile photo,
+          // name and verified badge — with "reposted · time" as the
+          // small grey sub-line, Facebook-style. The old header was a
+          // tiny text-only line with NO avatar, so who shared the post
+          // was easy to miss even though the DTO already carries
+          // author.profilePictureUrl. Avatar falls back to a letter
+          // circle when the sharer has no photo.
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Link href={`/u/${post.author.username}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+              <Avatar url={post.author.profilePictureUrl} name={post.author.displayName} />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Link href={`/u/${post.author.username}`} title={post.author.displayName}
+                  className="min-w-0 truncate text-[15px] font-semibold text-slate-900"
+                >
+                  {post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
+              </div>
+              <span className="flex items-center gap-1 text-xs text-slate-500">
+                <RepostIcon />
+                <span className="whitespace-nowrap">reposted · {timeAgo(post.createdAt)}</span>
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Link href={`/u/${post.author.username}`}>
+              <Avatar url={post.author.profilePictureUrl} name={post.author.displayName} />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Link href={`/u/${post.author.username}`} title={post.author.displayName}
+                  className="min-w-0 max-w-[60%] truncate text-[15px] font-semibold text-slate-900"
+                >
+                  {post.author.displayName}</Link>{post.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}{showOwnPostActions && (<><span className="shrink-0 text-slate-400">·</span><button type="button" onClick={() => setShowAnalysis(true)} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-blue-600">Analysis</button><span className="shrink-0 text-slate-400">·</span><Link href={boostHref('post', post.id)} className="shrink-0 whitespace-nowrap text-[15px] font-semibold text-blue-600">Boost</Link></>)}
+                {!isOwner && !offline && (
+                  <span className="shrink-0 whitespace-nowrap">
+                    <FollowButton userId={post.author.id} status={post.friendStatus} />
+                  </span>
+                )}
+              </div>
+              {post.taggedUsers?.length > 0 && (
+                <span className="block text-xs text-slate-500">
+                  with{' '}
+                  {post.taggedUsers.map((t: any, i: number) => (
+                    <span key={t.id}>
+                      {i > 0 && ', '}
+                      <span className="font-medium text-slate-700">{t.displayName}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+              <span className="text-xs text-slate-500">{timeAgo(post.createdAt)}{post.location && <> · {post.location}</>}
+                {post.isPinned && <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">📌 Pinned</span>}
+              </span>
+            </div>
+          </div>
+        )}
+        {!offline && (
+          <div className="flex shrink-0 items-center gap-0.5">
+            <PostMenu postId={post.id} authorId={post.author.id} isOwner={isOwner} content={post.content} commentAudience={post.commentAudience} friendStatus={post.friendStatus} isPinned={post.isPinned} isSaved={!!post.isSaved} currentUser={currentUser}
+              onUpdated={(content: string, commentAudience: string) => onUpdated(post.id, content, commentAudience)}
+              onDeleted={() => onDeleted(post.id)}
+              onPinToggle={(pinned: boolean) => onUpdated(post.id, post.content, post.commentAudience, pinned)} />
+            <button
+              onClick={handleHideClick}
+              disabled={hiding}
+              aria-label="Hide this post"
+              className="rounded-full p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div
+        onPointerDown={() => { pressStartRef.current = Date.now(); }}
+        onClick={() => { if (Date.now() - pressStartRef.current < 500) router.push(`/post/${post.id}`); }}
+        className="cursor-pointer"
+      >
+        {post.content && (post.backgroundStyle && !post.imageUrl ? (
+          <div className={`mx-3 mb-2 flex min-h-56 items-center justify-center rounded-2xl p-6 text-center ${POST_BACKGROUND_CLASSES[post.backgroundStyle] || ''}`}>
+            <PostContent text={post.content} className="whitespace-pre-wrap text-2xl font-bold leading-snug text-white" />
+          </div>
+        ) : (
+          <PostContent text={post.content} className="whitespace-pre-wrap px-3 pb-2 text-[15px] leading-snug text-slate-900" />
+        ))}
+        {post.imageUrl && <SmartImage src={post.imageUrl} mediumSrc={post.imageMediumUrl} thumbSrc={post.imageThumbUrl} imageWidth={post.imageWidth} imageHeight={post.imageHeight} priority={priority} alt={post.content ? post.content.slice(0, 120) : `Photo by ${post.author.displayName}`} />}
+      </div>
+
+      {rootOriginal && (
+        <div className="mx-3 mb-2 overflow-hidden rounded-xl border p-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Link href={`/u/${rootOriginal.author.username}`}>
+              <Avatar url={rootOriginal.author.profilePictureUrl} name={rootOriginal.author.displayName} />
+            </Link>
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="flex min-w-0 items-center gap-1">
+                <Link href={`/u/${rootOriginal.author.username}`} className="min-w-0 truncate text-[15px] font-semibold text-slate-900">{rootOriginal.author.displayName}</Link>
+                {rootOriginal.author.isVerified && <span className="shrink-0"><VerifiedBadge /></span>}
+              </div>
+              <span className="text-xs text-slate-500">{timeAgo(rootOriginal.createdAt)}</span>
+            </div>
+          </div>
+          <div
+            onPointerDown={() => { pressStartRef.current = Date.now(); }}
+            onClick={() => { if (Date.now() - pressStartRef.current < 500) router.push(`/post/${rootOriginal.id}`); }}
+            className="cursor-pointer"
+          >
+            {rootOriginal.content && (rootOriginal.backgroundStyle && !rootOriginal.imageUrl ? (
+              <div className={`mt-2 flex min-h-40 items-center justify-center rounded-lg p-5 text-center ${POST_BACKGROUND_CLASSES[rootOriginal.backgroundStyle] || ''}`}>
+                <PostContent text={rootOriginal.content} className="whitespace-pre-wrap text-xl font-bold text-white" />
+              </div>
+            ) : (
+              <PostContent text={rootOriginal.content} className="mt-2 whitespace-pre-wrap text-sm text-slate-800" />
+            ))}
+            {rootOriginal.imageUrl && <SmartImage src={rootOriginal.imageUrl} mediumSrc={rootOriginal.imageMediumUrl} thumbSrc={rootOriginal.imageThumbUrl} imageWidth={rootOriginal.imageWidth} imageHeight={rootOriginal.imageHeight} alt={rootOriginal.content ? rootOriginal.content.slice(0, 120) : `Photo by ${rootOriginal.author.displayName}`} className="mt-2 rounded-lg" />}
+          </div>
+        </div>
+      )}
+
+      {post.isBoosted && inApp && post.boostButton && !isOwner && (
+        <BoostCtaButton button={post.boostButton} />
+      )}
+
+      {showInterestBox && !offline && currentUser && <InterestBox post={post} />}
+
+      <ReactionSummary post={post} countDelta={countDelta} />
+
+      <div className={`flex items-center border-t border-slate-100 px-2 py-1 ${offline ? 'pointer-events-none opacity-50' : ''}`}>
+        <ReactionButton postId={post.id} myReaction={post.myReaction} likeCount={post.likeCount} currentUser={currentUser} onChange={(reaction: string | null, count: number) => onReactionChange(post.id, reaction, count)} />
+        <button onClick={() => onToggleComments(post.id)} aria-label="Comment" className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
+          <CommentIcon />
+          <span className="text-sm font-medium">Comment</span>
+        </button>
+        <button onClick={handleShareClick} aria-label="Share" className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-3 text-slate-600 transition-transform duration-100 active:scale-90 active:bg-slate-100">
+          <ShareIcon />
+          <span className="text-sm font-medium">Share</span>
+        </button>
+      </div>
+      {loginGate}
+      {showAnalysis && <PostAnalysisSheet postId={post.id} onClose={() => setShowAnalysis(false)} />}
     </div>
   );
 }
