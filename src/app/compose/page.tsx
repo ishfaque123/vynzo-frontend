@@ -171,6 +171,8 @@ function ComposeForm() {
   const finalContent = [content.trim(), feelingSuffix].filter(Boolean).join(' ');
   const overLimit = finalContent.length > MAX_LENGTH;
   const [locatingGps, setLocatingGps] = useState(false);
+  const [manualLocationOpen, setManualLocationOpen] = useState(false);
+  const [manualLocationText, setManualLocationText] = useState('');
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [audiencePickerOpen, setAudiencePickerOpen] = useState(false);
@@ -327,7 +329,7 @@ function ComposeForm() {
   function handleUseLocation() {
     if (locatingGps) return;
     if (!navigator.geolocation) {
-      setVideoNotice('Location is not available on this device.');
+      setManualLocationOpen(true);
       return;
     }
     setLocatingGps(true);
@@ -340,21 +342,20 @@ function ComposeForm() {
           if (result.success && result.data.location) {
             setLocation(result.data.location);
           } else {
-            setVideoNotice('Could not determine your location name. Please try again.');
+            setManualLocationOpen(true);
           }
         } catch {
-          setVideoNotice('Could not determine your location name. Please try again.');
+          setManualLocationOpen(true);
         } finally {
           setLocatingGps(false);
         }
       },
-      (err) => {
+      () => {
+        // GPS denied/unavailable (common inside the Android app WebView,
+        // which does not grant geolocation): fall back to typing the
+        // place name instead of a dead-end "denied" popup.
         setLocatingGps(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setVideoNotice('Location access was denied. You can enable it in your device settings.');
-        } else {
-          setVideoNotice('Could not get your current location. Please try again.');
-        }
+        setManualLocationOpen(true);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
@@ -703,6 +704,34 @@ function ComposeForm() {
       </div>
 
       {videoNotice && <VideoNotice message={videoNotice} onClose={() => setVideoNotice(null)} />}
+
+      {manualLocationOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setManualLocationOpen(false)}>
+          <div className="w-full max-w-xl rounded-t-2xl bg-white p-4 pb-6" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-1 text-center text-sm font-semibold text-slate-800">Add location</p>
+            <p className="mb-3 text-center text-xs text-slate-500">GPS location is off. Type your city or place name.</p>
+            <input
+              type="text"
+              value={manualLocationText}
+              onChange={(e) => setManualLocationText(e.target.value.slice(0, 60))}
+              placeholder="City or place name"
+              autoFocus
+              className="w-full rounded-xl border border-slate-200 px-3 py-3 text-base text-slate-800 outline-none focus:border-blue-500"
+            />
+            <button
+              type="button"
+              disabled={!manualLocationText.trim()}
+              onClick={() => { setLocation(manualLocationText.trim()); setManualLocationText(''); setManualLocationOpen(false); }}
+              className="mt-3 w-full rounded-2xl bg-blue-600 py-3 text-base font-bold text-white disabled:opacity-40"
+            >
+              Add
+            </button>
+            <button type="button" onClick={() => setManualLocationOpen(false)} className="mt-2 w-full py-2 text-sm font-medium text-slate-500">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {limitCard === 'reel' && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-5" onClick={() => setLimitCard(null)}>
