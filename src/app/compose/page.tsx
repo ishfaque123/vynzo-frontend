@@ -147,6 +147,7 @@ function ComposeForm() {
   const [content, setContent] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [backgroundStyle, setBackgroundStyle] = useState<typeof BACKGROUND_OPTIONS[number]['value'] | null>(null);
+  const [backgroundPickerOpen, setBackgroundPickerOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -605,33 +606,6 @@ function ComposeForm() {
         />
         )}
 
-        {/* Colour backgrounds sit directly under the text box (owner
-            2027-01-02): no Aa button, no picker sheet. First swatch is
-            "no background", then the gradient options in one row. */}
-        <div className={`mt-3 flex gap-2 overflow-x-auto pb-1 ${image ? 'pointer-events-none opacity-40' : ''}`} role="radiogroup" aria-label="Text background">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!backgroundStyle}
-            aria-label="No background"
-            disabled={submitting || !!image}
-            onClick={() => setBackgroundStyle(null)}
-            className={`h-11 w-11 shrink-0 rounded-lg border border-slate-300 bg-white ${!backgroundStyle ? 'ring-2 ring-blue-600 ring-offset-2' : ''}`}
-          />
-          {BACKGROUND_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              role="radio"
-              aria-checked={backgroundStyle === opt.value}
-              aria-label={opt.label}
-              disabled={submitting || !!image}
-              onClick={() => setBackgroundStyle(opt.value)}
-              className={`h-11 w-11 shrink-0 rounded-lg ${opt.className} ${backgroundStyle === opt.value ? 'ring-2 ring-blue-600 ring-offset-2' : ''}`}
-            />
-          ))}
-        </div>
-
         {imagePreview && (
           <div className="relative mt-2 overflow-hidden rounded-xl">
             <img src={imagePreview} alt="" className="max-h-96 w-full object-cover" />
@@ -697,6 +671,15 @@ function ComposeForm() {
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setBackgroundPickerOpen(true)}
+            disabled={submitting || !!image}
+            aria-label="Add text background"
+            className="flex h-9 items-center justify-center rounded-full border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:opacity-40"
+          >
+            Aa
+          </button>
+          <button
+            type="button"
             onClick={() => setTagPickerOpen(true)}
             disabled={submitting || taggedUsers.length >= MAX_TAGS}
             aria-label="Tag people"
@@ -759,6 +742,20 @@ function ComposeForm() {
             {feeling && (
               <button type="button" onClick={() => { setFeeling(null); setFeelingPickerOpen(false); }} className="mt-3 w-full rounded-xl border px-4 py-2 text-sm font-semibold text-slate-700">No feeling</button>
             )}
+          </div>
+        </div>
+      )}
+
+      {backgroundPickerOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={() => setBackgroundPickerOpen(false)}>
+          <div className="w-full max-w-xl rounded-t-2xl bg-white p-4 pb-6" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-3 text-center text-sm font-semibold text-slate-800">Choose a background</p>
+            <div className="grid grid-cols-4 gap-2">
+              {BACKGROUND_OPTIONS.map((opt) => (
+                <button key={opt.value} type="button" onClick={() => { setBackgroundStyle(opt.value); setBackgroundPickerOpen(false); }} className={`h-16 rounded-xl ${opt.className} ${backgroundStyle === opt.value ? 'ring-2 ring-blue-600 ring-offset-2' : ''}`} aria-label={opt.label} />
+              ))}
+            </div>
+            <button type="button" onClick={() => { setBackgroundStyle(null); setBackgroundPickerOpen(false); }} className="mt-3 w-full rounded-xl border px-4 py-2 text-sm font-semibold text-slate-700">No background</button>
           </div>
         </div>
       )}
